@@ -10,6 +10,7 @@ import { AppRouterContext } from "next/dist/shared/lib/app-router-context.shared
 import PlannerPage, { generateMetadata } from "../app/[universityId]/[programId]/planner/page";
 import { AppContext, chainAddedNotice, useAppContextValue } from "../components/app-provider";
 import { CourseDetail, CoursePicker } from "../components/course-dialogs";
+import { PlanBackup } from "../components/plan-backup";
 import PlannerBoard from "../components/planner-board";
 import { DEFAULT_CATALOG_KEY } from "../lib/catalog-key";
 import { readProgramCatalog } from "../lib/program-catalog";
@@ -165,6 +166,36 @@ test("the reason Restore backup is off is visible text that describes the button
     const html = boardWithoutCatalog(state);
     const id = html.match(/<button[^>]*aria-describedby="([^"]+)"[^>]*>(?:(?!<\/button>)[^])*Restore backup/)?.[1];
     assert.ok(id && html.includes(`<p id="${id}" class="muted">${reason}</p>`), `"${reason}" is visible text that describes Restore backup`);
+  }
+});
+
+test("a disabled Restore backup always shows its reason, in every load state of the plan and the catalog (#149)", async () => {
+  const catalog = await readProgramCatalog(DEFAULT_CATALOG_KEY);
+  const catalogLoads = "Wait for the catalog to finish loading before restoring.";
+  const planLoads = "Wait for your saved plan to finish loading before restoring.";
+  const review = "Review the current plan and confirm before restoring.";
+  // `hydrated` is false until the plan loads from browser storage. null: Restore backup is on, so it needs no reason.
+  const states: [state: Partial<ReturnType<typeof useAppContextValue>>, reason: string | null][] = [
+    [{ hydrated: false, catalog: null, catalogBusy: true }, catalogLoads], // the server render
+    [{ hydrated: false, catalog: null, catalogBusy: false }, planLoads],
+    [{ hydrated: false, catalog, catalogBusy: true }, planLoads],
+    [{ hydrated: false, catalog, catalogBusy: false }, planLoads],
+    [{ hydrated: true, catalog: null, catalogBusy: true }, catalogLoads],
+    [{ hydrated: true, catalog: null, catalogBusy: false }, review],
+    [{ hydrated: true, catalog, catalogBusy: true }, null], // a refresh
+    [{ hydrated: true, catalog, catalogBusy: false }, null],
+  ];
+  for (const [state, reason] of states) {
+    function Panel() {
+      return createElement(AppContext.Provider, { value: { ...useAppContextValue(DEFAULT_CATALOG_KEY), ...state } }, createElement(PlanBackup));
+    }
+    const html = renderToStaticMarkup(createElement(Panel));
+    const name = `plan ${state.hydrated ? "loaded" : "loading"}, catalog ${state.catalog ? "loaded" : state.catalogBusy ? "loading" : "failed"}${state.catalog && state.catalogBusy ? " and refreshing" : ""}`;
+    const button = html.match(/<button(?:(?!<\/button>)[^])*Restore backup/)?.[0] ?? "";
+    assert.equal(/\sdisabled=""/.test(button), reason !== null, `${name}: Restore backup is ${reason ? "off" : "on"}`);
+    const id = button.match(/aria-describedby="([^"]+)"/)?.[1];
+    if (reason) assert.ok(id && html.includes(`<p id="${id}" class="muted">${reason}</p>`), `${name}: "${reason}" is visible text that describes Restore backup`);
+    else assert.equal(id, undefined, `${name}: no reason describes Restore backup`);
   }
 });
 
