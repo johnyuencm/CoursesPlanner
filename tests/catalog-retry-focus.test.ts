@@ -1,15 +1,24 @@
-// After Try again, keyboard focus has a sensible place to go (#145). React's client renderer runs the real provider and the planner board.
+// After Try again, keyboard focus has a sensible place to go (#145, #149). React's client renderer runs the real provider and the page view.
 import { strict as assert } from "node:assert";
 import test from "node:test";
-import { act, createElement } from "react";
+import { act, createElement, type ReactElement } from "react";
 import { createRoot } from "react-dom/client";
 import { AppRouterContext } from "next/dist/shared/lib/app-router-context.shared-runtime";
+import { SearchParamsContext } from "next/dist/shared/lib/hooks-client-context.shared-runtime";
 
 import { AppProvider } from "../components/app-provider";
+import { CoursesExplorer } from "../components/courses-explorer";
 import PlannerBoard from "../components/planner-board";
 import { createFakeDom } from "./fake-dom";
 
-test("after Try again, focus moves to the planner heading and stays there while the catalog loads and fails again (#145)", async (t) => {
+/** Each page view that shows the failure card, and the heading that must stay while the catalog is missing. */
+const pages: [page: string, view: ReactElement, heading: string][] = [
+  ["the planner", createElement(PlannerBoard), "Build your plan"],
+  // Courses had no heading while the catalog was missing, so focus dropped to the body (#149).
+  ["Courses", createElement(CoursesExplorer, { program: "Computer Science, MSCS" }), "Courses"],
+];
+
+for (const [page, view, title] of pages) test(`after Try again on ${page}, focus moves to the page heading and stays there while the catalog loads and fails again (#145, #149)`, async (t) => {
   const { document, window } = createFakeDom();
   // fetch is the system boundary. Each catalog request stays open until the test fails it.
   let failRequest: (error: Error) => void = () => {};
@@ -22,18 +31,20 @@ test("after Try again, focus moves to the planner heading and stays there while 
   t.mock.method(console, "error", (...args: unknown[]) => { logged.push(args); });
 
   const root = createRoot(document.body.appendChild(document.createElement("div")) as unknown as Element);
-  // The board calls useRouter(), which needs a mounted app router. Nothing here navigates.
-  const page = createElement(AppProvider, { catalogKey: "test/retry-focus", children: createElement("main", null, createElement(PlannerBoard)) });
-  await act(async () => root.render(createElement(AppRouterContext.Provider, { value: {} as never }, page)));
+  // The board calls useRouter(), which needs a mounted app router, and Courses reads the URL query. Nothing here navigates.
+  const provider = createElement(AppProvider, { catalogKey: `test/retry-focus-${pages.findIndex((entry) => entry[0] === page)}`, children: createElement("main", null, view) });
+  const routed = createElement(SearchParamsContext.Provider, { value: new URLSearchParams() }, provider);
+  await act(async () => root.render(createElement(AppRouterContext.Provider, { value: {} as never }, routed)));
   await act(async () => failRequest(failure));
 
   const heading = document.querySelector("main h1");
   const retry = [...document.elements()].find((element) => element.nodeName === "BUTTON" && element.textContent.includes("Try again"));
-  assert.equal(heading?.textContent, "Build your plan");
+  assert.equal(heading?.textContent, title);
   assert.ok(retry, "the failure card offers Try again");
   retry.focus(); // A keyboard user presses Try again.
   await act(async () => retry.click());
-  assert.ok(document.body.textContent.includes("Loading the course map"), "the catalog loads again");
+  // The card and its Try again button go away while the catalog loads again. Courses then shows nothing in their place (quiet).
+  assert.ok(!document.body.textContent.includes("The course catalog did not load"), "the catalog loads again");
   // Compare nodes with ===: a failed assert prints its values, and a node holds the whole tree.
   // The fake DOM focuses a heading only with tabindex -1, so this also checks that the heading stays out of the Tab order.
   assert.ok(document.activeElement === heading, `focus moves to the page heading (tabindex -1), not to ${document.activeElement.nodeName}`);

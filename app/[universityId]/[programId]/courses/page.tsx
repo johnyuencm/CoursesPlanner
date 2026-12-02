@@ -20,7 +20,7 @@ export default async function CoursesPage({ params }: Props) {
   const courses = publicCourses(catalog);
   // The interactive explorer loads the catalog in the browser; this index is plain HTML, so every course page is one link away.
   return <>
-    <CoursesExplorer />
+    <CoursesExplorer program={catalog.program ?? catalog.requirements.name} />
     <section className="static-page course-index" aria-labelledby="course-index-title">
       <h2 id="course-index-title">Course index</h2>
       <p className="muted">All {courses.length} courses with catalog details, from the {catalog.requirements.catalogYear} catalog. Each page shows the prerequisites, what the course unlocks, and the paths that use it.</p>
