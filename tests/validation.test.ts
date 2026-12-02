@@ -143,17 +143,31 @@ test("getEligibility checks prerequisites only and communicates a separate coreq
   assert.deepEqual(eligibility.reasons, ["Corequisite checked separately: CS 6201."]);
 });
 
-test("an unverified requirement reason ends in one period on both tiers (#139)", () => {
+test("an unverified requirement ends in one period in eligibility reasons and plan-issue messages (#139)", () => {
   // The scraper's placeholder for an external course: its text already ends in a period.
   const unavailable: RequirementExpression = {
     type: "unknown",
     text: "Course details for CS 2500 are unavailable in the cached department sources.",
   };
   const external = course("CS 2500", { prerequisites: unavailable, corequisites: unavailable });
-  assert.deepEqual(getEligibility(external, new Set()).reasons, [
-    "Could not verify unverified requirement: Course details for CS 2500 are unavailable in the cached department sources.",
-    "Corequisite checked separately: unverified requirement: Course details for CS 2500 are unavailable in the cached department sources.",
-  ]);
+  const planned = validatePlan(
+    plan({ semesters: [{ id: "fall-2026", name: "Fall 2026", type: "academic", courses: [{ code: "CS 2500" }] }] }),
+    catalog([external]),
+  );
+  const unverified = "unverified requirement: Course details for CS 2500 are unavailable in the cached department sources.";
+  assert.deepEqual(
+    {
+      reasons: getEligibility(external, new Set()).reasons,
+      messages: planned.issues.filter((issue) => issue.courseCode === "CS 2500").map((issue) => issue.message),
+    },
+    {
+      reasons: [`Could not verify ${unverified}`, `Corequisite checked separately: ${unverified}`],
+      messages: [
+        `Prerequisite could not be verified: ${unverified} Could not verify ${unverified}`,
+        `Corequisite could not be verified: ${unverified} Could not verify ${unverified}`,
+      ],
+    },
+  );
 });
 
 test("an unverified requirement reason drops the final period and spaces of its catalog text (#139)", () => {
