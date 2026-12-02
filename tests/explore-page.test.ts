@@ -19,8 +19,8 @@ function whileTheCatalogLoads(view: ReactElement): string {
 }
 
 test("while the map code loads, Explore shows what the map shows while the catalog loads, so the heading does not move in later (#149)", () => {
-  // The browser shows the map's loading fallback first. The map code then lands long before the catalog (about 600 ms
-  // in a local production build). If only the map had the heading, the heading would push the page down at that time.
+  // The browser shows the map's loading fallback first. On a slow catalog, the map code lands first: about 600 ms before
+  // the catalog with an 800 ms catalog delay (local production build). If only the map had the heading, it would push the page down then.
   const map = whileTheCatalogLoads(createElement(CourseGraph));
   assert.match(map, /^<header class="page-heading"><div><h1>Explore the course map<\/h1>/, "the map shows its heading while the catalog loads");
   // In Node, next/dynamic always renders the loading fallback, as a browser does before the map code lands.

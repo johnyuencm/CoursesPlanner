@@ -11,7 +11,7 @@ import { LoadingState } from "@/components/ui";
 import { catalogCodeGrammar } from "@/lib/course-code";
 import { parseExploreFocus } from "@/lib/routes";
 
-// The fallback is what the map shows while the catalog loads: the map code lands first, and nothing moves then (#149).
+// The fallback is what the map shows while the catalog loads, so nothing moves when the map code lands before the catalog (#149).
 const CourseGraph = dynamic(() => import("@/components/course-graph"), { ssr: false, loading: () => <><ExploreHeading /><LoadingState /></> });
 
 export function ExploreWorkspace() {
