@@ -156,6 +156,13 @@ test("an unverified requirement reason ends in one period on both tiers (#139)",
   ]);
 });
 
+test("an unverified requirement reason drops the final period and spaces of its catalog text (#139)", () => {
+  const approval: RequirementExpression = { type: "unknown", text: "department approval. " };
+  assert.deepEqual(evaluateRequirement(approval, new Set()).reasons, [
+    "Could not verify unverified requirement: department approval.",
+  ]);
+});
+
 test("dependency closures are cycle safe in both directions", () => {
   const a = course("CS 7000", { prerequisites: req("CS 7001"), prerequisiteCodes: ["CS 7001"] });
   const b = course("CS 7001", { prerequisites: req("CS 7000"), prerequisiteCodes: ["CS 7000"] });

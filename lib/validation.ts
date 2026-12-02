@@ -16,8 +16,8 @@ function formatExpression(expression: RequirementExpression): string {
     case "none":
       return "no requirement";
     case "unknown":
-      // Callers put the label inside their own sentence, so drop the catalog text's final period (#139).
-      return `unverified requirement: ${expression.text.replace(/\.+$/, "") || "unspecified text"}`;
+      // Callers put the label inside their own sentence, so drop the catalog text's final periods and spaces (#139).
+      return `unverified requirement: ${expression.text.replace(/[.\s]+$/, "") || "unspecified text"}`;
     case "course": {
       const details: string[] = [];
       if (expression.minimumGrade) details.push(`minimum grade ${expression.minimumGrade}`);
