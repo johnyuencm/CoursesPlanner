@@ -11,13 +11,17 @@ function unique(values: Iterable<string>): string[] {
   return [...new Set(values)];
 }
 
+/** Catalog text without its final periods and spaces, so a caller can put it inside its own sentence (#139). */
+export function withoutFinalPeriod(text: string): string {
+  return text.replace(/[.\s]+$/, "");
+}
+
 function formatExpression(expression: RequirementExpression): string {
   switch (expression.type) {
     case "none":
       return "no requirement";
     case "unknown":
-      // Callers put the label inside their own sentence, so drop the catalog text's final periods and spaces (#139).
-      return `unverified requirement: ${expression.text.replace(/[.\s]+$/, "") || "unspecified text"}`;
+      return `unverified requirement: ${withoutFinalPeriod(expression.text) || "unspecified text"}`;
     case "course": {
       const details: string[] = [];
       if (expression.minimumGrade) details.push(`minimum grade ${expression.minimumGrade}`);

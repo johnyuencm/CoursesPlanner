@@ -4,6 +4,7 @@ import { simplifyRequirement } from "./requirement-logic";
 import { requirementView } from "./requirements-v2";
 import { legacyRedirects, programRoutes } from "./routes";
 import type { Catalog, Course, Pathway, RequirementExpression } from "./types";
+import { withoutFinalPeriod } from "./validation";
 
 /** Public site origin for canonical URLs and the sitemap. */
 export const SITE_URL = "https://coursesplanner.johnyc.com";
@@ -137,7 +138,7 @@ export function requirementText(expression: RequirementExpression, nested = fals
   const expr = simplifyRequirement(expression); // flattens "(A or B) or C"
   if (expr.type === "none") return "";
   if (expr.type === "course") return expr.code;
-  if (expr.type === "unknown") return expr.text;
+  if (expr.type === "unknown") return withoutFinalPeriod(expr.text);
   // Set: the same code can repeat with different minimum grades ("CS 5010 (D) or CS 5004 or CS 5010 (C)").
   const parts = [...new Set(expr.items.map((item) => requirementText(item, true)).filter(Boolean))];
   const text = parts.join(expr.type === "all" ? " and " : " or ");

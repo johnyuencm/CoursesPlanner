@@ -129,6 +129,12 @@ test("prerequisite text keeps and/or, and unmet groups respect 'or'", async () =
   assert.equal(requirementText(cs5500.prerequisites), "CS 5010 or CS 5004");
 });
 
+test("prerequisite text drops the final period of an unverified clause, so a path page sentence ends in one period (#139)", () => {
+  // The path page writes ". Needs <text>." around this text.
+  const expr = { type: "any" as const, items: [one("CS 5010"), { type: "unknown" as const, text: "permission of the instructor. " }] };
+  assert.equal(requirementText(expr), "CS 5010 or permission of the instructor");
+});
+
 test("paths and requirement labels come from the packaged config and catalog", async () => {
   const catalog = await readCatalog();
   const used = pathwaysFor("CS 5335", pathwayConfig as Pathway[]);
