@@ -1,11 +1,19 @@
-// Browser proof for #149 on the production runtime. Run `npm run build`, then
-// `npx wrangler dev --config dist/server/wrangler.json --port 3149`. Then run:
-// node docs/reviews/2026-12-02-issue149-browser-proof.cjs http://127.0.0.1:3149 <screenshot dir>
-// It needs a global Playwright with Chromium. Exit 0 when every check passes.
+// Browser proof for #149 on the production runtime: focus after Try again (Courses, Explore, planner) and the refresh banner.
+// Playwright is not in package.json. The cloud image has it preinstalled (Playwright 1.63 with Chromium),
+// and Node finds it through NODE_PATH (/usr/local/lib/node_modules_global). Elsewhere: npm install -g playwright.
+// Run from the repository root:
+//   1. npm run build
+//   2. npx wrangler dev --config dist/server/wrangler.json --port 3149 --ip 127.0.0.1   (leave it running)
+//   3. node docs/reviews/2026-12-02-issue149-browser-proof.cjs http://127.0.0.1:3149 <screenshot dir> [program path]
+//   4. Stop wrangler dev before the next build. It keeps files in dist/server, and the build fails with ENOTEMPTY.
+// [program path] defaults to /northeastern/computer-science-mscs-sea-8b0d00dbda. Exit 0: every check passes. Exit 1: a check failed.
 const { chromium } = require("playwright");
 
-const [base, outDir] = process.argv.slice(2);
-const program = "/northeastern/computer-science-mscs-sea-8b0d00dbda";
+const [base, outDir, program = "/northeastern/computer-science-mscs-sea-8b0d00dbda"] = process.argv.slice(2);
+if (!base || !outDir) {
+  console.error("Usage: node docs/reviews/2026-12-02-issue149-browser-proof.cjs <base URL, such as http://127.0.0.1:3149> <screenshot dir> [program path]");
+  process.exit(2);
+}
 const html503 = { status: 503, contentType: "text/html", body: "<html>Service Unavailable</html>" };
 const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 const results = [];
