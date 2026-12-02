@@ -13,8 +13,8 @@ export function CatalogState({ quiet = false }: { quiet?: boolean }) {
   if (catalogBusy && quiet) return null;
   if (catalogBusy) return <LoadingState />;
   const retry = () => {
-    // Try again goes away while the catalog loads again. If the page has a heading, focus moves there, because the heading stays (#145).
-    // shortcut: Explore and Courses have no `main h1` while the catalog is missing, so there focus still drops to the body; give them a focus target in https://github.com/johnyuencm/CoursesPlanner/issues/149.
+    // Try again goes away while the catalog loads again. Focus moves to the page heading, because the heading stays (#145).
+    // Every page that shows this card keeps its `main h1` while the catalog is missing (#149, tests/catalog-retry-focus.test.ts).
     const heading = document.querySelector<HTMLElement>("main h1");
     if (heading) {
       heading.tabIndex = -1;
