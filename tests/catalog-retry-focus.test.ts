@@ -7,6 +7,7 @@ import { AppRouterContext } from "next/dist/shared/lib/app-router-context.shared
 import { SearchParamsContext } from "next/dist/shared/lib/hooks-client-context.shared-runtime";
 
 import { AppProvider } from "../components/app-provider";
+import CourseGraph from "../components/course-graph";
 import { CoursesExplorer } from "../components/courses-explorer";
 import PlannerBoard from "../components/planner-board";
 import { createFakeDom } from "./fake-dom";
@@ -14,8 +15,9 @@ import { createFakeDom } from "./fake-dom";
 /** Each page view that shows the failure card, and the heading that must stay while the catalog is missing. */
 const pages: [page: string, view: ReactElement, heading: string][] = [
   ["the planner", createElement(PlannerBoard), "Build your plan"],
-  // Courses had no heading while the catalog was missing, so focus dropped to the body (#149).
+  // Courses and Explore had no heading while the catalog was missing, so focus dropped to the body (#149).
   ["Courses", createElement(CoursesExplorer, { program: "Computer Science, MSCS" }), "Courses"],
+  ["Explore", createElement(CourseGraph), "Explore the course map"],
 ];
 
 for (const [page, view, title] of pages) test(`after Try again on ${page}, focus moves to the page heading and stays there while the catalog loads and fails again (#145, #149)`, async (t) => {

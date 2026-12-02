@@ -683,7 +683,9 @@ function GraphWorkspace({ roadmap, requestedFocus = null }: { roadmap: ProgramRo
       setFullscreenBusy(false);
     }
   };
-  if (!catalog) return <CatalogState />;
+  // The heading also shows while the catalog loads or fails: after Try again, focus moves to it (#149).
+  const heading = <PageHeading title="Explore the course map" description="Understand what every course unlocks. Select a course to see what it needs and what it opens next." />;
+  if (!catalog) return <>{heading}<CatalogState /></>;
   const selected = courseMap.get(selectedCode);
   const relationshipTarget = selectedRelationship ? courseMap.get(selectedRelationship.target) : undefined;
   const badge = selected ? requirementBadge(selected.requirementType) : requirementBadge("external");
@@ -739,7 +741,7 @@ function GraphWorkspace({ roadmap, requestedFocus = null }: { roadmap: ProgramRo
     });
   };
   return <>
-    <PageHeading title="Explore the course map" description="Understand what every course unlocks. Select a course to see what it needs and what it opens next." />
+    {heading}
     <div className="graph-legend" aria-label="Map legend">
       <span><i className="legend-node core" /> Core</span>
       <span><i className="legend-node breadth" /> Breadth</span>
