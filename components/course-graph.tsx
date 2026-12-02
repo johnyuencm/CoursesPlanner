@@ -63,9 +63,10 @@ import { requirementView } from "@/lib/requirements-v2";
 import { useApp, useRoutes } from "./app-provider";
 import { CodeLinks, requirementBadge } from "./course-card";
 import { CatalogState } from "./catalog-state";
+import { ExploreHeading } from "./explore-heading";
 import { TargetPathCard, SetAsTargetButton, WhyBlockedCard, CriticalPathCard } from "./target-path";
 import { RequirementTree } from "./requirement-tree";
-import { PageHeading, creditLabel } from "./ui";
+import { creditLabel } from "./ui";
 import { GraphCanvas } from "./graph-canvas";
 
 const pathways = pathwayConfig as Pathway[];
@@ -683,9 +684,8 @@ function GraphWorkspace({ roadmap, requestedFocus = null }: { roadmap: ProgramRo
       setFullscreenBusy(false);
     }
   };
-  // The heading also shows while the catalog loads or fails: after Try again, focus moves to it (#149).
-  const heading = <PageHeading title="Explore the course map" description="Understand what every course unlocks. Select a course to see what it needs and what it opens next." />;
-  if (!catalog) return <>{heading}<CatalogState /></>;
+  // The heading is the first child in both returns, so React keeps its h1 (and focus) when the catalog lands (#149).
+  if (!catalog) return <><ExploreHeading /><CatalogState /></>;
   const selected = courseMap.get(selectedCode);
   const relationshipTarget = selectedRelationship ? courseMap.get(selectedRelationship.target) : undefined;
   const badge = selected ? requirementBadge(selected.requirementType) : requirementBadge("external");
@@ -741,7 +741,7 @@ function GraphWorkspace({ roadmap, requestedFocus = null }: { roadmap: ProgramRo
     });
   };
   return <>
-    {heading}
+    <ExploreHeading />
     <div className="graph-legend" aria-label="Map legend">
       <span><i className="legend-node core" /> Core</span>
       <span><i className="legend-node breadth" /> Breadth</span>
