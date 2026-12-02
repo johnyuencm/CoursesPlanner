@@ -1,5 +1,6 @@
 // A small DOM, so React's client renderer can run in a test (#145). The project has no DOM library.
-// shortcut: it has only what React and the planner's no-catalog states use; use a DOM library (such as jsdom) when a test needs more, for example the loaded board (select options, layout).
+// shortcut: it has only what React and the pages' catalog states use (no layout: sizes, ResizeObserver, scroll);
+// use a DOM library (such as jsdom) when a test needs layout, for example the map canvas (React Flow).
 
 const HTML_NS = "http://www.w3.org/1999/xhtml";
 const FOCUSABLE = new Set(["A", "BUTTON", "INPUT", "SELECT", "TEXTAREA"]);
@@ -67,6 +68,8 @@ export class FakeElement extends FakeNode {
     super(1, namespaceURI === HTML_NS ? localName.toUpperCase() : localName, ownerDocument);
   }
   get tagName(): string { return this.nodeName; }
+  /** React reads the options of a select to set its value (#149: the loaded views have selects). */
+  get options(): FakeElement[] { return [...this.elements()].filter((element) => element.nodeName === "OPTION"); }
   getAttribute(name: string): string | null { return this.attributes.get(name) ?? null; }
   hasAttribute(name: string): boolean { return this.attributes.has(name); }
   setAttribute(name: string, value: unknown) { this.attributes.set(name, String(value)); }
