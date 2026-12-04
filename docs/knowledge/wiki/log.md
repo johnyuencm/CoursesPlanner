@@ -7,3 +7,4 @@
 - 2026-11-20 | root-cause | [[work-lite-2026-11-20-144-planner-cls]] | The board landed above the page text; a 100vh placeholder holds its space (PR #148).
 - 2026-11-20 | decision | [[work-lite-2026-11-20-145-failure-state]] | Failure card: one plain sentence, role=alert, focus to h1 after Try again.
 - 2026-12-02 | root-cause | [[work-lite-2026-12-02-139-reason-one-period]] | An unknown rule kept its catalog period inside a template; one helper strips it (#139).
+- 2026-12-04 | root-cause | [[work-lite-2026-12-04-160-plan-issue-text]] | A plan issue joined the label and a reason that repeats it; issues now use one flat label (#160).
