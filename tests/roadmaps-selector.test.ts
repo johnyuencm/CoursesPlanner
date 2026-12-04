@@ -6,7 +6,7 @@ import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import test from "node:test";
 
-import { GraphInspectorActions, graphStatus, graphStudentFacts } from "../components/course-graph";
+import { GraphInspectorActions, graphStatus, graphStudentFacts, nodeRequirementCopy } from "../components/course-graph";
 import { RoadmapSelectorView, type RoadmapSelectorViewProps } from "../components/roadmap-selector";
 import type { UniversityRoadmapSummary } from "../lib/source-types";
 import { earliestTakeTerm, prerequisiteChecks, programMapCodes } from "../lib/graph";
@@ -388,4 +388,18 @@ test("foreign roadmap does not reuse NEU plan status for overlapping course code
   assert.equal(foreign.plannedByCode.size, 0);
   assert.equal(foreign.currentTermId, null);
   assert.equal(foreign.firstAcademicTermName, null);
+});
+
+test("the graph catalog rule shows a nested rule as one flat list, like the plan issues (#160)", () => {
+  const nested: Course["prerequisites"] = {
+    type: "any",
+    items: [
+      { type: "any", items: [{ type: "course", code: "CS 2550" }, { type: "course", code: "CY 2550" }] },
+      { type: "unknown", text: "graduate program admission" },
+    ],
+  };
+  assert.equal(
+    nodeRequirementCopy({ requirementType: "core", unlocks: [], prerequisites: nested, corequisites: { type: "none" } }, "prerequisites"),
+    "(CS 2550 OR CY 2550 OR unverified requirement: graduate program admission)",
+  );
 });
