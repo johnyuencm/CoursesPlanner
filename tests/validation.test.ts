@@ -186,6 +186,34 @@ test("an OR rule with an unverified alternative names each alternative one time 
   );
 });
 
+test("a nested OR rule shows as one flat list of alternatives (#160)", () => {
+  // CY 5200 on the Map tier: four nested OR groups gave about 1000 characters of "((((... OR ...)".
+  const grade = (code: string, minimumGrade: string) => req(code, { minimumGrade });
+  const nested: RequirementExpression = { type: "any", items: [grade("CS 2550", "D-"), grade("CY 2550", "D-")] };
+  const cy5200 = course("CY 5200", {
+    prerequisites: {
+      type: "any",
+      items: [
+        { type: "any", items: [{ type: "any", items: [nested, grade("IA 5010", "C-")] }, grade("CY 5010", "C-")] },
+        { type: "unknown", text: "graduate program admission" },
+      ],
+    },
+  });
+  const planned = validatePlan(
+    plan({ semesters: [{ id: "fall-2026", name: "Fall 2026", type: "academic", courses: [{ code: "CY 5200" }] }] }),
+    catalog([cy5200]),
+  );
+  const rule =
+    "(CS 2550 (minimum grade D-) OR CY 2550 (minimum grade D-) OR IA 5010 (minimum grade C-) OR CY 5010 (minimum grade C-) OR unverified requirement: graduate program admission)";
+  assert.deepEqual(
+    {
+      reasons: getEligibility(cy5200, new Set()).reasons,
+      messages: planned.issues.filter((issue) => issue.courseCode === "CY 5200").map((issue) => issue.message),
+    },
+    { reasons: [`Requires one of the alternatives in ${rule}.`], messages: [`Prerequisite could not be verified: ${rule}.`] },
+  );
+});
+
 test("an unverified requirement reason drops the final period and spaces of its catalog text (#139)", () => {
   const approval: RequirementExpression = { type: "unknown", text: "department approval. " };
   assert.deepEqual(evaluateRequirement(approval, new Set()).reasons, [

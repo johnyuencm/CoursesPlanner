@@ -1,3 +1,4 @@
+import { simplifyRequirement } from "./requirement-logic";
 import type {
   Catalog,
   Course,
@@ -124,13 +125,14 @@ export function getEligibility(
   prior: Set<string>,
   concurrent: Set<string> = new Set<string>(),
 ): Eligibility {
-  const eligibility = evaluateRequirement(course.prerequisites, prior, concurrent);
+  // Flat rules: "(A OR B) OR C" reads as one list. A catalog group has 2 or more items, so none becomes empty (#160).
+  const eligibility = evaluateRequirement(simplifyRequirement(course.prerequisites), prior, concurrent);
   if (course.corequisites.type === "none") return eligibility;
   return {
     ...eligibility,
     reasons: [
       ...eligibility.reasons,
-      `Corequisite checked separately: ${expressionLabel(course.corequisites)}.`,
+      `Corequisite checked separately: ${expressionLabel(simplifyRequirement(course.corequisites))}.`,
     ],
   };
 }
@@ -358,27 +360,30 @@ export function auditPlanCourses(plan: StudentPlan, catalog: Catalog, degreeCode
         continue;
       }
 
-      const prerequisite = evaluateRequirement(course.prerequisites, prior, concurrent);
+      // Flat rules, as in getEligibility (#160).
+      const prerequisites = simplifyRequirement(course.prerequisites);
+      const prerequisite = evaluateRequirement(prerequisites, prior, concurrent);
       if (prerequisite.status !== "eligible") {
         addIssue(
           "prerequisite",
           prerequisite.status === "locked" ? "error" : "warning",
           code,
           // The first reason states the rule again, so the message keeps only the label and the other reasons (#160).
-          [`${prerequisite.status === "locked" ? "Prerequisite not met" : "Prerequisite could not be verified"}: ${expressionLabel(course.prerequisites)}.`, ...prerequisite.reasons.slice(1)].join(" "),
+          [`${prerequisite.status === "locked" ? "Prerequisite not met" : "Prerequisite could not be verified"}: ${expressionLabel(prerequisites)}.`, ...prerequisite.reasons.slice(1)].join(" "),
           prerequisite.missing,
           semester.id,
         );
       }
 
       const priorOrConcurrent = new Set([...prior, ...concurrent]);
-      const corequisite = evaluateRequirement(course.corequisites, priorOrConcurrent);
+      const corequisites = simplifyRequirement(course.corequisites);
+      const corequisite = evaluateRequirement(corequisites, priorOrConcurrent);
       if (corequisite.status !== "eligible") {
         addIssue(
           "corequisite",
           corequisite.status === "locked" ? "error" : "warning",
           code,
-          [`${corequisite.status === "locked" ? "Corequisite not met" : "Corequisite could not be verified"}: ${expressionLabel(course.corequisites)}.`, ...corequisite.reasons.slice(1)].join(" "),
+          [`${corequisite.status === "locked" ? "Corequisite not met" : "Corequisite could not be verified"}: ${expressionLabel(corequisites)}.`, ...corequisite.reasons.slice(1)].join(" "),
           corequisite.missing,
           semester.id,
         );
