@@ -143,7 +143,7 @@ test("getEligibility checks prerequisites only and communicates a separate coreq
   assert.deepEqual(eligibility.reasons, ["Corequisite checked separately: CS 6201."]);
 });
 
-test("an unverified requirement ends in one period in eligibility reasons and plan-issue messages (#139)", () => {
+test("an unverified requirement ends in one period, and its plan issue says it one time (#139, #160)", () => {
   // The scraper's placeholder for an external course: its text already ends in a period.
   const unavailable: RequirementExpression = {
     type: "unknown",
@@ -162,10 +162,7 @@ test("an unverified requirement ends in one period in eligibility reasons and pl
     },
     {
       reasons: [`Could not verify ${unverified}`, `Corequisite checked separately: ${unverified}`],
-      messages: [
-        `Prerequisite could not be verified: ${unverified} Could not verify ${unverified}`,
-        `Corequisite could not be verified: ${unverified} Could not verify ${unverified}`,
-      ],
+      messages: [`Prerequisite could not be verified: ${unverified}`, `Corequisite could not be verified: ${unverified}`],
     },
   );
 });

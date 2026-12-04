@@ -366,7 +366,8 @@ export function auditPlanCourses(plan: StudentPlan, catalog: Catalog, degreeCode
           "prerequisite",
           prerequisite.status === "locked" ? "error" : "warning",
           code,
-          `${prerequisite.status === "locked" ? "Prerequisite not met" : "Prerequisite could not be verified"}: ${expressionLabel(course.prerequisites)}. ${prerequisite.reasons.join(" ")}`,
+          // The first reason states the rule again, so the message keeps only the label and the other reasons (#160).
+          [`${prerequisite.status === "locked" ? "Prerequisite not met" : "Prerequisite could not be verified"}: ${expressionLabel(course.prerequisites)}.`, ...prerequisite.reasons.slice(1)].join(" "),
           prerequisite.missing,
           semester.id,
         );
@@ -379,7 +380,7 @@ export function auditPlanCourses(plan: StudentPlan, catalog: Catalog, degreeCode
           "corequisite",
           corequisite.status === "locked" ? "error" : "warning",
           code,
-          `${corequisite.status === "locked" ? "Corequisite not met" : "Corequisite could not be verified"}: ${expressionLabel(course.corequisites)}. ${corequisite.reasons.join(" ")}`,
+          [`${corequisite.status === "locked" ? "Corequisite not met" : "Corequisite could not be verified"}: ${expressionLabel(course.corequisites)}.`, ...corequisite.reasons.slice(1)].join(" "),
           corequisite.missing,
           semester.id,
         );
