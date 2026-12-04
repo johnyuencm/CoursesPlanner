@@ -112,10 +112,8 @@ export function evaluateRequirement(
       return {
         status,
         missing: unique(results.flatMap((result) => result.missing)),
-        reasons: [
-          `Requires one of the alternatives in ${expressionLabel(expression)}.`,
-          ...results.flatMap((result) => result.reasons),
-        ],
+        // No alternative is met and the label names each one, so their reasons only say them again (#160).
+        reasons: [`Requires one of the alternatives in ${expressionLabel(expression)}.`],
       };
     }
   }

@@ -167,6 +167,25 @@ test("an unverified requirement ends in one period, and its plan issue says it o
   );
 });
 
+test("an OR rule with an unverified alternative names each alternative one time (#160)", () => {
+  // CS 5330 on the Audit tier. The reasons named each unmet alternative again after the rule.
+  const cs5330 = course("CS 5330", {
+    prerequisites: { type: "any", items: [req("MATH 2331", { minimumGrade: "D-" }), { type: "unknown", text: "graduate program admission" }] },
+  });
+  const planned = validatePlan(
+    plan({ semesters: [{ id: "fall-2026", name: "Fall 2026", type: "academic", courses: [{ code: "CS 5330" }] }] }),
+    catalog([cs5330]),
+  );
+  const rule = "(MATH 2331 (minimum grade D-) OR unverified requirement: graduate program admission)";
+  assert.deepEqual(
+    {
+      reasons: getEligibility(cs5330, new Set()).reasons,
+      messages: planned.issues.filter((issue) => issue.courseCode === "CS 5330").map((issue) => issue.message),
+    },
+    { reasons: [`Requires one of the alternatives in ${rule}.`], messages: [`Prerequisite could not be verified: ${rule}.`] },
+  );
+});
+
 test("an unverified requirement reason drops the final period and spaces of its catalog text (#139)", () => {
   const approval: RequirementExpression = { type: "unknown", text: "department approval. " };
   assert.deepEqual(evaluateRequirement(approval, new Set()).reasons, [
