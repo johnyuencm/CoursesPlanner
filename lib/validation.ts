@@ -93,13 +93,16 @@ export function evaluateRequirement(
         };
       }
       const status = results.some((result) => result.status === "locked") ? "locked" : "uncertain";
+      // Name the unmet parts only when another part is met; else the label says it all.
+      // The label marks an unverified part, so its reason is left out too (#160).
+      const met = results.some((result) => result.status === "eligible");
+      const unmet = results.filter(
+        (result, index) => met && result.status !== "eligible" && expression.items[index].type !== "unknown",
+      );
       return {
         status,
         missing: unique(results.flatMap((result) => result.missing)),
-        reasons: [
-          `Requires all of ${expressionLabel(expression)}.`,
-          ...results.filter((result) => result.status !== "eligible").flatMap((result) => result.reasons),
-        ],
+        reasons: [`Requires all of ${expressionLabel(expression)}.`, ...unmet.flatMap((result) => result.reasons)],
       };
     }
     case "any": {

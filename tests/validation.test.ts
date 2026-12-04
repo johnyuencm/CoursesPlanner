@@ -214,6 +214,26 @@ test("a nested OR rule shows as one flat list of alternatives (#160)", () => {
   );
 });
 
+test("an unmet AND rule names the missing parts only when another part is met (#160)", () => {
+  const target = course("CS 6650", {
+    prerequisites: { type: "all", items: [req("CS 5010"), req("CS 5800"), { type: "unknown", text: "instructor permission" }] },
+  });
+  const messages = (completedCourses: string[]) =>
+    validatePlan(
+      plan({ completedCourses, semesters: [{ id: "fall-2026", name: "Fall 2026", type: "academic", courses: [{ code: "CS 6650" }] }] }),
+      catalog([target]),
+    ).issues.filter((issue) => issue.courseCode === "CS 6650").map((issue) => issue.message);
+  const rule = "(CS 5010 AND CS 5800 AND unverified requirement: instructor permission)";
+  assert.deepEqual(
+    { noneMet: messages([]), oneMet: messages(["CS 5010"]), reasons: getEligibility(target, new Set(["CS 5010"])).reasons },
+    {
+      noneMet: [`Prerequisite not met: ${rule}.`],
+      oneMet: [`Prerequisite not met: ${rule}. Missing CS 5800.`],
+      reasons: [`Requires all of ${rule}.`, "Missing CS 5800."],
+    },
+  );
+});
+
 test("an unverified requirement reason drops the final period and spaces of its catalog text (#139)", () => {
   const approval: RequirementExpression = { type: "unknown", text: "department approval. " };
   assert.deepEqual(evaluateRequirement(approval, new Set()).reasons, [
