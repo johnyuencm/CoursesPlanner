@@ -58,6 +58,7 @@ import {
   overlayNodeCopy,
   type OverlayRole,
 } from "@/lib/pathway-overlay";
+import { simplifyRequirement } from "@/lib/requirement-logic";
 import { resolveGraphCourses, resolveProgramScope, roadmapFocusCourse, roadmapProgramLabel } from "@/lib/roadmaps";
 import { requirementView } from "@/lib/requirements-v2";
 import { useApp, useRoutes } from "./app-provider";
@@ -124,14 +125,15 @@ function BandLabelNode({ data }: NodeProps<BandNode>) {
 
 const nodeTypes = { course: CourseNode, band: BandLabelNode };
 
-function nodeRequirementCopy(course: { requirementType: string; unlocks: string[]; prerequisites: Parameters<typeof expressionLabel>[0]; corequisites: Parameters<typeof expressionLabel>[0] } | undefined, kind: "prerequisites" | "corequisites") {
+export function nodeRequirementCopy(course: { requirementType: string; unlocks: string[]; prerequisites: Parameters<typeof expressionLabel>[0]; corequisites: Parameters<typeof expressionLabel>[0] } | undefined, kind: "prerequisites" | "corequisites") {
   if (!course) return "Unknown";
   if (course.requirementType === "external") {
     if (kind === "corequisites") return "Not listed in this catalog.";
     if (course.unlocks.length) return `Not in this catalog. Named as a prerequisite by ${course.unlocks.join(", ")}.`;
     return "Not in this catalog. No course here lists this code.";
   }
-  return expressionLabel(kind === "prerequisites" ? course.prerequisites : course.corequisites);
+  // The same flat label as the plan issues: "(A OR B) OR C" reads as one list (#160).
+  return expressionLabel(simplifyRequirement(kind === "prerequisites" ? course.prerequisites : course.corequisites));
 }
 
 export function graphStudentFacts(overrideActive: boolean, plan: StudentPlan) {

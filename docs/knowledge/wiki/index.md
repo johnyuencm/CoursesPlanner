@@ -1,5 +1,6 @@
 # CoursesPlanner run records
 
+- [[work-lite-2026-12-04-160-plan-issue-text]] — A plan issue says its reason one time, with a flat rule (#160).
 - [[work-lite-2026-12-02-139-reason-one-period]] — Each requirement reason ends in one period (#139).
 - [[work-lite-2026-11-20-145-failure-state]] — Planner catalog failure state: plain copy, visible Try again, focus (#145).
 - [[work-lite-2026-11-20-144-planner-cls]] — Reserve the board's space while the catalog loads (#144).
