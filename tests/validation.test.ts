@@ -234,6 +234,23 @@ test("an unmet AND rule names the missing parts only when another part is met (#
   );
 });
 
+test("a nested corequisite rule shows as one flat list in the eligibility note and the plan issue (#160)", () => {
+  const nestedOr: RequirementExpression = { type: "any", items: [{ type: "any", items: [req("CS 6202"), req("CS 6203")] }, req("CS 6204")] };
+  const target = course("CS 6201", { corequisites: nestedOr });
+  const planned = validatePlan(
+    plan({ semesters: [{ id: "fall-2026", name: "Fall 2026", type: "academic", courses: [{ code: "CS 6201" }] }] }),
+    catalog([target]),
+  );
+  const rule = "(CS 6202 OR CS 6203 OR CS 6204)";
+  assert.deepEqual(
+    {
+      reasons: getEligibility(target, new Set()).reasons,
+      messages: planned.issues.filter((issue) => issue.courseCode === "CS 6201").map((issue) => issue.message),
+    },
+    { reasons: [`Corequisite checked separately: ${rule}.`], messages: [`Corequisite not met: ${rule}.`] },
+  );
+});
+
 test("an empty OR rule stays locked after the rules are flattened (#160)", () => {
   // The catalog validator rejects an empty group, but the planner must still fail closed on one.
   const emptyOr: RequirementExpression = { type: "any", items: [] };
