@@ -48,7 +48,8 @@ export function simplifyRequirement(expression: RequirementExpression): Requirem
     else flattened.push(item);
   }
   const items = uniqueRequirementItems(flattened);
-  if (items.length === 0) return { type: "none" };
+  // An empty OR has no alternative to meet, so it stays an OR and fails closed; an empty AND is no requirement (#160).
+  if (items.length === 0) return expression.type === "all" ? { type: "none" } : { type: "any", items: [] };
   if (items.length === 1) return items[0]!;
   return { type: expression.type, items };
 }

@@ -234,6 +234,24 @@ test("an unmet AND rule names the missing parts only when another part is met (#
   );
 });
 
+test("an empty OR rule stays locked after the rules are flattened (#160)", () => {
+  // The catalog validator rejects an empty group, but the planner must still fail closed on one.
+  const emptyOr: RequirementExpression = { type: "any", items: [] };
+  const top = course("CS 6660", { prerequisites: emptyOr });
+  const inAnd = course("CS 6661", { prerequisites: { type: "all", items: [req("CS 5010"), emptyOr] } });
+  const planned = validatePlan(
+    plan({ semesters: [{ id: "fall-2026", name: "Fall 2026", type: "academic", courses: [{ code: "CS 6660" }] }] }),
+    catalog([top]),
+  );
+  assert.deepEqual(
+    {
+      status: [getEligibility(top, new Set()).status, getEligibility(inAnd, new Set(["CS 5010"])).status],
+      messages: planned.issues.filter((issue) => issue.courseCode === "CS 6660").map((issue) => issue.message),
+    },
+    { status: ["locked", "locked"], messages: ["Prerequisite not met: one of an empty requirement list."] },
+  );
+});
+
 test("an unverified requirement reason drops the final period and spaces of its catalog text (#139)", () => {
   const approval: RequirementExpression = { type: "unknown", text: "department approval. " };
   assert.deepEqual(evaluateRequirement(approval, new Set()).reasons, [

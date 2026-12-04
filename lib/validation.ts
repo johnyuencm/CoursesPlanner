@@ -128,7 +128,7 @@ export function getEligibility(
   prior: Set<string>,
   concurrent: Set<string> = new Set<string>(),
 ): Eligibility {
-  // Flatten "(A OR B) OR C" to one list. The result stays the same: a catalog group is never empty (#160).
+  // Flatten "(A OR B) OR C" to one list. The result stays the same, also for an empty group (#160).
   const eligibility = evaluateRequirement(simplifyRequirement(course.prerequisites), prior, concurrent);
   if (course.corequisites.type === "none") return eligibility;
   return {
