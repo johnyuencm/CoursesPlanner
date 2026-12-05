@@ -8,7 +8,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { AppRouterContext } from "next/dist/shared/lib/app-router-context.shared-runtime";
 
 import PlannerPage, { generateMetadata } from "../app/[universityId]/[programId]/planner/page";
-import { AppContext, chainAddedNotice, useAppContextValue } from "../components/app-provider";
+import { AppContext, chainAddedNotice, courseAddedNotice, useAppContextValue } from "../components/app-provider";
 import { CourseDetail, CoursePicker } from "../components/course-dialogs";
 import PlannerBoard from "../components/planner-board";
 import { DEFAULT_CATALOG_KEY } from "../lib/catalog-key";
@@ -229,5 +229,14 @@ test("the plan card and the issue rail use the same words for an unmet and an un
       },
       unmet: { pill: "Prereq unmet", card: "Prerequisite not met.", rail: "Prerequisite not met: CY 5010 (minimum grade C-)." },
     },
+  );
+});
+
+test("the add notice uses the issue rail's words for an unmet and an unverified prerequisite (#166)", async () => {
+  const catalog = await readProgramCatalog(CYBER_KEY);
+  const notice = (code: string) => courseAddedNotice(catalog, firstTermPlan([code]), [code], "Fall 2026");
+  assert.deepEqual(
+    [notice("CY 5200"), notice("CY 5065")],
+    ["CY 5200 added to Fall 2026. Prerequisite could not be verified.", "CY 5065 added to Fall 2026. Prerequisite not met."],
   );
 });
