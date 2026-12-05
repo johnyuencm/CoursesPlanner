@@ -8,3 +8,4 @@
 - 2026-11-20 | decision | [[work-lite-2026-11-20-145-failure-state]] | Failure card: one plain sentence, role=alert, focus to h1 after Try again.
 - 2026-11-21 | root-cause | [[work-lite-2026-11-21-136-roadmap-read-errors]] | Roadmap reads matched message prefixes; now one RoadmapReadError kind maps to status and text.
 - 2026-11-21 | root-cause | [[work-lite-2026-11-21-151-lost-programs-json]] | A lost programs.json read as "queued"; data/published.json now tells lost from not discovered.
+- 2026-12-02 | root-cause | [[work-lite-2026-12-02-139-reason-one-period]] | An unknown rule kept its catalog period inside a template; one helper strips it (#139).
