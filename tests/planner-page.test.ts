@@ -240,3 +240,35 @@ test("the add notice uses the issue rail's words for an unmet and an unverified 
     ["CY 5200 added to Fall 2026. Prerequisite could not be verified.", "CY 5065 added to Fall 2026. Prerequisite not met."],
   );
 });
+
+/** The "View" buttons that show in `html`, and the disclosure that holds the others. */
+function viewButtons(html: string) {
+  const views = (part: string) => [...part.matchAll(/<button[^>]*>(View [^<]*)<\/button>/g)].map((match) => match[1]);
+  const disclosure = html.match(/<details[^>]*><summary>(.*?)<\/summary>(.*?)<\/details>/);
+  return { shown: views(html.replace(/<details.*?<\/details>/g, "")), more: disclosure?.[1] ?? "", hidden: views(disclosure?.[2] ?? "").length };
+}
+
+test("a first-term issue with many courses shows a short list of View buttons and the grade one time (#166)", async () => {
+  // DADS 7305 needs one of 13 courses. The first term has no earlier term for a Suggested fix, so the student got 13 View buttons.
+  const dads = await loadedBoard(DEFAULT_CATALOG_KEY, firstTermPlan(["DADS 7305"]));
+  const cyber = await loadedBoard(CYBER_KEY, firstTermPlan(["CY 5200"]));
+  const card = (html: string, code: string) => html.match(new RegExp(`<article[^>]*id="plan-course-${code.replace(" ", "-")}"[^>]*>(.*?)</article>`))?.[1] ?? "";
+  const rail = (html: string, code: string) => html.slice(html.indexOf(`<strong>${code}: prerequisite</strong>`)).split("</section>")[0]!;
+  const short = { shown: ["View CS 5100", "View CS 6120", "View CS 6140"], more: "10 more courses", hidden: 10 };
+  // CY 5200 has four courses: a list that short shows in full.
+  const full = { shown: ["View CS 2550", "View CY 2550", "View IA 5010", "View CY 5010"], more: "", hidden: 0 };
+  assert.deepEqual(
+    {
+      card: viewButtons(card(dads, "DADS 7305")),
+      rail: viewButtons(rail(dads, "DADS 7305")),
+      message: prerequisiteTexts(dads, "DADS 7305").rail,
+      fourCourses: [viewButtons(card(cyber, "CY 5200")), viewButtons(rail(cyber, "CY 5200"))],
+    },
+    {
+      card: short,
+      rail: short,
+      message: "Prerequisite not met: (CS 5100 OR CS 6120 OR CS 6140 OR CS 6180 OR CS 6200 OR CS 6220 OR CS 7140 OR CS 7150 OR DADS 7275 OR DADS 7650 OR IE 7275 OR IE 7300 OR IE 7615) (minimum grade C).",
+      fourCourses: [full, full],
+    },
+  );
+});

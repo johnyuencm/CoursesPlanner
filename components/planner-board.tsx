@@ -64,6 +64,14 @@ function planCourseDomId(code: string) {
   return `plan-course-${code.replaceAll(" ", "-")}`;
 }
 
+/** "View <code>" buttons of an issue. A list of more than four shows three, and a disclosure holds the rest (#166). */
+function ViewCourseButtons({ codes }: { codes: string[] }) {
+  const { openCourse } = useApp();
+  const view = (code: string) => <button type="button" key={code} className="text-button" onClick={() => openCourse(code)}>View {code}</button>;
+  if (codes.length <= 4) return <>{codes.map(view)}</>;
+  return <>{codes.slice(0, 3).map(view)}<details className="more-courses"><summary>{codes.length - 3} more courses</summary><div className="button-row">{codes.slice(3).map(view)}</div></details></>;
+}
+
 function PlanCourseCard({
   item,
   semester,
@@ -130,7 +138,7 @@ function PlanCourseCard({
       <p><TriangleAlert size={14} /> {requirementIssueHeadline(issue)}.{fix ? ` Suggested: ${fix.suggestion}.` : ""}</p>
       <div className="button-row">
         {fix ? <button type="button" className="button button-small button-primary" onClick={() => applyFix(fix)}>Apply</button> : null}
-        {fix ? <button type="button" className="text-button" onClick={() => viewDependency(fix)}>View dependency</button> : issue.relatedCourses.map((code) => <button type="button" key={code} className="text-button" onClick={() => openCourse(code)}>View {code}</button>)}
+        {fix ? <button type="button" className="text-button" onClick={() => viewDependency(fix)}>View dependency</button> : <ViewCourseButtons codes={issue.relatedCourses} />}
       </div>
     </div>}
     <div className="plan-course-actions">
@@ -201,7 +209,7 @@ function SemesterColumn({
 }
 
 function AuditPanel({ onApplyFix, onViewDependency }: { onApplyFix: (fix: PrerequisiteFix) => void; onViewDependency: (fix: PrerequisiteFix) => void }) {
-  const { catalog, progress, plan, openCourse } = useApp();
+  const { catalog, progress, plan } = useApp();
   if (!catalog || !progress) return null;
   const addable = addableProgramCodes(catalog.courses);
   return <aside className="audit-panel" id="plan-issue-rail" tabIndex={-1}>
@@ -209,7 +217,7 @@ function AuditPanel({ onApplyFix, onViewDependency }: { onApplyFix: (fix: Prereq
     <h2>{progress.issues.length ? "Plan checks that need attention." : "No prerequisite, corequisite, duplicate, or credit issues found."}</h2>
     <section className="audit-issues">{progress.issues.length ? progress.issues.map((issue, index) => {
       const fix = suggestedPrerequisiteFix(issue, plan, addable);
-      return <div className={`audit-issue ${issue.severity}`} key={`${issue.semesterId}-${issue.courseCode}-${issue.kind}-${index}`}>{issue.severity === "error" ? <TriangleAlert size={17} /> : <Info size={17} />}<div><strong>{issue.courseCode}: {issue.kind}</strong><p>{issue.message}</p>{fix ? <p className="muted">Suggested: {fix.suggestion}.</p> : null}{(fix || issue.relatedCourses.length > 0) && <div className="button-row">{fix ? <><button type="button" className="button button-small button-primary" onClick={() => onApplyFix(fix)}>Apply</button><button type="button" className="text-button" onClick={() => onViewDependency(fix)}>View dependency</button></> : issue.relatedCourses.map((code) => <button type="button" key={code} className="text-button" onClick={() => openCourse(code)}>View {code}</button>)}</div>}</div></div>;
+      return <div className={`audit-issue ${issue.severity}`} key={`${issue.semesterId}-${issue.courseCode}-${issue.kind}-${index}`}>{issue.severity === "error" ? <TriangleAlert size={17} /> : <Info size={17} />}<div><strong>{issue.courseCode}: {issue.kind}</strong><p>{issue.message}</p>{fix ? <p className="muted">Suggested: {fix.suggestion}.</p> : null}{(fix || issue.relatedCourses.length > 0) && <div className="button-row">{fix ? <><button type="button" className="button button-small button-primary" onClick={() => onApplyFix(fix)}>Apply</button><button type="button" className="text-button" onClick={() => onViewDependency(fix)}>View dependency</button></> : <ViewCourseButtons codes={issue.relatedCourses} />}</div>}</div></div>;
     }) : <div className="audit-clear"><CheckCircle2 size={18} /><span>Modeled plan checks are clear. Offerings are still unverified.</span></div>}</section>
     <details className="audit-notes"><summary>{progress.tier === "audit" ? "What this audit cannot verify" : "What the plan checks cannot verify"}</summary><ul>{progress.notes.map((note) => <li key={note}>{note}</li>)}</ul></details>
     <NextCourses />
