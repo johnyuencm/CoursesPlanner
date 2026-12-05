@@ -118,7 +118,6 @@ function Explorer() {
   const looksLikeCode = searchCode !== null;
   const knownCode = catalog.courses.some((course) => course.code === searchCode);
   return <>
-    <PageHeading title="Courses" description={`Official ${catalog.program ?? catalog.requirements.name} courses, ranked by what they require and what they unlock. Search a code, then open the dependency graph for that course.`} />
     <div className="page-with-rail">
       <div className="page-main">
         <section className="explorer-toolbar" aria-label="Course filters">
@@ -173,4 +172,10 @@ function Explorer() {
   </>;
 }
 
-export function CoursesExplorer() { return <Suspense fallback={null}><Explorer /></Suspense>; }
+/** `program` comes from the snapshot (server page). The heading is outside Suspense, so it is in the first paint and stays while the catalog loads or fails (#149). */
+export function CoursesExplorer({ program }: { program: string }) {
+  return <>
+    <PageHeading title="Courses" description={`Official ${program} courses, ranked by what they require and what they unlock. Search a code, then open the dependency graph for that course.`} />
+    <Suspense fallback={null}><Explorer /></Suspense>
+  </>;
+}

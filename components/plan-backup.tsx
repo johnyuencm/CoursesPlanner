@@ -60,11 +60,14 @@ export function PlanBackup({ keepFocus = false }: { keepFocus?: boolean }) {
     acknowledgedOutageRestore,
   });
   // Visible text, not a title tooltip: touch and keyboard users cannot open the tooltip of a disabled button (#145).
+  // One reason for each check of canRestorePlanBackup, so a disabled Restore always says why (#149). While a backup is read, the button text says so.
   const restoreReason = catalogOutage && !acknowledgedOutageRestore
     ? "Review the current plan and confirm before restoring."
     : !catalogAvailable && catalogBusy
       ? "Wait for the catalog to finish loading before restoring."
-      : null;
+      : !hydrated
+        ? "Wait for your saved plan to finish loading before restoring."
+        : null;
   const restoreReasonId = useId();
 
   useEffect(() => {
