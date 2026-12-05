@@ -26,6 +26,8 @@ import {
 } from "../lib/roadmaps";
 import type { Catalog, Course, DiscoveredProgram, ProgramRoadmap, StudentPlan } from "../lib/types";
 import { getEligibility } from "../lib/validation";
+import { readProgramCatalog } from "../lib/program-catalog";
+import { validatePlan } from "../lib/requirements-v2";
 import { mscsRequirements } from "./mscs-requirements";
 
 const summary = (overrides: Partial<UniversityRoadmapSummary>): UniversityRoadmapSummary => ({
@@ -399,7 +401,29 @@ test("the graph catalog rule shows a nested rule as one flat list, like the plan
     ],
   };
   assert.equal(
-    nodeRequirementCopy({ requirementType: "core", unlocks: [], prerequisites: nested, corequisites: { type: "none" } }, "prerequisites"),
+    nodeRequirementCopy({ requirementType: "core", description: "", unlocks: [], prerequisites: nested, corequisites: { type: "none" } }, "prerequisites"),
     "(CS 2550 OR CY 2550 OR unverified requirement: graduate program admission)",
+  );
+});
+
+test("the graph shows the rule of an external course that the catalog has, as the planner and the drawer do (#166)", async () => {
+  // EECE 2150 is outside the program, but the catalog has its rule. The graph said "Not in this catalog".
+  const catalog = await readProgramCatalog("northeastern/data-science-ms-ptl-0da0db71be");
+  const course = (code: string) => catalog.courses.find((item) => item.code === code);
+  const plan: StudentPlan = { ...emptyPlan(), semesters: [{ id: "fall", name: "Fall 2026", type: "academic", courses: [{ code: "EECE 2150" }] }] };
+  const label = nodeRequirementCopy(course("EECE 2150"), "prerequisites");
+  assert.match(label, /^\(\(GE 1111 OR GE 1502 OR ENGR 155M\) \(minimum grade D-\) AND /, "the graph shows the catalog rule");
+  assert.deepEqual(
+    {
+      planner: validatePlan(plan, catalog).issues.find((issue) => issue.courseCode === "EECE 2150")?.message,
+      drawer: getEligibility(course("EECE 2150")!, new Set()).reasons[0],
+      // GE 1111 is only a code that EECE 2150 names. The catalog has no text or rule for it.
+      placeholder: nodeRequirementCopy(course("GE 1111"), "prerequisites"),
+    },
+    {
+      planner: `Prerequisite not met: ${label}.`,
+      drawer: `Requires all of ${label}.`,
+      placeholder: "Not in this catalog. Named as a prerequisite by EECE 2150.",
+    },
   );
 });
