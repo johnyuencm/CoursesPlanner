@@ -14,10 +14,15 @@ export function courseSlug(code: string, catalog?: Pick<Catalog, "adapter"> | nu
   return catalogCodeGrammar(catalog).slug(code);
 }
 
+/** True for the scraper's placeholder of a course that the cached sources lack. It has no text, credits or rule (#166). */
+export function isPlaceholderCourse(course: Pick<Course, "description">): boolean {
+  return course.description.includes("unavailable in the cached"); // the scraper's placeholder text
+}
+
 /** Courses that get their own page: every course with real catalog text. Placeholder externals stay out (thin). */
 export function publicCourses(catalog: Catalog): Course[] {
   return catalog.courses
-    .filter((course) => !course.description.includes("unavailable in the cached")) // the scraper's placeholder text
+    .filter((course) => !isPlaceholderCourse(course))
     .sort((a, b) => a.code.localeCompare(b.code, undefined, { numeric: true }));
 }
 

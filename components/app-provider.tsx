@@ -33,6 +33,7 @@ import {
 } from "@/lib/catalog-key";
 import { programRoutes } from "@/lib/routes";
 import { requirementTier, validatePlan } from "@/lib/requirements-v2";
+import { requirementIssueHeadline } from "@/lib/validation";
 
 type PickerState = { semesterId?: string; courseCode?: string } | null;
 type CourseStatus = "completed" | "waived" | "none";
@@ -158,6 +159,20 @@ async function requestCatalog(refresh: boolean, key: string): Promise<CatalogLoa
 export function chainAddedNotice(catalog: Catalog, added: string[], code: string, createdTerms: string[]): string {
   const check = requirementTier(catalog.requirements, catalog.courses) === "audit" ? "Check the live audit" : "Review the plan checks";
   return `${added.join(", ")} added along the path to ${code}${createdTerms.length ? `. Created ${createdTerms.join(", ")}` : ""}. ${check} for prerequisites and corequisites.`;
+}
+
+/** The toast after `added` go into a term. It names the first prerequisite or corequisite issue of an added course. */
+export function courseAddedNotice(catalog: Catalog | null, nextPlan: StudentPlan, added: string[], semesterName: string): string {
+  const addedLabel = added.join(added.length === 2 ? " and " : ", ");
+  if (!catalog) return `${addedLabel} added to ${semesterName}.`;
+  const issue = validatePlan(nextPlan, catalog).issues.find(
+    (item) => added.includes(item.courseCode) && (item.kind === "prerequisite" || item.kind === "corequisite"),
+  );
+  if (!issue) return `${addedLabel} added to ${semesterName}.`;
+  const fix = suggestedPrerequisiteFix(issue, nextPlan, addableProgramCodes(catalog.courses));
+  const kind = requirementIssueHeadline(issue);
+  if (!fix) return `${addedLabel} added to ${semesterName}. ${kind}.`;
+  return `${addedLabel} added to ${semesterName}. ${kind} — ${fix.suggestion}. Open Plan to apply a fix.`;
 }
 
 /**
@@ -377,18 +392,10 @@ export function useAppContextValue(catalogKey: string = DEFAULT_CATALOG_KEY): Ap
       return false;
     }
   }, [announce, catalogKey, restoreSnapshot]);
-  const additionNotice = useCallback((nextPlan: StudentPlan, added: string[], semesterName: string) => {
-    const addedLabel = added.join(added.length === 2 ? " and " : ", ");
-    if (!catalog) return `${addedLabel} added to ${semesterName}.`;
-    const issue = validatePlan(nextPlan, catalog).issues.find(
-      (item) => added.includes(item.courseCode) && (item.kind === "prerequisite" || item.kind === "corequisite"),
-    );
-    if (!issue) return `${addedLabel} added to ${semesterName}.`;
-    const fix = suggestedPrerequisiteFix(issue, nextPlan, addableProgramCodes(catalog.courses));
-    const kind = issue.kind === "prerequisite" ? "Prerequisites not met" : "Corequisite not met";
-    if (!fix) return `${addedLabel} added to ${semesterName}. ${kind}.`;
-    return `${addedLabel} added to ${semesterName}. ${kind} — ${fix.suggestion}. Open Plan to apply a fix.`;
-  }, [catalog]);
+  const additionNotice = useCallback(
+    (nextPlan: StudentPlan, added: string[], semesterName: string) => courseAddedNotice(catalog, nextPlan, added, semesterName),
+    [catalog],
+  );
   const setCourseStatus = useCallback((code: string, status: CourseStatus, credits?: number) => {
     const before = snapshotRef.current;
     setPlan((current) => {

@@ -656,6 +656,8 @@ textarea { resize: vertical; }
 .audit-issue p { margin: 0.125rem 0 0.375rem; color: var(--ink-soft); font-size: var(--fs-2xs); overflow-wrap: anywhere; }
 .audit-issue .button-row span { display: flex; gap: 0.5rem; }
 .audit-clear { display: flex; gap: 0.5rem; color: var(--green); font-size: var(--fs-xs); }
+.more-courses summary { color: var(--red-dark); font-size: var(--fs-sm); font-weight: 600; cursor: pointer; }
+.more-courses .button-row { margin-top: 0.25rem; }
 .audit-notes { margin-top: 1rem; color: var(--ink-soft); font-size: var(--fs-2xs); }
 .audit-notes summary { cursor: pointer; font-weight: 600; }
 .audit-notes ul { padding-left: 1rem; }
