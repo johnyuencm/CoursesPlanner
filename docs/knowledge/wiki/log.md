@@ -13,3 +13,4 @@
 - 2026-11-21 | root-cause | [[work-lite-2026-11-21-147-load-scroll-focus]] | Focus left with the removed backup panel; a body overflow-x clip made scroll anchoring score as CLS.
 - 2026-12-02 | root-cause | [[work-lite-2026-12-02-149-catalog-failure-focus]] | Courses and Explore had no h1 while the catalog was missing; the heading now stays, and the banner uses plain words (#149).
 - 2026-11-27 | decision | [[work-lite-2026-11-27-138-map-tier-paths-text]] | Paths text is tier-gated: a Map-tier program gets no degree audit claim (branch fix/138-map-tier-paths-text).
+- 2026-12-06 | decision | [[work-lite-2026-12-06-pr164-deps-review]] | Accept the full Dependabot group in #164; the next fix does not reach the vinext prod runtime (harness #262).

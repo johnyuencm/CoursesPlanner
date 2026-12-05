@@ -7,6 +7,7 @@
 - [[work-lite-2026-11-21-147-load-scroll-focus]] — Keep scroll place and focus when the board lands; only html clips sideways (#147).
 - [[work-lite-2026-12-02-149-catalog-failure-focus]] — Catalog failure on Courses and Explore: focus to the h1, plain banner, Restore reason (#149).
 - [[work-lite-2026-11-27-138-map-tier-paths-text]] — Map-tier Paths page no longer claims a degree audit (#138).
+- [[work-lite-2026-12-06-pr164-deps-review]] — Review of Dependabot PR #164: next 16.4.6 group, PASS; vinext is the prod runtime.
 - [[work-lite-2026-11-20-145-failure-state]] — Planner catalog failure state: plain copy, visible Try again, focus (#145).
 - [[work-lite-2026-11-20-144-planner-cls]] — Reserve the board's space while the catalog loads (#144).
 - [[work-lite-2026-11-19-140-catalog-loading]] — The planner shows a loading state, not "catalog is unavailable" (#140).
