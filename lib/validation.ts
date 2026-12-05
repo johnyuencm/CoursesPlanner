@@ -44,6 +44,11 @@ export function expressionLabel(expression: RequirementExpression): string {
   return formatExpression(expression);
 }
 
+/** The first words of a prerequisite or corequisite issue. The issue rail, the plan card and the add notice use them (#166). */
+export function requirementIssueHeadline(issue: Pick<PlanIssue, "kind" | "severity">): string {
+  return `${issue.kind === "corequisite" ? "Corequisite" : "Prerequisite"} ${issue.severity === "error" ? "not met" : "could not be verified"}`;
+}
+
 export function evaluateRequirement(
   expression: RequirementExpression,
   prior: Set<string>,
@@ -367,12 +372,13 @@ export function auditPlanCourses(plan: StudentPlan, catalog: Catalog, degreeCode
       const prerequisites = simplifyRequirement(course.prerequisites);
       const prerequisite = evaluateRequirement(prerequisites, prior, concurrent);
       if (prerequisite.status !== "eligible") {
+        const severity = prerequisite.status === "locked" ? "error" : "warning";
         addIssue(
           "prerequisite",
-          prerequisite.status === "locked" ? "error" : "warning",
+          severity,
           code,
           // The first reason states the rule again, so the message keeps only the label and the other reasons (#160).
-          [`${prerequisite.status === "locked" ? "Prerequisite not met" : "Prerequisite could not be verified"}: ${expressionLabel(prerequisites)}.`, ...prerequisite.reasons.slice(1)].join(" "),
+          [`${requirementIssueHeadline({ kind: "prerequisite", severity })}: ${expressionLabel(prerequisites)}.`, ...prerequisite.reasons.slice(1)].join(" "),
           prerequisite.missing,
           semester.id,
         );
@@ -382,11 +388,12 @@ export function auditPlanCourses(plan: StudentPlan, catalog: Catalog, degreeCode
       const corequisites = simplifyRequirement(course.corequisites);
       const corequisite = evaluateRequirement(corequisites, priorOrConcurrent);
       if (corequisite.status !== "eligible") {
+        const severity = corequisite.status === "locked" ? "error" : "warning";
         addIssue(
           "corequisite",
-          corequisite.status === "locked" ? "error" : "warning",
+          severity,
           code,
-          [`${corequisite.status === "locked" ? "Corequisite not met" : "Corequisite could not be verified"}: ${expressionLabel(corequisites)}.`, ...corequisite.reasons.slice(1)].join(" "),
+          [`${requirementIssueHeadline({ kind: "corequisite", severity })}: ${expressionLabel(corequisites)}.`, ...corequisite.reasons.slice(1)].join(" "),
           corequisite.missing,
           semester.id,
         );

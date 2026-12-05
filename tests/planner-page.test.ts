@@ -176,3 +176,58 @@ test("while the catalog loads, a placeholder one screen tall holds the place of 
   }
   assert.match(readFileSync(path.join(process.cwd(), "app", "globals.css"), "utf8"), /\.board-placeholder \{ min-height: 100vh; \}/, "the placeholder is one screen tall");
 });
+
+/** Cybersecurity MS (Map tier). */
+const CYBER_KEY = "northeastern/cybersecurity-ms-429a5fa183";
+
+/** A plan with `codes` in its first term, so no earlier term can hold a Suggested fix. */
+function firstTermPlan(codes: string[]): StudentPlan {
+  return {
+    version: 1,
+    completedCourses: [],
+    waivedCourses: [],
+    completedCredits: {},
+    semesters: [
+      { id: "fall", name: "Fall 2026", type: "academic", courses: codes.map((code) => ({ code })) },
+      { id: "spring", name: "Spring 2027", type: "academic", courses: [] },
+    ],
+  };
+}
+
+/** The planner board of `key` with `plan`, after the catalog has loaded, as HTML. */
+async function loadedBoard(key: string, plan: StudentPlan): Promise<string> {
+  const catalog = await readProgramCatalog(key);
+  function Board() {
+    const value = { ...useAppContextValue(key), catalog, plan, progress: validatePlan(plan, catalog) };
+    return createElement(AppContext.Provider, { value }, createElement(PlannerBoard));
+  }
+  return renderToStaticMarkup(createElement(AppRouterContext.Provider, { value: {} as never }, createElement(Board)));
+}
+
+const plainText = (html: string) => html.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
+
+/** The plan card pill and warning line of `code`, and its prerequisite message in the issue rail. */
+function prerequisiteTexts(html: string, code: string) {
+  const card = html.match(new RegExp(`<article[^>]*id="plan-course-${code.replace(" ", "-")}"[^>]*>(.*?)</article>`))?.[1] ?? "";
+  return {
+    pill: plainText(card.match(/<span class="status-pill [^"]*">(.*?)<\/span>/)?.[1] ?? ""),
+    card: plainText(card.match(/<div class="plan-course-warning"[^>]*><p>(.*?)<\/p>/)?.[1] ?? ""),
+    rail: plainText(html.match(new RegExp(`<strong>${code}: prerequisite</strong><p>(.*?)</p>`))?.[1] ?? ""),
+  };
+}
+
+test("the plan card and the issue rail use the same words for an unmet and an unverified prerequisite (#166)", async () => {
+  // CY 5200 also accepts "graduate program admission", which no plan shows. So the rule is not verified, but it is not unmet.
+  const html = await loadedBoard(CYBER_KEY, firstTermPlan(["CY 5200", "CY 5065"]));
+  assert.deepEqual(
+    { unverified: prerequisiteTexts(html, "CY 5200"), unmet: prerequisiteTexts(html, "CY 5065") },
+    {
+      unverified: {
+        pill: "Needs review",
+        card: "Prerequisite could not be verified.",
+        rail: "Prerequisite could not be verified: (CS 2550 (minimum grade D-) OR CY 2550 (minimum grade D-) OR IA 5010 (minimum grade C-) OR CY 5010 (minimum grade C-) OR unverified requirement: graduate program admission).",
+      },
+      unmet: { pill: "Prereq unmet", card: "Prerequisite not met.", rail: "Prerequisite not met: CY 5010 (minimum grade C-)." },
+    },
+  );
+});

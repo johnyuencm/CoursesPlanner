@@ -45,7 +45,7 @@ import {
   type PrerequisiteFix,
 } from "@/lib/plan";
 import { MAP_TIER_CHECKS } from "@/lib/requirements-v2";
-import { getEligibility } from "@/lib/validation";
+import { getEligibility, requirementIssueHeadline } from "@/lib/validation";
 import { useApp, useRoutes } from "./app-provider";
 import { PlanBackup } from "./plan-backup";
 import { CatalogState } from "./catalog-state";
@@ -121,12 +121,13 @@ function PlanCourseCard({
   return <article ref={setNodeRef} style={style} id={planCourseDomId(item.code)} className={`plan-course ${isDragging ? "dragging" : ""} ${issue ? "has-issue" : ""} ${selected ? "selected" : ""}`}>
     <button className="drag-handle" aria-label={`Drag ${item.code} to another semester`} {...attributes} {...listeners}><GripVertical size={17} /></button>
     <button className="plan-course-title" onClick={() => { setWorkspaceSelection({ selectedCode: item.code, focusCode: item.code }); openCourse(item.code); }}><strong>{item.code}</strong><span>{course?.title ?? "Course not found in current catalog"}</span></button>
-    <span className={`status-pill ${issue ? "locked" : "planned"}`}>{issue ? (issue.kind === "prerequisite" ? "Prereq unmet" : "Needs fix") : "Planned"}</span>
+    {/* An unverified rule is not unmet. It gets the "Needs review" status that the rest of the app uses (#166). */}
+    <span className={`status-pill ${!issue ? "planned" : issue.severity === "warning" ? "review" : "locked"}`}>{!issue ? "Planned" : issue.severity === "warning" ? "Needs review" : issue.kind === "prerequisite" ? "Prereq unmet" : "Needs fix"}</span>
     <div className="plan-course-chips">{badge && <span className={badge.className}>{badge.label}</span>}{topic && <span className="topic-chip">{topic}</span>}</div>
     <span className="plan-course-credits">{course ? `${item.credits ?? course.credits} credits` : "Unknown"}</span>
     {course && course.maxCredits !== undefined && course.maxCredits > course.credits && <CreditSelect course={course} value={item.credits ?? course.credits} onChange={onCredits} id={`credits-${semester.id}-${item.code.replace(/\s/g, "-")}`} />}
     {issue && <div className="plan-course-warning" role="status">
-      <p><TriangleAlert size={14} /> {issue.kind === "prerequisite" ? "Prerequisites not met." : "Corequisite not met."}{fix ? ` Suggested: ${fix.suggestion}.` : ""}</p>
+      <p><TriangleAlert size={14} /> {requirementIssueHeadline(issue)}.{fix ? ` Suggested: ${fix.suggestion}.` : ""}</p>
       <div className="button-row">
         {fix ? <button type="button" className="button button-small button-primary" onClick={() => applyFix(fix)}>Apply</button> : null}
         {fix ? <button type="button" className="text-button" onClick={() => viewDependency(fix)}>View dependency</button> : issue.relatedCourses.map((code) => <button type="button" key={code} className="text-button" onClick={() => openCourse(code)}>View {code}</button>)}
