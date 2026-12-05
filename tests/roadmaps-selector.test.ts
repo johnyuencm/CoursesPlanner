@@ -6,7 +6,8 @@ import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import test from "node:test";
 
-import { GraphInspectorActions, graphStatus, graphStudentFacts, nodeRequirementCopy } from "../components/course-graph";
+import { AppContext, useAppContextValue } from "../components/app-provider";
+import CourseGraph, { GraphInspectorActions, graphStatus, graphStudentFacts, nodeRequirementCopy } from "../components/course-graph";
 import { RoadmapSelectorView, type RoadmapSelectorViewProps } from "../components/roadmap-selector";
 import type { UniversityRoadmapSummary } from "../lib/source-types";
 import { earliestTakeTerm, prerequisiteChecks, programMapCodes } from "../lib/graph";
@@ -426,4 +427,21 @@ test("the graph shows the rule of an external course that the catalog has, as th
       placeholder: "Not in this catalog. Named as a prerequisite by EECE 2150.",
     },
   );
+});
+
+test("the graph inspector shows the rule tree and the prerequisite count of an external course that the catalog has (#166)", async () => {
+  const key = "northeastern/data-science-ms-ptl-0da0db71be";
+  const catalog = await readProgramCatalog(key);
+  /** The Prerequisites section of the graph inspector on `code`, as plain text. */
+  const inspectorPrerequisites = (code: string) => {
+    function LoadedGraph() {
+      return createElement(AppContext.Provider, { value: { ...useAppContextValue(key), catalog } }, createElement(CourseGraph, { requestedFocus: code }));
+    }
+    const html = renderToStaticMarkup(createElement(LoadedGraph));
+    return html.slice(html.indexOf("<h3>Prerequisites"), html.indexOf("<h3>Unlocks")).replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
+  };
+  // EECE 2150 is outside the program, but the catalog has its rule of 9 courses. The tree shows the rule.
+  assert.match(inspectorPrerequisites("EECE 2150"), /^Prerequisites 9 ALL of the following \(AND\) ANY of the following \(OR\) GE 1111 /);
+  // GE 1111 is a placeholder. The catalog has no text or rule for it, so no tree shows.
+  assert.equal(inspectorPrerequisites("GE 1111"), "Prerequisites 0 Not in this catalog. Named as a prerequisite by EECE 2150.");
 });
