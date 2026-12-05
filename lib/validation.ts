@@ -17,6 +17,14 @@ export function withoutFinalPeriod(text: string): string {
   return text.replace(/[.\s]+$/, "");
 }
 
+/** The grade and concurrency notes of one course, such as "minimum grade C". Empty when it has none. */
+function courseDetails(course: { minimumGrade?: string; concurrent?: boolean }): string {
+  const details: string[] = [];
+  if (course.minimumGrade) details.push(`minimum grade ${course.minimumGrade}`);
+  if (course.concurrent) details.push("concurrent enrollment allowed");
+  return details.join(", ");
+}
+
 function formatExpression(expression: RequirementExpression): string {
   switch (expression.type) {
     case "none":
@@ -24,10 +32,8 @@ function formatExpression(expression: RequirementExpression): string {
     case "unknown":
       return `unverified requirement: ${withoutFinalPeriod(expression.text) || "unspecified text"}`;
     case "course": {
-      const details: string[] = [];
-      if (expression.minimumGrade) details.push(`minimum grade ${expression.minimumGrade}`);
-      if (expression.concurrent) details.push("concurrent enrollment allowed");
-      return details.length ? `${expression.code} (${details.join(", ")})` : expression.code;
+      const details = courseDetails(expression);
+      return details ? `${expression.code} (${details})` : expression.code;
     }
     case "all":
     case "any": {
@@ -35,6 +41,12 @@ function formatExpression(expression: RequirementExpression): string {
         return expression.type === "all" ? "all of an empty requirement list" : "one of an empty requirement list";
       }
       const operator = expression.type === "all" ? " AND " : " OR ";
+      // Courses that share one note say it one time, after the group: "(A OR B) (minimum grade C)" (#166).
+      const courses = expression.items.filter((item) => item.type === "course");
+      const shared = courses.length === expression.items.length ? courseDetails(courses[0]) : "";
+      if (shared && courses.every((item) => courseDetails(item) === shared)) {
+        return `(${courses.map((item) => item.code).join(operator)}) (${shared})`;
+      }
       return `(${expression.items.map(formatExpression).join(operator)})`;
     }
   }
