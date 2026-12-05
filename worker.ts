@@ -1,7 +1,6 @@
 import vinext from "vinext/server/app-router-entry";
 // @ts-ignore vite.config.ts provides this module: every page path, made at build time (#110).
 import pagePaths from "virtual:program-pages";
-import { isUnknownProgramPath } from "./lib/course-pages";
 import { unknownPageResponse } from "./lib/not-found";
 import { legacyDestination } from "./lib/routes";
 
@@ -19,7 +18,6 @@ export default {
     // An old URL with a trailing slash (`/courses/`): one hop to the new path, not two.
     const legacy = url.pathname.length > 1 && url.pathname.endsWith("/") ? legacyDestination(url.pathname.slice(0, -1)) : null;
     if (legacy) return new Response(null, { status: 308, headers: { Location: legacy + url.search } });
-    if (isUnknownProgramPath(url.pathname, pages)) return unknownPageResponse();
-    return vinext.fetch(request, env, ctx);
+    return unknownPageResponse(url.pathname, pages) ?? vinext.fetch(request, env, ctx);
   },
 };

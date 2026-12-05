@@ -185,14 +185,21 @@ test("the sitemap and canonical URLs use the program paths (#71)", async () => {
 
 test("unknown program and course paths get a static 404 from worker.ts, with no vinext render (#110)", async () => {
   const { unknownPageResponse } = await import("../lib/not-found");
-  const response = unknownPageResponse();
+  const pages = new Set(await programPageIndex(process.cwd()));
+  const p = `/${DEFAULT_CATALOG_KEY}`;
+  const response = unknownPageResponse(`${p}/courses/zz-9999`, pages);
+  assert.ok(response, "unknown course");
   assert.equal(response.status, 404);
   assert.match(response.headers.get("content-type") ?? "", /^text\/html/);
   assert.match(response.headers.get("cache-control") ?? "", /max-age/);
   const body = await response.text();
   assert.match(body, /Page not found/);
   assert.match(body, /noindex/);
+  assert.equal(unknownPageResponse("/zz/yy", pages)?.status, 404, "unknown program");
+  // null: worker.ts sends a real page on to vinext.
+  for (const real of [p, `${p}/courses/cs-5800`]) assert.equal(unknownPageResponse(real, pages), null, real);
+  // worker.ts calls vinext only when the answer is null; the 404 decision lives in lib/not-found.ts (tested above).
   const worker = await readFile(path.join(process.cwd(), "worker.ts"), "utf8");
-  assert.match(worker, /isUnknownProgramPath\([^)]*\)\) return unknownPageResponse\(\)/);
+  assert.match(worker, /return unknownPageResponse\(url\.pathname, pages\) \?\? vinext\.fetch\(request, env, ctx\);/);
   assert.doesNotMatch(worker, /__unknown-page/);
 });
