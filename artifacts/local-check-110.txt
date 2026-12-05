@@ -1,0 +1,10 @@
+Local check (wrangler dev on dist build, port 3110, 2026-12-05, code at a31659d), not CPU:
+<program> = /northeastern/computer-science-mscs-sea-8b0d00dbda
+<program>/courses/zz-9999 404 532 bytes (static; text/html; cache-control public, max-age=300; chunked, no content-length)
+/zz/yy 404 532 bytes (static)
+HEAD <program>/courses/zz-9999 404
+<program>/courses/cs-5800 200 31137 bytes (vinext)
+<program> 200 61271 bytes (vinext)
+/nothing 404 6694 bytes (global-not-found)
+<program>/courses/cs-5800/ 308 (redirect)
+npm test: 371 pass, exit 0. npm run typecheck exit 0. npm run build exit 0.
