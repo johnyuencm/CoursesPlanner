@@ -1,3 +1,4 @@
+import { simplifyRequirement } from "./requirement-logic";
 import type {
   Catalog,
   Course,
@@ -92,13 +93,16 @@ export function evaluateRequirement(
         };
       }
       const status = results.some((result) => result.status === "locked") ? "locked" : "uncertain";
+      // Name the unmet parts only when another part is met; else the label says it all.
+      // The label marks an unverified part, so its reason is left out too (#160).
+      const met = results.some((result) => result.status === "eligible");
+      const unmet = results.filter(
+        (result, index) => met && result.status !== "eligible" && expression.items[index].type !== "unknown",
+      );
       return {
         status,
         missing: unique(results.flatMap((result) => result.missing)),
-        reasons: [
-          `Requires all of ${expressionLabel(expression)}.`,
-          ...results.filter((result) => result.status !== "eligible").flatMap((result) => result.reasons),
-        ],
+        reasons: [`Requires all of ${expressionLabel(expression)}.`, ...unmet.flatMap((result) => result.reasons)],
       };
     }
     case "any": {
@@ -112,10 +116,8 @@ export function evaluateRequirement(
       return {
         status,
         missing: unique(results.flatMap((result) => result.missing)),
-        reasons: [
-          `Requires one of the alternatives in ${expressionLabel(expression)}.`,
-          ...results.flatMap((result) => result.reasons),
-        ],
+        // No alternative is met and the label names each one, so their reasons only say them again (#160).
+        reasons: [`Requires one of the alternatives in ${expressionLabel(expression)}.`],
       };
     }
   }
@@ -126,13 +128,14 @@ export function getEligibility(
   prior: Set<string>,
   concurrent: Set<string> = new Set<string>(),
 ): Eligibility {
-  const eligibility = evaluateRequirement(course.prerequisites, prior, concurrent);
+  // Flatten "(A OR B) OR C" to one list. The result stays the same, also for an empty group (#160).
+  const eligibility = evaluateRequirement(simplifyRequirement(course.prerequisites), prior, concurrent);
   if (course.corequisites.type === "none") return eligibility;
   return {
     ...eligibility,
     reasons: [
       ...eligibility.reasons,
-      `Corequisite checked separately: ${expressionLabel(course.corequisites)}.`,
+      `Corequisite checked separately: ${expressionLabel(simplifyRequirement(course.corequisites))}.`,
     ],
   };
 }
@@ -360,26 +363,30 @@ export function auditPlanCourses(plan: StudentPlan, catalog: Catalog, degreeCode
         continue;
       }
 
-      const prerequisite = evaluateRequirement(course.prerequisites, prior, concurrent);
+      // Flat rules, as in getEligibility (#160).
+      const prerequisites = simplifyRequirement(course.prerequisites);
+      const prerequisite = evaluateRequirement(prerequisites, prior, concurrent);
       if (prerequisite.status !== "eligible") {
         addIssue(
           "prerequisite",
           prerequisite.status === "locked" ? "error" : "warning",
           code,
-          `${prerequisite.status === "locked" ? "Prerequisite not met" : "Prerequisite could not be verified"}: ${expressionLabel(course.prerequisites)}. ${prerequisite.reasons.join(" ")}`,
+          // The first reason states the rule again, so the message keeps only the label and the other reasons (#160).
+          [`${prerequisite.status === "locked" ? "Prerequisite not met" : "Prerequisite could not be verified"}: ${expressionLabel(prerequisites)}.`, ...prerequisite.reasons.slice(1)].join(" "),
           prerequisite.missing,
           semester.id,
         );
       }
 
       const priorOrConcurrent = new Set([...prior, ...concurrent]);
-      const corequisite = evaluateRequirement(course.corequisites, priorOrConcurrent);
+      const corequisites = simplifyRequirement(course.corequisites);
+      const corequisite = evaluateRequirement(corequisites, priorOrConcurrent);
       if (corequisite.status !== "eligible") {
         addIssue(
           "corequisite",
           corequisite.status === "locked" ? "error" : "warning",
           code,
-          `${corequisite.status === "locked" ? "Corequisite not met" : "Corequisite could not be verified"}: ${expressionLabel(course.corequisites)}. ${corequisite.reasons.join(" ")}`,
+          [`${corequisite.status === "locked" ? "Corequisite not met" : "Corequisite could not be verified"}: ${expressionLabel(corequisites)}.`, ...corequisite.reasons.slice(1)].join(" "),
           corequisite.missing,
           semester.id,
         );

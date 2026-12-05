@@ -143,7 +143,7 @@ test("getEligibility checks prerequisites only and communicates a separate coreq
   assert.deepEqual(eligibility.reasons, ["Corequisite checked separately: CS 6201."]);
 });
 
-test("an unverified requirement ends in one period in eligibility reasons and plan-issue messages (#139)", () => {
+test("an unverified requirement ends in one period, and its plan issue says it one time (#139, #160)", () => {
   // The scraper's placeholder for an external course: its text already ends in a period.
   const unavailable: RequirementExpression = {
     type: "unknown",
@@ -162,11 +162,110 @@ test("an unverified requirement ends in one period in eligibility reasons and pl
     },
     {
       reasons: [`Could not verify ${unverified}`, `Corequisite checked separately: ${unverified}`],
-      messages: [
-        `Prerequisite could not be verified: ${unverified} Could not verify ${unverified}`,
-        `Corequisite could not be verified: ${unverified} Could not verify ${unverified}`,
+      messages: [`Prerequisite could not be verified: ${unverified}`, `Corequisite could not be verified: ${unverified}`],
+    },
+  );
+});
+
+test("an OR rule with an unverified alternative names each alternative one time (#160)", () => {
+  // CS 5330 on the Audit tier. The reasons named each unmet alternative again after the rule.
+  const cs5330 = course("CS 5330", {
+    prerequisites: { type: "any", items: [req("MATH 2331", { minimumGrade: "D-" }), { type: "unknown", text: "graduate program admission" }] },
+  });
+  const planned = validatePlan(
+    plan({ semesters: [{ id: "fall-2026", name: "Fall 2026", type: "academic", courses: [{ code: "CS 5330" }] }] }),
+    catalog([cs5330]),
+  );
+  const rule = "(MATH 2331 (minimum grade D-) OR unverified requirement: graduate program admission)";
+  assert.deepEqual(
+    {
+      reasons: getEligibility(cs5330, new Set()).reasons,
+      messages: planned.issues.filter((issue) => issue.courseCode === "CS 5330").map((issue) => issue.message),
+    },
+    { reasons: [`Requires one of the alternatives in ${rule}.`], messages: [`Prerequisite could not be verified: ${rule}.`] },
+  );
+});
+
+test("a nested OR rule shows as one flat list of alternatives (#160)", () => {
+  // CY 5200 on the Map tier: four nested OR groups gave about 1000 characters of "((((... OR ...)".
+  const grade = (code: string, minimumGrade: string) => req(code, { minimumGrade });
+  const nested: RequirementExpression = { type: "any", items: [grade("CS 2550", "D-"), grade("CY 2550", "D-")] };
+  const cy5200 = course("CY 5200", {
+    prerequisites: {
+      type: "any",
+      items: [
+        { type: "any", items: [{ type: "any", items: [nested, grade("IA 5010", "C-")] }, grade("CY 5010", "C-")] },
+        { type: "unknown", text: "graduate program admission" },
       ],
     },
+  });
+  const planned = validatePlan(
+    plan({ semesters: [{ id: "fall-2026", name: "Fall 2026", type: "academic", courses: [{ code: "CY 5200" }] }] }),
+    catalog([cy5200]),
+  );
+  const rule =
+    "(CS 2550 (minimum grade D-) OR CY 2550 (minimum grade D-) OR IA 5010 (minimum grade C-) OR CY 5010 (minimum grade C-) OR unverified requirement: graduate program admission)";
+  assert.deepEqual(
+    {
+      reasons: getEligibility(cy5200, new Set()).reasons,
+      messages: planned.issues.filter((issue) => issue.courseCode === "CY 5200").map((issue) => issue.message),
+    },
+    { reasons: [`Requires one of the alternatives in ${rule}.`], messages: [`Prerequisite could not be verified: ${rule}.`] },
+  );
+});
+
+test("an unmet AND rule names the missing parts only when another part is met (#160)", () => {
+  const target = course("CS 6650", {
+    prerequisites: { type: "all", items: [req("CS 5010"), req("CS 5800"), { type: "unknown", text: "instructor permission" }] },
+  });
+  const messages = (completedCourses: string[]) =>
+    validatePlan(
+      plan({ completedCourses, semesters: [{ id: "fall-2026", name: "Fall 2026", type: "academic", courses: [{ code: "CS 6650" }] }] }),
+      catalog([target]),
+    ).issues.filter((issue) => issue.courseCode === "CS 6650").map((issue) => issue.message);
+  const rule = "(CS 5010 AND CS 5800 AND unverified requirement: instructor permission)";
+  assert.deepEqual(
+    { noneMet: messages([]), oneMet: messages(["CS 5010"]), reasons: getEligibility(target, new Set(["CS 5010"])).reasons },
+    {
+      noneMet: [`Prerequisite not met: ${rule}.`],
+      oneMet: [`Prerequisite not met: ${rule}. Missing CS 5800.`],
+      reasons: [`Requires all of ${rule}.`, "Missing CS 5800."],
+    },
+  );
+});
+
+test("a nested corequisite rule shows as one flat list in the eligibility note and the plan issue (#160)", () => {
+  const nestedOr: RequirementExpression = { type: "any", items: [{ type: "any", items: [req("CS 6202"), req("CS 6203")] }, req("CS 6204")] };
+  const target = course("CS 6201", { corequisites: nestedOr });
+  const planned = validatePlan(
+    plan({ semesters: [{ id: "fall-2026", name: "Fall 2026", type: "academic", courses: [{ code: "CS 6201" }] }] }),
+    catalog([target]),
+  );
+  const rule = "(CS 6202 OR CS 6203 OR CS 6204)";
+  assert.deepEqual(
+    {
+      reasons: getEligibility(target, new Set()).reasons,
+      messages: planned.issues.filter((issue) => issue.courseCode === "CS 6201").map((issue) => issue.message),
+    },
+    { reasons: [`Corequisite checked separately: ${rule}.`], messages: [`Corequisite not met: ${rule}.`] },
+  );
+});
+
+test("an empty OR rule stays locked after the rules are flattened (#160)", () => {
+  // The catalog validator rejects an empty group, but the planner must still fail closed on one.
+  const emptyOr: RequirementExpression = { type: "any", items: [] };
+  const top = course("CS 6660", { prerequisites: emptyOr });
+  const inAnd = course("CS 6661", { prerequisites: { type: "all", items: [req("CS 5010"), emptyOr] } });
+  const planned = validatePlan(
+    plan({ semesters: [{ id: "fall-2026", name: "Fall 2026", type: "academic", courses: [{ code: "CS 6660" }] }] }),
+    catalog([top]),
+  );
+  assert.deepEqual(
+    {
+      status: [getEligibility(top, new Set()).status, getEligibility(inAnd, new Set(["CS 5010"])).status],
+      messages: planned.issues.filter((issue) => issue.courseCode === "CS 6660").map((issue) => issue.message),
+    },
+    { status: ["locked", "locked"], messages: ["Prerequisite not met: one of an empty requirement list."] },
   );
 });
 
