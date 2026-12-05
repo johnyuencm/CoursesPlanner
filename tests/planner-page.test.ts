@@ -8,7 +8,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { AppRouterContext } from "next/dist/shared/lib/app-router-context.shared-runtime";
 
 import PlannerPage, { generateMetadata } from "../app/[universityId]/[programId]/planner/page";
-import { AppContext, chainAddedNotice, useAppContextValue } from "../components/app-provider";
+import { AppContext, chainAddedNotice, courseAddedNotice, useAppContextValue } from "../components/app-provider";
 import { CourseDetail, CoursePicker } from "../components/course-dialogs";
 import PlannerBoard from "../components/planner-board";
 import { DEFAULT_CATALOG_KEY } from "../lib/catalog-key";
@@ -175,4 +175,100 @@ test("while the catalog loads, a placeholder one screen tall holds the place of 
     assert.match(html, /<div class="board-placeholder"><div [^>]*role="status"[^>]*>(?:(?!<\/div>)[^])*Loading the course map/, "the loading state is in the board placeholder");
   }
   assert.match(readFileSync(path.join(process.cwd(), "app", "globals.css"), "utf8"), /\.board-placeholder \{ min-height: 100vh; \}/, "the placeholder is one screen tall");
+});
+
+/** Cybersecurity MS (Map tier). */
+const CYBER_KEY = "northeastern/cybersecurity-ms-429a5fa183";
+
+/** A plan with `codes` in its first term, so no earlier term can hold a Suggested fix. */
+function firstTermPlan(codes: string[]): StudentPlan {
+  return {
+    version: 1,
+    completedCourses: [],
+    waivedCourses: [],
+    completedCredits: {},
+    semesters: [
+      { id: "fall", name: "Fall 2026", type: "academic", courses: codes.map((code) => ({ code })) },
+      { id: "spring", name: "Spring 2027", type: "academic", courses: [] },
+    ],
+  };
+}
+
+/** The planner board of `key` with `plan`, after the catalog has loaded, as HTML. */
+async function loadedBoard(key: string, plan: StudentPlan): Promise<string> {
+  const catalog = await readProgramCatalog(key);
+  function Board() {
+    const value = { ...useAppContextValue(key), catalog, plan, progress: validatePlan(plan, catalog) };
+    return createElement(AppContext.Provider, { value }, createElement(PlannerBoard));
+  }
+  return renderToStaticMarkup(createElement(AppRouterContext.Provider, { value: {} as never }, createElement(Board)));
+}
+
+const plainText = (html: string) => html.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
+
+/** The plan card pill and warning line of `code`, and its prerequisite message in the issue rail. */
+function prerequisiteTexts(html: string, code: string) {
+  const card = html.match(new RegExp(`<article[^>]*id="plan-course-${code.replace(" ", "-")}"[^>]*>(.*?)</article>`))?.[1] ?? "";
+  return {
+    pill: plainText(card.match(/<span class="status-pill [^"]*">(.*?)<\/span>/)?.[1] ?? ""),
+    card: plainText(card.match(/<div class="plan-course-warning"[^>]*><p>(.*?)<\/p>/)?.[1] ?? ""),
+    rail: plainText(html.match(new RegExp(`<strong>${code}: prerequisite</strong><p>(.*?)</p>`))?.[1] ?? ""),
+  };
+}
+
+test("the plan card and the issue rail use the same words for an unmet and an unverified prerequisite (#166)", async () => {
+  // CY 5200 also accepts "graduate program admission", which no plan shows. So the rule is not verified, but it is not unmet.
+  const html = await loadedBoard(CYBER_KEY, firstTermPlan(["CY 5200", "CY 5065"]));
+  assert.deepEqual(
+    { unverified: prerequisiteTexts(html, "CY 5200"), unmet: prerequisiteTexts(html, "CY 5065") },
+    {
+      unverified: {
+        pill: "Needs review",
+        card: "Prerequisite could not be verified.",
+        rail: "Prerequisite could not be verified: (CS 2550 (minimum grade D-) OR CY 2550 (minimum grade D-) OR IA 5010 (minimum grade C-) OR CY 5010 (minimum grade C-) OR unverified requirement: graduate program admission).",
+      },
+      unmet: { pill: "Prereq unmet", card: "Prerequisite not met.", rail: "Prerequisite not met: CY 5010 (minimum grade C-)." },
+    },
+  );
+});
+
+test("the add notice uses the issue rail's words for an unmet and an unverified prerequisite (#166)", async () => {
+  const catalog = await readProgramCatalog(CYBER_KEY);
+  const notice = (code: string) => courseAddedNotice(catalog, firstTermPlan([code]), [code], "Fall 2026");
+  assert.deepEqual(
+    [notice("CY 5200"), notice("CY 5065")],
+    ["CY 5200 added to Fall 2026. Prerequisite could not be verified.", "CY 5065 added to Fall 2026. Prerequisite not met."],
+  );
+});
+
+/** The "View" buttons that show in `html`, and the disclosure that holds the others. */
+function viewButtons(html: string) {
+  const views = (part: string) => [...part.matchAll(/<button[^>]*>(View [^<]*)<\/button>/g)].map((match) => match[1]);
+  const disclosure = html.match(/<details[^>]*><summary>(.*?)<\/summary>(.*?)<\/details>/);
+  return { shown: views(html.replace(/<details.*?<\/details>/g, "")), more: disclosure?.[1] ?? "", hidden: views(disclosure?.[2] ?? "").length };
+}
+
+test("a first-term issue with many courses shows a short list of View buttons and the grade one time (#166)", async () => {
+  // DADS 7305 needs one of 13 courses. The first term has no earlier term for a Suggested fix, so the student got 13 View buttons.
+  const dads = await loadedBoard(DEFAULT_CATALOG_KEY, firstTermPlan(["DADS 7305"]));
+  const cyber = await loadedBoard(CYBER_KEY, firstTermPlan(["CY 5200"]));
+  const card = (html: string, code: string) => html.match(new RegExp(`<article[^>]*id="plan-course-${code.replace(" ", "-")}"[^>]*>(.*?)</article>`))?.[1] ?? "";
+  const rail = (html: string, code: string) => html.slice(html.indexOf(`<strong>${code}: prerequisite</strong>`)).split("</section>")[0]!;
+  const short = { shown: ["View CS 5100", "View CS 6120", "View CS 6140"], more: "10 more courses", hidden: 10 };
+  // CY 5200 has four courses: a list that short shows in full.
+  const full = { shown: ["View CS 2550", "View CY 2550", "View IA 5010", "View CY 5010"], more: "", hidden: 0 };
+  assert.deepEqual(
+    {
+      card: viewButtons(card(dads, "DADS 7305")),
+      rail: viewButtons(rail(dads, "DADS 7305")),
+      message: prerequisiteTexts(dads, "DADS 7305").rail,
+      fourCourses: [viewButtons(card(cyber, "CY 5200")), viewButtons(rail(cyber, "CY 5200"))],
+    },
+    {
+      card: short,
+      rail: short,
+      message: "Prerequisite not met: (CS 5100 OR CS 6120 OR CS 6140 OR CS 6180 OR CS 6200 OR CS 6220 OR CS 7140 OR CS 7150 OR DADS 7275 OR DADS 7650 OR IE 7275 OR IE 7300 OR IE 7615) (minimum grade C).",
+      fourCourses: [full, full],
+    },
+  );
 });

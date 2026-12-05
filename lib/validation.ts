@@ -17,6 +17,14 @@ export function withoutFinalPeriod(text: string): string {
   return text.replace(/[.\s]+$/, "");
 }
 
+/** The grade and concurrency notes of one course, such as "minimum grade C". Empty when it has none. */
+function courseDetails(course: { minimumGrade?: string; concurrent?: boolean }): string {
+  const details: string[] = [];
+  if (course.minimumGrade) details.push(`minimum grade ${course.minimumGrade}`);
+  if (course.concurrent) details.push("concurrent enrollment allowed");
+  return details.join(", ");
+}
+
 function formatExpression(expression: RequirementExpression): string {
   switch (expression.type) {
     case "none":
@@ -24,10 +32,8 @@ function formatExpression(expression: RequirementExpression): string {
     case "unknown":
       return `unverified requirement: ${withoutFinalPeriod(expression.text) || "unspecified text"}`;
     case "course": {
-      const details: string[] = [];
-      if (expression.minimumGrade) details.push(`minimum grade ${expression.minimumGrade}`);
-      if (expression.concurrent) details.push("concurrent enrollment allowed");
-      return details.length ? `${expression.code} (${details.join(", ")})` : expression.code;
+      const details = courseDetails(expression);
+      return details ? `${expression.code} (${details})` : expression.code;
     }
     case "all":
     case "any": {
@@ -35,6 +41,12 @@ function formatExpression(expression: RequirementExpression): string {
         return expression.type === "all" ? "all of an empty requirement list" : "one of an empty requirement list";
       }
       const operator = expression.type === "all" ? " AND " : " OR ";
+      // Courses that share one note say it one time, after the group: "(A OR B) (minimum grade C)" (#166).
+      const courses = expression.items.filter((item) => item.type === "course");
+      const shared = courses.length === expression.items.length ? courseDetails(courses[0]) : "";
+      if (shared && courses.every((item) => courseDetails(item) === shared)) {
+        return `(${courses.map((item) => item.code).join(operator)}) (${shared})`;
+      }
       return `(${expression.items.map(formatExpression).join(operator)})`;
     }
   }
@@ -42,6 +54,11 @@ function formatExpression(expression: RequirementExpression): string {
 
 export function expressionLabel(expression: RequirementExpression): string {
   return formatExpression(expression);
+}
+
+/** The first words of a prerequisite or corequisite issue. The issue rail, the plan card and the add notice use them (#166). */
+export function requirementIssueHeadline(issue: Pick<PlanIssue, "kind" | "severity">): string {
+  return `${issue.kind === "corequisite" ? "Corequisite" : "Prerequisite"} ${issue.severity === "error" ? "not met" : "could not be verified"}`;
 }
 
 export function evaluateRequirement(
@@ -367,12 +384,13 @@ export function auditPlanCourses(plan: StudentPlan, catalog: Catalog, degreeCode
       const prerequisites = simplifyRequirement(course.prerequisites);
       const prerequisite = evaluateRequirement(prerequisites, prior, concurrent);
       if (prerequisite.status !== "eligible") {
+        const severity = prerequisite.status === "locked" ? "error" : "warning";
         addIssue(
           "prerequisite",
-          prerequisite.status === "locked" ? "error" : "warning",
+          severity,
           code,
           // The first reason states the rule again, so the message keeps only the label and the other reasons (#160).
-          [`${prerequisite.status === "locked" ? "Prerequisite not met" : "Prerequisite could not be verified"}: ${expressionLabel(prerequisites)}.`, ...prerequisite.reasons.slice(1)].join(" "),
+          [`${requirementIssueHeadline({ kind: "prerequisite", severity })}: ${expressionLabel(prerequisites)}.`, ...prerequisite.reasons.slice(1)].join(" "),
           prerequisite.missing,
           semester.id,
         );
@@ -382,11 +400,12 @@ export function auditPlanCourses(plan: StudentPlan, catalog: Catalog, degreeCode
       const corequisites = simplifyRequirement(course.corequisites);
       const corequisite = evaluateRequirement(corequisites, priorOrConcurrent);
       if (corequisite.status !== "eligible") {
+        const severity = corequisite.status === "locked" ? "error" : "warning";
         addIssue(
           "corequisite",
-          corequisite.status === "locked" ? "error" : "warning",
+          severity,
           code,
-          [`${corequisite.status === "locked" ? "Corequisite not met" : "Corequisite could not be verified"}: ${expressionLabel(corequisites)}.`, ...corequisite.reasons.slice(1)].join(" "),
+          [`${requirementIssueHeadline({ kind: "corequisite", severity })}: ${expressionLabel(corequisites)}.`, ...corequisite.reasons.slice(1)].join(" "),
           corequisite.missing,
           semester.id,
         );

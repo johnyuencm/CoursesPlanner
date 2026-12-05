@@ -214,6 +214,34 @@ test("a nested OR rule shows as one flat list of alternatives (#160)", () => {
   );
 });
 
+test("a rule whose courses share one grade says the grade one time (#166)", () => {
+  // DADS 7305 on the Audit tier: 13 nested OR alternatives, and each one said "(minimum grade C)".
+  const gradeC = (code: string) => req(code, { minimumGrade: "C" });
+  const dads7305 = course("DADS 7305", {
+    prerequisites: { type: "any", items: [{ type: "any", items: [gradeC("CS 6140"), gradeC("CS 6180")] }, gradeC("IE 7615")] },
+  });
+  const planned = validatePlan(
+    plan({ semesters: [{ id: "fall-2026", name: "Fall 2026", type: "academic", courses: [{ code: "DADS 7305" }] }] }),
+    catalog([dads7305]),
+  );
+  const rule = "(CS 6140 OR CS 6180 OR IE 7615) (minimum grade C)";
+  assert.deepEqual(
+    {
+      reasons: getEligibility(dads7305, new Set()).reasons,
+      messages: planned.issues.filter((issue) => issue.courseCode === "DADS 7305").map((issue) => issue.message),
+      // Concurrent enrollment is a course detail too. Different details stay with each course.
+      shared: expressionLabel({ type: "all", items: [req("MATH 2341", { concurrent: true }), req("MATH 315M", { concurrent: true })] }),
+      mixed: expressionLabel({ type: "any", items: [gradeC("CS 6140"), req("CS 6180", { minimumGrade: "B" }), req("IE 7615")] }),
+    },
+    {
+      reasons: [`Requires one of the alternatives in ${rule}.`],
+      messages: [`Prerequisite not met: ${rule}.`],
+      shared: "(MATH 2341 AND MATH 315M) (concurrent enrollment allowed)",
+      mixed: "(CS 6140 (minimum grade C) OR CS 6180 (minimum grade B) OR IE 7615)",
+    },
+  );
+});
+
 test("an unmet AND rule names the missing parts only when another part is met (#160)", () => {
   const target = course("CS 6650", {
     prerequisites: { type: "all", items: [req("CS 5010"), req("CS 5800"), { type: "unknown", text: "instructor permission" }] },

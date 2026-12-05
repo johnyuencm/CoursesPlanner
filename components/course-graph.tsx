@@ -46,6 +46,7 @@ import {
 } from "@/lib/graph";
 import type { Course, Pathway, ProgramRoadmap, StudentPlan } from "@/lib/types";
 import { consumeExploreFocus } from "@/lib/catalog-view";
+import { isPlaceholderCourse } from "@/lib/course-pages";
 import { expressionLabel, getEligibility } from "@/lib/validation";
 import { addableLineCourses } from "@/lib/plan";
 import { analyzeResolvedCriticalPath, isBottleneckEdge } from "@/lib/critical-path";
@@ -125,9 +126,10 @@ function BandLabelNode({ data }: NodeProps<BandNode>) {
 
 const nodeTypes = { course: CourseNode, band: BandLabelNode };
 
-export function nodeRequirementCopy(course: { requirementType: string; unlocks: string[]; prerequisites: Parameters<typeof expressionLabel>[0]; corequisites: Parameters<typeof expressionLabel>[0] } | undefined, kind: "prerequisites" | "corequisites") {
+export function nodeRequirementCopy(course: { requirementType: string; description: string; unlocks: string[]; prerequisites: Parameters<typeof expressionLabel>[0]; corequisites: Parameters<typeof expressionLabel>[0] } | undefined, kind: "prerequisites" | "corequisites") {
   if (!course) return "Unknown";
-  if (course.requirementType === "external") {
+  // Only a placeholder lacks the rule. An external course with catalog text shows its rule, as the planner and drawer do (#166).
+  if (course.requirementType === "external" && isPlaceholderCourse(course)) {
     if (kind === "corequisites") return "Not listed in this catalog.";
     if (course.unlocks.length) return `Not in this catalog. Named as a prerequisite by ${course.unlocks.join(", ")}.`;
     return "Not in this catalog. No course here lists this code.";
@@ -701,10 +703,7 @@ function GraphWorkspace({ roadmap, requestedFocus = null }: { roadmap: ProgramRo
   });
   const pathway = pathwayRelevance(selectedCode, pathways, careerTargetId);
   const selectedOverlay = overlayNodeCopy(selectedCode, overlay);
-  const prereqItems = prerequisiteChecks(
-    selected?.requirementType === "external" ? [] : selected?.prerequisiteCodes ?? scene.focusPrerequisites,
-    history,
-  );
+  const prereqItems = prerequisiteChecks(selected?.prerequisiteCodes ?? scene.focusPrerequisites, history);
   const unlockCodes = selected?.unlocks.length ? selected.unlocks : scene.focusUnlocks;
   const findStatus = !search.trim() ? "" : matches.length ? `${findIndex >= 0 ? findIndex + 1 : 0} of ${matches.length}` : "No matches";
   const showCorequisites = Boolean(selected?.corequisiteCodes.length || scene.focusCorequisites.length);
@@ -952,7 +951,7 @@ function GraphWorkspace({ roadmap, requestedFocus = null }: { roadmap: ProgramRo
             {group.branches.map((edge) => <button key={`${edge.source}-${edge.target}-${edge.groupId ?? ""}`} type="button" className="text-button" aria-pressed={selectedRelationship?.kind === "branch" && selectedRelationship.source === edge.source && selectedRelationship.target === edge.target} aria-label={edge.join === "any" ? `Select OR alternative ${edge.source} of ${edge.target}` : `Select exact relationship ${edge.source} unlocks ${edge.target}`} onClick={() => setSelectedRelationship(relationshipSelection.branch(edge.source, edge.target, edge.join))}>{edge.source} → {edge.target}{edge.join === "any" ? " (OR)" : edge.join === "all" ? " (AND)" : ""}</button>)}
           </Fragment>)}</div></> : <p className="muted small-text">This course has no prerequisite or unlock relationships in this catalog.</p>}
           <h3>Prerequisites <span>{prereqItems.length}</span></h3>
-          {selected?.requirementType === "external" ? <p>{nodeRequirementCopy(selected, "prerequisites")}</p> : <>
+          {selected?.requirementType === "external" && isPlaceholderCourse(selected) ? <p>{nodeRequirementCopy(selected, "prerequisites")}</p> : <>
             <RequirementTree expression={selected?.prerequisites ?? { type: "none" }} satisfied={history} onSelect={selectRelated} />
           </>}
           <h3>Unlocks <span>{unlockCodes.length}</span></h3>
