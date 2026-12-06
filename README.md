@@ -8,7 +8,7 @@ Primary navigation is **Explore · Plan · Courses · Paths**. `/` is the colleg
 
 ## Deployment
 
-Production is the Cloudflare Worker `coursesplanner` (Workers Free plan) at [https://coursesplanner.johnyc.com](https://coursesplanner.johnyc.com). It is built with [vinext](https://github.com/cloudflare/vinext), the Vite version of the Next.js API. The production Git branch is `master` (not `main`). GitHub Actions runs typecheck, tests, and a production build on pull requests and on `master`. Deploy is manual: `npm run deploy`. Operator notes, CPU numbers and rollback are in [`docs/deploy.md`](docs/deploy.md).
+Production is the Cloudflare Worker `coursesplanner` (Workers Free plan) at [https://coursesplanner.johnyc.com](https://coursesplanner.johnyc.com). It is built with [vinext](https://github.com/cloudflare/vinext), the Vite version of the Next.js API. The production Git branch is `master` (not `main`). GitHub Actions runs typecheck, tests, and a production build on pull requests and on `master`. Deploy is manual: `npm run deploy`. Operator notes, CPU numbers and rollback are in [`docs/deploy.md`](docs/deploy.md). The doc index is [`docs/README.md`](docs/README.md).
 
 ## What the application includes
 
@@ -151,12 +151,12 @@ Never run an unbounded crawl: `--crawl-roadmaps` requires `--limit=<1..100>`. `-
 | `config/pathways.json` | Default persona course sets (recommendation only) |
 | `data/raw/` | Cached official HTML and research fixtures |
 | `tests/` | Parser, catalog-service, validation, and persistence tests |
-| `docs/` | Source inspection, IA/redirects, acceptance checklist, and deployment notes |
+| `docs/` | Doc index, operator notes, journal, wiki, specs, research and review records. Start at [`docs/README.md`](docs/README.md) |
 | `.github/workflows/` | GitHub Actions CI (typecheck, tests, build; no deploy) |
 
 ## Catalog cache and refresh behavior
 
-Page loads never scrape remote catalogs. `GET /api/catalog` reads `data/catalog.json` (or `CATALOG_DATA_PATH`), and returns `503` if no valid normalized cache exists. A refresh also writes a git-ignored copy to `data/catalogs/<id>/`. The app never reads that copy, so a stale copy cannot hide the tracked snapshot.
+Page loads never scrape remote catalogs. `GET /api/catalog` with no key, or with the default key, reads `data/catalog.json` (or `CATALOG_DATA_PATH`). Another published key reads that program's tracked roadmap. The route returns `503` when the snapshot is missing or invalid. A refresh of the default catalog also writes a git-ignored copy to `data/catalogs/<id>/`. The app never reads that copy, so a stale copy cannot hide the tracked snapshot.
 
 ### Catalog key
 
