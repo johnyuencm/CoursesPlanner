@@ -149,6 +149,17 @@ async function isPublished(universityId: string, rootDir: string): Promise<boole
   return keys.some((key) => typeof key === "string" && key.startsWith(`${universityId}/`));
 }
 
+/**
+ * The program list that the app serves (both /api/roadmaps endpoints): undefined while the crawl is queued.
+ * A published university with no list lost the file, so this throws "missing-programs" (#136, #151).
+ * The one place that decides lost or queued. The crawler and the build call readPrograms, which never decides it.
+ */
+async function readServedPrograms(university: UniversityDirectoryEntry, rootDir: string): Promise<DiscoveredPrograms | undefined> {
+  const programs = await readPrograms(university, rootDir);
+  if (!programs && crawlable(university) && await isPublished(university.id, rootDir)) throw missingPrograms(university.id);
+  return programs;
+}
+
 /** The newest time in a program directory: its discovery, each program status, and `also` when given. */
 export function latestUpdate(programs: DiscoveredPrograms, also?: string): string {
   return [programs.discoveredAt, ...programs.programs.map((program) => program.statusUpdatedAt), ...(also === undefined ? [] : [also])]
@@ -163,9 +174,7 @@ export async function readProgramDirectory(
   university: UniversityDirectoryEntry,
   rootDir = process.cwd(),
 ): Promise<ProgramDirectoryResponse> {
-  const programs = await readPrograms(university, rootDir);
-  // No list is a queued crawl, unless the university is published: then the file is lost (#151).
-  if (!programs && crawlable(university) && await isPublished(university.id, rootDir)) throw missingPrograms(university.id);
+  const programs = await readServedPrograms(university, rootDir);
   return {
     universityId: university.id,
     programs: programs?.programs ?? [],
@@ -192,10 +201,8 @@ export async function readReadyRoadmap(
 ): Promise<ProgramRoadmap> {
   if (!validId(programId)) throw new RoadmapReadError("unknown-program", `Unknown roadmap program: ${programId}`);
   // Tracked files only: the build ships this roadmap, and git ignores the crawl status (#127).
-  const programs = await readPrograms(university, rootDir);
-  // No programs.json: name the missing file (#136), but only when it is lost. A queued university has no list yet,
-  // so its programs are unknown, as the directory endpoint says (#151).
-  if (!programs && crawlable(university) && await isPublished(university.id, rootDir)) throw missingPrograms(university.id);
+  // A lost list throws "missing-programs" (#136). A queued university has no list yet, so its programs are unknown (#151).
+  const programs = await readServedPrograms(university, rootDir);
   const program = programs?.programs.find((entry) => entry.id === programId);
   if (!program) throw new RoadmapReadError("unknown-program", `Unknown roadmap program: ${programId}`);
   if (program.status !== "ready") throw new RoadmapReadError("not-ready", `Roadmap is not ready: ${programId} (${program.status})`);
