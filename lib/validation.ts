@@ -14,7 +14,10 @@ function unique(values: Iterable<string>): string[] {
 
 /** Catalog text without its final periods and spaces, so a caller can put it inside its own sentence (#139). */
 export function withoutFinalPeriod(text: string): string {
-  return text.replace(/[.\s]+$/, "");
+  // A scan from the end: the regex /[.\s]+$/ takes quadratic time on a long run of spaces inside the text.
+  let end = text.length;
+  while (end > 0 && /[.\s]/.test(text[end - 1]!)) end -= 1;
+  return text.slice(0, end);
 }
 
 /** The grade and concurrency notes of one course, such as "minimum grade C". Empty when it has none. */
