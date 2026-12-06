@@ -41,7 +41,7 @@ flowchart LR
 - Workers has no project filesystem. The Worker reads the published snapshots from static assets. See [Published snapshots](#published-snapshots).
 - `POST /api/catalog` (refresh) stays off in production: it answers 401. Refresh the catalog with `npm run catalog:refresh`, commit `data/`, then deploy.
 - `app/global-not-found.tsx` renders route misses without the root layout, because a full layout render costs more CPU than the Free plan allows.
-- [`worker.ts`](../worker.ts) is the Worker entry (`main` in `wrangler.jsonc`). It changes a request for an unknown program, course or path page to a route miss, then calls vinext. All other requests go to vinext unchanged.
+- [`worker.ts`](../worker.ts) is the Worker entry (`main` in `wrangler.jsonc`). It answers a request for an unknown program, course or path page with the static 404 of [`lib/not-found.ts`](../lib/not-found.ts) and does not call vinext. All other requests go to vinext unchanged.
 - The program overview, Explore, Paths, Plan and Courses pages put server-rendered catalog text in the prerendered HTML ([`components/program-summary.tsx`](../components/program-summary.tsx)). Crawlers read it without JavaScript. The interactive views load after it.
 
 ## Published snapshots

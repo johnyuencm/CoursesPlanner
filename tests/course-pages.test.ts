@@ -209,3 +209,16 @@ test("unknown program and course paths get a static 404 from worker.ts, with no 
   assert.match(worker, /return unknownPageResponse\(url\.pathname, pages\) \?\? vinext\.fetch\(request, env, ctx\);/);
   assert.doesNotMatch(worker, /__unknown-page/);
 });
+
+test("the static 404 says the same words as app/global-not-found.tsx (#110)", async () => {
+  // lib/not-found.ts is a hand-made copy of the route-miss page. Pin its words, so the two 404 pages cannot drift.
+  const { unknownPageResponse } = await import("../lib/not-found");
+  const body = await unknownPageResponse("/zz/yy", new Set())!.text();
+  const source = await readFile(path.join(process.cwd(), "app", "global-not-found.tsx"), "utf8");
+  const words = [
+    `<title>${source.match(/title: "([^"]+)"/)?.[1]}</title>`,
+    ...[...source.matchAll(/<(h1|p|a)\b[^>]*>([^<{]+)</g)].map((match) => `>${match[2]}</${match[1]}>`),
+  ];
+  assert.equal(words.length, 4, "the title, the heading, one paragraph and the link");
+  for (const word of words) assert.ok(body.includes(word), word);
+});
