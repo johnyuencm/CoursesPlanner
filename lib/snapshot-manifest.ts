@@ -5,13 +5,12 @@ import { CATALOGS, DEFAULT_CATALOG_KEY } from "./catalog-key";
 import { programPagePaths } from "./course-pages";
 import { readProgramCatalog } from "./program-catalog";
 import { requirementTier } from "./requirements-v2";
-import { findUniversity, readPrograms, readReadyRoadmap, RoadmapReadError } from "./roadmap-reader";
+import { findUniversity, PUBLISHED_FILE, readPrograms, readReadyRoadmap, RoadmapReadError } from "./roadmap-reader";
 import { SNAPSHOT_ASSET_DIR } from "./snapshot-assets";
 import type { SupportTier } from "./types";
 import { loadUniversityDirectory } from "./university-directory";
 
-/** The allowlist of published roadmaps: one catalog key (`<universityId>/<programId>`) per program. */
-export const PUBLISHED_FILE = "data/published.json";
+export { PUBLISHED_FILE } from "./roadmap-reader";
 const UNIVERSITIES_FILE = "catalog-service/universities.json";
 const CATALOG_FILE = "data/catalog.json";
 

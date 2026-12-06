@@ -14,6 +14,9 @@ import { snapshotAsset } from "./snapshot-assets";
 import { readBoundedFile } from "./read-bounded-file";
 
 const validId = (id: string) => /^[a-z0-9][a-z0-9-]{0,80}$/.test(id);
+/** The allowlist of published roadmaps: one catalog key (`<universityId>/<programId>`) per program. */
+export const PUBLISHED_FILE = "data/published.json";
+
 const crawlable = (university: UniversityDirectoryEntry) =>
   university.support === "supported" && university.enabled && university.crawl !== undefined;
 
@@ -138,7 +141,7 @@ export async function readPrograms(university: UniversityDirectoryEntry, rootDir
  * status knows (#127); revisit if the app may read crawl state.
  */
 async function isPublished(universityId: string, rootDir: string): Promise<boolean> {
-  const file = "data/published.json";
+  const file = PUBLISHED_FILE;
   // Each error names the file, so a broken allowlist is not a nameless 503 in the log (#151).
   const keys = await readOptionalJson(path.join(rootDir, file)).catch((error: Error) => { throw new Error(`${file}: ${error.message}`); });
   if (keys === undefined) return false; // The Worker does not ship it. There, the build shipped every published list.
