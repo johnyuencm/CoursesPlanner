@@ -61,6 +61,17 @@ export function requirementIssueHeadline(issue: Pick<PlanIssue, "kind" | "severi
   return `${issue.kind === "corequisite" ? "Corequisite" : "Prerequisite"} ${issue.severity === "error" ? "not met" : "could not be verified"}`;
 }
 
+/**
+ * The prerequisite or corequisite issue to show for one planned course: an unmet rule (error) before an unverified one
+ * (warning), so a blocked course never reads only "Needs review". The plan card and the add notice use it.
+ */
+export function courseRequirementIssue(issues: PlanIssue[], courseCode: string, semesterId?: string): PlanIssue | undefined {
+  const matching = issues.filter((issue) =>
+    issue.courseCode === courseCode && (semesterId === undefined || issue.semesterId === semesterId) &&
+    (issue.kind === "prerequisite" || issue.kind === "corequisite"));
+  return matching.find((issue) => issue.severity === "error") ?? matching[0];
+}
+
 export function evaluateRequirement(
   expression: RequirementExpression,
   prior: Set<string>,

@@ -33,7 +33,7 @@ import {
 } from "@/lib/catalog-key";
 import { programRoutes } from "@/lib/routes";
 import { requirementTier, validatePlan } from "@/lib/requirements-v2";
-import { requirementIssueHeadline } from "@/lib/validation";
+import { courseRequirementIssue, requirementIssueHeadline } from "@/lib/validation";
 
 type PickerState = { semesterId?: string; courseCode?: string } | null;
 type CourseStatus = "completed" | "waived" | "none";
@@ -165,9 +165,8 @@ export function chainAddedNotice(catalog: Catalog, added: string[], code: string
 export function courseAddedNotice(catalog: Catalog | null, nextPlan: StudentPlan, added: string[], semesterName: string): string {
   const addedLabel = added.join(added.length === 2 ? " and " : ", ");
   if (!catalog) return `${addedLabel} added to ${semesterName}.`;
-  const issue = validatePlan(nextPlan, catalog).issues.find(
-    (item) => added.includes(item.courseCode) && (item.kind === "prerequisite" || item.kind === "corequisite"),
-  );
+  const issues = validatePlan(nextPlan, catalog).issues;
+  const issue = added.map((code) => courseRequirementIssue(issues, code)).find(Boolean);
   if (!issue) return `${addedLabel} added to ${semesterName}.`;
   const fix = suggestedPrerequisiteFix(issue, nextPlan, addableProgramCodes(catalog.courses));
   const kind = requirementIssueHeadline(issue);

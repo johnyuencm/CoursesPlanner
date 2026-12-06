@@ -45,7 +45,7 @@ import {
   type PrerequisiteFix,
 } from "@/lib/plan";
 import { MAP_TIER_CHECKS } from "@/lib/requirements-v2";
-import { getEligibility, requirementIssueHeadline } from "@/lib/validation";
+import { courseRequirementIssue, getEligibility, requirementIssueHeadline } from "@/lib/validation";
 import { useApp, useRoutes } from "./app-provider";
 import { PlanBackup } from "./plan-backup";
 import { CatalogState } from "./catalog-state";
@@ -99,12 +99,7 @@ function PlanCourseCard({
   const style = transform ? { transform: `translate3d(${transform.x}px, ${transform.y}px, 0)` } : undefined;
   const badge = course ? requirementBadge(course.requirementType) : null;
   const topic = course?.topics[0];
-  const issue = progress?.issues.find(
-    (itemIssue) =>
-      itemIssue.courseCode === item.code &&
-      itemIssue.semesterId === semester.id &&
-      (itemIssue.kind === "prerequisite" || itemIssue.kind === "corequisite"),
-  );
+  const issue = progress ? courseRequirementIssue(progress.issues, item.code, semester.id) : undefined;
   const fix = issue ? suggestedPrerequisiteFix(issue, plan, catalog ? addableProgramCodes(catalog.courses) : []) : null;
   const selected = workspaceSelection.selectedCode === item.code;
   const applyFix = (next: PrerequisiteFix) => {
