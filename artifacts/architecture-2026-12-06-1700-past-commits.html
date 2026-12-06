@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Architecture pass 2026-12-06</title>
+<style>
+  :root { --bg: #fafaf9; --fg: #1c1917; --muted: #57534e; --line: rgba(120,113,108,.35); --box: #ffffff; --accent: #0f766e; --ok: #ecfdf5; --okline: #6ee7b7; }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --bg: #1c1917; --fg: #f5f5f4; --muted: #a8a29e; --box: #292524; --accent: #5eead4; --ok: #022c22; --okline: #065f46; } }
+  :root[data-theme="dark"] { --bg: #1c1917; --fg: #f5f5f4; --muted: #a8a29e; --box: #292524; --accent: #5eead4; --ok: #022c22; --okline: #065f46; }
+  body { margin: 0; font: 16px/1.5 system-ui, sans-serif; background: var(--bg); color: var(--fg); }
+  main { max-width: 56rem; margin: 0 auto; padding: 24px 16px; }
+  h1 { font-size: 1.5rem; margin: 0 0 .5rem; }
+  h2 { font-size: 1.2rem; margin: 2rem 0 .5rem; }
+  .muted { color: var(--muted); font-size: .9rem; }
+  code { overflow-wrap: anywhere; font-size: .9em; }
+  .summary { background: var(--ok); border: 1px solid var(--okline); border-radius: 12px; padding: 12px 16px; }
+  table { border-collapse: collapse; width: 100%; display: block; overflow-x: auto; }
+  th, td { border-bottom: 1px solid var(--line); padding: 6px 8px; text-align: left; vertical-align: top; }
+  .flow { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 12px 0; }
+  .node { background: var(--box); border: 1px solid var(--line); border-radius: 8px; padding: 6px 10px; }
+  .node.key { border-color: var(--accent); border-width: 2px; }
+  .arrow { color: var(--muted); }
+  a { color: var(--accent); }
+</style>
+</head>
+<body>
+<main>
+<h1>Architecture pass: past commits of 2026-12-05</h1>
+<p class="muted">Range <code>d64d461b5b93ef12bf0f241f01d81c268b5e04f1..af68530aa7cb5f7d5691d44a8635d2118cc973e3</code> on <code>master</code>. Date: 2026-12-06. Procedure: <code>finish-architecture.md</code>, unattended. Review report: <a href="reviews/2026-12-06-1700-past-commits-review.md"><code>artifacts/reviews/2026-12-06-1700-past-commits-review.md</code></a>.</p>
+
+<div class="summary">
+  <p><b>Top recommendation:</b> candidate 1, one served program-list read. Strength: <b>Strong</b>. Built in PR #176 (<code>3164790</code>), stacked on the fix PR #175.</p>
+  <p><b>Other candidates:</b> 2 is built in PR #175. 3, 4 and 5 go to issues #162, #172 and #170.</p>
+</div>
+
+<h2>Hot spots</h2>
+<table>
+  <thead><tr><th>File</th><th>PRs in the range</th><th>Why it is hot</th></tr></thead>
+  <tbody>
+    <tr><td><code>lib/roadmap-reader.ts</code></td><td>#152, #157</td><td>Error kinds, the published check and the lost-or-queued rule. F1 came from here.</td></tr>
+    <tr><td><code>lib/validation.ts</code></td><td>#161, #167, #171</td><td>Three PRs changed the issue texts. F2, F3 and F6 came from here and its callers.</td></tr>
+    <tr><td><code>components/planner-board.tsx</code></td><td>#154, #171</td><td>Focus hand-off and the plan card issue choice.</td></tr>
+    <tr><td><code>components/course-graph.tsx</code>, <code>explore-workspace.tsx</code></td><td>#163, #171</td><td>The Explore heading lives inside the client map, not on the server page.</td></tr>
+  </tbody>
+</table>
+
+<h2 id="c1">Candidate 1 (Top): one served program-list read</h2>
+<p>Two app endpoints decide "lost" or "queued" for a missing <code>programs.json</code>. Before this pass, each repeated the rule. The roadmap endpoint skipped the published check, so a queued university said "missing" (F1).</p>
+<div class="flow" role="img" aria-label="readProgramDirectory and readReadyRoadmap call readServedPrograms, which calls readPrograms. The crawler and the build call readPrograms directly.">
+  <span class="node">readProgramDirectory</span><span class="arrow">→</span>
+  <span class="node key">readServedPrograms: lost or queued</span><span class="arrow">→</span>
+  <span class="node">readPrograms: plain read</span>
+</div>
+<div class="flow">
+  <span class="node">readReadyRoadmap</span><span class="arrow">→</span><span class="node key">readServedPrograms</span>
+  <span class="arrow">·</span><span class="node">crawler, build</span><span class="arrow">→</span><span class="node">readPrograms</span>
+</div>
+<ul>
+  <li><b>Strength:</b> Strong. A real defect (F1) came from the repeated rule.</li>
+  <li><b>Cost:</b> one private function, 14 lines added and 7 removed. No behaviour change after #175.</li>
+  <li><b>Limits:</b> no ADR, schema, migration or permission change. The crawler keeps <code>readPrograms</code>, because a crawl reset deletes the list and discovers again.</li>
+  <li><b>Proof:</b> a mutant that makes <code>readReadyRoadmap</code> call <code>readPrograms</code> fails two tests.</li>
+</ul>
+
+<h2 id="c2">Candidate 2: one issue choice for a planned course</h2>
+<p>The plan card and the add notice each took the first issue. <code>courseRequirementIssue</code> now picks an error before a warning, and returns a <code>RequirementIssue</code> type. Strength: Strong. Built in PR #175 (F2, F6).</p>
+
+<h2 id="c3">Candidate 3: the Explore heading on the server page</h2>
+<p>Courses renders its heading in the server page, outside Suspense. Explore renders it inside the client map, so the prerendered page has no h1 (I3). Move <code>ExploreHeading</code> to <code>explore/page.tsx</code>. Strength: Worth exploring. It changes the order of the heading and the roadmap selector, so the owner decides. Issue #162.</p>
+
+<h2 id="c4">Candidate 4: an explicit placeholder flag</h2>
+<p><code>isPlaceholderCourse</code> finds a placeholder by a text match on the description. The scraper writes that text in <code>scraper/parser.ts:494</code>. One shared constant, or a flag in the scraper output, removes the match. Strength: Worth exploring. Issue #172 already lists it.</p>
+
+<h2 id="c5">Candidate 5: the static 404 from one source</h2>
+<p><code>lib/not-found.ts</code> copies <code>app/global-not-found.tsx</code> by hand. PR #175 adds a test that pins the words. A build step that renders the component to the string would remove the copy. Strength: Speculative. Issue #170.</p>
+
+<h2>Verify</h2>
+<table>
+  <thead><tr><th>Branch</th><th>Typecheck</th><th>Test</th><th>Build</th></tr></thead>
+  <tbody>
+    <tr><td><code>master</code> at <code>af68530</code></td><td>exit 0</td><td>exit 0, 400 pass</td><td>exit 0</td></tr>
+    <tr><td>#175 at <code>8b5cdb6</code></td><td>exit 0</td><td>exit 0, 403 pass</td><td>exit 0</td></tr>
+    <tr><td>#176 at <code>3164790</code></td><td>exit 0</td><td>exit 0, 403 pass</td><td>exit 0</td></tr>
+  </tbody>
+</table>
+</main>
+</body>
+</html>
