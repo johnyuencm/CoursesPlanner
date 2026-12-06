@@ -190,8 +190,9 @@ export async function readReadyRoadmap(
   if (!validId(programId)) throw new RoadmapReadError("unknown-program", `Unknown roadmap program: ${programId}`);
   // Tracked files only: the build ships this roadmap, and git ignores the crawl status (#127).
   const programs = await readPrograms(university, rootDir);
-  // No programs.json: name the missing file, not an unknown program (#136).
-  if (!programs && crawlable(university)) throw missingPrograms(university.id);
+  // No programs.json: name the missing file (#136), but only when it is lost. A queued university has no list yet,
+  // so its programs are unknown, as the directory endpoint says (#151).
+  if (!programs && crawlable(university) && await isPublished(university.id, rootDir)) throw missingPrograms(university.id);
   const program = programs?.programs.find((entry) => entry.id === programId);
   if (!program) throw new RoadmapReadError("unknown-program", `Unknown roadmap program: ${programId}`);
   if (program.status !== "ready") throw new RoadmapReadError("not-ready", `Roadmap is not ready: ${programId} (${program.status})`);

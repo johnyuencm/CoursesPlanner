@@ -232,7 +232,9 @@ test("each roadmap read error has one status and one short text, on the route an
       assert.deepEqual(logged(), [true, true, true, true], content);
     }
     // A lost program list is a fault too. The body names no folder; each adapter logs the path (#151).
+    // "Lost" means published: data/published.json lists the university, so the build shipped its list.
     log.mock.resetCalls();
+    await writeFile(path.join(rootDir, "data", "published.json"), JSON.stringify([`${TEST_ID}/${READY_PROGRAM_ID}`]));
     await rm(programsFile);
     assert.deepEqual(
       await answer(TEST_ID, READY_PROGRAM_ID),

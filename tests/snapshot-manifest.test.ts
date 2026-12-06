@@ -125,6 +125,8 @@ test("a lost programs.json of a published university is missing on every app end
   assert.equal(list.body.universities.find((entry: { id: string }) => entry.id === "northeastern").status.status, "queued");
   const directory = await get("?university=northeastern");
   assert.deepEqual([directory.status, directory.body.programs, directory.body.status.status], [200, [], "queued"]);
+  // A program of a queued university is not in the (empty) list. The roadmap endpoint agrees with the directory.
+  assert.deepEqual(await get("?university=northeastern&program=computer-science-mscs-sea-8b0d00dbda"), { status: 404, body: { error: "Unknown roadmap program." } });
   // Queued is a data state, not a fault: no more log lines.
   assert.equal(log.mock.callCount(), 2);
 });
