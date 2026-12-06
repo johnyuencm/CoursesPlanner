@@ -14,7 +14,10 @@ function unique(values: Iterable<string>): string[] {
 
 /** Catalog text without its final periods and spaces, so a caller can put it inside its own sentence (#139). */
 export function withoutFinalPeriod(text: string): string {
-  return text.replace(/[.\s]+$/, "");
+  // A scan from the end: the regex /[.\s]+$/ takes quadratic time on a long run of spaces inside the text.
+  let end = text.length;
+  while (end > 0 && /[.\s]/.test(text[end - 1]!)) end -= 1;
+  return text.slice(0, end);
 }
 
 /** The grade and concurrency notes of one course, such as "minimum grade C". Empty when it has none. */
@@ -56,9 +59,23 @@ export function expressionLabel(expression: RequirementExpression): string {
   return formatExpression(expression);
 }
 
+/** A plan issue about a prerequisite or a corequisite rule. Other kinds (duplicate, credits, unknown) have their own words. */
+export type RequirementIssue = PlanIssue & { kind: "prerequisite" | "corequisite" };
+
 /** The first words of a prerequisite or corequisite issue. The issue rail, the plan card and the add notice use them (#166). */
-export function requirementIssueHeadline(issue: Pick<PlanIssue, "kind" | "severity">): string {
+export function requirementIssueHeadline(issue: Pick<RequirementIssue, "kind" | "severity">): string {
   return `${issue.kind === "corequisite" ? "Corequisite" : "Prerequisite"} ${issue.severity === "error" ? "not met" : "could not be verified"}`;
+}
+
+/**
+ * The prerequisite or corequisite issue to show for one planned course: an unmet rule (error) before an unverified one
+ * (warning), so a blocked course never reads only "Needs review". The plan card and the add notice use it.
+ */
+export function courseRequirementIssue(issues: PlanIssue[], courseCode: string, semesterId?: string): RequirementIssue | undefined {
+  const matching = issues.filter((issue): issue is RequirementIssue =>
+    issue.courseCode === courseCode && (semesterId === undefined || issue.semesterId === semesterId) &&
+    (issue.kind === "prerequisite" || issue.kind === "corequisite"));
+  return matching.find((issue) => issue.severity === "error") ?? matching[0];
 }
 
 export function evaluateRequirement(

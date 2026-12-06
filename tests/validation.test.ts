@@ -7,6 +7,7 @@ import {
   evaluateRequirement,
   expressionLabel,
   getEligibility,
+  withoutFinalPeriod,
 } from "../lib/validation";
 import { requirementView, validatePlan } from "../lib/requirements-v2";
 import { mscsRequirements } from "./mscs-requirements";
@@ -556,4 +557,17 @@ test("unknown requirement syntax remains an audit blocker", () => {
   assert.equal(progress.satisfied, false);
   assert.ok(progress.notes.some((note) => /GPA.*official university audit/i.test(note)));
   assert.ok(progress.notes.some((note) => /offerings.*unknown/i.test(note)));
+});
+
+test("withoutFinalPeriod removes final periods and spaces in linear time", () => {
+  assert.deepEqual(
+    ["sources.", "sources. . \n", "Ph.D", "...", "a", ""].map(withoutFinalPeriod),
+    ["sources", "sources", "Ph.D", "", "a", ""],
+  );
+  // Scraped text can hold a long run of spaces that does not end the text. A /[.\s]+$/ regex retries that run
+  // from each start: about 10 s for 100 000 spaces. A scan from the end does it in well under one second.
+  const text = `${" ".repeat(100_000)}x`;
+  const started = performance.now();
+  assert.equal(withoutFinalPeriod(text), text);
+  assert.ok(performance.now() - started < 500, "withoutFinalPeriod is linear");
 });

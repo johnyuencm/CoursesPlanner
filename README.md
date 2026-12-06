@@ -45,7 +45,7 @@ Every page is under the catalog key of its program. The URL selects the catalog.
 - Descriptions and the sidebar name the college and program from the snapshot (`Catalog.university`, `Catalog.program`). Titles use the short name from the snapshot (`Catalog.shortName`, for example "NEU MSCS Seattle"). The product name is "Course Map". A test in `tests/ia.test.ts` fails when `app/` or `components/` has a hardcoded "NEU MSCS" or "Northeastern" string.
 - At least 90% of the sitemap titles have 60 characters or less, and course page descriptions have 160 or less. A long course title is clipped after a whole word ("…"). `tests/sitemap-metadata.test.ts` checks the length and uniqueness of every sitemap title.
 - The icons are `public/icon.svg` and `public/favicon.ico`. Static assets answer them; the Worker does not run (`wrangler.jsonc` `run_worker_first`).
-- An unknown program or course gets a small `404` page. `worker.ts` sends it to `app/global-not-found.tsx` before vinext renders the layouts.
+- An unknown program or course gets a small static `404` page. `worker.ts` answers it with the string in `lib/not-found.ts` and does not call vinext. Other route misses render `app/global-not-found.tsx`.
 - The page tier comes from the catalog. A Map-tier program gets map, courses and plan checks, but no degree audit.
 - Route helpers: `lib/routes.ts` (`programRoutes`, `legacyRedirects`, `legacyDestination`) and `lib/program-page.ts` (`readProgram`, `programName`).
 

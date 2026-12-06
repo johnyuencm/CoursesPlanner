@@ -17,7 +17,7 @@ import PlannerBoard from "../components/planner-board";
 import { DEFAULT_CATALOG_KEY } from "../lib/catalog-key";
 import { readProgramCatalog } from "../lib/program-catalog";
 import { validatePlan } from "../lib/requirements-v2";
-import type { StudentPlan } from "../lib/types";
+import type { Catalog, StudentPlan } from "../lib/types";
 import { MAP_KEY, pageText } from "./page-text";
 
 /**
@@ -223,9 +223,12 @@ function firstTermPlan(codes: string[]): StudentPlan {
   };
 }
 
-/** The planner board of `key` with `plan`, after the catalog has loaded, as HTML. */
-async function loadedBoard(key: string, plan: StudentPlan): Promise<string> {
-  const catalog = await readProgramCatalog(key);
+/** The planner board of `key` with `plan`, after the catalog has loaded, as HTML. `edit` can change the loaded catalog. */
+async function loadedBoard(key: string, plan: StudentPlan, edit?: (catalog: Catalog) => void): Promise<string> {
+  // readProgramCatalog shares one object per key, so an edit works on a copy.
+  const loaded = await readProgramCatalog(key);
+  const catalog = edit ? structuredClone(loaded) : loaded;
+  edit?.(catalog);
   function Board() {
     const value = { ...useAppContextValue(key), catalog, plan, progress: validatePlan(plan, catalog) };
     return createElement(AppContext.Provider, { value }, createElement(PlannerBoard));
@@ -270,6 +273,26 @@ test("the add notice uses the issue rail's words for an unmet and an unverified 
   );
 });
 
+test("a course with an unverified prerequisite and an unmet corequisite shows the unmet rule first", async () => {
+  // CY 5200's prerequisite cannot be verified (a warning). Give it a corequisite that the plan lacks (an error).
+  // The card pill, the card line and the add notice must say that the course is blocked, not only "Needs review".
+  const withCorequisite = (catalog: Catalog) => {
+    catalog.courses.find((course) => course.code === "CY 5200")!.corequisites = { type: "course", code: "CY 5065" };
+  };
+  const html = await loadedBoard(CYBER_KEY, firstTermPlan(["CY 5200"]), withCorequisite);
+  const { pill, card } = prerequisiteTexts(html, "CY 5200");
+  const catalog = structuredClone(await readProgramCatalog(CYBER_KEY));
+  withCorequisite(catalog);
+  assert.deepEqual(
+    { pill, card, notice: courseAddedNotice(catalog, firstTermPlan(["CY 5200"]), ["CY 5200"], "Fall 2026") },
+    {
+      pill: "Needs fix",
+      card: "Corequisite not met. Suggested: add CY 5065 to Fall 2026.",
+      notice: "CY 5200 added to Fall 2026. Corequisite not met — add CY 5065 to Fall 2026. Open Plan to apply a fix.",
+    },
+  );
+});
+
 /** The "View" buttons that show in `html`, and the disclosure that holds the others. */
 function viewButtons(html: string) {
   const views = (part: string) => [...part.matchAll(/<button[^>]*>(View [^<]*)<\/button>/g)].map((match) => match[1]);
@@ -308,7 +331,7 @@ test("on a phone, no box around the page text clips overflow except html, so Chr
   // (docs/reviews/2026-11-21-issue147-verification.md). A clip inside the text or on the board gives no shift (artifacts/architecture-147-load-scroll-focus.html).
   // The viewport takes the overflow of html, so html alone stops the sideways page scroll.
   const css = readFileSync(path.join(process.cwd(), "app", "globals.css"), "utf8").replace(/\/\*[^]*?\*\//g, "");
-  const clipped = [...css.matchAll(/([^{}]*)\{[^{}]*overflow(?:-x)?: clip/g)].flatMap((match) => match[1].split(",").map((selector) => selector.trim()));
+  const clipped = [...css.matchAll(/([^{}]*)\{[^{}]*overflow(?:-[xy])?\s*:\s*clip/g)].flatMap((match) => match[1].split(",").map((selector) => selector.trim()));
   const [universityId = "", programId = ""] = MAP_KEY.split("/");
   const params = () => Promise.resolve({ universityId, programId });
   const page = await ProgramLayout({ params: params(), children: await PlannerPage({ params: params() }) });
