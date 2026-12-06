@@ -51,12 +51,14 @@ Every page is under the catalog key of its program: `/<universityId>/<programId>
 
 ```mermaid
 flowchart LR
-  R[Request] --> W{worker.ts:<br/>program path?}
-  W -->|no| V[vinext]
-  W -->|yes, known page| V
-  W -->|yes, no page| N[global-not-found 404]
+  R[Request] --> S{trailing slash<br/>and old path?}
+  S -->|yes| D[308 one hop]
+  S -->|no| U{unknown program path?}
+  U -->|yes| N["static 404<br/>lib/not-found.ts"]
+  U -->|no| V[vinext]
   V -->|old top-level URL| X[308 to the program path]
   V -->|program page| H[prerendered HTML]
+  V -->|other miss| G[global-not-found]
 ```
 
 - `app/[universityId]/[programId]/layout.tsx` lists the published programs (`generateStaticParams`, `dynamicParams = false`). It gives the catalog key to `AppProvider`.
@@ -101,18 +103,22 @@ The old top-level URLs go to the default program. The query string stays (for ex
 
 Local setup: open [http://localhost:3000/northeastern/computer-science-mscs-sea-8b0d00dbda/explore](http://localhost:3000/northeastern/computer-science-mscs-sea-8b0d00dbda/explore) for the default workspace. [http://localhost:3000](http://localhost:3000) is the program picker.
 
-## Server-rendered pages (2026-11-06)
+## Server-rendered pages
 
-The app pages load the catalog in the browser, so a crawler sees little text on them. These pages are plain HTML, prerendered at build time from `data/catalog.json` and `config/pathways.json`:
+The build prerenders plain HTML for the pages below. The interactive views still load the catalog in the browser. A crawler can read the static text without JavaScript. Course pages and path pages were the first static pages (2026-11-06). Overview, Explore, Plan and the Paths list now include static catalog text too.
 
 | Route | Content |
 | --- | --- |
+| `<program>` | Credits, target, degree rules, unlock leaders and the path list ([`components/program-summary.tsx`](../components/program-summary.tsx)) |
+| `<program>/explore` | Course count, prerequisite link count and unlock leaders. The graph loads in the browser. |
+| `<program>/planner` | Degree rules text. The semester board loads in the browser. |
+| `<program>/pathways` | Path list. The path workspace loads in the browser. |
 | `<program>/courses` (bottom) | Course index: every course with catalog text, linked to its page |
 | `<program>/courses/<slug>` (for example `<program>/courses/cs-5010`) | What the course unlocks (direct and through a chain), prerequisites, the fewest courses in a row to reach it, paths that use it, catalog description |
 | `<program>/pathways/<id>` | The path's courses with credits, degree role and prerequisites (and/or kept), prerequisites the path does not cover, other paths |
 | `/sitemap.xml`, `/robots.txt` | The program picker (`/`), and the overview, Explore, Courses, Paths, course and path pages of each published program, on `https://coursesplanner.johnyc.com`. Plan is not listed. |
 
-- Placeholder courses (the scraper's "unavailable in the cached department sources" text) get no page. An unknown program, course or path is a small 404: `worker.ts` sends it to `app/global-not-found.tsx`.
+- Placeholder courses (the scraper's "unavailable in the cached department sources" text) get no page. An unknown program, course or path page is a small static 404. `worker.ts` returns the string in `lib/not-found.ts` and does not call vinext. A miss that is not a program path, such as `/nothing`, still renders `app/global-not-found.tsx`.
 - Helpers and tests: `lib/course-pages.ts`, `tests/course-pages.test.ts`.
 - `metadataBase` in `app/layout.tsx` sets canonical URLs to `coursesplanner.johnyc.com`, so the old `courses-planner.vercel.app` copy does not count as a duplicate.
 - Reason: AdSense rejected `johnyc.com` for "Low value content" (plan: `johnyuencm/johnyc-infra` `docs/adsense-value-plan.md`). This site counts in that review, even with no ads on it.

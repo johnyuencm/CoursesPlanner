@@ -10,7 +10,7 @@ This file is operator notes. Students who use the planner do not need it.
 | --- | --- |
 | Production URL | https://coursesplanner.johnyc.com |
 | Runtime | Cloudflare Worker `coursesplanner`, Workers Free plan, no paid add-ons |
-| Build | [vinext](https://github.com/cloudflare/vinext) 1.4.4 (Vite version of the Next.js API), `@vinext/cloudflare` 1.3.3 |
+| Build | [vinext](https://github.com/cloudflare/vinext) 1.4.7 (Vite version of the Next.js API), `@vinext/cloudflare` 1.5.0. Both pins are in [`package.json`](../package.json) |
 | Config | [`wrangler.jsonc`](../wrangler.jsonc) (routes, assets, Worker entry [`worker.ts`](../worker.ts)), [`vite.config.ts`](../vite.config.ts) (vinext, static-assets cache) |
 | Custom domain | `routes: [{ pattern: "coursesplanner.johnyc.com", custom_domain: true }]`. `workers_dev` and `preview_urls` are off (house rule for every app under `johnyc.com`) |
 | DNS | Cloudflare zone `johnyc.com`. The Worker custom domain made the record (AAAA `100::`, proxied) on 2026-11-07. It replaced the DNS-only CNAME to Vercel (`e0273d0e708952dd.vercel-dns-017.com`). Shared map: [johnyuencm/johnyc-infra](https://github.com/johnyuencm/johnyc-infra) |
@@ -22,7 +22,7 @@ This file is operator notes. Students who use the planner do not need it.
 
 ```mermaid
 flowchart LR
-  B[npm run build] --> P[vinext prerenders 127 routes]
+  B[npm run build] --> P[vinext prerenders published pages]
   P --> A[dist/client: static assets]
   B --> M[validate data/published.json snapshots]
   M --> A
@@ -42,7 +42,7 @@ flowchart LR
 - `POST /api/catalog` (refresh) stays off in production: it answers 401. Refresh the catalog with `npm run catalog:refresh`, commit `data/`, then deploy.
 - `app/global-not-found.tsx` renders route misses without the root layout, because a full layout render costs more CPU than the Free plan allows.
 - [`worker.ts`](../worker.ts) is the Worker entry (`main` in `wrangler.jsonc`). It answers a request for an unknown program, course or path page with the static 404 of [`lib/not-found.ts`](../lib/not-found.ts) and does not call vinext. All other requests go to vinext unchanged.
-- The program overview, Explore, Paths, Plan and Courses pages put server-rendered catalog text in the prerendered HTML ([`components/program-summary.tsx`](../components/program-summary.tsx)). Crawlers read it without JavaScript. The interactive views load after it.
+- The program overview, Explore, Paths, Plan and Courses pages include server-rendered catalog text in the prerendered HTML. Shared blocks live in [`components/program-summary.tsx`](../components/program-summary.tsx). The Courses index lives in the Courses page. Crawlers read this text without JavaScript. The interactive views load after it.
 
 ## Published snapshots
 
