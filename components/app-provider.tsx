@@ -161,12 +161,11 @@ export function chainAddedNotice(catalog: Catalog, added: string[], code: string
   return `${added.join(", ")} added along the path to ${code}${createdTerms.length ? `. Created ${createdTerms.join(", ")}` : ""}. ${check} for prerequisites and corequisites.`;
 }
 
-/** The toast after `added` go into a term. It names the first prerequisite or corequisite issue of an added course. */
+/** The toast after `added` go into a term. It names one prerequisite or corequisite issue of the added courses. An unmet rule comes before an unverified one. */
 export function courseAddedNotice(catalog: Catalog | null, nextPlan: StudentPlan, added: string[], semesterName: string): string {
   const addedLabel = added.join(added.length === 2 ? " and " : ", ");
   if (!catalog) return `${addedLabel} added to ${semesterName}.`;
-  const issues = validatePlan(nextPlan, catalog).issues;
-  const issue = added.map((code) => courseRequirementIssue(issues, code)).find(Boolean);
+  const issue = courseRequirementIssue(validatePlan(nextPlan, catalog).issues, added);
   if (!issue) return `${addedLabel} added to ${semesterName}.`;
   const fix = suggestedPrerequisiteFix(issue, nextPlan, addableProgramCodes(catalog.courses));
   const kind = requirementIssueHeadline(issue);

@@ -293,6 +293,14 @@ test("a course with an unverified prerequisite and an unmet corequisite shows th
   );
 });
 
+test("the add notice of several courses names an unmet rule before an unverified one of an earlier course", async () => {
+  // A line add puts CY 5200 (unverified prerequisite, a warning) before CY 5065 (unmet prerequisite, an error).
+  // The notice must say that a course is blocked, not only that a rule could not be verified.
+  const catalog = await readProgramCatalog(CYBER_KEY);
+  const codes = ["CY 5200", "CY 5065"];
+  assert.match(courseAddedNotice(catalog, firstTermPlan(codes), codes, "Fall 2026"), /^CY 5200 and CY 5065 added to Fall 2026\. Prerequisite not met\b/);
+});
+
 /** The "View" buttons that show in `html`, and the disclosure that holds the others. */
 function viewButtons(html: string) {
   const views = (part: string) => [...part.matchAll(/<button[^>]*>(View [^<]*)<\/button>/g)].map((match) => match[1]);
@@ -331,7 +339,8 @@ test("on a phone, no box around the page text clips overflow except html, so Chr
   // (docs/reviews/2026-11-21-issue147-verification.md). A clip inside the text or on the board gives no shift (artifacts/architecture-147-load-scroll-focus.html).
   // The viewport takes the overflow of html, so html alone stops the sideways page scroll.
   const css = readFileSync(path.join(process.cwd(), "app", "globals.css"), "utf8").replace(/\/\*[^]*?\*\//g, "");
-  const clipped = [...css.matchAll(/([^{}]*)\{[^{}]*overflow(?:-[xy])?\s*:\s*clip/g)].flatMap((match) => match[1].split(",").map((selector) => selector.trim()));
+  // Any overflow longhand or the two-value shorthand ("overflow: visible clip"); not text-overflow, which clips no box.
+  const clipped = [...css.matchAll(/([^{}]*)\{[^{}]*(?<![\w-])overflow(?:-[a-z]+)?\s*:[^;{}]*\bclip\b/g)].flatMap((match) => match[1].split(",").map((selector) => selector.trim()));
   const [universityId = "", programId = ""] = MAP_KEY.split("/");
   const params = () => Promise.resolve({ universityId, programId });
   const page = await ProgramLayout({ params: params(), children: await PlannerPage({ params: params() }) });
