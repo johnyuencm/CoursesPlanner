@@ -5,7 +5,7 @@ import { publicCourses } from "../lib/course-pages";
 import { roadmapCatalog } from "../lib/program-catalog";
 import { requirementTier } from "../lib/requirements-v2";
 import {
-  findUniversity, initialStatus, latestUpdate, readOptionalJson, readPrograms, summarize, universityDir,
+  findUniversity, initialStatus, latestUpdate, readOptionalJson, readPrograms, readServedPrograms, summarize, universityDir,
 } from "../lib/roadmap-reader";
 import type {
   Course,
@@ -33,8 +33,9 @@ const crawlable = (university: UniversityDirectoryEntry) =>
 /**
  * The crawl state: the tracked programs.json and the ignored crawl status beside it. This module writes
  * the status (persist), so it alone reads it. The app and the build read tracked files only (#127).
+ * `read` is readPrograms for the crawler: a missing list means "discover again" after a reset (#117).
  */
-async function readState(university: UniversityDirectoryEntry, rootDir: string, now: () => Date) {
+async function readState(university: UniversityDirectoryEntry, rootDir: string, now: () => Date, read = readPrograms) {
   let status = initialStatus(university, now().toISOString());
   if (!crawlable(university)) return { programs: undefined, status };
   const statusFile = path.join(universityDir(rootDir, university.id), ".roadmap-crawl-status.json");
@@ -50,7 +51,7 @@ async function readState(university: UniversityDirectoryEntry, rootDir: string, 
     // Git ignores this file, so name it: the operator can fix or delete it.
     throw new Error(`${statusFile}: ${(error as Error).message}`);
   }
-  const programs = await readPrograms(university, rootDir);
+  const programs = await read(university, rootDir);
   if (programs === undefined) {
     if (status.discoveryStatus === "ready") throw new Error("Completed discovery is missing its program directory");
     return { programs: undefined, status };
@@ -59,12 +60,15 @@ async function readState(university: UniversityDirectoryEntry, rootDir: string, 
   return { programs, status: summarize(programs, latestUpdate(programs, persistedStatus === undefined ? undefined : status.updatedAt)) };
 }
 
-/** The operator view (`--list-*`, catalog service): the program directory with the persisted crawl status. */
+/**
+ * The operator view (`--list-*`, catalog service): the program directory with the persisted crawl status.
+ * A lost published list throws "missing-programs", as in the app (#155).
+ */
 export async function readCrawlDirectory(
   university: UniversityDirectoryEntry,
   rootDir = process.cwd(),
 ): Promise<ProgramDirectoryResponse> {
-  const { programs, status } = await readState(university, rootDir, () => new Date());
+  const { programs, status } = await readState(university, rootDir, () => new Date(), readServedPrograms);
   return { universityId: university.id, programs: programs?.programs ?? [], status };
 }
 

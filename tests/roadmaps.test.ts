@@ -1,6 +1,6 @@
 import { strict as assert } from "node:assert";
 import { readFileSync } from "node:fs";
-import { mkdtemp, readFile, rm } from "node:fs/promises";
+import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import test from "node:test";
@@ -384,6 +384,8 @@ test("the crawl writes the short name from the university config, also after a r
     await crawlRoadmaps({ ...options, universities: [named] });
     assert.equal(await shortName(), "US MSCS Seattle");
     // A reset: without the crawl state, the crawl discovers the programs again and rewrites the roadmap.
+    // Also when the university is published: only the app and the operator view call its list lost (#155).
+    await writeFile(path.join(rootDir, "data", "published.json"), JSON.stringify([`us-supported/${programId}`]));
     await rm(path.join(directory, "programs.json"));
     await rm(path.join(directory, ".roadmap-crawl-status.json"));
     await crawlRoadmaps({ ...options, universities: [named] });

@@ -1,0 +1,8 @@
+# work-lite 2026-12-07: #155 the operator view tells a lost list from a queued one
+
+- **Goal:** fix johnyuencm/CoursesPlanner#155. The CLI `--list-*` and the catalog service said "queued" for a published university that lost its `programs.json`. The app already said "missing" (#151).
+- **Shipped:** PR #187, branch `fix/155-lost-list-text`. `f7010cb`: `readState` in `catalog-service/roadmaps.ts` takes a `read` parameter. The operator views pass `readServedPrograms` (now exported from `lib/roadmap-reader.ts`). The crawler keeps `readPrograms` (#117). New test `tests/snapshot-assets.test.ts` covers the Worker guard in `lib/snapshot-assets.ts`.
+- **Decision:** an unpublished local crawl that loses its list stays "queued" in the app. Only the ignored crawl status knows that discovery ran, and the app must not read it (#127). Record: [`docs/deploy.md`](../../deploy.md), "Published snapshots".
+- **Verify:** at `f7010cb`: `npm run typecheck` 0; `npm test` 407 pass, 0 fail; `npm run build` 0. Mutants killed for each new test. Real CLI exit 1 with "Program list is missing: data/catalogs/northeastern/programs.json". Real `catalog-service/server.ts` 404 on the three `/universities` routes.
+- **Review:** combined tech_lead and project_manager PASS `f7010cb` (3 lows); user_advocate PASS `f7010cb` (3 lows). Records: `artifacts/review-pr-187-f7010cb.md`, `artifacts/review-pr-187-f7010cb-user_advocate.md`.
+- **Leftovers:** #188 (recovery step for a lost published list in `docs/deploy.md`; unpublished-case text names no university; log assert on 404 routes; process-wide fake). #186 (one lost list hides every university, C3/C4).

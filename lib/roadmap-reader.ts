@@ -137,8 +137,9 @@ export async function readPrograms(university: UniversityDirectoryEntry, rootDir
 /**
  * True when data/published.json lists a program of this university. The build ships the program list of each one,
  * so a published university without a list lost the file (#151). Read only when the list is missing.
- * shortcut: an unpublished local crawl that loses its list still reads as queued, because only the ignored crawl
- * status knows (#127); revisit if the app may read crawl state.
+ * shortcut: in the app, an unpublished local crawl that lost its list reads as queued, because only the ignored
+ * crawl status knows (#127). The operator view reads that status and gives the cause. Decision and reason:
+ * docs/deploy.md, "Published snapshots" (#155). Revisit if the app may read crawl state.
  */
 async function isPublished(universityId: string, rootDir: string): Promise<boolean> {
   // Each error names the file, so a broken allowlist is not a nameless 503 in the log (#151).
@@ -152,10 +153,11 @@ async function isPublished(universityId: string, rootDir: string): Promise<boole
  * The served program list: undefined while the crawl is queued.
  * A published university with no list lost the file, so this throws "missing-programs" (#136, #151).
  * The one place that decides lost or queued. Both /api/roadmaps endpoints use it. readReadyRoadmap uses it for every
- * caller: the app, the build (lib/snapshot-manifest.ts) and the catalog service CLI and server. Only readPrograms
- * (the crawler's directory and the build's program files) never decides it.
+ * caller: the app, the build (lib/snapshot-manifest.ts) and the catalog service CLI and server. The operator view
+ * (`--list-*`, the catalog service) uses it too (#155). Only readPrograms (the crawler, which must discover again
+ * after a reset, and the build's program files) never decides it.
  */
-async function readServedPrograms(university: UniversityDirectoryEntry, rootDir: string): Promise<DiscoveredPrograms | undefined> {
+export async function readServedPrograms(university: UniversityDirectoryEntry, rootDir: string): Promise<DiscoveredPrograms | undefined> {
   const programs = await readPrograms(university, rootDir);
   if (!programs && crawlable(university) && await isPublished(university.id, rootDir)) throw missingPrograms(university.id);
   return programs;

@@ -2,6 +2,7 @@
 
 Newest record first. The date is the date in the file name.
 
+- [[work-lite-2026-12-07-155-lost-list-operator-view]] — [The CLI and the catalog service tell a lost list from a queued one (#155).](work-lite-2026-12-07-155-lost-list-operator-view.md)
 - [[work-lite-2026-12-06-pr164-deps-review]] — [Review of Dependabot PR #164: next 16.4.6 group, PASS; vinext is the prod runtime.](work-lite-2026-12-06-pr164-deps-review.md)
 - [[work-lite-2026-12-04-160-plan-issue-text]] — [A plan issue says its reason one time, with a flat rule (#160).](work-lite-2026-12-04-160-plan-issue-text.md)
 - [[work-lite-2026-12-02-149-catalog-failure-focus]] — [Catalog failure on Courses and Explore: focus to the h1, plain banner, Restore reason (#149).](work-lite-2026-12-02-149-catalog-failure-focus.md)
