@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Architecture pass 2026-12-07</title>
+<style>
+  :root { --bg: #fafaf9; --fg: #1c1917; --muted: #57534e; --line: rgba(120,113,108,.35); --box: #ffffff; --accent: #0f766e; --ok: #ecfdf5; --okline: #6ee7b7; }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --bg: #1c1917; --fg: #f5f5f4; --muted: #a8a29e; --box: #292524; --accent: #5eead4; --ok: #022c22; --okline: #065f46; } }
+  :root[data-theme="dark"] { --bg: #1c1917; --fg: #f5f5f4; --muted: #a8a29e; --box: #292524; --accent: #5eead4; --ok: #022c22; --okline: #065f46; }
+  body { margin: 0; font: 16px/1.5 system-ui, sans-serif; background: var(--bg); color: var(--fg); }
+  main { max-width: 56rem; margin: 0 auto; padding: 24px 16px; }
+  h1 { font-size: 1.5rem; margin: 0 0 .5rem; }
+  h2 { font-size: 1.2rem; margin: 2rem 0 .5rem; }
+  .muted { color: var(--muted); font-size: .9rem; }
+  code { overflow-wrap: anywhere; font-size: .9em; }
+  .summary { background: var(--ok); border: 1px solid var(--okline); border-radius: 12px; padding: 12px 16px; }
+  table { border-collapse: collapse; width: 100%; display: block; overflow-x: auto; }
+  th, td { border-bottom: 1px solid var(--line); padding: 6px 8px; text-align: left; vertical-align: top; }
+  .flow { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 12px 0; }
+  .node { background: var(--box); border: 1px solid var(--line); border-radius: 8px; padding: 6px 10px; }
+  .node.key { border-color: var(--accent); border-width: 2px; }
+  .arrow { color: var(--muted); }
+  a { color: var(--accent); }
+</style>
+</head>
+<body>
+<main>
+<main>
+<h1>Architecture pass: fixes of 2026-12-06</h1>
+<p class="muted">Range <code>af68530aa7cb5f7d5691d44a8635d2118cc973e3..51e3174b98245a73be6dcb00345ecccc8b10d9c6</code> on <code>master</code>. Date: 2026-12-07. Procedure: <code>finish-architecture.md</code>, unattended. Review report: <a href="reviews/2026-12-07-0136-past-commits-review.md"><code>artifacts/reviews/2026-12-07-0136-past-commits-review.md</code></a>.</p>
+
+<div class="summary">
+  <p><b>Top recommendation:</b> candidate 1, one reader for <code>data/published.json</code>. Strength: <b>Worth exploring</b>. It is not Strong, so this run does not build it. Issue #182.</p>
+  <p><b>Other candidates:</b> 2 is built in the fix PR #183 (R1). 3 is Speculative and stays a note.</p>
+</div>
+
+<h2>Hot spots</h2>
+<table>
+  <thead><tr><th>File</th><th>PRs in the range</th><th>Why it is hot</th></tr></thead>
+  <tbody>
+    <tr><td><code>lib/roadmap-reader.ts</code></td><td>#175, #176</td><td>The published check moved into <code>readServedPrograms</code>. Its comment named the wrong callers (R2).</td></tr>
+    <tr><td><code>lib/validation.ts</code></td><td>#175</td><td><code>courseRequirementIssue</code> and the <code>RequirementIssue</code> type are new. The error-first rule held only inside one course (R1).</td></tr>
+    <tr><td><code>lib/snapshot-manifest.ts</code></td><td>#175</td><td>The build parses <code>data/published.json</code> with its own rule.</td></tr>
+  </tbody>
+</table>
+
+<h2 id="c1">Candidate 1 (Top): one reader for data/published.json</h2>
+<p>Two modules parse the same file with two rules. The build is strict: an array of unique <code>university/program</code> keys. The app is lenient: any string that starts with <code>university/</code>. The app also parses the file again for each queued university.</p>
+<div class="flow" role="img" aria-label="The build and isPublished each read data/published.json. The proposal puts one readPublishedKeys function between them and the file.">
+  <span class="node">snapshot-manifest (build)</span><span class="arrow">→</span>
+  <span class="node key">readPublishedKeys(required)</span><span class="arrow">←</span>
+  <span class="node">isPublished (app, catalog service)</span>
+</div>
+<ul>
+  <li><b>Strength:</b> Worth exploring. The two rules differ on purpose: the Worker does not ship the file, and the build must fail loudly. No defect comes from the split today.</li>
+  <li><b>Cost:</b> one function and two call sites.</li>
+  <li><b>Limits:</b> no ADR, schema, migration or permission change.</li>
+  <li><b>Decision:</b> not built. Issue #182 (label <code>needs-triage</code>).</li>
+</ul>
+
+<h2 id="c2">Candidate 2: one issue choice for a set of planned courses</h2>
+<p>The plan card passes one course. The add notice passes all added courses. Before this pass, the notice applied the error-first rule per course, so an earlier warning hid a later error. <code>courseRequirementIssue</code> now takes one code or a list. Strength: Strong. Built in PR #183 (R1).</p>
+
+<h2 id="c3">Candidate 3: the plan card pill words next to the headline</h2>
+<p><code>components/planner-board.tsx</code> picks "Needs review", "Prereq unmet" or "Needs fix" inline. <code>requirementIssueHeadline</code> in <code>lib/validation.ts</code> gives the other words. One function for both would keep them together. Strength: Speculative. It has one caller. No issue.</p>
+
+<h2>Verify</h2>
+<table>
+  <thead><tr><th>Branch</th><th>Typecheck</th><th>Test</th><th>Build</th></tr></thead>
+  <tbody>
+    <tr><td><code>master</code> at <code>51e3174</code></td><td>exit 0</td><td>exit 0, 403 pass</td><td>exit 0</td></tr>
+    <tr><td>#183 at <code>dbaf4f0</code></td><td>exit 0</td><td>exit 0, 404 pass</td><td>exit 0</td></tr>
+  </tbody>
+</table>
+</main>
+</body>
+</html>
