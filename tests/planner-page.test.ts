@@ -293,6 +293,14 @@ test("a course with an unverified prerequisite and an unmet corequisite shows th
   );
 });
 
+test("the add notice of several courses names an unmet rule before an unverified one of an earlier course", async () => {
+  // A line add puts CY 5200 (unverified prerequisite, a warning) before CY 5065 (unmet prerequisite, an error).
+  // The notice must say that a course is blocked, not only that a rule could not be verified.
+  const catalog = await readProgramCatalog(CYBER_KEY);
+  const codes = ["CY 5200", "CY 5065"];
+  assert.match(courseAddedNotice(catalog, firstTermPlan(codes), codes, "Fall 2026"), /^CY 5200 and CY 5065 added to Fall 2026\. Prerequisite not met\b/);
+});
+
 /** The "View" buttons that show in `html`, and the disclosure that holds the others. */
 function viewButtons(html: string) {
   const views = (part: string) => [...part.matchAll(/<button[^>]*>(View [^<]*)<\/button>/g)].map((match) => match[1]);

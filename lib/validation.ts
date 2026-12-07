@@ -68,12 +68,14 @@ export function requirementIssueHeadline(issue: Pick<RequirementIssue, "kind" | 
 }
 
 /**
- * The prerequisite or corequisite issue to show for one planned course: an unmet rule (error) before an unverified one
- * (warning), so a blocked course never reads only "Needs review". The plan card and the add notice use it.
+ * The prerequisite or corequisite issue to show for planned courses: an unmet rule (error) before an unverified one
+ * (warning), so a blocked course never reads only "Needs review". The plan card passes one course; the add notice
+ * passes every added course, so an earlier course's warning does not hide a later course's error.
  */
-export function courseRequirementIssue(issues: PlanIssue[], courseCode: string, semesterId?: string): RequirementIssue | undefined {
+export function courseRequirementIssue(issues: PlanIssue[], courseCodes: string | readonly string[], semesterId?: string): RequirementIssue | undefined {
+  const codes = typeof courseCodes === "string" ? [courseCodes] : courseCodes;
   const matching = issues.filter((issue): issue is RequirementIssue =>
-    issue.courseCode === courseCode && (semesterId === undefined || issue.semesterId === semesterId) &&
+    codes.includes(issue.courseCode) && (semesterId === undefined || issue.semesterId === semesterId) &&
     (issue.kind === "prerequisite" || issue.kind === "corequisite"));
   return matching.find((issue) => issue.severity === "error") ?? matching[0];
 }
