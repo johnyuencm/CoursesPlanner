@@ -15,3 +15,4 @@
 - 2026-11-27 | decision | [[work-lite-2026-11-27-138-map-tier-paths-text]] | Paths text is tier-gated: a Map-tier program gets no degree audit claim (branch fix/138-map-tier-paths-text).
 - 2026-12-06 | decision | [[work-lite-2026-12-06-pr164-deps-review]] | Accept the full Dependabot group in #164; the next fix does not reach the vinext prod runtime (harness #262).
 - 2026-12-06 | docs | docs/README.md | Weekly tidy: doc index added. `docs/ia.md` matches the static 404 in `lib/not-found.ts`. `docs/deploy.md` names vinext 1.4.7 and `@vinext/cloudflare` 1.5.0.
+- 2026-12-07 | decision | [[work-lite-2026-12-07-155-lost-list-operator-view]] | Operator views read the list with readServedPrograms; an unpublished lost crawl stays queued in the app (PR #187).

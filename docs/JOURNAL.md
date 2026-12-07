@@ -4,6 +4,7 @@ This file is the index. A short line stays here. A longer note lives in [`journa
 
 ## 2026-12-07
 
+- [Pull-tickets run 18:52 UTC](journal/entries/2026-12-07-pull-tickets-1852.md) — #155 fixed in PR #187 (PASS); OpenApps#192 PASS; merges wait for the owner.
 - [Merge run 12:30 UTC](journal/entries/2026-12-07-merge-run-1230.md) — merged #183, #181 and #184.
 - [Past-commit review 01:36 UTC](journal/entries/2026-12-07-past-commits-review-0136.md) — review of the 2026-12-06 fixes. Verdict: ship.
 
