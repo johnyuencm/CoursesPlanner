@@ -339,7 +339,8 @@ test("on a phone, no box around the page text clips overflow except html, so Chr
   // (docs/reviews/2026-11-21-issue147-verification.md). A clip inside the text or on the board gives no shift (artifacts/architecture-147-load-scroll-focus.html).
   // The viewport takes the overflow of html, so html alone stops the sideways page scroll.
   const css = readFileSync(path.join(process.cwd(), "app", "globals.css"), "utf8").replace(/\/\*[^]*?\*\//g, "");
-  const clipped = [...css.matchAll(/([^{}]*)\{[^{}]*overflow(?:-[xy])?\s*:\s*clip/g)].flatMap((match) => match[1].split(",").map((selector) => selector.trim()));
+  // Any overflow longhand or the two-value shorthand ("overflow: visible clip"); not text-overflow, which clips no box.
+  const clipped = [...css.matchAll(/([^{}]*)\{[^{}]*(?<![\w-])overflow(?:-[a-z]+)?\s*:[^;{}]*\bclip\b/g)].flatMap((match) => match[1].split(",").map((selector) => selector.trim()));
   const [universityId = "", programId = ""] = MAP_KEY.split("/");
   const params = () => Promise.resolve({ universityId, programId });
   const page = await ProgramLayout({ params: params(), children: await PlannerPage({ params: params() }) });
