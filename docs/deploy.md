@@ -60,6 +60,7 @@ flowchart LR
 - `/api/roadmaps` also reads only tracked files, so `npm run dev` answers like the Worker. Only the crawler and its operator views (`--list-universities`, `--list-programs`, the catalog service) read `.roadmap-crawl-status.json` (#127). When the API answers the generic 503, the server log names the file and the error.
 - When a university has no `programs.json`, `data/published.json` tells lost from queued (#151, #155). [`readServedPrograms`](../lib/roadmap-reader.ts) holds this rule for the app, the build, the CLI and the catalog service. The crawler does not use it: for the crawler, a missing list means "discover again" (#117).
   - Published: the build shipped its list, so the file is lost. The app and the catalog service answer 404 with "The program list (programs.json) is missing." The CLI (`--roadmap`, `--list-*`), the build and the server log give "Program list is missing: data/catalogs/<id>/programs.json".
+    To recover, restore the tracked file: `git checkout -- data/catalogs/<id>/programs.json`.
   - Not published: discovery did not run yet, so the status is queued.
 - Decision (#155): a local crawl that is not published and loses its `programs.json` stays queued in the app.
   - Reason: only the ignored crawl status knows that discovery ran. The app must not read that file (#127). The Worker does not have it, and `npm run dev` must answer like the Worker.
