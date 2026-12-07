@@ -1,4 +1,18 @@
 # Journal
 
+This file is the index. A short line stays here. A longer note lives in [`journal/entries/`](journal/entries/).
+
+## 2026-12-06
+
+- [Weekly tidy](journal/entries/2026-12-06-weekly-tidy.md) — doc index, 404 path, deploy version pins.
+- [Merge run 21:00 UTC](journal/entries/2026-12-06-merge-run-2100.md) — merged #175, #176 and #179.
+- [Past-commit review 17:00 UTC](journal/entries/2026-12-06-past-commits-review-1700.md) — review of the 2026-12-05 merge. Verdict: ship.
+
+## 2026-12-05
+
+- [Merge run 21:00 UTC](journal/entries/2026-12-05-merge-run-2100.md) — merged 12 open PRs. Issue #174 stayed open.
+
+## Earlier
+
 - 2026-09-28 | feature | harness#57 | Make the Courses catalog dependency-first: prereqs, unlocks, required-by pathway counts, terms, can-take-now/blocked filters, and a View dependency graph link into Explore focus.
 - 2026-09-27 | feature | harness#55 | Visualize AND/OR/corequisite catalog logic on the Explore graph and inspector so compound NEU MSCS requirements are not shown as false single-parent edges.

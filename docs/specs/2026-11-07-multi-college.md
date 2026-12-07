@@ -1,6 +1,8 @@
 # Spec: expand CoursesPlanner to more programs and major US colleges
 
-- Status: ready for agent. Date: 2026-11-07. Base: `master` `414536b`.
+Read this file as the 2026-11-07 brief. Five programs are published now. The picker, the Audit and Map tiers, and the per-program URLs are in [`docs/ia.md`](../ia.md). The list of keys is [`data/published.json`](../../data/published.json). The problem statement below describes the product on that date.
+
+- Status on 2026-11-07: ready for agent. Base: `master` `414536b`.
 - Source reviews: [multi-program readiness](../reviews/2026-11-06-multi-program-readiness.md), [Workers port evaluation](../reviews/2026-11-06-workers-port-evaluation.md), [PR #54 review](../reviews/2026-11-07-pr54-review.md).
 - Tracker: the GitHub issue that holds this spec, and the child tickets under it.
 
