@@ -58,6 +58,14 @@ flowchart LR
 - [`data/published.json`](../data/published.json) is the allowlist. Each entry is a catalog key, `<university-id>/<program-id>`, for one ready roadmap.
 - `npm run build` runs [`lib/snapshot-manifest.ts`](../lib/snapshot-manifest.ts) from a plugin in [`vite.config.ts`](../vite.config.ts). It validates each listed roadmap, its `programs.json`, `data/catalog.json` and `catalog-service/universities.json`. It reads only tracked files. Ignored crawl output under `data/catalogs/`, for example `.roadmap-crawl-status.json`, does not change the build (#127).
 - `/api/roadmaps` also reads only tracked files, so `npm run dev` answers like the Worker. Only the crawler and its operator views (`--list-universities`, `--list-programs`, the catalog service) read `.roadmap-crawl-status.json` (#127). When the API answers the generic 503, the server log names the file and the error.
+- When a university has no `programs.json`, `data/published.json` tells lost from queued (#151, #155). [`readServedPrograms`](../lib/roadmap-reader.ts) holds this rule for the app, the build, the CLI and the catalog service. The crawler does not use it: for the crawler, a missing list means "discover again" (#117).
+  - Published: the build shipped its list, so the file is lost. The app and the catalog service answer 404 with "The program list (programs.json) is missing." The CLI (`--roadmap`, `--list-*`), the build and the server log give "Program list is missing: data/catalogs/<id>/programs.json".
+  - Not published: discovery did not run yet, so the status is queued.
+- Decision (#155): a local crawl that is not published and loses its `programs.json` stays queued in the app.
+  - Reason: only the ignored crawl status knows that discovery ran. The app must not read that file (#127). The Worker does not have it, and `npm run dev` must answer like the Worker.
+  - The operator views read the crawl status, so they give the cause. `--list-*` fails with "Completed discovery is missing its program directory". The catalog service answers the generic 503 and logs that text.
+  - To recover, delete `.roadmap-crawl-status.json` and crawl again: `npm run catalog:refresh -- --crawl-roadmaps --limit=5 --university=<id>`.
+  - Revisit this decision if the app may read crawl state. The `shortcut:` comment on `isPublished` in `lib/roadmap-reader.ts` points here. [`tests/snapshot-manifest.test.ts`](../tests/snapshot-manifest.test.ts) checks both answers.
 - The build fails when a listed roadmap is missing, invalid or not `ready`. The Worker never lists a program that answers 503.
 - The build writes the files to `dist/client/_snapshots/<repo path>`. It also writes `_snapshots/manifest.json`. Each manifest entry has a catalog key, a tier (`audit` or `map`), an edition (the snapshot `lastUpdated`) and a file.
 - The shipped `programs.json` keeps only the published programs. To unpublish a program, remove its key and deploy.
