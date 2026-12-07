@@ -36,7 +36,10 @@ export class RoadmapReadError extends Error {
   }
 }
 
-/** The HTTP answer to a failed roadmap read: the same on /api/roadmaps and the catalog service (#136). */
+/**
+ * The HTTP answer to a failed roadmap read: the same on /api/roadmaps and the catalog service (#136).
+ * The university list also gives its message to a university whose program list failed (#186).
+ */
 export function roadmapReadAnswer(error: unknown): { status: number; message: string } {
   // A client or data-state answer writes no log line. A lost or broken program list is a fault, so it logs too.
   // The body stays one short text per kind: only the log names the folder, and so the university (#151).
@@ -185,16 +188,29 @@ export async function readProgramDirectory(
   };
 }
 
-/** Every university with its status. The crawler passes its own `readDirectory`, which adds the crawl status. */
+/**
+ * Every university with its status. The crawler passes its own `readDirectory`, which adds the crawl status.
+ * A lost or invalid program list makes only its university "error", with the short text, so the other universities
+ * stay (#186). The app, the CLI and the catalog service list here. Decision: docs/deploy.md, "Published snapshots".
+ */
 export async function listRoadmapUniversities(
   universities: UniversityDirectoryEntry[],
   rootDir = process.cwd(),
   readDirectory = readProgramDirectory,
 ): Promise<UniversityRoadmapSummary[]> {
-  return Promise.all(universities.map(async ({ crawl: _crawl, ...entry }) => ({
-    ...entry,
-    status: (await readDirectory(findUniversity(universities, entry.id), rootDir)).status,
-  })));
+  return Promise.all(universities.map(async ({ crawl: _crawl, ...entry }) => {
+    const university = findUniversity(universities, entry.id);
+    let status: RoadmapCrawlStatus;
+    try {
+      status = (await readDirectory(university, rootDir)).status;
+    } catch (error) {
+      // A directory read throws a RoadmapReadError only for its program list. Any other error fails the whole list.
+      if (!(error instanceof RoadmapReadError)) throw error;
+      // The same shape as a failed discovery. roadmapReadAnswer logs the file, as on the other endpoints (#151).
+      status = { ...initialStatus(university, new Date().toISOString()), status: "error", discoveryStatus: "error", reason: roadmapReadAnswer(error).message };
+    }
+    return { ...entry, status };
+  }));
 }
 
 export async function readReadyRoadmap(
