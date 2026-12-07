@@ -10,7 +10,6 @@ import { SNAPSHOT_ASSET_DIR } from "./snapshot-assets";
 import type { SupportTier } from "./types";
 import { loadUniversityDirectory } from "./university-directory";
 
-export { PUBLISHED_FILE } from "./roadmap-reader";
 const UNIVERSITIES_FILE = "catalog-service/universities.json";
 const CATALOG_FILE = "data/catalog.json";
 

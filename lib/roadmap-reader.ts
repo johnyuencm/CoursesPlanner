@@ -141,18 +141,19 @@ export async function readPrograms(university: UniversityDirectoryEntry, rootDir
  * status knows (#127); revisit if the app may read crawl state.
  */
 async function isPublished(universityId: string, rootDir: string): Promise<boolean> {
-  const file = PUBLISHED_FILE;
   // Each error names the file, so a broken allowlist is not a nameless 503 in the log (#151).
-  const keys = await readOptionalJson(path.join(rootDir, file)).catch((error: Error) => { throw new Error(`${file}: ${error.message}`); });
+  const keys = await readOptionalJson(path.join(rootDir, PUBLISHED_FILE)).catch((error: Error) => { throw new Error(`${PUBLISHED_FILE}: ${error.message}`); });
   if (keys === undefined) return false; // The Worker does not ship it. There, the build shipped every published list.
-  if (!Array.isArray(keys)) throw new Error(`${file} must be a JSON array of catalog keys`); // the build text too
+  if (!Array.isArray(keys)) throw new Error(`${PUBLISHED_FILE} must be a JSON array of catalog keys`); // the build text too
   return keys.some((key) => typeof key === "string" && key.startsWith(`${universityId}/`));
 }
 
 /**
- * The program list that the app serves (both /api/roadmaps endpoints): undefined while the crawl is queued.
+ * The served program list: undefined while the crawl is queued.
  * A published university with no list lost the file, so this throws "missing-programs" (#136, #151).
- * The one place that decides lost or queued. The crawler and the build call readPrograms, which never decides it.
+ * The one place that decides lost or queued. Both /api/roadmaps endpoints use it. readReadyRoadmap uses it for every
+ * caller: the app, the build (lib/snapshot-manifest.ts) and the catalog service CLI and server. Only readPrograms
+ * (the crawler's directory and the build's program files) never decides it.
  */
 async function readServedPrograms(university: UniversityDirectoryEntry, rootDir: string): Promise<DiscoveredPrograms | undefined> {
   const programs = await readPrograms(university, rootDir);
