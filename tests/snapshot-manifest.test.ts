@@ -9,6 +9,7 @@ import { runCatalogCli } from "../catalog-service/cli";
 import { loadUniversityDirectory } from "../catalog-service/registry";
 import { handleCatalogRequest } from "../catalog-service/server";
 import { readCatalog } from "../lib/catalog";
+import { listRoadmapUniversities, RoadmapReadError } from "../lib/roadmap-reader";
 import { buildSnapshotAssets, type SnapshotManifest } from "../lib/snapshot-manifest";
 import { PROGRAMS, PUBLISHED, ROADMAP, plantCrawlOutput, publishedCopy, roadmapFile } from "./published-copy";
 
@@ -199,6 +200,17 @@ test("the CLI --list-* commands and the catalog service tell a lost list from a 
   await assert.rejects(cli("--list-programs", "--university=northeastern"), { message: cause });
   assert.deepEqual(await service("/universities/northeastern/status"), { status: 503, body: { error: "Roadmap data is temporarily unavailable." } });
   assert.equal(log.mock.calls.at(-1)?.arguments[0], `Roadmap read failed: ${cause}`);
+  // This cause is not one lost list, so the university lists fail as a whole: fix or delete the status file first (#186).
+  await assert.rejects(cli("--list-universities"), { message: cause });
+  assert.deepEqual(await service("/universities"), { status: 503, body: { error: "Roadmap data is temporarily unavailable." } });
+});
+
+test("only a lost or invalid program list keeps the other universities: any other read error fails the list (#186)", async () => {
+  const universities = await loadUniversityDirectory();
+  for (const kind of ["unknown-university", "unknown-program", "not-ready"] as const) {
+    const error = new RoadmapReadError(kind, `${kind} detail`);
+    await assert.rejects(listRoadmapUniversities(universities, ROOT, async () => { throw error; }), error, kind);
+  }
 });
 
 test("a broken data/published.json gives the generic 503, the server log names the file, and the build gives the same text (#151, #186)", async (t) => {

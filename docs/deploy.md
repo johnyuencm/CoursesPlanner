@@ -81,10 +81,12 @@ flowchart LR
 
   - The university lists keep every university: `/api/roadmaps`, `--list-universities` and the catalog service `GET /universities`. [`listRoadmapUniversities`](../lib/roadmap-reader.ts) holds this rule for all three.
   - That university gets `status` and `discoveryStatus` "error", as after a failed discovery. Its `reason` is the short text of the read error, for example "The program list (programs.json) is missing."
-  - The server log gives the file, as on the other endpoints. The CLI writes that line to stderr.
+  - The server log gives the file, as on the other endpoints. `--list-universities` exits 0 and lists the "error" entry. The CLI writes the log line with the file path to stderr.
   - The selector shows the university as "Unavailable". It stays on screen, opens by itself and shows "Unable to load programs for <university>: <reason>". This is also true when no university can open.
   - The endpoints of that university still fail with the read error: `?university=<id>`, `/universities/<id>/programs`, `/universities/<id>/status`, `--list-programs` and `--roadmap`.
   - Other errors still fail the whole list: a broken `data/published.json`, a failed disk or asset read, and a broken crawl status in the operator views. They are not about one program list, or the operator must fix the named file first.
+    - Only the read errors "missing-programs" and "invalid-programs" give an "error" entry. Each other kind fails the whole list.
+    - Example: a university that is not published lost its list, and its crawl status says that discovery is ready. `--list-universities` fails with "Completed discovery is missing its program directory". `GET /universities` answers the generic 503.
   - Reason for "error" and no new status value: the status guide already says "Unavailable: failed to load". A new value changes the crawl status format and each status check.
   - [`tests/snapshot-manifest.test.ts`](../tests/snapshot-manifest.test.ts) checks the three lists. [`tests/roadmaps-selector.test.ts`](../tests/roadmaps-selector.test.ts) checks the selector.
 - The build fails when a listed roadmap is missing, invalid or not `ready`. The Worker never lists a program that answers 503.

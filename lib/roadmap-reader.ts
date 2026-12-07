@@ -213,8 +213,8 @@ export async function listRoadmapUniversities(
     try {
       status = (await readDirectory(university, rootDir)).status;
     } catch (error) {
-      // A directory read throws a RoadmapReadError only for its program list. Any other error fails the whole list.
-      if (!(error instanceof RoadmapReadError)) throw error;
+      // Only a lost or invalid program list is about one university. Any other error fails the whole list.
+      if (!(error instanceof RoadmapReadError && (error.kind === "missing-programs" || error.kind === "invalid-programs"))) throw error;
       // The same shape as a failed discovery. roadmapReadAnswer logs the file, as on the other endpoints (#151).
       status = { ...initialStatus(university, new Date().toISOString()), status: "error", discoveryStatus: "error", reason: roadmapReadAnswer(error).message };
     }
