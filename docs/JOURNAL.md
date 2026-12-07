@@ -2,6 +2,11 @@
 
 This file is the index. A short line stays here. A longer note lives in [`journal/entries/`](journal/entries/).
 
+## 2026-12-07
+
+- [Merge run 12:30 UTC](journal/entries/2026-12-07-merge-run-1230.md) — merged #183, #181 and #184.
+- [Past-commit review 01:36 UTC](journal/entries/2026-12-07-past-commits-review-0136.md) — review of the 2026-12-06 fixes. Verdict: ship.
+
 ## 2026-12-06
 
 - [Weekly tidy](journal/entries/2026-12-06-weekly-tidy.md) — doc index, 404 path, deploy version pins.
