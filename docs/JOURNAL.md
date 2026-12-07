@@ -4,6 +4,7 @@ This file is the index. A short line stays here. A longer note lives in [`journa
 
 ## 2026-12-07
 
+- [Merge run 21:00 UTC](journal/entries/2026-12-07-merge-run-2100.md) — merged #187.
 - [Merge run 12:30 UTC](journal/entries/2026-12-07-merge-run-1230.md) — merged #183, #181 and #184.
 - [Past-commit review 01:36 UTC](journal/entries/2026-12-07-past-commits-review-0136.md) — review of the 2026-12-06 fixes. Verdict: ship.
 
