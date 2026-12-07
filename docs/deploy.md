@@ -56,6 +56,10 @@ flowchart LR
 ```
 
 - [`data/published.json`](../data/published.json) is the allowlist. Each entry is a catalog key, `<university-id>/<program-id>`, for one ready roadmap.
+  - The app and the build read it with one reader, [`readPublishedKeys`](../lib/roadmap-reader.ts), so they give the same text (#186).
+  - A file that is not JSON gives "data/published.json: <parse error>". A file that is not a JSON array gives "data/published.json must be a JSON array of catalog keys".
+  - The Worker does not ship the file, so the app reads an absent file as "not published". The build fails with "data/published.json is missing".
+  - Only the build checks each key. It fails on an invalid or duplicate key.
 - `npm run build` runs [`lib/snapshot-manifest.ts`](../lib/snapshot-manifest.ts) from a plugin in [`vite.config.ts`](../vite.config.ts). It validates each listed roadmap, its `programs.json`, `data/catalog.json` and `catalog-service/universities.json`. It reads only tracked files. Ignored crawl output under `data/catalogs/`, for example `.roadmap-crawl-status.json`, does not change the build (#127).
 - `/api/roadmaps` also reads only tracked files, so `npm run dev` answers like the Worker. Only the crawler and its operator views (`--list-universities`, `--list-programs`, the catalog service) read `.roadmap-crawl-status.json` (#127). When the API answers the generic 503, the server log names the file and the error.
 - When a university has no `programs.json`, `data/published.json` tells lost from queued (#151, #155). [`readServedPrograms`](../lib/roadmap-reader.ts) holds this rule for the app, the build, the CLI and the catalog service. The crawler does not use it: for the crawler, a missing list means "discover again" (#117).

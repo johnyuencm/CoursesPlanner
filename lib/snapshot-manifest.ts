@@ -5,7 +5,7 @@ import { CATALOGS, DEFAULT_CATALOG_KEY } from "./catalog-key";
 import { programPagePaths } from "./course-pages";
 import { readProgramCatalog } from "./program-catalog";
 import { requirementTier } from "./requirements-v2";
-import { findUniversity, PUBLISHED_FILE, readPrograms, readReadyRoadmap, RoadmapReadError } from "./roadmap-reader";
+import { findUniversity, PUBLISHED_FILE, readPrograms, readPublishedKeys, readReadyRoadmap, RoadmapReadError } from "./roadmap-reader";
 import { SNAPSHOT_ASSET_DIR } from "./snapshot-assets";
 import type { SupportTier } from "./types";
 import { loadUniversityDirectory } from "./university-directory";
@@ -49,13 +49,14 @@ export async function buildSnapshotAssets(rootDir: string): Promise<Map<string, 
   const tier = requirementTier(catalog.requirements, catalog.courses);
   catalogs.push({ key: DEFAULT_CATALOG_KEY, tier, edition: catalog.lastUpdated, file: CATALOG_FILE });
 
-  const keys: unknown = JSON.parse(await readFile(path.join(rootDir, PUBLISHED_FILE), "utf8"));
-  if (!Array.isArray(keys)) throw new Error(`${PUBLISHED_FILE} must be a JSON array of catalog keys`);
+  // The reader of the app, so the texts agree (#186). The app reads an absent file as "not published". The build needs it.
+  const keys = await readPublishedKeys(rootDir);
+  if (!keys) throw new Error(`${PUBLISHED_FILE} is missing`);
   const published = new Set<string>();
   const programFiles = new Map<string, unknown>();
   for (const key of keys) {
     const [universityId, programId, extra] = typeof key === "string" ? key.split("/") : [];
-    if (!universityId || !programId || extra !== undefined || published.has(key)) {
+    if (typeof key !== "string" || !universityId || !programId || extra !== undefined || published.has(key)) {
       throw new Error(`${PUBLISHED_FILE} has an invalid or duplicate catalog key: ${String(key)}`);
     }
     published.add(key);

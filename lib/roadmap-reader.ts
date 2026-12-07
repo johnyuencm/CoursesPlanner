@@ -145,11 +145,20 @@ export async function readPrograms(university: UniversityDirectoryEntry, rootDir
  * docs/deploy.md, "Published snapshots" (#155). Revisit if the app may read crawl state.
  */
 async function isPublished(universityId: string, rootDir: string): Promise<boolean> {
+  const keys = await readPublishedKeys(rootDir);
+  if (keys === undefined) return false; // The Worker does not ship it. There, the build shipped every published list.
+  return keys.some((key) => typeof key === "string" && key.startsWith(`${universityId}/`));
+}
+
+/**
+ * The entries of data/published.json, undefined when the file is absent. The one reader for the app and the build,
+ * so both give the same text (#186). The build checks each catalog key.
+ */
+export async function readPublishedKeys(rootDir: string): Promise<unknown[] | undefined> {
   // Each error names the file, so a broken allowlist is not a nameless 503 in the log (#151).
   const keys = await readOptionalJson(path.join(rootDir, PUBLISHED_FILE)).catch((error: Error) => { throw new Error(`${PUBLISHED_FILE}: ${error.message}`); });
-  if (keys === undefined) return false; // The Worker does not ship it. There, the build shipped every published list.
-  if (!Array.isArray(keys)) throw new Error(`${PUBLISHED_FILE} must be a JSON array of catalog keys`); // the build text too
-  return keys.some((key) => typeof key === "string" && key.startsWith(`${universityId}/`));
+  if (keys === undefined || Array.isArray(keys)) return keys;
+  throw new Error(`${PUBLISHED_FILE} must be a JSON array of catalog keys`);
 }
 
 /**

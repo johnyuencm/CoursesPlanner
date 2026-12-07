@@ -201,7 +201,7 @@ test("the CLI --list-* commands and the catalog service tell a lost list from a 
   assert.equal(log.mock.calls.at(-1)?.arguments[0], `Roadmap read failed: ${cause}`);
 });
 
-test("a broken data/published.json gives the generic 503, and the server log names the file (#151)", async (t) => {
+test("a broken data/published.json gives the generic 503, the server log names the file, and the build gives the same text (#151, #186)", async (t) => {
   const root = await publishedCopy();
   t.after(() => rm(root, { recursive: true, force: true }));
   // The app reads data/published.json only when a program list is missing: lost, or not crawled yet?
@@ -221,7 +221,13 @@ test("a broken data/published.json gives the generic 503, and the server log nam
       content,
     );
     assert.deepEqual(log.mock.calls.map((call) => line.test(String(call.arguments[0]))), [true], content);
+    // The build reads the file with the reader of the app, so it fails with the text of the log line (#186).
+    const message = String(log.mock.calls[0].arguments[0]).replace(/^Roadmap read failed: /, "");
+    await assert.rejects(buildSnapshotAssets(root), { message }, content);
   }
+  // The app reads an absent file as "not published", because the Worker does not ship it. The build needs the file.
+  await rm(path.join(root, "data/published.json"));
+  await assert.rejects(buildSnapshotAssets(root), { message: "data/published.json is missing" });
 });
 
 test("the app reads only tracked files: with local crawl output, each roadmap API answer is as from a clean copy (#127)", async (t) => {
