@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Architecture pass 2026-12-08</title>
+<style>
+  :root { --bg: #fafaf9; --fg: #1c1917; --muted: #57534e; --line: rgba(120,113,108,.35); --box: #ffffff; --accent: #0f766e; --ok: #ecfdf5; --okline: #6ee7b7; }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --bg: #1c1917; --fg: #f5f5f4; --muted: #a8a29e; --box: #292524; --accent: #5eead4; --ok: #022c22; --okline: #065f46; } }
+  :root[data-theme="dark"] { --bg: #1c1917; --fg: #f5f5f4; --muted: #a8a29e; --box: #292524; --accent: #5eead4; --ok: #022c22; --okline: #065f46; }
+  body { margin: 0; font: 16px/1.5 system-ui, sans-serif; background: var(--bg); color: var(--fg); }
+  main { max-width: 56rem; margin: 0 auto; padding: 24px 16px; }
+  h1 { font-size: 1.5rem; margin: 0 0 .5rem; }
+  h2 { font-size: 1.2rem; margin: 2rem 0 .5rem; }
+  .muted { color: var(--muted); font-size: .9rem; }
+  code { overflow-wrap: anywhere; font-size: .9em; }
+  .summary { background: var(--ok); border: 1px solid var(--okline); border-radius: 12px; padding: 12px 16px; }
+  table { border-collapse: collapse; width: 100%; display: block; overflow-x: auto; }
+  th, td { border-bottom: 1px solid var(--line); padding: 6px 8px; text-align: left; vertical-align: top; }
+  .flow { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 12px 0; }
+  .node { background: var(--box); border: 1px solid var(--line); border-radius: 8px; padding: 6px 10px; }
+  .node.key { border-color: var(--accent); border-width: 2px; }
+  .arrow { color: var(--muted); }
+  a { color: var(--accent); }
+</style>
+</head>
+<body>
+<main>
+<h1>Architecture pass: merges of 2026-12-07</h1>
+<p class="muted">Range <code>51e3174b98245a73be6dcb00345ecccc8b10d9c6..a5759d905223d647b573e6256d9c9908ed78b395</code> on <code>master</code>. Date: 2026-12-08. Procedure: <code>finish-architecture.md</code>, unattended (the mattpocock skill is absent). Review report: <a href="reviews/2026-12-08-0136-past-commits-review.md"><code>artifacts/reviews/2026-12-08-0136-past-commits-review.md</code></a>.</p>
+
+<div class="summary">
+  <p><b>Top recommendation:</b> candidate 1, the add notice gives text and tone as one value. Strength: <b>Worth exploring</b>. It changes student-facing copy, so the owner decides. This run does not build it. Issue #185 holds the work.</p>
+  <p><b>Other candidates:</b> 2 is in flight in the open PR #189 (issue #182, #186 C4). 3 and 4 are Speculative and stay notes.</p>
+</div>
+
+<h2>Hot spots</h2>
+<table>
+  <thead><tr><th>File</th><th>PRs in the range</th><th>Why it is hot</th></tr></thead>
+  <tbody>
+    <tr><td><code>components/app-provider.tsx</code></td><td>#183</td><td><code>courseAddedNotice</code> now picks an error of any added course. The notice is a plain string, so the toast keeps the success tone (#185 U2).</td></tr>
+    <tr><td><code>lib/roadmap-reader.ts</code></td><td>#183, #187</td><td><code>readServedPrograms</code> is now exported and has five callers. <code>isPublished</code> reads <code>data/published.json</code> again for each university.</td></tr>
+    <tr><td><code>catalog-service/roadmaps.ts</code></td><td>#187</td><td><code>readState</code> takes the list reader as a parameter. The crawler and the operator view pass different rules.</td></tr>
+    <tr><td><code>tests/planner-page.test.ts</code></td><td>#183</td><td>The #147 clip guard reads CSS with a regular expression. Two gaps (F1, F2) are fixed in PR #190.</td></tr>
+  </tbody>
+</table>
+
+<h2>How a missing program list is read now</h2>
+<div class="flow">
+  <span class="node">crawler</span><span class="arrow">&rarr;</span><span class="node">readState(read = readPrograms)</span><span class="arrow">&rarr;</span><span class="node">missing = discover again</span>
+</div>
+<div class="flow">
+  <span class="node">app, build, CLI, catalog service</span><span class="arrow">&rarr;</span><span class="node key">readServedPrograms</span><span class="arrow">&rarr;</span><span class="node">published = lost (404) / else queued</span>
+</div>
+
+<h2>Candidates</h2>
+<table>
+  <thead><tr><th>#</th><th>Candidate</th><th>Strength</th><th>Result</th></tr></thead>
+  <tbody>
+    <tr><td>1</td><td><b>The add notice gives text and tone as one value.</b> <code>courseAddedNotice</code> returns a string. <code>additionNotice</code> passes it to <code>announce</code> with no tone. Return <code>{ text, tone, courseCode }</code> from one function. Then the toast style and the blocked course name come from the same issue that picks the headline. Deletion test: remove it, and each caller must find the issue again to choose the tone.</td><td>Worth exploring</td><td>Not built: it changes student copy and the toast style (owner decision). Issue #185 (U1, U2).</td></tr>
+    <tr><td>2</td><td><b>One reader for <code>data/published.json</code>.</b> The build and the app parse it two ways (issue #182, #186 C4).</td><td>Strong</td><td>In flight: open PR #189 adds <code>readPublishedKeys</code>. This run does not build it again.</td></tr>
+    <tr><td>3</td><td><b>Name the two rules for a missing list.</b> <code>readState</code> takes <code>read = readPrograms</code>. A named policy ("discover again" or "lost or queued") could replace the function parameter.</td><td>Speculative</td><td>Note only. Two callers, and the comment names each rule.</td></tr>
+    <tr><td>4</td><td><b>A small CSS declaration reader for guard tests.</b> The #147 guard parses CSS with a regular expression.</td><td>Speculative</td><td>Note only. One caller. PR #190 makes the guard read each declaration.</td></tr>
+  </tbody>
+</table>
+
+<h2>Not checked</h2>
+<ul>
+  <li>No browser walk of the toast. The #183 user_advocate record walked it on <code>next dev</code>.</li>
+  <li>The Worker runtime was probed with <code>npm start</code> at head on <code>/api/roadmaps</code> only.</li>
+</ul>
+</main>
+</body>
+</html>
