@@ -169,7 +169,8 @@ test("the CLI --list-* commands and the catalog service tell a lost list from a 
   assert.equal(northeastern(await cli("--list-universities")), "queued");
   const directory = await cli("--list-programs", "--university=northeastern");
   assert.deepEqual([directory.programs, directory.status.status], [[], "queued"]);
-  assert.deepEqual([await service("/universities/northeastern/status")].map(({ status, body }) => [status, body.status]), [[200, "queued"]]);
+  const queued = await service("/universities/northeastern/status");
+  assert.deepEqual([queued.status, queued.body.status], [200, "queued"]);
   // A local crawl that is not published and lost its list: only the ignored crawl status knows (docs/deploy.md).
   // The app reads tracked files only (#127), so it says queued. The operator view reads the status and gives the cause.
   await writeFile(path.join(root, "data/catalogs/northeastern/.roadmap-crawl-status.json"), JSON.stringify({
@@ -275,7 +276,7 @@ test("removing a program from the allowlist removes it from the shipped site", a
 });
 
 // PR #54 finding 3: no module bundles snapshot files, so Node tools treat a deleted folder as missing.
-test("the CLI and readers still work when a snapshot folder is deleted", async (t) => {
+test("the CLI and readers treat a deleted snapshot folder as missing, not as a module error", async (t) => {
   const root = await publishedCopy();
   t.mock.method(console, "error", () => {}); // The 404 logs the lost program list (#151).
   try {
