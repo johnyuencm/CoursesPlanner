@@ -131,6 +131,8 @@ npm run catalog:refresh -- --list-programs --university=northeastern
 npm run catalog:refresh -- --roadmap=<program-id> --university=northeastern
 ```
 
+`--list-universities` exits 0 when the `programs.json` of a university is lost or invalid. That university is an "error" entry with a short reason. The file path goes to stderr (#186). See [Published snapshots](docs/deploy.md#published-snapshots).
+
 Never run an unbounded crawl: `--crawl-roadmaps` requires `--limit=<1..100>`. `--retry-errors` requeues programs that previously failed. Roadmaps never fabricate `DegreeRequirement` fields; programs with no course-based requirements are marked `unsupported`.
 
 ### Main directories

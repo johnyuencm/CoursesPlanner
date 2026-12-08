@@ -9,6 +9,7 @@ import { runCatalogCli } from "../catalog-service/cli";
 import { loadUniversityDirectory } from "../catalog-service/registry";
 import { handleCatalogRequest } from "../catalog-service/server";
 import { readCatalog } from "../lib/catalog";
+import { listRoadmapUniversities, RoadmapReadError } from "../lib/roadmap-reader";
 import { buildSnapshotAssets, type SnapshotManifest } from "../lib/snapshot-manifest";
 import { PROGRAMS, PUBLISHED, ROADMAP, plantCrawlOutput, publishedCopy, roadmapFile } from "./published-copy";
 
@@ -108,7 +109,7 @@ test("an invalid programs.json names the file in the CLI and the build, with no 
   await assert.rejects(buildSnapshotAssets(root), { message });
 });
 
-test("a lost programs.json of a published university is missing on every app endpoint, not queued (#151)", async (t) => {
+test("a lost programs.json of a published university is missing on every app endpoint, not queued, and the list keeps the other universities (#151, #186)", async (t) => {
   const root = await publishedCopy();
   t.after(() => rm(root, { recursive: true, force: true }));
   await rm(path.join(root, PROGRAMS));
@@ -118,10 +119,19 @@ test("a lost programs.json of a published university is missing on every app end
   };
   const log = t.mock.method(console, "error", () => {});
   // data/published.json lists northeastern programs, and the build ships each published list. So the file is lost.
-  const missing = { status: 404, body: { error: "The program list (programs.json) is missing." } };
-  assert.deepEqual(await get(""), missing);
-  assert.deepEqual(await get("?university=northeastern"), missing);
-  // The list error names no university, so the server log gives the folder: one line per request.
+  const missing = "The program list (programs.json) is missing.";
+  assert.deepEqual(await get("?university=northeastern"), { status: 404, body: { error: missing } });
+  // One lost list does not hide the other universities. Only northeastern is "error", with the same text (#186).
+  const all = await get("");
+  assert.equal(all.status, 200);
+  assert.equal(all.body.universities.length, 40);
+  assert.deepEqual(
+    all.body.universities
+      .filter((entry: { status: { status: string } }) => entry.status.status === "error")
+      .map(({ id, status }: { id: string; status: { discoveryStatus: string; reason: string } }) => [id, status.discoveryStatus, status.reason]),
+    [["northeastern", "error", missing]],
+  );
+  // The text names no folder, so the server log gives it: one line per request.
   const logged = `Roadmap read failed: Program list is missing: ${PROGRAMS}`;
   assert.deepEqual(log.mock.calls.map((call) => call.arguments[0]), [logged, logged]);
   // Nothing published: no list means that discovery has not run yet, so the status stays queued.
@@ -156,12 +166,20 @@ test("the CLI --list-* commands and the catalog service tell a lost list from a 
     return JSON.parse(output);
   };
   // Published: the build shipped the list, so it is lost. The body is the app text; the CLI says what `--roadmap` says.
-  for (const pathname of ["/universities", "/universities/northeastern/programs", "/universities/northeastern/status"]) {
+  for (const pathname of ["/universities/northeastern/programs", "/universities/northeastern/status"]) {
     assert.deepEqual(await service(pathname), { status: 404, body: { error: "The program list (programs.json) is missing." } }, pathname);
   }
-  for (const command of [["--list-programs", "--university=northeastern"], ["--list-universities"]]) {
-    await assert.rejects(cli(...command), { message: `Program list is missing: ${PROGRAMS}` }, command[0]);
-  }
+  await assert.rejects(cli("--list-programs", "--university=northeastern"), { message: `Program list is missing: ${PROGRAMS}` });
+  // The university lists keep every university. They agree with the app list, the "error" entry of northeastern included (#186).
+  type List = { universities: { id: string; status: { updatedAt: string; reason?: string } }[] };
+  const timeless = (list: List) => list.universities.map(({ status: { updatedAt: _time, ...status }, ...entry }) => ({ ...entry, status }));
+  log.mock.resetCalls();
+  const appList = timeless(await (await handleRoadmapsRequest(new NextRequest("http://localhost/api/roadmaps"), root)).json());
+  assert.equal(appList.find((entry) => entry.id === "northeastern")?.status.reason, "The program list (programs.json) is missing.");
+  assert.deepEqual(timeless(await cli("--list-universities")), appList, "--list-universities");
+  assert.deepEqual(timeless((await service("/universities")).body), appList, "GET /universities");
+  // Each list logs the file (the CLI on stderr), so the true cause is not lost.
+  assert.deepEqual(log.mock.calls.map((call) => call.arguments[0]), Array(3).fill(`Roadmap read failed: Program list is missing: ${PROGRAMS}`));
   // Nothing published: discovery has not run yet, so the operator view says queued, as the app does.
   await writeFile(path.join(root, "data/published.json"), "[]");
   const northeastern = (list: { universities: { id: string; status: { status: string } }[] }) =>
@@ -182,9 +200,20 @@ test("the CLI --list-* commands and the catalog service tell a lost list from a 
   await assert.rejects(cli("--list-programs", "--university=northeastern"), { message: cause });
   assert.deepEqual(await service("/universities/northeastern/status"), { status: 503, body: { error: "Roadmap data is temporarily unavailable." } });
   assert.equal(log.mock.calls.at(-1)?.arguments[0], `Roadmap read failed: ${cause}`);
+  // This cause is not one lost list, so the university lists fail as a whole: fix or delete the status file first (#186).
+  await assert.rejects(cli("--list-universities"), { message: cause });
+  assert.deepEqual(await service("/universities"), { status: 503, body: { error: "Roadmap data is temporarily unavailable." } });
 });
 
-test("a broken data/published.json gives the generic 503, and the server log names the file (#151)", async (t) => {
+test("only a lost or invalid program list keeps the other universities: any other read error fails the list (#186)", async () => {
+  const universities = await loadUniversityDirectory();
+  for (const kind of ["unknown-university", "unknown-program", "not-ready"] as const) {
+    const error = new RoadmapReadError(kind, `${kind} detail`);
+    await assert.rejects(listRoadmapUniversities(universities, ROOT, async () => { throw error; }), error, kind);
+  }
+});
+
+test("a broken data/published.json gives the generic 503, the server log names the file, and the build gives the same text (#151, #186)", async (t) => {
   const root = await publishedCopy();
   t.after(() => rm(root, { recursive: true, force: true }));
   // The app reads data/published.json only when a program list is missing: lost, or not crawled yet?
@@ -204,7 +233,13 @@ test("a broken data/published.json gives the generic 503, and the server log nam
       content,
     );
     assert.deepEqual(log.mock.calls.map((call) => line.test(String(call.arguments[0]))), [true], content);
+    // The build reads the file with the reader of the app, so it fails with the text of the log line (#186).
+    const message = String(log.mock.calls[0].arguments[0]).replace(/^Roadmap read failed: /, "");
+    await assert.rejects(buildSnapshotAssets(root), { message }, content);
   }
+  // The app reads an absent file as "not published", because the Worker does not ship it. The build needs the file.
+  await rm(path.join(root, "data/published.json"));
+  await assert.rejects(buildSnapshotAssets(root), { message: "data/published.json is missing" });
 });
 
 test("the app reads only tracked files: with local crawl output, each roadmap API answer is as from a clean copy (#127)", async (t) => {

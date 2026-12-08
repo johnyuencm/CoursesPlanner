@@ -67,9 +67,11 @@ export function RoadmapSelectorView({
   const readyPrograms = useMemo(() => orderedPrograms.filter(isProgramSelectable), [orderedPrograms]);
   const otherPrograms = useMemo(() => orderedPrograms.filter((program) => !isProgramSelectable(program)), [orderedPrograms]);
   const readyCount = readyPrograms.length;
+  // The program list of these universities did not load. The reader gives discoveryStatus "error" and the cause (#186).
+  const listErrors = universities.filter((entry) => entry.status.discoveryStatus === "error");
   // The person opens and closes the panel. It also opens by itself when a roadmap is chosen or a load fails.
-  const [open, setOpen] = useState(Boolean(universityId) || Boolean(error));
-  useEffect(() => { if (universityId || error) setOpen(true); }, [universityId, error]);
+  const [open, setOpen] = useState(Boolean(universityId) || Boolean(error) || listErrors.length > 0);
+  useEffect(() => { if (universityId || error || listErrors.length) setOpen(true); }, [universityId, error, listErrors.length]);
   // The selector is only useful when at least one university can be opened.
   // Production has no ready roadmaps (D1), so hide a control that leads nowhere.
   const hasSelectableUniversity = universities.some(isUniversitySelectable);
@@ -81,7 +83,7 @@ export function RoadmapSelectorView({
 
   // Keep the selector visible while loading or after a load error so the retry
   // control stays reachable; hide only once a successful load shows nothing usable.
-  if (!loading && !error && !hasSelectableUniversity) return null;
+  if (!loading && !error && !hasSelectableUniversity && !listErrors.length) return null;
 
   return (
     // A closed disclosure by default: the map stays the first thing on the page, also on a phone.
@@ -137,6 +139,7 @@ export function RoadmapSelectorView({
       <div className="roadmap-selector-status" role="status" aria-live="polite">
         {loading ? <span>Loading universities…</span>
           : error ? <span className="roadmap-selector-error">Unable to load universities: {error} <button type="button" className="text-button" onClick={onRetryUniversities}>Retry loading universities</button></span>
+          : !universityId && listErrors.length ? <span className="roadmap-selector-error">{listErrors.map((entry) => `Unable to load programs for ${entry.university}: ${entry.status.reason}`).join(" ")} <button type="button" className="text-button" onClick={onRetryUniversities}>Retry loading universities</button></span>
           : !universityId ? <span className="muted">Select a university to browse its ready programs.</span>
           : programsLoading ? <span>Loading programs…</span>
           : programsError ? <span className="roadmap-selector-error">Unable to load programs: {programsError} <button type="button" className="text-button" onClick={onRetryPrograms}>Retry loading programs</button></span>

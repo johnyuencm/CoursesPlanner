@@ -56,16 +56,39 @@ flowchart LR
 ```
 
 - [`data/published.json`](../data/published.json) is the allowlist. Each entry is a catalog key, `<university-id>/<program-id>`, for one ready roadmap.
+  - The app and the build read it with one reader, [`readPublishedKeys`](../lib/roadmap-reader.ts), so they give the same text (#186).
+  - A file that is not JSON gives "data/published.json: <parse error>". A file that is not a JSON array gives "data/published.json must be a JSON array of catalog keys".
+  - The Worker does not ship the file, so the app reads an absent file as "not published". The build fails with "data/published.json is missing".
+  - Only the build checks each key. It fails on an invalid or duplicate key.
 - `npm run build` runs [`lib/snapshot-manifest.ts`](../lib/snapshot-manifest.ts) from a plugin in [`vite.config.ts`](../vite.config.ts). It validates each listed roadmap, its `programs.json`, `data/catalog.json` and `catalog-service/universities.json`. It reads only tracked files. Ignored crawl output under `data/catalogs/`, for example `.roadmap-crawl-status.json`, does not change the build (#127).
 - `/api/roadmaps` also reads only tracked files, so `npm run dev` answers like the Worker. Only the crawler and its operator views (`--list-universities`, `--list-programs`, the catalog service) read `.roadmap-crawl-status.json` (#127). When the API answers the generic 503, the server log names the file and the error.
 - When a university has no `programs.json`, `data/published.json` tells lost from queued (#151, #155). [`readServedPrograms`](../lib/roadmap-reader.ts) holds this rule for the app, the build, the CLI and the catalog service. The crawler does not use it: for the crawler, a missing list means "discover again" (#117).
-  - Published: the build shipped its list, so the file is lost. The app and the catalog service answer 404 with "The program list (programs.json) is missing." The CLI (`--roadmap`, `--list-*`), the build and the server log give "Program list is missing: data/catalogs/<id>/programs.json".
+  - Published: the build shipped its list, so the file is lost. The app and the catalog service answer 404 with "The program list (programs.json) is missing." The CLI (`--roadmap`, `--list-programs`), the build and the server log give "Program list is missing: data/catalogs/<id>/programs.json". The university lists keep the other universities (#186, below).
   - Not published: discovery did not run yet, so the status is queued.
 - Decision (#155): a local crawl that is not published and loses its `programs.json` stays queued in the app.
   - Reason: only the ignored crawl status knows that discovery ran. The app must not read that file (#127). The Worker does not have it, and `npm run dev` must answer like the Worker.
   - The operator views read the crawl status, so they give the cause. `--list-*` fails with "Completed discovery is missing its program directory". The catalog service answers the generic 503 and logs that text.
   - To recover, delete `.roadmap-crawl-status.json` and crawl again: `npm run catalog:refresh -- --crawl-roadmaps --limit=5 --university=<id>`.
   - Revisit this decision if the app may read crawl state. The `shortcut:` comment on `isPublished` in `lib/roadmap-reader.ts` points here. [`tests/snapshot-manifest.test.ts`](../tests/snapshot-manifest.test.ts) checks both answers.
+- Decision (#186): one lost or invalid `programs.json` does not hide the other universities.
+
+  ```mermaid
+  flowchart LR
+    R[read the directory<br/>of each university] -->|ok| S[its status]
+    R -->|lost or invalid<br/>program list| E["status error + short text<br/>the log names the file"]
+    R -->|other error| F[the whole list fails]
+  ```
+
+  - The university lists keep every university: `/api/roadmaps`, `--list-universities` and the catalog service `GET /universities`. [`listRoadmapUniversities`](../lib/roadmap-reader.ts) holds this rule for all three.
+  - That university gets `status` and `discoveryStatus` "error", as after a failed discovery. Its `reason` is the short text of the read error, for example "The program list (programs.json) is missing."
+  - The server log gives the file, as on the other endpoints. `--list-universities` exits 0 and lists the "error" entry. The CLI writes the log line with the file path to stderr.
+  - The selector shows the university as "Unavailable". It stays on screen, opens by itself and shows "Unable to load programs for <university>: <reason>". This is also true when no university can open.
+  - The endpoints of that university still fail with the read error: `?university=<id>`, `/universities/<id>/programs`, `/universities/<id>/status`, `--list-programs` and `--roadmap`.
+  - Other errors still fail the whole list: a broken `data/published.json`, a failed disk or asset read, and a broken crawl status in the operator views. They are not about one program list, or the operator must fix the named file first.
+    - Only the read errors "missing-programs" and "invalid-programs" give an "error" entry. Each other kind fails the whole list.
+    - Example: a university that is not published lost its list, and its crawl status says that discovery is ready. `--list-universities` fails with "Completed discovery is missing its program directory". `GET /universities` answers the generic 503.
+  - Reason for "error" and no new status value: the status guide already says "Unavailable: failed to load". A new value changes the crawl status format and each status check.
+  - [`tests/snapshot-manifest.test.ts`](../tests/snapshot-manifest.test.ts) checks the three lists. [`tests/roadmaps-selector.test.ts`](../tests/roadmaps-selector.test.ts) checks the selector.
 - The build fails when a listed roadmap is missing, invalid or not `ready`. The Worker never lists a program that answers 503.
 - The build writes the files to `dist/client/_snapshots/<repo path>`. It also writes `_snapshots/manifest.json`. Each manifest entry has a catalog key, a tier (`audit` or `map`), an edition (the snapshot `lastUpdated`) and a file.
 - The shipped `programs.json` keeps only the published programs. To unpublish a program, remove its key and deploy.

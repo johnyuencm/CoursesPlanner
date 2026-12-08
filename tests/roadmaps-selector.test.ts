@@ -317,6 +317,27 @@ test("the real shipped university list has no selectable university without cata
   }
 });
 
+test("a lost program list keeps the selector on screen: it opens by itself and gives the cause (#186)", async (t) => {
+  const { loadUniversityDirectory } = await import("../lib/university-directory");
+  const { listRoadmapUniversities } = await import("../lib/roadmap-reader");
+  const { PROGRAMS, publishedCopy } = await import("./published-copy");
+  const rootDir = await publishedCopy();
+  t.after(() => rm(rootDir, { recursive: true, force: true }));
+  await rm(path.join(rootDir, PROGRAMS));
+  t.mock.method(console, "error", () => {}); // The reader logs the lost list (#151).
+  // The app list (/api/roadmaps). Northeastern is published, so its list is lost, not queued.
+  const universities = await listRoadmapUniversities(
+    await loadUniversityDirectory(path.join(rootDir, "catalog-service", "universities.json")),
+    rootDir,
+  );
+  assert.equal(universities.filter(isUniversitySelectable).length, 0);
+  const markup = renderToStaticMarkup(createElement(RoadmapSelectorView, selectorViewProps({ universities })));
+  // No university can open, but the cause must stay on screen (#151). The panel opens, as for a failed list load.
+  assert.match(markup, /^<details[^>]* open=""/);
+  assert.match(markup, />Northeastern \(Unavailable\)</);
+  assert.match(markup, /Unable to load programs for Northeastern: The program list \(programs\.json\) is missing\. <button[^>]*>Retry loading universities</);
+});
+
 test("roadmap override hides Northeastern inspector actions", () => {
   const selected = course("CS 5500");
   const props = {
