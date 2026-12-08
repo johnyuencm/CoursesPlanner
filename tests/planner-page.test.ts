@@ -340,7 +340,11 @@ test("on a phone, no box around the page text clips overflow except html, so Chr
   // The viewport takes the overflow of html, so html alone stops the sideways page scroll.
   const css = readFileSync(path.join(process.cwd(), "app", "globals.css"), "utf8").replace(/\/\*[^]*?\*\//g, "");
   // Any overflow longhand or the two-value shorthand ("overflow: visible clip"); not text-overflow, which clips no box.
-  const clipped = [...css.matchAll(/([^{}]*)\{[^{}]*(?<![\w-])overflow(?:-[a-z]+)?\s*:[^;{}]*\bclip\b/g)].flatMap((match) => match[1].split(",").map((selector) => selector.trim()));
+  // CSS keywords ignore case ("Clip"). Only a whole "clip" keyword clips: "var(--clip-mode)" does not.
+  const clips = (value: string) => value.trim().split(/\s+/).some((word) => word.toLowerCase() === "clip");
+  const clipped = [...css.matchAll(/([^{}]*)\{([^{}]*)\}/g)]
+    .filter(([, , body]) => [...body.matchAll(/(?<![\w-])overflow(?:-[a-z]+)?\s*:([^;]*)/gi)].some(([, value]) => clips(value.replace(/!important/i, ""))))
+    .flatMap((match) => match[1].split(",").map((selector) => selector.trim()));
   const [universityId = "", programId = ""] = MAP_KEY.split("/");
   const params = () => Promise.resolve({ universityId, programId });
   const page = await ProgramLayout({ params: params(), children: await PlannerPage({ params: params() }) });
