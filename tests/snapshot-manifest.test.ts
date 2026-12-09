@@ -124,7 +124,9 @@ test("a lost programs.json of a published university is missing on every app end
   // One lost list does not hide the other universities. Only northeastern is "error", with the same text (#186).
   const all = await get("");
   assert.equal(all.status, 200);
-  assert.equal(all.body.universities.length, 40);
+  // Every university of the registry stays in the list, in its order: not a fixed count that a new university breaks.
+  const registry = await loadUniversityDirectory(path.join(root, "catalog-service", "universities.json"));
+  assert.deepEqual(all.body.universities.map(({ id }: { id: string }) => id), registry.map(({ id }) => id));
   assert.deepEqual(
     all.body.universities
       .filter((entry: { status: { status: string } }) => entry.status.status === "error")
