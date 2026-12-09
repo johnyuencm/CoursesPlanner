@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Architecture pass 2026-12-09</title>
+<style>
+  :root { --bg: #fafaf9; --fg: #1c1917; --muted: #57534e; --line: rgba(120,113,108,.35); --box: #ffffff; --accent: #0f766e; --ok: #ecfdf5; --okline: #6ee7b7; }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --bg: #1c1917; --fg: #f5f5f4; --muted: #a8a29e; --box: #292524; --accent: #5eead4; --ok: #022c22; --okline: #065f46; } }
+  :root[data-theme="dark"] { --bg: #1c1917; --fg: #f5f5f4; --muted: #a8a29e; --box: #292524; --accent: #5eead4; --ok: #022c22; --okline: #065f46; }
+  body { margin: 0; font: 16px/1.5 system-ui, sans-serif; background: var(--bg); color: var(--fg); }
+  main { max-width: 56rem; margin: 0 auto; padding: 24px 16px; }
+  h1 { font-size: 1.5rem; margin: 0 0 .5rem; }
+  h2 { font-size: 1.2rem; margin: 2rem 0 .5rem; }
+  .muted { color: var(--muted); font-size: .9rem; }
+  code { overflow-wrap: anywhere; font-size: .9em; }
+  .summary { background: var(--ok); border: 1px solid var(--okline); border-radius: 12px; padding: 12px 16px; }
+  table { border-collapse: collapse; width: 100%; display: block; overflow-x: auto; }
+  th, td { border-bottom: 1px solid var(--line); padding: 6px 8px; text-align: left; vertical-align: top; }
+  .flow { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 12px 0; }
+  .node { background: var(--box); border: 1px solid var(--line); border-radius: 8px; padding: 6px 10px; }
+  .node.key { border-color: var(--accent); border-width: 2px; }
+  .arrow { color: var(--muted); }
+  a { color: var(--accent); }
+</style>
+</head>
+<body>
+<main>
+<h1>Architecture pass: merges of 2026-12-08</h1>
+<p class="muted">Range <code>a5759d905223d647b573e6256d9c9908ed78b395..400545a7d555044cc225b3b7398a67040d325544</code> on <code>master</code>. Date: 2026-12-09. Procedure: <code>finish-architecture.md</code>, unattended (the mattpocock skill is absent). Review report: <a href="reviews/2026-12-09-0136-past-commits-review.md"><code>artifacts/reviews/2026-12-09-0136-past-commits-review.md</code></a>.</p>
+
+<div class="summary">
+  <p><b>Top recommendation:</b> candidate 1, one clip finder with a mutant table for the #147 guard. Strength: <b>Strong</b>. No ADR, schema, money or policy change. Built in PR #193, stacked on the fix PR #192.</p>
+  <p><b>Other candidates:</b> 2 and 3 are Speculative and stay notes. Candidate 4 of the last pass (one reader for <code>data/published.json</code>, issue #182) is done by #189.</p>
+</div>
+
+<h2>Hot spots</h2>
+<table>
+  <thead><tr><th>File</th><th>PRs in the range</th><th>Why it is hot</th></tr></thead>
+  <tbody>
+    <tr><td><code>lib/roadmap-reader.ts</code></td><td>#189</td><td><code>listRoadmapUniversities</code> turns a lost or invalid list into an "error" entry. <code>readPublishedKeys</code> is the one reader of the allowlist.</td></tr>
+    <tr><td><code>app/api/roadmaps/route.ts</code></td><td>none (dependent)</td><td>The production memo kept the new 200 list with an "error" entry (F1, fixed in #192).</td></tr>
+    <tr><td><code>components/roadmap-selector.tsx</code></td><td>#189</td><td>Shows the cause of each "error" entry. Tests <code>discoveryStatus === "error"</code>.</td></tr>
+    <tr><td><code>tests/planner-page.test.ts</code></td><td>#190</td><td>The #147 clip guard was rewritten two times in two days. The second rewrite lost the nested-rule case (F3).</td></tr>
+  </tbody>
+</table>
+
+<h2>The #147 guard: before and after the Top</h2>
+<div class="flow">
+  <span class="node">PR body lists mutants</span><span class="arrow">&rarr;</span><span class="node">inline regex in the test</span><span class="arrow">&rarr;</span><span class="node">rewrite loses a case</span>
+</div>
+<div class="flow">
+  <span class="node">tests/css-clips.test.ts (mutant table)</span><span class="arrow">&rarr;</span><span class="node key">tests/css-clips.ts</span><span class="arrow">&rarr;</span><span class="node">planner-page guard</span>
+</div>
+
+<h2>Candidates</h2>
+<table>
+  <thead><tr><th>#</th><th>Candidate</th><th>Strength</th><th>Result</th></tr></thead>
+  <tbody>
+    <tr><td>1</td><td><b>One clip finder with a mutant table.</b> Move the CSS, class and style checks of the #147 guard to <code>tests/css-clips.ts</code>. Keep each review mutant as a row in <code>tests/css-clips.test.ts</code>. Deletion test: remove the table, and each rewrite must find the cases again by hand. That is how F3 came back. The last pass rated this Speculative; the F3 regression is new evidence.</td><td>Strong</td><td>Built: PR #193. 17 CSS rows, 10 class or style rows. Each of 4 sed mutants of the helper fails the table.</td></tr>
+    <tr><td>2</td><td><b>Name "the list read failed".</b> The route memo and the selector each test <code>discoveryStatus === "error"</code>. A helper in <code>lib/roadmaps.ts</code> could hold the rule.</td><td>Speculative</td><td>Note only. Two callers, and each comment names #186.</td></tr>
+    <tr><td>3</td><td><b>A memo that decides what it keeps.</b> <code>remember</code> in the route keeps any body that a caller gives. Each caller now decides. A memo with a keep rule could hold the "successful reads only" promise.</td><td>Speculative</td><td>Note only. One file, three callers, and the F1 fix is one line.</td></tr>
+  </tbody>
+</table>
+
+<h2>Not checked</h2>
+<ul>
+  <li>No browser walk of the selector. The #189 user_advocate record walked it.</li>
+  <li>The Worker runtime was probed with <code>npm start</code> on <code>/api/roadmaps</code> only, at the head of #192.</li>
+</ul>
+</main>
+</body>
+</html>
