@@ -36,6 +36,10 @@ export class RoadmapReadError extends Error {
   }
 }
 
+/** A lost or invalid program list: a fault of one university, not of the request (#151, #186). */
+export const isProgramListError = (error: unknown): boolean =>
+  error instanceof RoadmapReadError && (error.kind === "missing-programs" || error.kind === "invalid-programs");
+
 /**
  * The HTTP answer to a failed roadmap read: the same on /api/roadmaps and the catalog service (#136).
  * The university list also gives its message to a university whose program list failed (#186).
@@ -43,7 +47,7 @@ export class RoadmapReadError extends Error {
 export function roadmapReadAnswer(error: unknown): { status: number; message: string } {
   // A client or data-state answer writes no log line. A lost or broken program list is a fault, so it logs too.
   // The body stays one short text per kind: only the log names the folder, and so the university (#151).
-  if (error instanceof RoadmapReadError && error.kind !== "invalid-programs" && error.kind !== "missing-programs") {
+  if (error instanceof RoadmapReadError && !isProgramListError(error)) {
     return ROADMAP_READ_ERRORS[error.kind];
   }
   const message = error instanceof Error ? error.message : "";
@@ -214,7 +218,7 @@ export async function listRoadmapUniversities(
       status = (await readDirectory(university, rootDir)).status;
     } catch (error) {
       // Only a lost or invalid program list is about one university. Any other error fails the whole list.
-      if (!(error instanceof RoadmapReadError && (error.kind === "missing-programs" || error.kind === "invalid-programs"))) throw error;
+      if (!isProgramListError(error)) throw error;
       // The same shape as a failed discovery. roadmapReadAnswer logs the file, as on the other endpoints (#151).
       status = { ...initialStatus(university, new Date().toISOString()), status: "error", discoveryStatus: "error", reason: roadmapReadAnswer(error).message };
     }

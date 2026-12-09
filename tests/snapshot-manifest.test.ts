@@ -124,7 +124,9 @@ test("a lost programs.json of a published university is missing on every app end
   // One lost list does not hide the other universities. Only northeastern is "error", with the same text (#186).
   const all = await get("");
   assert.equal(all.status, 200);
-  assert.equal(all.body.universities.length, 40);
+  // Every university of the registry stays in the list, in its order: not a fixed count that a new university breaks.
+  const registry = await loadUniversityDirectory(path.join(root, "catalog-service", "universities.json"));
+  assert.deepEqual(all.body.universities.map(({ id }: { id: string }) => id), registry.map(({ id }) => id));
   assert.deepEqual(
     all.body.universities
       .filter((entry: { status: { status: string } }) => entry.status.status === "error")
@@ -145,6 +147,30 @@ test("a lost programs.json of a published university is missing on every app end
   assert.deepEqual(await get("?university=northeastern&program=computer-science-mscs-sea-8b0d00dbda"), { status: 404, body: { error: "Unknown roadmap program." } });
   // Queued is a data state, not a fault: no more log lines.
   assert.equal(log.mock.callCount(), 2);
+});
+
+test("production keeps no university list that has an \"error\" entry, so a restored programs.json shows again (#186 review)", async (t) => {
+  const root = await publishedCopy();
+  const [cwd, env] = [process.cwd(), process.env.NODE_ENV];
+  t.after(async () => {
+    process.chdir(cwd);
+    (process.env as Record<string, string | undefined>).NODE_ENV = env;
+    await rm(root, { recursive: true, force: true });
+  });
+  // The route keeps each production body for the root of the process (the cwd), so run there.
+  process.chdir(root);
+  (process.env as Record<string, string | undefined>).NODE_ENV = "production";
+  t.mock.method(console, "error", () => {}); // The reader logs the lost list (#151).
+  const errors = async () => {
+    const body = await (await handleRoadmapsRequest(new NextRequest("http://localhost/api/roadmaps"))).json();
+    return body.universities.filter((entry: { status: { status: string } }) => entry.status.status === "error").map(({ id }: { id: string }) => id);
+  };
+  const programs = await readFile(path.join(root, PROGRAMS), "utf8");
+  await rm(path.join(root, PROGRAMS));
+  assert.deepEqual(await errors(), ["northeastern"]);
+  // "Retry loading universities" must read the file again, not a kept answer of the fault.
+  await writeFile(path.join(root, PROGRAMS), programs);
+  assert.deepEqual(await errors(), []);
 });
 
 test("the CLI --list-* commands and the catalog service tell a lost list from a queued one, as the app does (#155)", async (t) => {

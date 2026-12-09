@@ -69,7 +69,10 @@ export async function handleRoadmapsRequest(
       path.join(rootDir, "catalog-service", "universities.json"),
     );
     if (universityId === null) {
-      return remember(memoKey, { universities: await listRoadmapUniversities(universities, rootDir) });
+      const list = await listRoadmapUniversities(universities, rootDir);
+      // An "error" entry is a failed read (#186), so keep no body: the retry must read the files again.
+      const failed = list.some((entry) => entry.status.discoveryStatus === "error");
+      return remember(failed ? null : memoKey, { universities: list });
     }
     const university = findUniversity(universities, universityId);
     if (programId === null) {

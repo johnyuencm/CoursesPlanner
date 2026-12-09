@@ -5,7 +5,7 @@ import { CATALOGS, DEFAULT_CATALOG_KEY } from "./catalog-key";
 import { programPagePaths } from "./course-pages";
 import { readProgramCatalog } from "./program-catalog";
 import { requirementTier } from "./requirements-v2";
-import { findUniversity, PUBLISHED_FILE, readPrograms, readPublishedKeys, readReadyRoadmap, RoadmapReadError } from "./roadmap-reader";
+import { findUniversity, isProgramListError, PUBLISHED_FILE, readPrograms, readPublishedKeys, readReadyRoadmap } from "./roadmap-reader";
 import { SNAPSHOT_ASSET_DIR } from "./snapshot-assets";
 import type { SupportTier } from "./types";
 import { loadUniversityDirectory } from "./university-directory";
@@ -71,7 +71,7 @@ export async function buildSnapshotAssets(rootDir: string): Promise<Map<string, 
       }
     } catch (error) {
       // A missing or invalid program list is not the fault of this snapshot. The message names the file (#136, #151).
-      if (error instanceof RoadmapReadError && (error.kind === "missing-programs" || error.kind === "invalid-programs")) throw error;
+      if (isProgramListError(error)) throw error;
       throw new Error(`Published snapshot ${key} is missing or invalid: ${(error as Error).message}`);
     }
   }
