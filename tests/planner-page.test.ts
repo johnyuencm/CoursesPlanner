@@ -18,6 +18,7 @@ import { DEFAULT_CATALOG_KEY } from "../lib/catalog-key";
 import { readProgramCatalog } from "../lib/program-catalog";
 import { validatePlan } from "../lib/requirements-v2";
 import type { Catalog, StudentPlan } from "../lib/types";
+import { classClips, clippedSelectors, styleClips } from "./css-clips";
 import { MAP_KEY, pageText } from "./page-text";
 
 /**
@@ -338,24 +339,8 @@ test("on a phone, no box around the page text clips overflow except html, so Chr
   // But Chrome counts that adjustment as layout shift when a box around the moved text clips overflow: CLS 0.52 at 390 px
   // (docs/reviews/2026-11-21-issue147-verification.md). A clip inside the text or on the board gives no shift (artifacts/architecture-147-load-scroll-focus.html).
   // The viewport takes the overflow of html, so html alone stops the sideways page scroll.
-  const css = readFileSync(path.join(process.cwd(), "app", "globals.css"), "utf8").replace(/\/\*[^]*?\*\//g, "");
-  // Any overflow longhand or the two-value shorthand ("overflow: visible clip"); not text-overflow, which clips no box.
-  // CSS keywords ignore case ("Clip"). Only a whole "clip" keyword clips: "var(--clip-mode)" does not.
-  const clips = (value: string) => value.replace(/!important/i, "").trim().split(/\s+/).some((word) => word.toLowerCase() === "clip");
-  // A brace stack gives each declaration the selector of its own rule, also before or after a nested rule ("& .x { }").
-  const clipped: string[] = [];
-  const open: string[] = [];
-  const parts = css.split(/([{};])/);
-  for (let index = 0; index < parts.length; index += 2) {
-    const [text, brace] = [parts[index], parts[index + 1]];
-    if (brace === "{") { open.push(text.trim()); continue; }
-    const declaration = /^\s*overflow(?:-[a-z]+)?\s*:(.*)$/is.exec(text);
-    if (declaration && open.length && clips(declaration[1])) {
-      // Split a selector list only on top-level commas, so ":is(main, .x)" stays one selector.
-      clipped.push(...open.at(-1)!.split(/,(?![^()]*\))/).map((selector) => selector.trim()));
-    }
-    if (brace === "}") open.pop();
-  }
+  // Each overflow longhand or shorthand, in any case, nested rules too; not text-overflow. Cases: tests/css-clips.test.ts.
+  const clipped = clippedSelectors(readFileSync(path.join(process.cwd(), "app", "globals.css"), "utf8"));
   const [universityId = "", programId = ""] = MAP_KEY.split("/");
   const params = () => Promise.resolve({ universityId, programId });
   const page = await ProgramLayout({ params: params(), children: await PlannerPage({ params: params() }) });
@@ -367,10 +352,6 @@ test("on a phone, no box around the page text clips overflow except html, so Chr
   assert.ok(clipped.includes("html"), "html clips sideways overflow");
   assert.deepEqual(clipped.filter((selector) => frame.is(selector)), [], "no box around the page text clips overflow");
   // A Tailwind class ("overflow-x-clip", also with a variant such as "max-md:") or an inline style clips the same way.
-  const styleClips = (style: string) => style.split(";").some((rule) => {
-    const declaration = /^\s*overflow(?:-[a-z]+)?\s*:(.*)$/is.exec(rule);
-    return Boolean(declaration && clips(declaration[1]));
-  });
-  const markupClips = frame.toArray().filter((box) => /(?:^|\s)(?:[\w-]+:)*overflow(?:-[xy])?-clip(?=\s|$)/.test($(box).attr("class") ?? "") || styleClips($(box).attr("style") ?? ""));
+  const markupClips = frame.toArray().filter((box) => classClips($(box).attr("class") ?? "") || styleClips($(box).attr("style") ?? ""));
   assert.deepEqual(markupClips.map((box) => $(box).attr("class") ?? box.tagName), [], "no class or style on a box around the page text clips overflow");
 });
