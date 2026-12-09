@@ -147,6 +147,30 @@ test("a lost programs.json of a published university is missing on every app end
   assert.equal(log.mock.callCount(), 2);
 });
 
+test("production keeps no university list that has an \"error\" entry, so a restored programs.json shows again (#186 review)", async (t) => {
+  const root = await publishedCopy();
+  const [cwd, env] = [process.cwd(), process.env.NODE_ENV];
+  t.after(async () => {
+    process.chdir(cwd);
+    (process.env as Record<string, string | undefined>).NODE_ENV = env;
+    await rm(root, { recursive: true, force: true });
+  });
+  // The route keeps each production body for the root of the process (the cwd), so run there.
+  process.chdir(root);
+  (process.env as Record<string, string | undefined>).NODE_ENV = "production";
+  t.mock.method(console, "error", () => {}); // The reader logs the lost list (#151).
+  const errors = async () => {
+    const body = await (await handleRoadmapsRequest(new NextRequest("http://localhost/api/roadmaps"))).json();
+    return body.universities.filter((entry: { status: { status: string } }) => entry.status.status === "error").map(({ id }: { id: string }) => id);
+  };
+  const programs = await readFile(path.join(root, PROGRAMS), "utf8");
+  await rm(path.join(root, PROGRAMS));
+  assert.deepEqual(await errors(), ["northeastern"]);
+  // "Retry loading universities" must read the file again, not a kept answer of the fault.
+  await writeFile(path.join(root, PROGRAMS), programs);
+  assert.deepEqual(await errors(), []);
+});
+
 test("the CLI --list-* commands and the catalog service tell a lost list from a queued one, as the app does (#155)", async (t) => {
   const root = await publishedCopy();
   t.after(() => rm(root, { recursive: true, force: true }));
