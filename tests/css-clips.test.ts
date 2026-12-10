@@ -23,13 +23,36 @@ test("the #147 clip finder gives the selector of each rule that clips overflow",
     [".app-shell { overflow-clip-margin: 4px; }", []],
     [".app-shell { --overflow: clip; }", []],
     ['@import "tailwindcss"; .app-shell { overflow: hidden; }', []],
+    // A nested rule clips the box of its own resolved selector, not the raw "& main" text (2026-12-10 review).
+    [".app-shell { & main { overflow-x: clip; } }", [".app-shell main"]],
+    [".app-shell { main { overflow-x: clip; } }", [".app-shell main"]],
+    [".app-shell, body { & > main { overflow: clip; } }", [".app-shell > main", "body > main"]],
+    [".a { .b & { overflow: clip; } }", [".b .a"]],
+    [".app-shell { & { overflow: clip; } }", [".app-shell"]],
+    [".app-shell { @media (max-width: 640px) { overflow-x: clip; } }", [".app-shell"]],
+    ["@keyframes slide { from { overflow: clip; } }", []],
+    // A comma inside parentheses or a string does not split the list; a brace in a string opens no rule.
+    [":is(.nothing, :not(.board), main) { overflow-x: clip; }", [":is(.nothing, :not(.board), main)"]],
+    ['[data-x="a,b"], main { overflow: clip; }', ['[data-x="a,b"]', "main"]],
+    ['.icon::before { content: "{"; } main { overflow-x: clip; }', ["main"]],
+    ['.icon::before { content: "}"; } .app-shell { & main { overflow-x: clip; } }', [".app-shell main"]],
   ];
   for (const [css, selectors] of rows) assert.deepEqual(clippedSelectors(css), selectors, css);
 });
 
 test("the #147 clip finder reads Tailwind classes and inline styles", () => {
-  for (const name of ["overflow-clip", "app-shell overflow-x-clip", "max-md:overflow-y-clip"]) assert.equal(classClips(name), true, name);
-  for (const name of ["overflow-x-clipped", "text-ellipsis", "overflow-hidden"]) assert.equal(classClips(name), false, name);
-  for (const style of ["overflow-x:clip", "color: red; overflow: visible Clip"]) assert.equal(styleClips(style), true, style);
-  for (const style of ["text-overflow: clip", "overflow: hidden"]) assert.equal(styleClips(style), false, style);
+  const clipClasses = [
+    "overflow-clip", "app-shell overflow-x-clip", "max-md:overflow-y-clip",
+    // Important modifiers, arbitrary variants and arbitrary properties (2026-12-10 review).
+    "!overflow-x-clip", "overflow-x-clip!", "min-[640px]:overflow-x-clip", "max-[860px]:overflow-clip",
+    "[&>main]:overflow-clip", "[&:hover]:overflow-clip", "[overflow-x:clip]", "md:[overflow:visible_clip]",
+  ];
+  for (const name of clipClasses) assert.equal(classClips(name), true, name);
+  for (const name of ["overflow-x-clipped", "text-ellipsis", "overflow-hidden", "[overflow-x:clipped]", "[text-overflow:clip]", "[overflow:hidden]"]) {
+    assert.equal(classClips(name), false, name);
+  }
+  for (const style of ["overflow-x:clip", "color: red; overflow: visible Clip", "overflow:clip/*x*/", "/* a */overflow: clip"]) {
+    assert.equal(styleClips(style), true, style);
+  }
+  for (const style of ["text-overflow: clip", "overflow: hidden", "overflow: hidden /* clip */"]) assert.equal(styleClips(style), false, style);
 });
