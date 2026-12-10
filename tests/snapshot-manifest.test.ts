@@ -163,7 +163,10 @@ test("production keeps no university list that has an \"error\" entry, so a rest
   t.mock.method(console, "error", () => {}); // The reader logs the lost list (#151).
   const errors = async () => {
     const body = await (await handleRoadmapsRequest(new NextRequest("http://localhost/api/roadmaps"))).json();
-    return body.universities.filter((entry: { status: { status: string } }) => entry.status.status === "error").map(({ id }: { id: string }) => id);
+    // The route decides on discoveryStatus: status is also "error" when only some programs of a university failed.
+    return body.universities
+      .filter((entry: { status: { discoveryStatus: string } }) => entry.status.discoveryStatus === "error")
+      .map(({ id }: { id: string }) => id);
   };
   const programs = await readFile(path.join(root, PROGRAMS), "utf8");
   await rm(path.join(root, PROGRAMS));
@@ -171,6 +174,9 @@ test("production keeps no university list that has an \"error\" entry, so a rest
   // "Retry loading universities" must read the file again, not a kept answer of the fault.
   await writeFile(path.join(root, PROGRAMS), programs);
   assert.deepEqual(await errors(), []);
+  // A good list is kept, as the Workers CPU limit needs: a later loss does not show until a restart.
+  await rm(path.join(root, PROGRAMS));
+  assert.deepEqual(await errors(), [], "production serves the kept good list");
 });
 
 test("the CLI --list-* commands and the catalog service tell a lost list from a queued one, as the app does (#155)", async (t) => {
