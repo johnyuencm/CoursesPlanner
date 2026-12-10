@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Architecture pass 2026-12-10</title>
+<style>
+  :root { --bg: #fafaf9; --fg: #1c1917; --muted: #57534e; --line: rgba(120,113,108,.35); --box: #ffffff; --accent: #0f766e; --ok: #ecfdf5; --okline: #6ee7b7; }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --bg: #1c1917; --fg: #f5f5f4; --muted: #a8a29e; --box: #292524; --accent: #5eead4; --ok: #022c22; --okline: #065f46; } }
+  :root[data-theme="dark"] { --bg: #1c1917; --fg: #f5f5f4; --muted: #a8a29e; --box: #292524; --accent: #5eead4; --ok: #022c22; --okline: #065f46; }
+  body { margin: 0; font: 16px/1.5 system-ui, sans-serif; background: var(--bg); color: var(--fg); }
+  main { max-width: 56rem; margin: 0 auto; padding: 24px 16px; }
+  h1 { font-size: 1.5rem; margin: 0 0 .5rem; }
+  h2 { font-size: 1.2rem; margin: 2rem 0 .5rem; }
+  .muted { color: var(--muted); font-size: .9rem; }
+  code { overflow-wrap: anywhere; font-size: .9em; }
+  .summary { background: var(--ok); border: 1px solid var(--okline); border-radius: 12px; padding: 12px 16px; }
+  table { border-collapse: collapse; width: 100%; display: block; overflow-x: auto; }
+  th, td { border-bottom: 1px solid var(--line); padding: 6px 8px; text-align: left; vertical-align: top; }
+  .flow { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 12px 0; }
+  .node { background: var(--box); border: 1px solid var(--line); border-radius: 8px; padding: 6px 10px; }
+  .node.key { border-color: var(--accent); border-width: 2px; }
+  .arrow { color: var(--muted); }
+  a { color: var(--accent); }
+</style>
+</head>
+<body>
+<main>
+<h1>Architecture pass: merges of 2026-12-09</h1>
+<p class="muted">Range <code>400545a7d555044cc225b3b7398a67040d325544..7089df07b08f1ebfcece3cd61cde33ee1e7e8ab0</code> on <code>master</code>. Date: 2026-12-10. Procedure: <code>finish-architecture.md</code>, unattended (the mattpocock skill is absent). Review report: <a href="reviews/2026-12-10-0136-past-commits-review.md"><code>artifacts/reviews/2026-12-10-0136-past-commits-review.md</code></a>.</p>
+
+<div class="summary">
+  <p><b>Top recommendation:</b> candidate 1, read the #147 guard CSS with a real parser (<code>postcss</code>). Strength: <b>Strong</b>.</p>
+  <p><b>Not built:</b> it needs a new direct devDependency. A trial install changed 93 lockfile entries. That is an owner decision, so it is issue #196 (<code>needs-triage</code>).</p>
+  <p><b>Other candidates:</b> 2 and 3 stay Speculative notes, as in the last pass.</p>
+</div>
+
+<h2>Hot spots</h2>
+<table>
+  <thead><tr><th>File</th><th>PRs in the range</th><th>Why it is hot</th></tr></thead>
+  <tbody>
+    <tr><td><code>tests/css-clips.ts</code></td><td>#192, #193</td><td>The clip reader of the #147 guard. Three reviews in a row found new gaps in it. PR #195 fixes five more.</td></tr>
+    <tr><td><code>app/api/roadmaps/route.ts</code></td><td>#192</td><td>The production memo keeps no list with an "error" entry. No test proved that a good list is still kept (R1, fixed in #195).</td></tr>
+    <tr><td><code>lib/roadmap-reader.ts</code></td><td>#192</td><td><code>isProgramListError</code> now holds one check for 3 callers. No new risk.</td></tr>
+  </tbody>
+</table>
+
+<h2>Where the gaps came from</h2>
+<p>Each review found its gaps in the same layer: the text reader. The clip test itself did not change.</p>
+<div class="flow">
+  <span class="node">app/globals.css</span><span class="arrow">&rarr;</span><span class="node key">text reader: comments, strings, braces, commas, nesting</span><span class="arrow">&rarr;</span><span class="node">clip test per declaration</span><span class="arrow">&rarr;</span><span class="node">planner-page guard</span>
+</div>
+<div class="flow">
+  <span class="node">2026-12-08: case, shorthand</span><span class="arrow">&rarr;</span><span class="node">2026-12-09: nested rules, :is()</span><span class="arrow">&rarr;</span><span class="node">2026-12-10: nested selectors, strings, :not()</span>
+</div>
+<p>With the Top, <code>postcss</code> does the text reader part. <code>tests/css-clips.ts</code> keeps only the nested selector join and the clip test.</p>
+
+<h2>Candidates</h2>
+<table>
+  <thead><tr><th>#</th><th>Candidate</th><th>Strength</th><th>Result</th></tr></thead>
+  <tbody>
+    <tr><td>1</td><td><b>A real CSS parser for the #147 guard.</b> Read <code>app/globals.css</code> with <code>postcss</code>. It handles comments, strings, nested rules and selector lists (<code>rule.selectors</code>). Deletion test: remove the hand-written reader, and about 40 lines and every gap class of three reviews go with it. The mutant table stays as the proof.</td><td>Strong</td><td>Not built. <code>postcss</code> is only transitive today (8.5.23 through <code>next</code>, 8.5.34 through <code>vite</code>). A direct devDependency and 93 changed lockfile entries need the owner. Issue #196.</td></tr>
+    <tr><td>2</td><td><b>Name "the list read failed".</b> The route memo and the selector each test <code>discoveryStatus === "error"</code>.</td><td>Speculative</td><td>Note only. Two callers. No change since the last pass.</td></tr>
+    <tr><td>3</td><td><b>A memo key with the root folder.</b> The route memo key is the query only, so a body stays for the process when a test changes the folder (R3).</td><td>Speculative</td><td>Note only. Production has one root folder. Test files run in separate processes.</td></tr>
+  </tbody>
+</table>
+
+<h2>Not checked</h2>
+<ul>
+  <li>No browser walk. The range changes the route memo and test files only.</li>
+  <li>The <code>postcss</code> rewrite was not built, so its effect on the mutant table is not measured.</li>
+</ul>
+</main>
+</body>
+</html>
