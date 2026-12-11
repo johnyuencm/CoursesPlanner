@@ -105,6 +105,13 @@ function tokenizeRequirement(input: string, { grammar, codeAtStart }: CourseLeaf
       continue;
     }
 
+    // A grade floor with no course right before it (after ")" or at the start): nothing to attach it to, so drop it (#165).
+    const orphanGrade = minimumGradeAt(rest);
+    if (orphanGrade) {
+      index += orphanGrade.length;
+      continue;
+    }
+
     let end = index + 1;
     while (end < input.length) {
       const candidate = input.slice(end);
@@ -134,6 +141,8 @@ export function parseRequirement(text: string, layout: CourseLeafLayout = NORTHE
   if (!original || /^(?:none|n\/a)$/i.test(original)) return { type: "none" };
 
   const tokens = tokenizeRequirement(original, layout);
+  // Only dropped clauses, such as a lone grade floor: no requirement is left.
+  if (tokens.length === 0) return { type: "none" };
   let position = 0;
 
   const combine = (

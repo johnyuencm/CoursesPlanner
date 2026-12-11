@@ -139,6 +139,17 @@ test("a grade floor after the concurrency note belongs to the course before it (
   );
 });
 
+test("a grade floor with no course right before it is dropped, not kept as a requirement (#165)", () => {
+  assert.deepEqual(parseRequirement("(CS 5010 or CS 5004) with a minimum grade of C"), {
+    type: "any",
+    items: [
+      { type: "course", code: "CS 5010" },
+      { type: "course", code: "CS 5004" },
+    ],
+  });
+  assert.deepEqual(parseRequirement("Prerequisite(s): with a minimum grade of C"), { type: "none" });
+});
+
 test("keeps unsupported or malformed requirement clauses explicitly unknown", () => {
   assert.deepEqual(parseRequirement("Prerequisite(s): department approval"), {
     type: "unknown",
