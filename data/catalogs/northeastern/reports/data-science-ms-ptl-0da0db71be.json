@@ -11,44 +11,9 @@
   "placeholderCourses": 20,
   "unknownClauses": [
     {
-      "course": "ARTG 5151",
-      "field": "prerequisites",
-      "text": "with a minimum grade of C"
-    },
-    {
-      "course": "ARTG 5151",
-      "field": "prerequisites",
-      "text": "with a minimum grade of C"
-    },
-    {
       "course": "CS 5330",
       "field": "prerequisites",
       "text": "graduate program admission"
-    },
-    {
-      "course": "EECE 2150",
-      "field": "prerequisites",
-      "text": "with a minimum grade of D-"
-    },
-    {
-      "course": "EECE 2150",
-      "field": "prerequisites",
-      "text": "with a minimum grade of D-"
-    },
-    {
-      "course": "EECE 2150",
-      "field": "prerequisites",
-      "text": "with a minimum grade of D-"
-    },
-    {
-      "course": "EECE 2150",
-      "field": "prerequisites",
-      "text": "with a minimum grade of D-"
-    },
-    {
-      "course": "EECE 2150",
-      "field": "prerequisites",
-      "text": "with a minimum grade of D-"
     },
     {
       "course": "EECE 5644",
@@ -57,6 +22,6 @@
     }
   ],
   "warnings": [
-    "24 courses have unavailable details or conservatively parsed prerequisite/corequisite clauses; inspect course uncertainties."
+    "22 courses have unavailable details or conservatively parsed prerequisite/corequisite clauses; inspect course uncertainties."
   ]
 }

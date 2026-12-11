@@ -115,32 +115,16 @@
         "type": "any",
         "items": [
           {
-            "type": "all",
-            "items": [
-              {
-                "type": "course",
-                "code": "ARTG 5150",
-                "concurrent": true
-              },
-              {
-                "type": "unknown",
-                "text": "with a minimum grade of C"
-              }
-            ]
+            "type": "course",
+            "code": "ARTG 5150",
+            "minimumGrade": "C",
+            "concurrent": true
           },
           {
-            "type": "all",
-            "items": [
-              {
-                "type": "course",
-                "code": "ARTG 5150",
-                "concurrent": true
-              },
-              {
-                "type": "unknown",
-                "text": "with a minimum grade of C"
-              }
-            ]
+            "type": "course",
+            "code": "ARTG 5150",
+            "minimumGrade": "C",
+            "concurrent": true
           }
         ]
       },
@@ -159,10 +143,7 @@
       "electiveEligible": false,
       "topics": [],
       "officialUrl": "https://catalog.northeastern.edu/course-descriptions/artg/",
-      "uncertainties": [
-        "Prerequisite clause not fully understood: with a minimum grade of C",
-        "Prerequisite clause not fully understood: with a minimum grade of C"
-      ]
+      "uncertainties": []
     },
     {
       "code": "ARTG 5310",
@@ -1646,65 +1627,27 @@
                 "type": "all",
                 "items": [
                   {
-                    "type": "all",
+                    "type": "any",
                     "items": [
                       {
                         "type": "any",
                         "items": [
                           {
-                            "type": "any",
-                            "items": [
-                              {
-                                "type": "course",
-                                "code": "GE 1111",
-                                "minimumGrade": "D-"
-                              },
-                              {
-                                "type": "course",
-                                "code": "GE 1502",
-                                "minimumGrade": "D-"
-                              }
-                            ]
+                            "type": "course",
+                            "code": "GE 1111",
+                            "minimumGrade": "D-"
                           },
                           {
                             "type": "course",
-                            "code": "ENGR 155M",
+                            "code": "GE 1502",
                             "minimumGrade": "D-"
                           }
                         ]
                       },
                       {
-                        "type": "any",
-                        "items": [
-                          {
-                            "type": "all",
-                            "items": [
-                              {
-                                "type": "course",
-                                "code": "MATH 2341",
-                                "concurrent": true
-                              },
-                              {
-                                "type": "unknown",
-                                "text": "with a minimum grade of D-"
-                              }
-                            ]
-                          },
-                          {
-                            "type": "all",
-                            "items": [
-                              {
-                                "type": "course",
-                                "code": "MATH 315M",
-                                "concurrent": true
-                              },
-                              {
-                                "type": "unknown",
-                                "text": "with a minimum grade of D-"
-                              }
-                            ]
-                          }
-                        ]
+                        "type": "course",
+                        "code": "ENGR 155M",
+                        "minimumGrade": "D-"
                       }
                     ]
                   },
@@ -1712,57 +1655,55 @@
                     "type": "any",
                     "items": [
                       {
-                        "type": "any",
-                        "items": [
-                          {
-                            "type": "all",
-                            "items": [
-                              {
-                                "type": "course",
-                                "code": "PHYS 1155",
-                                "concurrent": true
-                              },
-                              {
-                                "type": "unknown",
-                                "text": "with a minimum grade of D-"
-                              }
-                            ]
-                          },
-                          {
-                            "type": "all",
-                            "items": [
-                              {
-                                "type": "course",
-                                "code": "PHYS 1165",
-                                "concurrent": true
-                              },
-                              {
-                                "type": "unknown",
-                                "text": "with a minimum grade of D-"
-                              }
-                            ]
-                          }
-                        ]
+                        "type": "course",
+                        "code": "MATH 2341",
+                        "minimumGrade": "D-",
+                        "concurrent": true
                       },
                       {
                         "type": "course",
-                        "code": "PHYS 1175",
-                        "minimumGrade": "D-"
+                        "code": "MATH 315M",
+                        "minimumGrade": "D-",
+                        "concurrent": true
                       }
                     ]
                   }
                 ]
               },
               {
-                "type": "course",
-                "code": "EECE 2140",
-                "concurrent": true
+                "type": "any",
+                "items": [
+                  {
+                    "type": "any",
+                    "items": [
+                      {
+                        "type": "course",
+                        "code": "PHYS 1155",
+                        "minimumGrade": "D-",
+                        "concurrent": true
+                      },
+                      {
+                        "type": "course",
+                        "code": "PHYS 1165",
+                        "minimumGrade": "D-",
+                        "concurrent": true
+                      }
+                    ]
+                  },
+                  {
+                    "type": "course",
+                    "code": "PHYS 1175",
+                    "minimumGrade": "D-"
+                  }
+                ]
               }
             ]
           },
           {
-            "type": "unknown",
-            "text": "with a minimum grade of D-"
+            "type": "course",
+            "code": "EECE 2140",
+            "minimumGrade": "D-",
+            "concurrent": true
           }
         ]
       },
@@ -1793,13 +1734,7 @@
         "Networks / Security"
       ],
       "officialUrl": "https://catalog.northeastern.edu/course-descriptions/eece/",
-      "uncertainties": [
-        "Prerequisite clause not fully understood: with a minimum grade of D-",
-        "Prerequisite clause not fully understood: with a minimum grade of D-",
-        "Prerequisite clause not fully understood: with a minimum grade of D-",
-        "Prerequisite clause not fully understood: with a minimum grade of D-",
-        "Prerequisite clause not fully understood: with a minimum grade of D-"
-      ]
+      "uncertainties": []
     },
     {
       "code": "EECE 3468",
@@ -2539,6 +2474,6 @@
     "https://catalog.northeastern.edu/course-descriptions/eece/"
   ],
   "warnings": [
-    "24 courses have unavailable details or conservatively parsed prerequisite/corequisite clauses; inspect course uncertainties."
+    "22 courses have unavailable details or conservatively parsed prerequisite/corequisite clauses; inspect course uncertainties."
   ]
 }
