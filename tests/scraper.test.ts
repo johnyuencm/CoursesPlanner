@@ -6,6 +6,7 @@ import path from "node:path";
 import test from "node:test";
 
 import { validateCatalog } from "../lib/catalog";
+import { isPlaceholderCourse } from "../lib/course-pages";
 import { programCourseCodes, requirementView } from "../lib/requirements-v2";
 import type { Catalog, RequirementExpression } from "../lib/types";
 import {
@@ -16,9 +17,26 @@ import {
   parseRequirement,
 } from "../scraper/parser";
 import { refreshCatalog } from "../scraper/refresh";
+import { PUBLISHED, roadmapFile } from "./published-copy";
 
 const fixture = (name: string) =>
   readFileSync(path.join(process.cwd(), "data", "raw", name), "utf8");
+
+/** The committed catalogs: the default catalog and every published roadmap snapshot. */
+const CATALOG_FILES = ["data/catalog.json", ...PUBLISHED.map(roadmapFile)];
+const readJson = (file: string) => JSON.parse(readFileSync(path.join(process.cwd(), file), "utf8"));
+
+/** The `text` of every node anywhere in a parsed JSON value. */
+function nodeTexts(value: unknown, output: string[] = []): string[] {
+  if (Array.isArray(value)) {
+    for (const item of value) nodeTexts(item, output);
+  } else if (value && typeof value === "object") {
+    const text = (value as { text?: unknown }).text;
+    if (typeof text === "string") output.push(text);
+    for (const child of Object.values(value)) nodeTexts(child, output);
+  }
+  return output;
+}
 
 function containsType(expression: RequirementExpression, type: RequirementExpression["type"]): boolean {
   if (expression.type === type) return true;
@@ -148,6 +166,25 @@ test("a grade floor with no course right before it is dropped, not kept as a req
     ],
   });
   assert.deepEqual(parseRequirement("Prerequisite(s): with a minimum grade of C"), { type: "none" });
+});
+
+test("no committed catalog keeps a grade floor as its own requirement node (#165)", () => {
+  for (const file of [...CATALOG_FILES, "data/courses.json", "data/requirements.json"]) {
+    const gradeNodes = nodeTexts(readJson(file)).filter((text) => /^\s*with\s+a\s+minimum\s+grade/i.test(text));
+    assert.deepEqual(gradeNodes, [], file);
+  }
+});
+
+test("committed catalogs hold what the parser makes from their saved requirement text", () => {
+  // A parser fix must regenerate the snapshots; never hand-edit them (#165).
+  // shortcut: default (Northeastern) layout, as every published catalog uses; pass the adapter layout once another university is published.
+  for (const file of CATALOG_FILES) {
+    const catalog = readJson(file) as Catalog;
+    for (const course of catalog.courses.filter((course) => !isPlaceholderCourse(course))) {
+      assert.deepEqual(course.prerequisites, parseRequirement(course.prerequisiteText), `${file} ${course.code} prerequisites`);
+      assert.deepEqual(course.corequisites, parseRequirement(course.corequisiteText), `${file} ${course.code} corequisites`);
+    }
+  }
 });
 
 test("keeps unsupported or malformed requirement clauses explicitly unknown", () => {
