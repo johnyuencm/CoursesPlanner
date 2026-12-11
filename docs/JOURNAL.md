@@ -2,6 +2,12 @@
 
 This file is the index. A short line stays here. A longer note lives in [`journal/entries/`](journal/entries/).
 
+## 2026-12-11
+
+- [Merge run 21:00 UTC](journal/entries/2026-12-11-merge-run-2100.md) — merged #208, #202 and #205.
+- [Pull-tickets run 18:52 UTC](journal/entries/2026-12-11-pull-tickets-run-1852.md) — #165: a grade floor after the concurrency note belongs to its course.
+- [Past-commit review 01:36 UTC](journal/entries/2026-12-11-past-commits-review-0136.md) — review of the 2026-12-10 merges. Verdict: fix, then ship.
+
 ## 2026-12-10
 
 - [Merge run 21:00 UTC](journal/entries/2026-12-10-merge-run-2100.md) — merged #195, #197, #198, #199 and #200.
