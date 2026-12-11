@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import { SITE_URL } from "@/lib/course-pages";
-import "@xyflow/react/dist/style.css";
+// globals.css first: it names the Tailwind layers before "@layer xyflow", so preflight cannot reset XYFlow borders and spacing.
 import "./globals.css";
+import "@xyflow/react/dist/style.css";
 
 // Generic product name. Program layouts add the college and program from the snapshot.
 export const metadata: Metadata = {

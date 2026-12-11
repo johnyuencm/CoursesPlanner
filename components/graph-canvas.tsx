@@ -146,6 +146,8 @@ export function GraphCanvas({ nodes, edges, nodeTypes, selectedCode, zoom, fitRe
         nodeTypes={nodeTypes}
         edgeTypes={edgeTypes}
         viewport={{ x: 32 * zoom, y: 32 * zoom, zoom }}
+        // The app has no dark theme. XYFlow 13 otherwise follows the OS color scheme and paints the map dark.
+        forceColorMode="light"
         minZoom={0.001}
         maxZoom={Math.max(GRAPH_READABLE_ZOOM, GRAPH_MAX_ZOOM)}
         panOnDrag={false}
