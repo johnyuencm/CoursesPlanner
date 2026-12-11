@@ -23,6 +23,21 @@ interface Token {
   expression?: RequirementExpression;
 }
 
+/** A grade floor at the start of `text`, such as "with a minimum grade of C- (Graduate)": the grade and the matched length. */
+function minimumGradeAt(text: string): { grade: string; length: number } | undefined {
+  const match = text.match(/^\s*with\s+a\s+minimum\s+grade\s+of\s+([A-Z](?:[+\u2212\u2013-])?)/i);
+  if (!match) return undefined;
+  let grade = match[1].replace(/[\u2212\u2013]/g, "-").toUpperCase();
+  let length = match[0].length;
+  // "C- (Graduate)": the level qualifies the grade floor; it is not a separate clause.
+  const level = text.slice(length).match(/^\s*\(\s*(graduate|undergraduate)\s*\)/i);
+  if (level) {
+    grade += ` (${level[1][0].toUpperCase()}${level[1].slice(1).toLowerCase()})`;
+    length += level[0].length;
+  }
+  return { grade, length };
+}
+
 function tokenizeRequirement(input: string, { grammar, codeAtStart }: CourseLeafLayout): Token[] {
   const tokens: Token[] = [];
   let index = 0;
@@ -60,29 +75,23 @@ function tokenizeRequirement(input: string, { grammar, codeAtStart }: CourseLeaf
     const code = courseMatch && grammar.normalize(courseMatch[0]);
     if (courseMatch && code) {
       index += courseMatch[0].length;
-      let tail = input.slice(index);
-      const gap = tail.match(/^\s*/)?.[0] ?? "";
-      index += gap.length;
-      tail = input.slice(index);
-
-      const grade = tail.match(/^with\s+a\s+minimum\s+grade\s+of\s+([A-Z](?:[+\u2212\u2013-])?)/i);
       let minimumGrade: string | undefined;
-      if (grade) {
-        minimumGrade = grade[1].replace(/[\u2212\u2013]/g, "-").toUpperCase();
-        index += grade[0].length;
-        // "C- (Graduate)": the level qualifies the grade floor; it is not a separate clause.
-        const level = input.slice(index).match(/^\s*\(\s*(graduate|undergraduate)\s*\)/i);
-        if (level) {
-          minimumGrade += ` (${level[1][0].toUpperCase()}${level[1].slice(1).toLowerCase()})`;
-          index += level[0].length;
+      let concurrent = false;
+      // The catalog puts the grade floor before or after the concurrency note (#165).
+      while (true) {
+        const grade = minimumGradeAt(input.slice(index));
+        if (grade) {
+          minimumGrade = grade.grade;
+          index += grade.length;
+          continue;
         }
+        const note = input.slice(index).match(
+          /^\s*,?\s*(?:\(\s*)?(?:(?:which|that)\s+)?(?:may|can)\s+be\s+taken\s+concurrently(?:\s*\))?/i,
+        );
+        if (!note) break;
+        concurrent = true;
+        index += note[0].length;
       }
-
-      tail = input.slice(index);
-      const concurrent = tail.match(
-        /^\s*,?\s*(?:\(\s*)?(?:(?:which|that)\s+)?(?:may|can)\s+be\s+taken\s+concurrently(?:\s*\))?/i,
-      );
-      if (concurrent) index += concurrent[0].length;
 
       tokens.push({
         type: "course",

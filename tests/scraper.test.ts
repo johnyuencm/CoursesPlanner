@@ -117,6 +117,28 @@ test("a (Graduate)/(Undergraduate) level after a grade belongs to that grade, no
   });
 });
 
+test("a grade floor after the concurrency note belongs to the course before it (#165)", () => {
+  // EECE 2150 catalog text: "(may be taken concurrently)" comes before the grade floor.
+  assert.deepEqual(
+    parseRequirement(
+      "(MATH 2341 (may be taken concurrently) with a minimum grade of D- or MATH 315M (may be taken concurrently) with a minimum grade of D- ); EECE 2140 (may be taken concurrently) with a minimum grade of D-",
+    ),
+    {
+      type: "all",
+      items: [
+        {
+          type: "any",
+          items: [
+            { type: "course", code: "MATH 2341", minimumGrade: "D-", concurrent: true },
+            { type: "course", code: "MATH 315M", minimumGrade: "D-", concurrent: true },
+          ],
+        },
+        { type: "course", code: "EECE 2140", minimumGrade: "D-", concurrent: true },
+      ],
+    },
+  );
+});
+
 test("keeps unsupported or malformed requirement clauses explicitly unknown", () => {
   assert.deepEqual(parseRequirement("Prerequisite(s): department approval"), {
     type: "unknown",
