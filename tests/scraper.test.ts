@@ -155,6 +155,13 @@ test("a grade floor after the concurrency note belongs to the course before it (
       ],
     },
   );
+  // The other order (grade floor, then the concurrency note) keeps both (#165 review M1).
+  assert.deepEqual(parseRequirement("CS 5010 with a minimum grade of C (may be taken concurrently)"), {
+    type: "course",
+    code: "CS 5010",
+    minimumGrade: "C",
+    concurrent: true,
+  });
 });
 
 test("a grade floor with no course right before it is dropped, not kept as a requirement (#165)", () => {
@@ -170,7 +177,7 @@ test("a grade floor with no course right before it is dropped, not kept as a req
 
 test("no committed catalog keeps a grade floor as its own requirement node (#165)", () => {
   for (const file of [...CATALOG_FILES, "data/courses.json", "data/requirements.json"]) {
-    const gradeNodes = nodeTexts(readJson(file)).filter((text) => /^\s*with\s+a\s+minimum\s+grade/i.test(text));
+    const gradeNodes = nodeTexts(readJson(file)).filter((text) => /^[\s,;:.]*with\s+a\s+minimum\s+grade/i.test(text));
     assert.deepEqual(gradeNodes, [], file);
   }
 });
