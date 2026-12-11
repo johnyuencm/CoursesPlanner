@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Architecture pass 2026-12-11</title>
+<style>
+  :root { --bg: #fafaf9; --fg: #1c1917; --muted: #57534e; --line: rgba(120,113,108,.35); --box: #ffffff; --accent: #0f766e; --ok: #ecfdf5; --okline: #6ee7b7; }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --bg: #1c1917; --fg: #f5f5f4; --muted: #a8a29e; --box: #292524; --accent: #5eead4; --ok: #022c22; --okline: #065f46; } }
+  :root[data-theme="dark"] { --bg: #1c1917; --fg: #f5f5f4; --muted: #a8a29e; --box: #292524; --accent: #5eead4; --ok: #022c22; --okline: #065f46; }
+  body { margin: 0; font: 16px/1.5 system-ui, sans-serif; background: var(--bg); color: var(--fg); }
+  main { max-width: 56rem; margin: 0 auto; padding: 24px 16px; }
+  h1 { font-size: 1.5rem; margin: 0 0 .5rem; }
+  h2 { font-size: 1.2rem; margin: 2rem 0 .5rem; }
+  .muted { color: var(--muted); font-size: .9rem; }
+  code { overflow-wrap: anywhere; font-size: .9em; }
+  .summary { background: var(--ok); border: 1px solid var(--okline); border-radius: 12px; padding: 12px 16px; }
+  table { border-collapse: collapse; width: 100%; display: block; overflow-x: auto; }
+  th, td { border-bottom: 1px solid var(--line); padding: 6px 8px; text-align: left; vertical-align: top; }
+  .flow { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 12px 0; }
+  .node { background: var(--box); border: 1px solid var(--line); border-radius: 8px; padding: 6px 10px; }
+  .node.key { border-color: var(--accent); border-width: 2px; }
+  .arrow { color: var(--muted); }
+  a { color: var(--accent); }
+</style>
+</head>
+<body>
+<main>
+<h1>Architecture pass: merges of 2026-12-10</h1>
+<p class="muted">Range <code>7089df07b08f1ebfcece3cd61cde33ee1e7e8ab0..f4810dd1a81b5f470d16d97a851c4943431a7f40</code> on <code>master</code>. Date: 2026-12-11. Procedure: <code>finish-architecture.md</code>, unattended (the mattpocock skill is absent). Review report: <a href="reviews/2026-12-11-0136-past-commits-review.md"><code>artifacts/reviews/2026-12-11-0136-past-commits-review.md</code></a>.</p>
+
+<div class="summary">
+  <p><b>Top recommendation:</b> candidate 1, read the #147 guard CSS with a real parser (<code>postcss</code>). Strength: <b>Strong</b>.</p>
+  <p><b>Not built:</b> it needs a new direct devDependency, and that is an owner decision. This run added a comment to issue #196 with 7 new gaps.</p>
+</div>
+
+<h2>Hot spots in this range</h2>
+<div class="flow">
+  <span class="node">PR #200: <code>@xyflow/react</code> 13</span><span class="arrow">&rarr;</span>
+  <span class="node key"><code>components/graph-canvas.tsx</code>, <code>app/layout.tsx</code></span><span class="arrow">&rarr;</span>
+  <span class="node">map look (F1, F2)</span>
+</div>
+<div class="flow">
+  <span class="node">PR #195: clip finder</span><span class="arrow">&rarr;</span>
+  <span class="node key"><code>tests/css-clips.ts</code></span><span class="arrow">&rarr;</span>
+  <span class="node">7 more gaps (C1 to C7)</span>
+</div>
+<div class="flow">
+  <span class="node">PR #199: <code>next</code> 16.5.1</span><span class="arrow">&rarr;</span>
+  <span class="node key"><code>next.config.ts</code></span><span class="arrow">&rarr;</span>
+  <span class="node"><code>next dev</code> rewrites <code>AGENTS.md</code> (F3)</span>
+</div>
+
+<h2>Candidates</h2>
+<table>
+<thead><tr><th>#</th><th>Candidate</th><th>Strength</th><th>Why</th><th>State</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>Read the guard CSS with <code>postcss</code>. Keep only the nesting join, the Tailwind at-rule map and the clip test in <code>tests/css-clips.ts</code>.</td><td>Strong</td><td>Four reviews in a row found new gaps in the text-reading part. The reader now has a string scanner, a nesting resolver and an at-rule table.</td><td>Issue #196 (comment). Owner decision: new devDependency.</td></tr>
+<tr><td>2</td><td>Add a browser check of the built map (light and dark scheme, handle border) for UI library bumps.</td><td>Worth exploring</td><td>PR #200 passed 412 tests, the build, CI and the merge review, but broke the map look. Only a manual Chrome probe found it.</td><td>Issue #203. Owner decision: CI change and a browser on the runner.</td></tr>
+<tr><td>3</td><td>Import the XYFlow stylesheet from <code>globals.css</code> with an explicit <code>@layer</code> order statement, in place of the import order in <code>layout.tsx</code>.</td><td>Speculative</td><td>PR #202 fixes the order with a guard test. One more place would hold the same fact.</td><td>No action.</td></tr>
+</tbody>
+</table>
+
+<h2>Shipped in this run</h2>
+<ul>
+  <li>PR #202: <code>forceColorMode="light"</code>, <code>globals.css</code> imported first, and the clip finder gaps C1 to C7. Each change has a test and a sed mutant.</li>
+  <li>Issue #204: the <code>next dev</code> agent block (owner policy).</li>
+</ul>
+</main>
+</body>
+</html>
