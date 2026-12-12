@@ -175,6 +175,16 @@ test("a grade floor with no course right before it is dropped, not kept as a req
   assert.deepEqual(parseRequirement("Prerequisite(s): with a minimum grade of C"), { type: "none" });
 });
 
+test("a grade floor next to an operator stays an unknown node, so the courses around it stay (past-commit review 2026-12-12 N1)", () => {
+  // Dropping it left a dangling "and" / "or", and the whole text became one unknown node with no course code.
+  const course = { type: "course", code: "CS 5010" } as const;
+  const grade = { type: "unknown", text: "with a minimum grade of C" } as const;
+  assert.deepEqual(parseRequirement("CS 5010; with a minimum grade of C"), { type: "all", items: [course, grade] });
+  assert.deepEqual(parseRequirement("CS 5010 and with a minimum grade of C"), { type: "all", items: [course, grade] });
+  assert.deepEqual(parseRequirement("CS 5010 or with a minimum grade of C"), { type: "any", items: [course, grade] });
+  assert.deepEqual(parseRequirement("with a minimum grade of C or CS 5010"), { type: "any", items: [grade, course] });
+});
+
 test("no committed catalog keeps a grade floor as its own requirement node (#165)", () => {
   for (const file of [...CATALOG_FILES, "data/courses.json", "data/requirements.json"]) {
     const gradeNodes = nodeTexts(readJson(file)).filter((text) => /^[\s,;:.]*with\s+a\s+minimum\s+grade/i.test(text));
