@@ -105,9 +105,14 @@ function tokenizeRequirement(input: string, { grammar, codeAtStart }: CourseLeaf
       continue;
     }
 
-    // A grade floor with no course right before it (after ")" or at the start): nothing to attach it to, so drop it (#165).
+    // A grade floor with no course right before it (after ")" or as the whole text): nothing to attach it to, so drop it (#165).
+    // Next to "and", "or" or ";" it stays an unknown node: a drop there leaves a dangling operator, and the whole text turns unknown.
     const orphanGrade = minimumGradeAt(rest);
-    if (orphanGrade) {
+    const previous = tokens.at(-1)?.type;
+    if (
+      orphanGrade &&
+      (previous === "rparen" || (previous === undefined && !input.slice(index + orphanGrade.length).trim()))
+    ) {
       index += orphanGrade.length;
       continue;
     }
