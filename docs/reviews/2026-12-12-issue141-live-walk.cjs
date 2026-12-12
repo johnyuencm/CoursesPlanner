@@ -50,10 +50,13 @@ async function waitForServer() {
         return {
           heading: text(".page-heading .page-description"),
           card: [...document.querySelectorAll('[aria-label="Plan status"] .status-card')].map((card) => card.innerText.replace(/\s+/g, " ").trim())[1] ?? null,
+          // Fix round (TL+PM B1): the Plan validity card text.
+          validity: [...document.querySelectorAll(".status-card")].find((card) => card.querySelector(".status-kicker")?.textContent === "Plan validity")?.innerText.replace(/\s+/g, " ").trim() ?? null,
           railHeading: text("#plan-issue-rail h2"),
           railClear: text("#plan-issue-rail .audit-clear"),
           meta: document.querySelector('meta[name="description"]')?.getAttribute("content") ?? null,
           termOrder: /term order/i.test(main),
+          catalogBased: /catalog-based checks/i.test(main),
           auditSentences: main.split(/(?<=[.!?])\s+/).filter((sentence) => /audit/i.test(sentence)),
           sideScroll: document.documentElement.scrollWidth > document.documentElement.clientWidth,
         };
