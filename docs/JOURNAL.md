@@ -2,6 +2,11 @@
 
 This file is the index. A short line stays here. A longer note lives in [`journal/entries/`](journal/entries/).
 
+## 2026-12-12
+
+- [Merge run 21:00 UTC](journal/entries/2026-12-12-merge-run-2100.md) — merged #209 and #210.
+- [Past-commit review 01:31 UTC](journal/entries/2026-12-12-past-commits-review-0131.md) — review of the 2026-12-11 merges. Verdict: fix, then ship.
+
 ## 2026-12-11
 
 - [Merge run 21:00 UTC](journal/entries/2026-12-11-merge-run-2100.md) — merged #208, #202 and #205.
