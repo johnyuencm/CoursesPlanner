@@ -78,12 +78,9 @@ test("the Map-tier planner shows plan checks and never says it gives a degree au
   assert.doesNotMatch(text.replace(/no degree audit|official university audit/gi, ""), /audit/i);
   assert.doesNotMatch(text, /degree requirement update|credits against the degree rules|checks prerequisites and degree rules/);
   for (const shown of [
-    "Arrange semesters. The planner checks prerequisites and term order as you go.",
-    "Plan checks prerequisites and term order only.",
     "Review plan checks",
     "What the plan checks cannot verify",
     "You can still add this course and resolve the plan check warnings.",
-    "The planner checks prerequisites and term order, and saves the plan only in your browser.",
     // One corequisite note per surface, so the "audit" check above sees them (#126 review H1).
     "Corequisite checked separately: CS 5005.",
     "Corequisite checked separately: CS 2001.",
@@ -96,6 +93,23 @@ test("the Map-tier planner shows plan checks and never says it gives a degree au
     "ZZ 9999: unknown",
     "CS 5001: credits",
   ]) assert.ok(text.includes(shown), `"${shown}" is missing`);
+});
+
+test("each text that lists the plan checks lists all of them, on both tiers (#141)", async () => {
+  // Each kind of plan issue, in the order of the rail labels: prerequisite, corequisite, duplicate, unknown, credits.
+  const checks = "prerequisites, corequisites, duplicate courses, courses not in the catalog, and credit values";
+  const [audit, map] = await Promise.all([plannerText(DEFAULT_CATALOG_KEY), plannerText(MAP_KEY)]);
+  for (const [tier, text] of [["Audit", audit], ["Map", map]] as const) {
+    const rail = `No plan check issues found. Checked: ${checks}. Offerings are still unverified.`;
+    assert.ok(text.includes(rail), `${tier} tier: the issue rail of an empty plan names every check`);
+    // Before #141, the Map tier said "Plan checks prerequisites and term order only". Term order is part of the prerequisite and corequisite checks.
+    assert.doesNotMatch(text, /term order/i, `${tier} tier: no text names term order as a separate check`);
+  }
+  for (const shown of [
+    `Requirements (map tier) No degree audit The model does not cover every catalog rule. Plan checks: ${checks}.`,
+    `Arrange semesters. The planner checks ${checks} as you go.`,
+    `The planner checks ${checks}, and saves the plan only in your browser.`,
+  ]) assert.ok(map.includes(shown), `Map tier: "${shown}" is missing`);
 });
 
 test("the prerequisite chain toast points to the live audit only on an Audit-tier program (#126)", async () => {
