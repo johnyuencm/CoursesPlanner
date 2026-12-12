@@ -7,6 +7,8 @@ import {
   evaluateRequirement,
   expressionLabel,
   getEligibility,
+  PLAN_CHECKS,
+  PLAN_CHECK_LIST,
   withoutFinalPeriod,
 } from "../lib/validation";
 import { requirementView, validatePlan } from "../lib/requirements-v2";
@@ -388,6 +390,29 @@ test("plan ordering enforces earlier prerequisites and accepts same-term corequi
   assert.equal(reciprocalCorequisites.issues.some((issue) => issue.kind === "corequisite"), false);
   assert.equal(reciprocalCorequisites.plannedCredits, 4);
   assert.ok(group(reciprocalCorequisites, "core").courses.includes("CS 5011"));
+});
+
+test("the plan checks name one check for each kind of issue that the planner raises (#141)", () => {
+  // One plan that has each kind of plan issue.
+  const progress = validatePlan(
+    plan({
+      completedCourses: ["MATH 5999"],
+      completedCredits: { "CS 6100": 4 },
+      semesters: [
+        {
+          id: "fall-2026",
+          name: "Fall 2026",
+          type: "academic",
+          courses: [{ code: "CS 6200" }, { code: "CS 5010" }, { code: "CS 5010" }],
+        },
+      ],
+    }),
+    catalog([course("CS 6200", { prerequisites: req("CS 5800") })]),
+  );
+  const raised = [...new Set(progress.issues.map((issue) => issue.kind))].sort();
+  assert.deepEqual(raised, ["corequisite", "credits", "duplicate", "prerequisite", "unknown"]);
+  assert.deepEqual(Object.keys(PLAN_CHECKS).sort(), raised);
+  assert.equal(PLAN_CHECK_LIST, "prerequisites, corequisites, duplicate courses, courses not in the catalog, and credit values");
 });
 
 test("breadth allocation uses three unique courses across category ids and leaves extra breadth for electives", () => {
