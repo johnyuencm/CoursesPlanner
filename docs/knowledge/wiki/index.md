@@ -2,6 +2,8 @@
 
 Newest record first. The date is the date in the file name.
 
+- [[work-lite-2026-12-12-141-plan-check-name]] — [One name and one list for the plan checks (#141).](work-lite-2026-12-12-141-plan-check-name.md)
+- [[work-lite-2026-12-12-153-board-loaded-live]] — [The board says when the course map loaded (#153).](work-lite-2026-12-12-153-board-loaded-live.md)
 - [[work-lite-2026-12-11-165-min-grade-clause]] — [A grade floor after the concurrency note belongs to its course (#165).](work-lite-2026-12-11-165-min-grade-clause.md)
 - [[work-lite-2026-12-07-155-lost-list-operator-view]] — [The CLI and the catalog service tell a lost list from a queued one (#155).](work-lite-2026-12-07-155-lost-list-operator-view.md)
 - [[work-lite-2026-12-06-pr164-deps-review]] — [Review of Dependabot PR #164: next 16.4.6 group, PASS; vinext is the prod runtime.](work-lite-2026-12-06-pr164-deps-review.md)
