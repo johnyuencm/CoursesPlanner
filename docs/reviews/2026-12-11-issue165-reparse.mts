@@ -37,7 +37,7 @@ const codes = (expression: Expression): string[] =>
 const unknownNodes = (courses: Course[]) =>
   courses.flatMap((course) => [...unknownTexts(course.prerequisites), ...unknownTexts(course.corequisites)]);
 const gradeNodes = (courses: Course[]) =>
-  unknownNodes(courses).filter((text) => /^\s*with\s+a\s+minimum\s+grade/i.test(text)).length;
+  unknownNodes(courses).filter((text) => /^[\s,;:.]*with\s+a\s+minimum\s+grade/i.test(text)).length;
 const uncertainCourses = (courses: Course[]) => courses.filter((course) => course.uncertainties.length).length;
 const countWarning = (count: number) =>
   `${count} courses have unavailable details or conservatively parsed prerequisite/corequisite clauses; inspect course uncertainties.`;
