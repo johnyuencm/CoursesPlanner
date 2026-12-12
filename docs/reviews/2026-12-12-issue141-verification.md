@@ -139,7 +139,7 @@ All 10 loads answered 200. No page scrolled sideways at 390 px. On the Map tier,
 
 ## Risk
 
-1. Merge conflict with `claude/153-board-loaded-live`. `git merge-tree` reports a conflict in `components/planner-board.tsx`. #153 adds `{loadedStatus}` on the line after the main `PageHeading`. This branch changes that `PageHeading` line. To resolve, keep the `PageHeading` line of this branch, then the `{loadedStatus}` line of #153. The #153 test and proof script assert no text that this branch changes.
+1. Merge conflict with `claude/153-board-loaded-live` (tip `8f356b1`). `git merge-tree` reports a conflict in `components/planner-board.tsx` only. #153 adds `{loadedStatus}` on the line after the main `PageHeading`. This branch changes that `PageHeading` line. To resolve, keep the `PageHeading` line of this branch, then the `{loadedStatus}` line of #153. A trial merge with that resolution passed: typecheck exit 0, `npm test` exit 0 with 422 pass and 0 fail. The trial merge was then aborted. The #153 test and proof script assert no text that this branch changes.
 2. The Plan validity card says "Keep resolving catalog-based checks." when the plan is not satisfied. A Map-tier plan is never satisfied, so the card says it also with 0 issues. That is a sixth name for the checks, and it is a wrong instruction when there is nothing to resolve. The fix changes Audit-tier text too, so it needs its own copy decision. It is a follow-up candidate.
 3. The Map-tier page description is now 211 to 222 characters. Before, it was about 151. A search result can cut it after about 160 characters, so "saves the plan only in your browser" can drop off. A shorter description needs a copy decision.
 4. The Map-tier heading is longer (142 characters). The live walk shows no sideways scroll at 390 px, but the heading wraps to more lines on a phone.
@@ -150,4 +150,4 @@ All 10 loads answered 200. No page scrolled sideways at 390 px. On the Map tier,
 - A screen reader pass.
 - The rail with issues in the browser. The page test renders it with all 5 kinds, and its text did not change.
 - The chain toast in the browser. Its text did not change, and the #126 literal test passes.
-- A merged tree of this branch and #153. Only the conflict check ran.
+- A build and a live walk of the merged tree with #153. Only its typecheck and tests ran.
