@@ -255,8 +255,13 @@ export default function PlannerBoard() {
   // Read focus during render, before the commit removes the old panel, so that the new panel keeps it (#147).
   const waiting = useRef<HTMLDivElement>(null);
   const backupHadFocus = Boolean(catalog && waiting.current?.contains(document.activeElement));
+  // When the board lands after a load, a screen reader hears it once (#153). A board that mounts with the catalog says nothing.
+  // Both returns render the region at the same place, so it is in the page, silent, before its text changes (#140).
+  const [waitedForCatalog] = useState(!catalog);
+  const loadedStatus = <p className="sr-only" role="status">{catalog && waitedForCatalog && "Course map loaded."}</p>;
   if (!catalog) return <>
     <PageHeading title="Build your plan" description={catalogBusy ? "Your local plan remains available for backup while the catalog loads." : "Your local plan remains available. You can download a backup below."} actions={<div className="heading-actions"><span className={`save-status ${persistence}`}><span />{!hydrated ? "Local plan" : persistence === "saved" ? "Saved on this device" : persistence === "blocked" ? "Saving blocked" : persistence === "error" ? "Save failed" : "Preparing"}</span></div>} />
+    {loadedStatus}
     {/* Not quiet: the board is the main content of this page, so it shows the loading state (#140). */}
     {/* While it loads, the placeholder holds one screen, so the page text below stays out of view when the board lands (#144). */}
     {/* The loading state, then the failure card in its place, comes before the backup panel: Try again is in the first screen on a phone (#145). */}
@@ -316,6 +321,7 @@ export default function PlannerBoard() {
 
   return <>
     <PageHeading title="Build your plan" description={progress?.tier === "audit" ? "Arrange semesters, test prerequisites, and see every degree requirement update as you go." : `Arrange semesters. The planner checks ${MAP_TIER_CHECKS} as you go.`} actions={<div className="heading-actions"><span className={`save-status ${persistence}`}><span />{!hydrated ? "Local plan" : persistence === "saved" ? "Saved on this device" : persistence === "blocked" ? "Saving blocked" : persistence === "error" ? "Save failed" : "Preparing"}</span><PlanBackup keepFocus={backupHadFocus} /><Link className="button button-secondary" href={routes.explore}>View on map</Link><button className="button button-secondary" onClick={() => document.getElementById("plan-issue-rail")?.focus()}>{progress?.tier === "audit" ? "Review audit" : "Review plan checks"}</button><button className="button button-secondary" onClick={() => openPicker()}><Plus size={16} /> Add course</button></div>} />
+    {loadedStatus}
     <TargetPathCard />
     <CriticalPathCard />
     {progress && <section className="status-card-row four" aria-label="Plan status">
