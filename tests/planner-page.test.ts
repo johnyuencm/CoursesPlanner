@@ -16,6 +16,7 @@ import { PlanBackup } from "../components/plan-backup";
 import PlannerBoard from "../components/planner-board";
 import { DEFAULT_CATALOG_KEY } from "../lib/catalog-key";
 import { readProgramCatalog } from "../lib/program-catalog";
+import { programParams } from "../lib/program-page";
 import { validatePlan } from "../lib/requirements-v2";
 import type { Catalog, StudentPlan } from "../lib/types";
 import { classClips, clippedSelectors, styleClips } from "./css-clips";
@@ -67,7 +68,7 @@ test("the Audit-tier planner (MSCS Seattle) keeps its degree audit text (#126)",
     "What this audit cannot verify",
     "It also counts your credits against the degree rules below.",
     "You can still add this course and resolve the audit warnings.",
-    "The planner checks prerequisites and degree rules, and saves the plan only in your browser.",
+    "The planner saves the plan only in your browser. The planner checks prerequisites and degree rules.",
   ]) assert.ok(text.includes(kept), `"${kept}" is missing`);
 });
 
@@ -110,8 +111,16 @@ test("each text that lists the plan checks lists all of them, on both tiers (#14
   for (const shown of [
     `Requirements (map tier) No degree audit The model does not cover every catalog rule. Plan checks: ${checks}.`,
     `Arrange semesters. The planner checks ${checks} as you go.`,
-    `The planner checks ${checks}, and saves the plan only in your browser.`,
+    `The planner saves the plan only in your browser. The planner checks ${checks}.`,
   ]) assert.ok(map.includes(shown), `Map tier: "${shown}" is missing`);
+});
+
+test("every planner description keeps the browser-only sentence in its first 160 characters (#141)", async () => {
+  // Search results and link previews cut a description at about 160 characters.
+  const descriptions = await Promise.all(programParams().map(async (params) => String((await generateMetadata({ params: Promise.resolve(params) })).description)));
+  assert.ok(descriptions.length >= 5, `only ${descriptions.length} programs`);
+  const cut = descriptions.filter((description) => !description.slice(0, 160).includes("only in your browser."));
+  assert.deepEqual(cut, [], "the cut at 160 characters drops the browser-only sentence");
 });
 
 test("the prerequisite chain toast points to the live audit only on an Audit-tier program (#126)", async () => {
