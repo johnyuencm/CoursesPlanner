@@ -257,7 +257,22 @@ export interface PlanCourseAudit {
 }
 
 /**
- * Checks duplicates, credits, unknown codes, prerequisites and corequisites.
+ * The plan checks: one name for each PlanIssue kind that auditPlanCourses raises on every tier (#141).
+ * The planner text names the checks from this list. A degree audit also checks the degree rules (Audit tier only).
+ */
+export const PLAN_CHECKS: Record<PlanIssue["kind"], string> = {
+  prerequisite: "prerequisites",
+  corequisite: "corequisites",
+  duplicate: "duplicate courses",
+  unknown: "courses not in the catalog",
+  credits: "credit values",
+};
+const planChecks = Object.values(PLAN_CHECKS);
+// Not Intl.ListFormat: the server and the browser must render the same text.
+export const PLAN_CHECK_LIST = `${planChecks.slice(0, -1).join(", ")}, and ${planChecks.at(-1)}`;
+
+/**
+ * Runs the plan checks (PLAN_CHECKS): duplicates, credits, unknown codes, prerequisites and corequisites.
  * Only codes in `degreeCodes` earn degree credit.
  */
 export function auditPlanCourses(plan: StudentPlan, catalog: Catalog, degreeCodes: Set<string>): PlanCourseAudit {
