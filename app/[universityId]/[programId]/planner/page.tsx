@@ -2,13 +2,14 @@ import type { Metadata } from "next";
 import PlannerBoard from "@/components/planner-board";
 import { DegreeRules } from "@/components/program-summary";
 import { readProgram, type ProgramParams } from "@/lib/program-page";
-import { MAP_TIER_CHECKS, requirementTier } from "@/lib/requirements-v2";
+import { requirementTier } from "@/lib/requirements-v2";
+import { PLAN_CHECK_LIST } from "@/lib/validation";
 
 type Props = { params: Promise<ProgramParams> };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { name, catalog, routes } = await readProgram(params);
-  const checks = requirementTier(catalog.requirements, catalog.courses) === "audit" ? "prerequisites and degree rules" : MAP_TIER_CHECKS;
+  const checks = requirementTier(catalog.requirements, catalog.courses) === "audit" ? "prerequisites and degree rules" : PLAN_CHECK_LIST;
   return {
     title: "Build my plan",
     description: `Plan your ${name} terms. The planner checks ${checks}, and saves the plan only in your browser.`,
