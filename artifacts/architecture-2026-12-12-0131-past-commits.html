@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Architecture pass 2026-12-12</title>
+<style>
+  :root { --bg: #fafaf9; --fg: #1c1917; --muted: #57534e; --line: rgba(120,113,108,.35); --box: #ffffff; --accent: #0f766e; --ok: #ecfdf5; --okline: #6ee7b7; }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --bg: #1c1917; --fg: #f5f5f4; --muted: #a8a29e; --box: #292524; --accent: #5eead4; --ok: #022c22; --okline: #065f46; } }
+  :root[data-theme="dark"] { --bg: #1c1917; --fg: #f5f5f4; --muted: #a8a29e; --box: #292524; --accent: #5eead4; --ok: #022c22; --okline: #065f46; }
+  body { margin: 0; font: 16px/1.5 system-ui, sans-serif; background: var(--bg); color: var(--fg); }
+  main { max-width: 56rem; margin: 0 auto; padding: 24px 16px; }
+  h1 { font-size: 1.5rem; margin: 0 0 .5rem; }
+  h2 { font-size: 1.2rem; margin: 2rem 0 .5rem; }
+  .muted { color: var(--muted); font-size: .9rem; }
+  code { overflow-wrap: anywhere; font-size: .9em; }
+  .summary { background: var(--ok); border: 1px solid var(--okline); border-radius: 12px; padding: 12px 16px; }
+  table { border-collapse: collapse; width: 100%; display: block; overflow-x: auto; }
+  th, td { border-bottom: 1px solid var(--line); padding: 6px 8px; text-align: left; vertical-align: top; }
+  .flow { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 12px 0; }
+  .node { background: var(--box); border: 1px solid var(--line); border-radius: 8px; padding: 6px 10px; }
+  .node.key { border-color: var(--accent); border-width: 2px; }
+  .arrow { color: var(--muted); }
+  a { color: var(--accent); }
+</style>
+</head>
+<body>
+<main>
+<h1>Architecture pass: merges of 2026-12-11</h1>
+<p class="muted">Range <code>f4810dd1a81b5f470d16d97a851c4943431a7f40..5ecc2b026263b1129a4ee12fabc64adcf089743d</code> on <code>master</code>. Date: 2026-12-12. Procedure: <code>improve-codebase-architecture</code> with the <code>codebase-design</code> vocabulary, unattended: no questions, the Top is taken. Scope: the code files of the range (<code>scraper/parser.ts</code>, <code>tests/css-clips.ts</code>, <code>tests/scraper.test.ts</code>, <code>components/graph-canvas.tsx</code>, <code>app/layout.tsx</code>, <code>docs/reviews/2026-12-11-issue165-reparse.mts</code>). The repo has no <code>CONTEXT.md</code>, no <code>GLOSSARY.md</code> and no <code>docs/adr/</code>. Review report: <a href="reviews/2026-12-12-0131-past-commits-review.md"><code>artifacts/reviews/2026-12-12-0131-past-commits-review.md</code></a>.</p>
+
+<div class="summary"><strong>Top recommendation: A1, read the #147 guard CSS with a real parser.</strong> Strength: Strong. Five reviews in a row found new gaps in the hand-written reader. Not built in this run: it adds a direct devDependency, issue #196 still has <code>needs-triage</code>, and open PR #193 changes the same file. Comment with the new gaps and the RCA: issue #196.</div>
+
+<h2>A1. Read the guard CSS with a real parser (Strong)</h2>
+<p class="muted">Files: <code>tests/css-clips.ts</code>, <code>tests/css-clips.test.ts</code>. Issue #196.</p>
+<p>Before: the clip finder module is shallow at the wrong place. Its interface is small (<code>clippedSelectors(css)</code>), but its implementation re-builds a CSS tokenizer: strings, escapes, comments, nesting and at-rules. Each review adds a patch for the shapes it tried.</p>
+<div class="flow"><span class="node">globals.css text</span><span class="arrow">→</span><span class="node key">hand tokenizer (strings, escapes, comments, braces)</span><span class="arrow">→</span><span class="node">nesting resolver</span><span class="arrow">→</span><span class="node">selectors</span></div>
+<p>After: postcss (already in <code>package-lock.json</code> at 8.5.23) owns the grammar. The module keeps only the selector rules that are specific to the guard.</p>
+<div class="flow"><span class="node">globals.css text</span><span class="arrow">→</span><span class="node">postcss AST</span><span class="arrow">→</span><span class="node key">selector resolution (&amp;, @scope, @variant, @utility)</span><span class="arrow">→</span><span class="node">selectors</span></div>
+<ul>
+<li>Locality: grammar bugs leave the module.</li>
+<li>Leverage: one parser, every CSS shape.</li>
+<li>The interface stays; the tests stay.</li>
+</ul>
+<table>
+<tr><th>Round</th><th>Review</th><th>New gaps</th></tr>
+<tr><td>1 to 3</td><td>2026-12-08 to 2026-12-10</td><td>see issue #196</td></tr>
+<tr><td>4</td><td>2026-12-11</td><td>C1 to C7 (fixed in PR #202)</td></tr>
+<tr><td>5</td><td>2026-12-12</td><td>C8 to C12 (not patched, RCA in issue #196)</td></tr>
+</table>
+
+<h2>A2. One re-parse module for committed catalogs (Worth exploring)</h2>
+<p class="muted">Files: <code>tests/scraper.test.ts</code> (drift test), <code>docs/reviews/2026-12-11-issue165-reparse.mts</code>, <code>catalog-service/roadmaps.ts</code>.</p>
+<p>Before: three places decide how a snapshot course is parsed. The crawler and the reparse script pick the layout from the roadmap adapter. The drift test always uses the Northeastern layout (a <code>shortcut:</code> comment marks it). The script also copies the uncertainty rule of <code>parseCourses</code>.</p>
+<div class="flow"><span class="node">crawler: adapter layout</span><span class="node">script: adapter layout + copied uncertainty rule</span><span class="node">drift test: default layout</span></div>
+<p>After: one function in <code>catalog-service</code> takes a roadmap and gives its parsed courses and uncertainties. The crawler, the script and the drift test call it.</p>
+<div class="flow"><span class="node">crawler</span><span class="node">script</span><span class="node">drift test</span><span class="arrow">→</span><span class="node key">reparseRoadmap(roadmap)</span></div>
+<ul><li>Locality: one layout rule.</li><li>The drift test proves the generator, not a copy.</li></ul>
+<p class="muted">Why not Top: today every published program is Northeastern, so no defect follows yet. It becomes real with the first other published university (issues #79 to #85).</p>
+
+<h2>A3. A course-suffix reader in the requirement tokenizer (Speculative)</h2>
+<p class="muted">Files: <code>scraper/parser.ts</code>. Issue #206.</p>
+<p>Before: the tokenizer decides grade and concurrency attachment in two places: the loop after a course code, and the orphan rule. Issue #206 lists four more shapes (after a group, comma, two floors, word split at "or"). Review N1 was a third rule interaction.</p>
+<p>After: one suffix reader returns the grade floor, the concurrency note and the attachment target (a course, a group, or nothing). The tokenizer calls it once.</p>
+<p class="muted">Why Speculative: issue #206 still needs owner choices for each shape. Decide those first, then deepen.</p>
+</main>
+</body>
+</html>
