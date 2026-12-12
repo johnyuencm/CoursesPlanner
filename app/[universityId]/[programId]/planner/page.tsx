@@ -12,7 +12,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const checks = requirementTier(catalog.requirements, catalog.courses) === "audit" ? "prerequisites and degree rules" : PLAN_CHECK_LIST;
   return {
     title: "Build my plan",
-    description: `Plan your ${name} terms. The planner checks ${checks}, and saves the plan only in your browser.`,
+    // The browser-only fact comes first: search results and link previews cut at about 160 characters.
+    description: `Plan your ${name} terms. The planner saves the plan only in your browser. The planner checks ${checks}.`,
     alternates: { canonical: routes.plan },
   };
 }
