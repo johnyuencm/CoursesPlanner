@@ -185,6 +185,21 @@ test("a grade floor next to an operator stays an unknown node, so the courses ar
   assert.deepEqual(parseRequirement("with a minimum grade of C or CS 5010"), { type: "any", items: [grade, course] });
 });
 
+test("a kept grade floor is its own unknown node, so the course code after it stays (past-commit review 2026-12-13 N3)", () => {
+  // The floor fell into the unknown-text scan, which ran to the next operator and took the course code with it.
+  const grade = { type: "unknown", text: "with a minimum grade of C" } as const;
+  const course = (code: string) => ({ type: "course", code }) as const;
+  assert.deepEqual(parseRequirement("with a minimum grade of C CS 5010"), { type: "all", items: [grade, course("CS 5010")] });
+  assert.deepEqual(parseRequirement("CS 5800 and (with a minimum grade of C CS 5010)"), {
+    type: "all",
+    items: [course("CS 5800"), { type: "all", items: [grade, course("CS 5010")] }],
+  });
+  assert.deepEqual(parseRequirement("CS 5010 and with a minimum grade of C CS 5020"), {
+    type: "all",
+    items: [{ type: "all", items: [course("CS 5010"), grade] }, course("CS 5020")],
+  });
+});
+
 test("no committed catalog keeps a grade floor as its own requirement node (#165)", () => {
   for (const file of [...CATALOG_FILES, "data/courses.json", "data/requirements.json"]) {
     const gradeNodes = nodeTexts(readJson(file)).filter((text) => /^[\s,;:.]*with\s+a\s+minimum\s+grade/i.test(text));
