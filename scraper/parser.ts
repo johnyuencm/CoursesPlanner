@@ -116,6 +116,13 @@ function tokenizeRequirement(input: string, { grammar, codeAtStart }: CourseLeaf
       index += orphanGrade.length;
       continue;
     }
+    // A kept floor is one unknown node of its own length. The text scan below runs to the next operator and took the course code after the floor (issue 206).
+    if (orphanGrade) {
+      const text = normalize(input.slice(index, index + orphanGrade.length));
+      tokens.push({ type: "unknown", expression: { type: "unknown", text } });
+      index += orphanGrade.length;
+      continue;
+    }
 
     let end = index + 1;
     while (end < input.length) {
