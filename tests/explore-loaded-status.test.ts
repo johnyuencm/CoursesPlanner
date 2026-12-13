@@ -43,11 +43,16 @@ const speaking = () => regions().filter((element) => element.textContent !== "" 
 const loadedRegion = () => regions().find((element) => element.getAttribute("class") === "sr-only");
 const mapShows = () => document.body.textContent.includes("Unlocks after this course");
 
-// fetch is the system boundary. Each catalog request stays open until the test answers it. The roadmap selector's requests stay open.
+// fetch is the system boundary. Each catalog request stays open until the test answers it or fails it. The roadmap selector's requests stay open.
 const catalog = await readProgramCatalog(DEFAULT_CATALOG_KEY);
 const response = { ok: true, headers: { get: () => null }, json: async () => catalog };
 let answer: () => void = () => {};
-globals.fetch = (url: string) => new Promise((resolve) => { if (url.startsWith("/api/catalog")) answer = () => resolve(response); });
+let fail: () => void = () => {};
+globals.fetch = (url: string) => new Promise((resolve, reject) => {
+  if (!url.startsWith("/api/catalog")) return;
+  answer = () => resolve(response);
+  fail = () => reject(new TypeError("Failed to fetch"));
+});
 
 // The map calls useRouter(), which needs a mounted app router, and Explore reads the URL query. Nothing here navigates.
 // app-shell keys the route view by path, so a page change mounts a new view under the same provider: the `main` key.
@@ -112,6 +117,37 @@ test("when the catalog lands after the map code, one polite status says so once 
   const region = loadedRegion();
   assert.ok(region, "the Explore view has a polite status region while the catalog loads");
   assert.equal(region.textContent, "", "the region is silent while the catalog loads");
+
+  await act(async () => answer());
+  assert.ok(mapShows(), "the map lands");
+  assert.ok(loadedRegion() === region, "the region was in the page, silent, before its text changed");
+  assert.equal(region.textContent, MESSAGE, "the region says that the map loaded");
+  assert.equal(speaking().filter((element) => element.textContent === MESSAGE).length, 1, "one status region says it");
+});
+
+test("when the catalog load fails, only the alert speaks, and after Try again one polite status says so once (#211)", async (t) => {
+  // The provider sends the raw error to the console (#145). Keep the test output clean.
+  t.mock.method(console, "error", () => {});
+  // The first test landed the map code. A new provider (another program) loads the catalog, and the first request fails.
+  const root = newRoot(t);
+  await act(async () => root.render(page("test/explore-loaded-status/failed-load", "first visit")));
+  const region = loadedRegion();
+  assert.ok(region, "the Explore view has a polite status region while the catalog loads");
+
+  await act(async () => fail());
+  const alerts = () => [...document.elements()].filter((element) => element.getAttribute("role") === "alert" && element.textContent !== "");
+  assert.equal(speaking().length, 0, "after the load fails, no status region speaks");
+  assert.equal(alerts().length, 1, "one alert speaks");
+  assert.ok(alerts()[0].textContent.includes("The course catalog did not load"), "the alert is the failure card");
+  assert.equal(region.textContent, "", "the region stays silent after the failure");
+
+  const tryAgain = [...document.elements()].find((element) => element.nodeName === "BUTTON" && element.textContent.includes("Try again"));
+  assert.ok(tryAgain, "the failure card offers Try again");
+  await act(async () => tryAgain.click());
+  const whileLoading = speaking();
+  assert.equal(whileLoading.length, 1, "while the catalog loads again, only one status region speaks (#140)");
+  assert.ok(whileLoading[0].textContent.includes("Loading the course map"), "the one region that speaks is the loading state");
+  assert.equal(region.textContent, "", "the region is silent while the catalog loads again");
 
   await act(async () => answer());
   assert.ok(mapShows(), "the map lands");
