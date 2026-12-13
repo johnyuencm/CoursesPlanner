@@ -991,7 +991,8 @@ export default function CourseGraph({
 }: {
   roadmap?: ProgramRoadmap | null;
   requestedFocus?: string | null;
-  /** Called when the map shows the catalog, so the page can tell a screen reader (#211). */
+  /** Called when the map shows the catalog, so the page can tell a screen reader (#211).
+   *  May be called more than once; keep it idempotent. */
   onLanded?: () => void;
 }) {
   const { catalog } = useApp();

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useCallback, useState } from "react";
 import dynamic from "next/dynamic";
 import { useSearchParams } from "next/navigation";
 import type { ProgramRoadmap } from "@/lib/types";
@@ -25,11 +25,13 @@ export function ExploreWorkspace() {
   // The region is outside the map code, because the map code can land after the catalog (on a first visit, it often does). So it is in the page, silent, before its text changes.
   const [waited] = useState(!catalog || !mapCodeLoaded);
   const [landed, setLanded] = useState(false);
+  // Stable, so the map effect runs only when the catalog changes, not after each render of this view.
+  const markLanded = useCallback(() => setLanded(true), []);
   // The URL focus applies to the app catalog only (course-graph ignores it while a roadmap is open).
   const requestedFocus = parseExploreFocus(params.get("focus"), catalogCodeGrammar(catalog));
   return <>
     <RoadmapSelector onRoadmapChange={setRoadmap} />
     <p className="sr-only" role="status">{landed && waited && "Course map loaded."}</p>
-    <CourseGraph roadmap={roadmap} requestedFocus={requestedFocus} onLanded={() => setLanded(true)} />
+    <CourseGraph roadmap={roadmap} requestedFocus={requestedFocus} onLanded={markLanded} />
   </>;
 }
