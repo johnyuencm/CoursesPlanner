@@ -45,7 +45,7 @@ async function selectorPage(t: TestContext) {
     assert.ok(!busy(), "the load ends");
   };
   const press = async (label: string) => {
-    const button = find((element) => element.nodeName === "BUTTON" && element.textContent === label);
+    const button = find((element) => element.nodeName === "BUTTON" && element.textContent.trim() === label);
     assert.ok(button, `the selector offers ${label}`);
     button.focus(); // A keyboard user presses the button.
     await act(async () => button.click());
@@ -178,6 +178,34 @@ test("after Retry loading roadmap, focus moves to the status line while the road
   await settle("answer");
   assert.equal(status.textContent, "Showing the selected roadmap.");
   assert.ok(document.activeElement === document.getElementById("roadmap-program"), `focus moves to the Program select, not to ${focused()}`);
+  assert.deepEqual(logged.map((args) => args.map(String).join(" ")), [], "nothing is logged as an error");
+  await act(async () => root.unmount());
+});
+
+test("after Back to the current program, focus moves to the University select, also when Back cancels a load (#156)", async (t) => {
+  const { document, root, logged, find, settle, press, choose, focused } = await selectorPage(t);
+  await settle("answer");
+  await choose("roadmap-university", "northeastern");
+  await settle("answer");
+  await choose("roadmap-program", "computer-science-mscs-sea-8b0d00dbda");
+  await settle("answer");
+  const status = find((element) => element.getAttribute("role") === "status");
+  assert.ok(status, "the selector has a status line");
+  assert.equal(status.textContent, "Showing the selected roadmap.");
+  const university = document.getElementById("roadmap-university");
+
+  // The button goes away when it resets the selector. The University select is the next control for a new choice.
+  await press("Back to the current program");
+  assert.equal(status.textContent, "Select a university to browse its ready programs.");
+  assert.ok(!find((element) => element.nodeName === "BUTTON"), "the Back button goes away");
+  assert.ok(document.activeElement === university, `focus moves to the University select, not to ${focused()}`);
+
+  // Back while the programs load: the reset cancels the load, so the load end must not move focus.
+  await choose("roadmap-university", "northeastern");
+  assert.equal(status.textContent, "Loading programs…");
+  await press("Back to the current program");
+  assert.equal(status.textContent, "Select a university to browse its ready programs.");
+  assert.ok(document.activeElement === university, `focus moves to the University select, not to ${focused()}`);
   assert.deepEqual(logged.map((args) => args.map(String).join(" ")), [], "nothing is logged as an error");
   await act(async () => root.unmount());
 });

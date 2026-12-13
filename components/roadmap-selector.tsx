@@ -79,6 +79,8 @@ export function RoadmapSelectorView({
   const universitySelect = useRef<HTMLSelectElement>(null);
   const programSelect = useRef<HTMLSelectElement>(null);
   const retry = (run: () => void) => () => { statusLine.current?.focus(); run(); };
+  // Back goes away when it resets the selector, so it first moves focus to the University select (#156).
+  const back = () => { universitySelect.current?.focus(); onReset(); };
   // When the load ends, focus moves on to the error text (the retry failed) or to the select. Not if the person moved focus.
   useLayoutEffect(() => {
     if (busy || document.activeElement !== statusLine.current) return;
@@ -107,7 +109,7 @@ export function RoadmapSelectorView({
           <span className="muted small-text">Look at a ready program from another university. Your plan does not change.</span>
         </span>
       </summary>
-      {universityId && <p><button type="button" className="button button-secondary button-small" onClick={onReset}><RotateCcw size={14} aria-hidden="true" /> Back to the current program</button></p>}
+      {universityId && <p><button type="button" className="button button-secondary button-small" onClick={back}><RotateCcw size={14} aria-hidden="true" /> Back to the current program</button></p>}
       <p id="roadmap-selector-guide" className="roadmap-selector-guide">Ready programs appear first. Other discovered programs stay visible with their status but cannot open until ready.</p>
       {/* The guide explains option labels. With no university list (loading or failed), no option has one (#151). */}
       {universities.length > 0 && <div className="roadmap-status-guide" role="note" aria-label="Roadmap status guide">
