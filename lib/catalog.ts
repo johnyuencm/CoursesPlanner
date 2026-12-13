@@ -326,8 +326,9 @@ function httpsOrigin(value: unknown, label: string): string {
 function roadmapOrigins(
   officialUrl: unknown,
   allowedOrigins?: readonly string[],
+  label = "Roadmap officialUrl",
 ): Set<string> {
-  const officialOrigin = httpsOrigin(officialUrl, "Roadmap officialUrl");
+  const officialOrigin = httpsOrigin(officialUrl, label);
   if (!allowedOrigins) return new Set([officialOrigin]);
   const origins = new Set(
     allowedOrigins.map((origin, index) => {
@@ -344,7 +345,7 @@ function roadmapOrigins(
     }),
   );
   if (!origins.has(officialOrigin)) {
-    throw new Error("Roadmap officialUrl is outside allowed origins");
+    throw new Error(`${label} is outside allowed origins`);
   }
   return origins;
 }
@@ -473,25 +474,17 @@ export function validateDiscoveredPrograms(
   if (!isRecord(value) || value.version !== 1) {
     throw new Error("Discovered programs must be a version 1 object");
   }
-  if (typeof value.universityId !== "string" || !SAFE_ID.test(value.universityId)) {
-    throw new Error("Discovered programs universityId is invalid");
-  }
-  if (
-    typeof value.university !== "string" ||
-    !value.university.trim() ||
-    typeof value.adapter !== "string" ||
-    !value.adapter.trim() ||
-    !validTimestamp(value.discoveredAt)
-  ) {
-    throw new Error("Discovered programs metadata is invalid");
-  }
-  const sourceOrigin = httpsOrigin(value.sourceUrl, "Discovered programs sourceUrl");
+  // Each error names the field, as the file has it (#156).
+  if (typeof value.universityId !== "string" || !SAFE_ID.test(value.universityId)) throw new Error("universityId is invalid");
+  if (typeof value.university !== "string" || !value.university.trim()) throw new Error("university is invalid");
+  if (typeof value.adapter !== "string" || !value.adapter.trim()) throw new Error("adapter is invalid");
+  if (!validTimestamp(value.discoveredAt)) throw new Error("discoveredAt is invalid");
+  const sourceOrigin = httpsOrigin(value.sourceUrl, "sourceUrl");
   const origins = allowedOrigins
-    ? roadmapOrigins(value.sourceUrl, allowedOrigins)
+    ? roadmapOrigins(value.sourceUrl, allowedOrigins, "sourceUrl")
     : new Set([sourceOrigin]);
-  if (!isUrlFromOrigins(value.sourceUrl, origins) || !Array.isArray(value.programs)) {
-    throw new Error("Discovered programs source or entries are invalid");
-  }
+  if (!isUrlFromOrigins(value.sourceUrl, origins)) throw new Error("sourceUrl must be an HTTPS URL on an allowed origin");
+  if (!Array.isArray(value.programs)) throw new Error("programs must be an array");
   const ids = new Set<string>();
   const urls = new Set<string>();
   // Each error names the index and the field, such as programs[3].status, so a person can find it in the file (#156).

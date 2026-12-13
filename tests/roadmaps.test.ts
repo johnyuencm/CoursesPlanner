@@ -292,6 +292,21 @@ test("a program list error names the index and the field of the bad program (#15
   }
 });
 
+test("a program list error names the top-level field (#156)", () => {
+  const cases: [message: string, change: Parameters<typeof programList>[0]][] = [
+    ["universityId is invalid", (list) => { list.universityId = "Example University"; }],
+    ["university is invalid", (list) => { list.university = " "; }],
+    ["adapter is invalid", (list) => { delete list.adapter; }],
+    ["discoveredAt is invalid", (list) => { list.discoveredAt = "yesterday"; }],
+    ["sourceUrl must be an HTTPS URL", (list) => { list.sourceUrl = "http://catalog.example.edu/programs/"; }],
+    ["sourceUrl is outside allowed origins", (list) => { list.sourceUrl = "https://elsewhere.example.com/programs/"; }],
+    ["programs must be an array", (list) => { list.programs = {} as never; }],
+  ];
+  for (const [message, change] of cases) {
+    assert.throws(() => validateDiscoveredPrograms(programList(change), [origin]), { message }, message);
+  }
+});
+
 test("Northeastern adapter discovers official program leaves from the catalog sitemap", () => {
   const adapter = getAdapter("northeastern-acalog");
   assert.ok(adapter.discoverPrograms);
