@@ -125,7 +125,7 @@ function metadataUniversity(): UniversityDirectoryEntry {
   };
 }
 
-function crawlerFetch(calls: string[], disallowGraduate = false): typeof fetch {
+function crawlerFetch(calls: string[], disallowGraduate = false, sitemap = discoveryXml): typeof fetch {
   return async (input) => {
     const url = String(input);
     calls.push(url);
@@ -136,7 +136,7 @@ function crawlerFetch(calls: string[], disallowGraduate = false): typeof fetch {
       );
     }
     if (url.endsWith("/sitemap.xml")) {
-      return new Response(discoveryXml, {
+      return new Response(sitemap, {
         status: 200,
         headers: { "content-type": "application/xml", etag: '"sitemap"' },
       });
@@ -498,6 +498,26 @@ test("roadmap crawl enforces limits, metadata skips, and robots rules", async ()
     ) as DiscoveredPrograms;
     assert.equal(persisted.programs[0].status, "error");
     assert.match(persisted.programs[0].reason ?? "", /robots\.txt disallows/);
+  } finally {
+    await rm(rootDir, { recursive: true, force: true });
+  }
+});
+
+test("a discovery error names programs.json and the field that failed (#156)", async () => {
+  const rootDir = await mkdtemp(path.join(tmpdir(), "roadmap-discovery-error-"));
+  // The adapter removes the query after it removes duplicate links, so this sitemap gives one program twice.
+  const leaf = "https://catalog.northeastern.edu/graduate/computer-information-science/computer-science/computer-science-mscs-sea/";
+  const sitemap = `<urlset><url><loc>${leaf}</loc></url><url><loc>${leaf}?print=1</loc></url></urlset>`;
+  try {
+    const result = await crawlRoadmaps({
+      rootDir, universities: [supportedUniversity("us-supported", "us", 20)], limit: 1,
+      fetchImpl: crawlerFetch([], false, sitemap), now: () => new Date(timestamp),
+    });
+    assert.deepEqual(result.processed, [{ universityId: "us-supported", type: "discovery", status: "error" }]);
+    const status = JSON.parse(
+      await readFile(path.join(rootDir, "data", "catalogs", "us-supported", ".roadmap-crawl-status.json"), "utf8"),
+    ) as RoadmapCrawlStatus;
+    assert.equal(status.reason, "programs.json: programs[1].id is a duplicate");
   } finally {
     await rm(rootDir, { recursive: true, force: true });
   }
