@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Architecture pass 2026-12-13</title>
+<style>
+  :root { --bg: #fafaf9; --fg: #1c1917; --muted: #57534e; --line: rgba(120,113,108,.35); --box: #ffffff; --accent: #0f766e; --warn: #b45309; --ok: #ecfdf5; --okline: #6ee7b7; }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --bg: #1c1917; --fg: #f5f5f4; --muted: #a8a29e; --box: #292524; --accent: #5eead4; --warn: #fbbf24; --ok: #022c22; --okline: #065f46; } }
+  :root[data-theme="dark"] { --bg: #1c1917; --fg: #f5f5f4; --muted: #a8a29e; --box: #292524; --accent: #5eead4; --warn: #fbbf24; --ok: #022c22; --okline: #065f46; }
+  body { margin: 0; font: 16px/1.5 system-ui, sans-serif; background: var(--bg); color: var(--fg); }
+  main { max-width: 56rem; margin: 0 auto; padding: 24px 16px; }
+  h1 { font-size: 1.5rem; margin: 0 0 .5rem; }
+  h2 { font-size: 1.2rem; margin: 2rem 0 .5rem; }
+  h3 { font-size: 1.05rem; margin: 0 0 .5rem; }
+  .muted { color: var(--muted); font-size: .9rem; }
+  code { overflow-wrap: anywhere; font-size: .9em; }
+  .card { background: var(--box); border: 1px solid var(--line); border-radius: 12px; padding: 16px; margin: 16px 0; }
+  .badge { display: inline-block; font-size: .8rem; font-weight: 600; border-radius: 999px; padding: 2px 10px; border: 1px solid currentColor; }
+  .strong { color: var(--accent); } .explore { color: var(--warn); } .spec { color: var(--muted); }
+  .summary { background: var(--ok); border: 1px solid var(--okline); border-radius: 12px; padding: 12px 16px; }
+  .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  @media (max-width: 640px) { .pair { grid-template-columns: 1fr; } }
+  svg { width: 100%; height: auto; display: block; }
+  svg text { fill: var(--fg); font: 12px system-ui, sans-serif; }
+  svg .b { fill: var(--box); stroke: var(--line); }
+  svg .k { fill: var(--box); stroke: var(--accent); stroke-width: 2; }
+  svg .bad { fill: var(--box); stroke: var(--warn); stroke-width: 2; }
+  svg .a { stroke: var(--muted); fill: none; marker-end: url(#h); }
+  dt { font-weight: 600; margin-top: .5rem; } dd { margin: 0 0 0 1rem; }
+</style>
+</head>
+<body>
+<main>
+<h1>Architecture pass: merges of 2026-12-12</h1>
+<p class="muted">Range <code>5ecc2b026263b1129a4ee12fabc64adcf089743d..70290153870556f1ad8d5eee60dc4c1df9b79633</code> on <code>master</code>. Date: 2026-12-13. Procedure: <code>improve-codebase-architecture</code> with the <code>codebase-design</code> vocabulary, unattended: no questions, the Top is taken. Scope: the code files of the range (<code>scraper/parser.ts</code>, <code>tests/scraper.test.ts</code>, <code>docs/reviews/2026-12-11-issue165-reparse.mts</code>). The repo has no <code>CONTEXT.md</code>, no <code>GLOSSARY.md</code> and no <code>docs/adr/</code>. Review report: <a href="2026-12-13-0131-past-commits-review.md"><code>artifacts/reviews/2026-12-13-0131-past-commits-review.md</code></a>.</p>
+
+<div class="summary"><strong>Top: A1, the grade floor as one token kind with one attach step.</strong> Strong. Not built here: each attach choice for a floor with no course is an owner choice in issue 206. Filed as a comment on issue 206.</div>
+
+<svg viewBox="0 0 720 60" role="img" aria-label="Review flow: three PRs on the orphan grade-floor rule">
+  <defs><marker id="h" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0L10,5L0,10z" fill="currentColor"/></marker></defs>
+  <rect class="b" x="4" y="14" width="130" height="32" rx="6"/><text x="16" y="34">#208 drop floor</text>
+  <path class="a" d="M134 30H178"/>
+  <rect class="bad" x="180" y="14" width="110" height="32" rx="6"/><text x="196" y="34">review N1</text>
+  <path class="a" d="M290 30H334"/>
+  <rect class="b" x="336" y="14" width="130" height="32" rx="6"/><text x="346" y="34">#209 narrow drop</text>
+  <path class="a" d="M466 30H510"/>
+  <rect class="bad" x="512" y="14" width="96" height="32" rx="6"/><text x="526" y="34">review N3</text>
+  <path class="a" d="M608 30H652"/>
+  <rect class="k" x="654" y="14" width="62" height="32" rx="6"/><text x="666" y="34">A1</text>
+</svg>
+
+<h2>Candidates</h2>
+
+<div class="card">
+<h3>A1. The grade floor as one token kind, with one attach step <span class="badge strong">Strong</span></h3>
+<dl>
+<dt>Files</dt><dd><code>scraper/parser.ts</code> (<code>tokenizeRequirement</code>, <code>parseRequirement</code>), <code>tests/scraper.test.ts</code></dd>
+<dt>Problem</dt><dd>The tokenizer decides about a grade floor in two places. The course branch eats floors after a code in a loop. The orphan branch peeks at the last token and then drops the floor, keeps it, or (before PR #216) let the text scan eat it. Each review moved the line between these exits, and each move lost codes in a new shape (N1, N3). The module has low <em>locality</em>: the floor policy is spread over branches that also read codes, parens and operators.</dd>
+<dt>Solution</dt><dd>The tokenizer emits a <code>grade</code> token for every floor and nothing else. One attach step after tokenizing owns the policy: attach to the course before it, drop it, or keep it as an unknown node. The <em>interface</em> <code>parseRequirement(text, layout)</code> does not change.</dd>
+<dt>Benefits</dt><dd><em>Leverage</em>: the issue 206 choices (L1 group, L4 two floors, N2 lone floor) become rows of one table in one function. The tests stay on the same interface. A floor can never again swallow a code, because no scan starts at a floor.</dd>
+<dt>Why not built</dt><dd>The attach step needs the owner choices of issue 206 first. A refactor that keeps every current result is possible, but it moves the same open choices into a new place.</dd>
+</dl>
+<div class="pair">
+<svg viewBox="0 0 340 170" role="img" aria-label="Before: floor decided in two branches">
+  <text x="8" y="16">Before</text>
+  <rect class="b" x="8" y="28" width="150" height="34" rx="6"/><text x="18" y="50">course branch: loop</text>
+  <rect class="bad" x="8" y="76" width="150" height="34" rx="6"/><text x="18" y="98">orphan: peek last</text>
+  <rect class="b" x="8" y="124" width="150" height="34" rx="6"/><text x="18" y="146">text scan</text>
+  <path class="a" d="M158 93H200"/><rect class="b" x="202" y="76" width="130" height="34" rx="6"/><text x="212" y="98">drop / keep</text>
+  <path class="a" d="M83 110V122"/>
+</svg>
+<svg viewBox="0 0 340 170" role="img" aria-label="After: grade token and one attach step">
+  <text x="8" y="16">After</text>
+  <rect class="b" x="8" y="28" width="150" height="34" rx="6"/><text x="18" y="50">tokenizer</text>
+  <path class="a" d="M83 62V74"/>
+  <rect class="b" x="8" y="76" width="150" height="34" rx="6"/><text x="18" y="98">grade token</text>
+  <path class="a" d="M158 93H200"/>
+  <rect class="k" x="202" y="60" width="130" height="66" rx="6"/><text x="212" y="84">attach step</text><text x="212" y="104">one policy table</text>
+</svg>
+</div>
+</div>
+
+<div class="card">
+<h3>A2. One grade-floor text pattern <span class="badge explore">Worth exploring</span></h3>
+<dl>
+<dt>Files</dt><dd><code>scraper/parser.ts</code> (<code>minimumGradeAt</code>), <code>tests/scraper.test.ts</code> (scan test), <code>docs/reviews/2026-12-11-issue165-reparse.mts</code></dd>
+<dt>Problem</dt><dd>Three copies of the floor pattern exist. P4 of the last review was a drift between two of them.</dd>
+<dt>Solution</dt><dd>Export one <code>isGradeFloorText</code> next to <code>minimumGradeAt</code> and use it in the scan test. The dated script can keep its copy.</dd>
+<dt>Benefits</dt><dd>One place to change. Small gain, because the pattern rarely changes.</dd>
+</dl>
+</div>
+
+<div class="card">
+<h3>A3. The scan test and the kept floor node <span class="badge spec">Speculative</span></h3>
+<dl>
+<dt>Files</dt><dd><code>tests/scraper.test.ts</code> ("no committed catalog keeps a grade floor as its own requirement node")</dd>
+<dt>Problem</dt><dd>The parser now keeps a floor as an unknown node next to an operator (PR #209, PR #216). The scan test fails on such a node in committed data. A future crawl with this shape fails the test, although the parse is the chosen result.</dd>
+<dt>Solution</dt><dd>Owner choice: allow kept floor nodes in the scan, or attach them. It belongs to A1's policy table. Recorded on issue 206.</dd>
+</dl>
+</div>
+
+<h2>Top recommendation</h2>
+<p>A1. It removes the mechanism behind two review rounds in a row. Do it after the owner answers issue 206, as one PR. The tests of PR #208, PR #209 and PR #216 are its safety net.</p>
+</main>
+</body>
+</html>
