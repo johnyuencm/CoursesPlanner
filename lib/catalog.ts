@@ -494,44 +494,41 @@ export function validateDiscoveredPrograms(
   }
   const ids = new Set<string>();
   const urls = new Set<string>();
-  for (const program of value.programs) {
-    if (
-      !isRecord(program) ||
-      typeof program.id !== "string" ||
-      !SAFE_ID.test(program.id) ||
-      ids.has(program.id)
-    ) {
-      throw new Error(`Discovered programs contain a duplicate or invalid program id: ${String(isRecord(program) ? program.id : program)}`);
-    }
+  // Each error names the index and the field, such as programs[3].status, so a person can find it in the file (#156).
+  for (const [index, program] of value.programs.entries()) {
+    const at = `programs[${index}]`;
+    if (!isRecord(program)) throw new Error(`${at} must be an object`);
+    if (typeof program.id !== "string" || !SAFE_ID.test(program.id)) throw new Error(`${at}.id is invalid`);
+    if (ids.has(program.id)) throw new Error(`${at}.id is a duplicate`);
     ids.add(program.id);
-    if (
-      program.universityId !== value.universityId ||
-      program.university !== value.university ||
-      (program.name !== undefined &&
-        (typeof program.name !== "string" || !program.name.trim())) ||
-      (program.kind !== undefined &&
-        (typeof program.kind !== "string" || !PROGRAM_KINDS.has(program.kind))) ||
-      typeof program.status !== "string" ||
-      !ROADMAP_STATUSES.has(program.status as RoadmapStatus) ||
-      !validTimestamp(program.statusUpdatedAt) ||
-      !isUrlFromOrigins(program.officialUrl, origins) ||
-      urls.has(program.officialUrl)
-    ) {
-      throw new Error(`Discovered program is invalid: ${program.id}`);
+    if (program.universityId !== value.universityId) throw new Error(`${at}.universityId does not match universityId`);
+    if (program.university !== value.university) throw new Error(`${at}.university does not match university`);
+    if (program.name !== undefined && (typeof program.name !== "string" || !program.name.trim())) {
+      throw new Error(`${at}.name is invalid`);
     }
+    if (program.kind !== undefined && (typeof program.kind !== "string" || !PROGRAM_KINDS.has(program.kind))) {
+      throw new Error(`${at}.kind is invalid`);
+    }
+    if (typeof program.status !== "string" || !ROADMAP_STATUSES.has(program.status as RoadmapStatus)) {
+      throw new Error(`${at}.status is invalid`);
+    }
+    if (!validTimestamp(program.statusUpdatedAt)) throw new Error(`${at}.statusUpdatedAt is invalid`);
+    if (!isUrlFromOrigins(program.officialUrl, origins)) {
+      throw new Error(`${at}.officialUrl must be an HTTPS URL on an allowed origin`);
+    }
+    if (urls.has(program.officialUrl)) throw new Error(`${at}.officialUrl is a duplicate`);
     urls.add(program.officialUrl);
     if (program.status === "ready" && typeof program.name !== "string") {
-      throw new Error(`Ready program is missing its official name: ${program.id}`);
+      throw new Error(`${at}.name is required for a ready program`);
     }
     if (
-      (program.reason !== undefined &&
-        (typeof program.reason !== "string" ||
-          !program.reason.trim() ||
-          program.reason.length > 500)) ||
-      ((program.status === "unsupported" || program.status === "error") &&
-        typeof program.reason !== "string")
+      program.reason !== undefined &&
+      (typeof program.reason !== "string" || !program.reason.trim() || program.reason.length > 500)
     ) {
-      throw new Error(`Discovered program reason is invalid: ${program.id}`);
+      throw new Error(`${at}.reason is invalid`);
+    }
+    if ((program.status === "unsupported" || program.status === "error") && typeof program.reason !== "string") {
+      throw new Error(`${at}.reason is required for an unsupported or error program`);
     }
   }
 }
