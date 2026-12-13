@@ -97,6 +97,7 @@ export function RoadmapSelectorView({
 
   // Keep the selector visible while loading or after a load error so the retry
   // control stays reachable; hide only once a successful load shows nothing usable.
+  // shortcut: focus falls to <body> if a retry leaves no university and no error; current data cannot do this, add a focus target if it can.
   if (!loading && !error && !hasSelectableUniversity && !listErrors.length) return null;
 
   return (
