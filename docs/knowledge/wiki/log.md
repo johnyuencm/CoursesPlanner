@@ -17,3 +17,5 @@
 - 2026-12-06 | docs | docs/README.md | Weekly tidy: doc index added. `docs/ia.md` matches the static 404 in `lib/not-found.ts`. `docs/deploy.md` names vinext 1.4.7 and `@vinext/cloudflare` 1.5.0.
 - 2026-12-07 | decision | [[work-lite-2026-12-07-155-lost-list-operator-view]] | Operator views read the list with readServedPrograms; an unpublished lost crawl stays queued in the app (PR #187).
 - 2026-12-11 | root-cause | [[work-lite-2026-12-11-165-min-grade-clause]] | A grade floor after "(may be taken concurrently)" became its own unknown node; the parser now reads both orders (#165).
+- 2026-12-13 | feature | [[work-lite-2026-12-13-211-explore-loaded-live]] | A polite status line says "Course map loaded." when the Explore map lands after a wait (#211, PR #219).
+- 2026-12-13 | root-cause | [[work-lite-2026-12-13-156-retry-focus]] | Retry buttons unmounted on load and nothing took focus; the status line now holds focus during the retry (#156).

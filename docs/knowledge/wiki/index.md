@@ -2,6 +2,8 @@
 
 Newest record first. The date is the date in the file name.
 
+- [[work-lite-2026-12-13-156-retry-focus]] — [Focus after Retry and Back; the validator names the field (#156).](work-lite-2026-12-13-156-retry-focus.md)
+- [[work-lite-2026-12-13-211-explore-loaded-live]] — [The Explore page says when the course map loaded (#211).](work-lite-2026-12-13-211-explore-loaded-live.md)
 - [[work-lite-2026-12-11-165-min-grade-clause]] — [A grade floor after the concurrency note belongs to its course (#165).](work-lite-2026-12-11-165-min-grade-clause.md)
 - [[work-lite-2026-12-07-155-lost-list-operator-view]] — [The CLI and the catalog service tell a lost list from a queued one (#155).](work-lite-2026-12-07-155-lost-list-operator-view.md)
 - [[work-lite-2026-12-06-pr164-deps-review]] — [Review of Dependabot PR #164: next 16.4.6 group, PASS; vinext is the prod runtime.](work-lite-2026-12-06-pr164-deps-review.md)
