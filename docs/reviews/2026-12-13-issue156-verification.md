@@ -1,11 +1,11 @@
 ---
-reviewed_head_sha: e4218973b26e9fe0eb92fb8479c97faf14982c91
+reviewed_head_sha: a12ce6e5b504b4c89e8e033cffc908b87ff0aef1
 ---
 # Issue 156 verification (implementer run)
 
 The implementer ran these checks in the worktree `.worktrees/156-retry-focus`.
 The branch is `claude/156-retry-focus`. The base is `7029015` (`origin/master`).
-The code head is `e421897`. The commits after it change only `docs/reviews/`.
+The code head is `a12ce6e`. The sections before "Fix round (TL+PM nits)" cover the code head `e421897`.
 This record is not an independent review.
 
 ## What changed
@@ -211,3 +211,78 @@ A visual check showed a focus ring on the status line (1280 px), the error text 
 - The crawler (`catalog-service/roadmaps.ts`) also calls `validateDiscoveredPrograms`. Its error texts lose the "Discovered programs" prefix. No code or test compares these texts.
 - Back moves focus before the reset. So a screen reader can read the University select with its old value first. The status line then reads "Select a university to browse its ready programs."
 - Note: the earlier focus tests in `tests/catalog-retry-focus.test.ts` wait inside `act`, and each takes about 1.2 s. The new tests wait outside `act` and take about 0.1 s. This change did not touch the earlier tests.
+
+## Fix round (TL+PM nits)
+
+The TL+PM review (`docs/reviews/2026-12-13-issue156-tech_lead-project_manager.md`) gave PASS-WITH-NITS at `c53c3fc`.
+This round fixes the four nits, with one commit for each nit. The code head is now `a12ce6e`.
+
+| Nit | Commit | Change |
+|---|---|---|
+| N1 | `a37f981` | `tests/snapshot-manifest.test.ts`: three new cases change `university`, `adapter` and `sourceUrl` in `programs.json`. Each case expects `<field> does not match the university registry` in the CLI and the build. |
+| N2 | `88412cb` | `components/roadmap-selector.tsx`: the button of the program list error says "Retry loading programs", the same word as the message. It still calls `onRetryUniversities`. The universities error keeps "Retry loading universities". Two tests, flow 2 of the live proof and one test comment use the new label. |
+| N3 | `d5da226` | `components/roadmap-selector.tsx`: a `shortcut:` comment names the focus limit when the selector renders `null`. |
+| N4 | `a12ce6e` | `catalog-service/roadmaps.ts`: both crawler calls of the validator add `programs.json: ` before the message. `lib/catalog.ts` did not change. A new test in `tests/roadmaps.test.ts` reads the reason in the crawl status. |
+
+### Commands and results (fix round)
+
+| Command | Code | Exit | Result |
+|---|---|---|---|
+| `npm run typecheck` | `a12ce6e` | 0 | no error |
+| `npm test` | `a12ce6e` | 0 | 428 pass, 0 fail, 0 cancelled, 0 skipped. N4 adds one test. N1 adds cases to an existing test. |
+| `npm run build` | `a12ce6e` | 0 | "Build complete." (a fresh build: `dist/` and `.vinext/` removed first). Two warnings (proxy, Vite config), as before. |
+| `npx wrangler dev --config dist/server/wrangler.json --port 3156 --ip 127.0.0.1` | `a12ce6e` | - | served the build, stopped by task id after the run |
+| `NODE_PATH="$(npm root -g)" node docs/reviews/2026-12-13-issue156-live-focus.cjs http://127.0.0.1:3156 <shots dir>` | `a12ce6e` | 0 | 58 PASS, 0 FAIL |
+| `rm -rf dist .vinext` | - | 0 | build output removed. `git status` shows no change. |
+
+### N1 mutants
+
+Each mutant removes one field from the registry object at `lib/roadmap-reader.ts:134`.
+After each run, `git checkout -- lib/roadmap-reader.ts` reverted the mutant.
+
+| Mutant | Result | Failure of the new case |
+|---|---|---|
+| remove `university` | killed | the error is `programs[0].university does not match university` |
+| remove `adapter` | killed | `Missing expected rejection: adapter does not match the university registry` |
+| remove `sourceUrl` | killed | `Missing expected rejection: sourceUrl does not match the university registry` |
+
+Two cases now kill review mutant 2, which removes `adapter` and `sourceUrl` together.
+
+### Red test proof (fix round)
+
+Each test failed on the code before its fix commit, then passed.
+
+| Nit | Test | Red result on the old code |
+|---|---|---|
+| N2 | after Retry loading programs for a lost program list, focus moves to the status line, to the error text while the file is lost, and to the University select when it is back (#156) | expected `… is missing. Retry loading programs`, got `… is missing. Retry loading universities` |
+| N2 | a lost program list keeps the selector on screen: it opens by itself and gives the cause (#186) | the markup did not match `<button[^>]*>Retry loading programs<` |
+| N4 | a discovery error names programs.json and the field that failed (#156) | expected `programs.json: programs[1].id is a duplicate`, got `programs[1].id is a duplicate` |
+
+### Live results (fix round)
+
+All 58 checks pass. Flow 2 has the new label in its name and in its checks.
+Each other line is the same as the output at `e421897`. A `diff` of the two outputs, with the label changed, is empty.
+Flow 2 at 1280 px:
+
+```text
+PASS Retry loading programs (program list lost) at 1280 px: while it loads, focus is on the status line (DIV[tabindex=-1] focus-visible "Loading universities…")
+PASS Retry loading programs (program list lost) at 1280 px: after the retry fails, focus is on the error text (SPAN[tabindex=-1] focus-visible "Unable to load programs for Northeastern: The program list (programs.json) is missing. Retry loading programs")
+PASS Retry loading programs (program list lost) at 1280 px: Tab from the error text reaches the Retry button (BUTTON[tabindex=null] focus-visible "Retry loading programs")
+PASS Retry loading programs (program list lost) at 1280 px: after the load lands, focus is on #roadmap-university (SELECT#roadmap-university[tabindex=null] focus-visible "Current program (default)MIT (Unverified)Stanford (Unverified)Carnegie Mellon (Unverified)UC Berkeley (Unverified)UIUC (")
+PASS Retry loading programs (program list lost) at 1280 px: no horizontal scroll (0 px)
+PASS Retry loading programs (program list lost) at 1280 px: no page errors
+```
+
+A visual check of the 390 px screenshot shows "Retry loading programs" under the program list error, with a focus ring on the error text.
+
+### Acceptance update
+
+| Item | Status | Proof |
+|---|---|---|
+| L2: the label says "universities", but the message is about the programs of one university. | Done | N2: the two N2 tests above, and live flow 2 |
+
+### Limits
+
+- N4: no test reaches the persist call (`catalog-service/roadmaps.ts:148`). With the real adapter, the list is valid there, because `readPrograms` or the discovery call checked it first. So a mutant that removes the prefix at that call survives. Both calls use the same helper, and the discovery test covers the helper.
+- N4: the test input uses adapter behavior. `courseLeafProgramLinks` removes duplicate links before it removes the query. So a sitemap with a URL and the same URL plus `?print=1` gives one program twice, and discovery fails. This round does not change the adapter.
+- N4: the prefix is the file name `programs.json`, as the review asked, not the full path. The crawl status file is per university, so its reason has the university context. The CLI message from the persist call does not name the university.
