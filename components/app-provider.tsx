@@ -33,7 +33,7 @@ import {
 } from "@/lib/catalog-key";
 import { programRoutes } from "@/lib/routes";
 import { requirementTier, validatePlan } from "@/lib/requirements-v2";
-import { courseRequirementIssue, requirementIssueHeadline } from "@/lib/validation";
+import { courseRequirementIssue, PLAN_CHECKS, requirementIssueHeadline } from "@/lib/validation";
 
 type PickerState = { semesterId?: string; courseCode?: string } | null;
 type CourseStatus = "completed" | "waived" | "none";
@@ -158,7 +158,7 @@ async function requestCatalog(refresh: boolean, key: string): Promise<CatalogLoa
 /** The toast after a prerequisite chain is added. Only an Audit-tier program has a live audit (#126). */
 export function chainAddedNotice(catalog: Catalog, added: string[], code: string, createdTerms: string[]): string {
   const check = requirementTier(catalog.requirements, catalog.courses) === "audit" ? "Check the live audit" : "Review the plan checks";
-  return `${added.join(", ")} added along the path to ${code}${createdTerms.length ? `. Created ${createdTerms.join(", ")}` : ""}. ${check} for prerequisites and corequisites.`;
+  return `${added.join(", ")} added along the path to ${code}${createdTerms.length ? `. Created ${createdTerms.join(", ")}` : ""}. ${check} for ${PLAN_CHECKS.prerequisite} and ${PLAN_CHECKS.corequisite}.`;
 }
 
 /** The toast after `added` go into a term. It names one prerequisite or corequisite issue of the added courses. An unmet rule comes before an unverified one. */

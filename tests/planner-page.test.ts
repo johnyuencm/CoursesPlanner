@@ -16,6 +16,7 @@ import { PlanBackup } from "../components/plan-backup";
 import PlannerBoard from "../components/planner-board";
 import { DEFAULT_CATALOG_KEY } from "../lib/catalog-key";
 import { readProgramCatalog } from "../lib/program-catalog";
+import { programParams } from "../lib/program-page";
 import { validatePlan } from "../lib/requirements-v2";
 import type { Catalog, StudentPlan } from "../lib/types";
 import { classClips, clippedSelectors, styleClips } from "./css-clips";
@@ -67,7 +68,7 @@ test("the Audit-tier planner (MSCS Seattle) keeps its degree audit text (#126)",
     "What this audit cannot verify",
     "It also counts your credits against the degree rules below.",
     "You can still add this course and resolve the audit warnings.",
-    "The planner checks prerequisites and degree rules, and saves the plan only in your browser.",
+    "The planner saves the plan only in your browser. The planner checks prerequisites and degree rules.",
   ]) assert.ok(text.includes(kept), `"${kept}" is missing`);
 });
 
@@ -78,12 +79,9 @@ test("the Map-tier planner shows plan checks and never says it gives a degree au
   assert.doesNotMatch(text.replace(/no degree audit|official university audit/gi, ""), /audit/i);
   assert.doesNotMatch(text, /degree requirement update|credits against the degree rules|checks prerequisites and degree rules/);
   for (const shown of [
-    "Arrange semesters. The planner checks prerequisites and term order as you go.",
-    "Plan checks prerequisites and term order only.",
     "Review plan checks",
     "What the plan checks cannot verify",
     "You can still add this course and resolve the plan check warnings.",
-    "The planner checks prerequisites and term order, and saves the plan only in your browser.",
     // One corequisite note per surface, so the "audit" check above sees them (#126 review H1).
     "Corequisite checked separately: CS 5005.",
     "Corequisite checked separately: CS 2001.",
@@ -96,6 +94,33 @@ test("the Map-tier planner shows plan checks and never says it gives a degree au
     "ZZ 9999: unknown",
     "CS 5001: credits",
   ]) assert.ok(text.includes(shown), `"${shown}" is missing`);
+});
+
+test("each text that lists the plan checks lists all of them, on both tiers (#141)", async () => {
+  // Each kind of plan issue, in the order of the rail labels: prerequisite, corequisite, duplicate, unknown, credits.
+  const checks = "prerequisites, corequisites, duplicate courses, courses not in the catalog, and credit values";
+  const [audit, map] = await Promise.all([plannerText(DEFAULT_CATALOG_KEY), plannerText(MAP_KEY)]);
+  for (const [tier, text] of [["Audit", audit], ["Map", map]] as const) {
+    const rail = `No plan check issues found. Checked: ${checks}. Offerings are still unverified.`;
+    assert.ok(text.includes(rail), `${tier} tier: the issue rail of an empty plan names every check`);
+    // Before #141, the Map tier said "Plan checks prerequisites and term order only". Term order is part of the prerequisite and corequisite checks.
+    assert.doesNotMatch(text, /term order/i, `${tier} tier: no text names term order as a separate check`);
+    // Before the #141 fix round, the Plan validity card said "Keep resolving catalog-based checks." No plan check has that name.
+    assert.doesNotMatch(text, /catalog-based checks/i, `${tier} tier: no text names "catalog-based checks"`);
+  }
+  for (const shown of [
+    `Requirements (map tier) No degree audit The model does not cover every catalog rule. Plan checks: ${checks}.`,
+    `Arrange semesters. The planner checks ${checks} as you go.`,
+    `The planner saves the plan only in your browser. The planner checks ${checks}.`,
+  ]) assert.ok(map.includes(shown), `Map tier: "${shown}" is missing`);
+});
+
+test("every planner description keeps the browser-only sentence in its first 160 characters (#141)", async () => {
+  // Search results and link previews cut a description at about 160 characters.
+  const descriptions = await Promise.all(programParams().map(async (params) => String((await generateMetadata({ params: Promise.resolve(params) })).description)));
+  assert.ok(descriptions.length >= 5, `only ${descriptions.length} programs`);
+  const cut = descriptions.filter((description) => !description.slice(0, 160).includes("only in your browser."));
+  assert.deepEqual(cut, [], "the cut at 160 characters drops the browser-only sentence");
 });
 
 test("the prerequisite chain toast points to the live audit only on an Audit-tier program (#126)", async () => {
@@ -238,6 +263,38 @@ async function loadedBoard(key: string, plan: StudentPlan, edit?: (catalog: Cata
 }
 
 const plainText = (html: string) => html.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
+
+/** The Plan validity card of a planner board, as plain text, without its kicker. */
+const validityCard = (html: string) => plainText(html.match(/<span class="status-kicker">Plan validity<\/span>(.*?)<\/article>/)?.[1] ?? "");
+
+test("the Plan validity card text matches the plan state, on both tiers (#141)", async () => {
+  // All Seattle degree rules, completed: 3 core courses, 3 breadth courses from 2 areas, and 12 elective credits.
+  const complete: StudentPlan = {
+    version: 1,
+    completedCourses: ["CS 5010", "CS 5011", "CS 5800", "CS 5100", "CS 5400", "CS 5200", "CS 6120", "CS 5500", "CS 6140"],
+    waivedCourses: [],
+    completedCredits: {},
+    semesters: [],
+  };
+  const card = async (key: string, plan: StudentPlan) => validityCard(await loadedBoard(key, plan));
+  assert.deepEqual(
+    {
+      auditSatisfied: await card(DEFAULT_CATALOG_KEY, complete),
+      auditOpen: await card(DEFAULT_CATALOG_KEY, firstTermPlan([])),
+      auditIssues: await card(DEFAULT_CATALOG_KEY, PLAN_WITH_ISSUES),
+      // A Map-tier plan is never satisfied. So with 0 issues, the card must not ask for more work.
+      mapOpen: await card(MAP_KEY, firstTermPlan([])),
+      mapIssues: await card(MAP_KEY, PLAN_WITH_ISSUES),
+    },
+    {
+      auditSatisfied: "No blocking issues Modeled requirements are satisfied.",
+      auditOpen: "No blocking issues No plan check issues found. Some degree requirements are still open.",
+      auditIssues: "5 issues Resolve the plan check issues.",
+      mapOpen: "No blocking issues No plan check issues found.",
+      mapIssues: "5 issues Resolve the plan check issues.",
+    },
+  );
+});
 
 /** The plan card pill and warning line of `code`, and its prerequisite message in the issue rail. */
 function prerequisiteTexts(html: string, code: string) {

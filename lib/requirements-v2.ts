@@ -101,9 +101,6 @@ function requiredCredits(root: RuleGroup): number | null {
   return total?.kind === "total-credits" ? total.credits : null;
 }
 
-/** What the plan checks cover on a Map-tier program. The planner text uses it in three places (#126). */
-export const MAP_TIER_CHECKS = "prerequisites and term order";
-
 /** Audit when every top-level group is modeled and their credits add up to the program total; else Map. */
 export function requirementTier(requirements: DegreeRequirementV2, courses: Course[]): SupportTier {
   const total = requiredCredits(requirements.root);
@@ -512,7 +509,7 @@ function groupResult(group: RuleGroup, picks: Map<RuleGroup, Pick>, context: Con
 
 /**
  * Audits a plan against a v2 requirement tree. A Map-tier tree gets the plan checks
- * (prerequisites, corequisites, term order, duplicates, credits), but it is never satisfied.
+ * (PLAN_CHECKS in lib/validation.ts), but it is never satisfied.
  */
 export function validatePlanV2(plan: StudentPlan, catalog: Catalog, requirements: DegreeRequirementV2): DegreeProgressV2 {
   const tier = requirementTier(requirements, catalog.courses);
