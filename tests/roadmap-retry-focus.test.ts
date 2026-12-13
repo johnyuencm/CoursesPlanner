@@ -66,7 +66,7 @@ async function selectorPage(t: TestContext) {
   return { document, rootDir, root, logged, find, settle, press, choose, focused };
 }
 
-test("after Retry loading universities, focus moves to the status line while the list loads, to the error text when the retry fails, and to the University select when the list lands (#156)", async (t) => {
+test("after Retry loading universities, focus moves to the status line while the list loads, stays there when the retry fails, and moves to the University select when the list lands (#156, #220)", async (t) => {
   const { document, root, logged, find, settle, press, focused } = await selectorPage(t);
   await settle("fail");
   const status = find((element) => element.getAttribute("role") === "status");
@@ -82,7 +82,9 @@ test("after Retry loading universities, focus moves to the status line while the
   await settle("fail");
   const error = find((element) => element.getAttribute("class") === "roadmap-selector-error");
   assert.match(error?.textContent ?? "", /^Unable to load universities: Could not reach the server\. Check your connection and retry\. /, "the retry fails");
-  assert.ok(document.activeElement === error, `focus moves to the error text, not to ${focused()}`);
+  // The error is not a focus target: a span with tabindex is a generic with a name, and the live region already reads it (#220).
+  assert.equal(error?.getAttribute("tabindex"), null, "the error text takes no focus");
+  assert.ok(document.activeElement === status, `focus stays on the status line, not on ${focused()}`);
 
   // A good retry, the common case: the list lands, so the University select is ready for a choice.
   await press("Retry loading universities");
@@ -93,7 +95,7 @@ test("after Retry loading universities, focus moves to the status line while the
   await act(async () => root.unmount());
 });
 
-test("after Retry loading programs for a lost program list, focus moves to the status line, to the error text while the file is lost, and to the University select when it is back (#156)", async (t) => {
+test("after Retry loading programs for a lost program list, focus moves to the status line, stays there while the file is lost, and moves to the University select when it is back (#156, #220)", async (t) => {
   const { document, rootDir, root, logged, find, settle, press, focused } = await selectorPage(t);
   // The published program list of Northeastern is lost, so the list lands with Northeastern "Unavailable" (#186).
   const programsFile = path.join(rootDir, PROGRAMS);
@@ -109,11 +111,13 @@ test("after Retry loading programs for a lost program list, focus moves to the s
   assert.equal(status.textContent, "Loading universities…");
   assert.ok(document.activeElement === status, `focus moves to the status line, not to ${focused()}`);
 
-  // The file is still lost, so the retry gives the same text. Focus on the error text shows that the retry ran.
+  // The file is still lost, so the retry gives the same text. The status line changes from the loading text to it, so it is read again.
   await settle("answer");
   const error = find((element) => element.getAttribute("class") === "roadmap-selector-error");
   assert.equal(error?.textContent, lost);
-  assert.ok(document.activeElement === error, `focus moves to the error text, not to ${focused()}`);
+  // The error is not a focus target: a span with tabindex is a generic with a name, and the live region already reads it (#220).
+  assert.equal(error?.getAttribute("tabindex"), null, "the error text takes no focus");
+  assert.ok(document.activeElement === status, `focus stays on the status line, not on ${focused()}`);
 
   await writeFile(programsFile, programs);
   await press("Retry loading programs");
@@ -125,7 +129,7 @@ test("after Retry loading programs for a lost program list, focus moves to the s
   await act(async () => root.unmount());
 });
 
-test("after Retry loading programs, focus moves to the status line while the programs load, to the error text when the retry fails, and to the Program select when they land (#156)", async (t) => {
+test("after Retry loading programs, focus moves to the status line while the programs load, stays there when the retry fails, and moves to the Program select when they land (#156, #220)", async (t) => {
   const { document, root, logged, find, settle, press, choose, focused } = await selectorPage(t);
   await settle("answer");
   await choose("roadmap-university", "northeastern");
@@ -143,7 +147,9 @@ test("after Retry loading programs, focus moves to the status line while the pro
   await settle("fail");
   const error = find((element) => element.getAttribute("class") === "roadmap-selector-error");
   assert.equal(error?.textContent, "Unable to load programs: Could not reach the server. Check your connection and retry. Retry loading programs");
-  assert.ok(document.activeElement === error, `focus moves to the error text, not to ${focused()}`);
+  // The error is not a focus target: a span with tabindex is a generic with a name, and the live region already reads it (#220).
+  assert.equal(error?.getAttribute("tabindex"), null, "the error text takes no focus");
+  assert.ok(document.activeElement === status, `focus stays on the status line, not on ${focused()}`);
 
   await press("Retry loading programs");
   await settle("answer");
@@ -153,7 +159,7 @@ test("after Retry loading programs, focus moves to the status line while the pro
   await act(async () => root.unmount());
 });
 
-test("after Retry loading roadmap, focus moves to the status line while the roadmap loads, to the error text when the retry fails, and to the Program select when it lands (#156)", async (t) => {
+test("after Retry loading roadmap, focus moves to the status line while the roadmap loads, stays there when the retry fails, and moves to the Program select when it lands (#156, #220)", async (t) => {
   const { document, root, logged, find, settle, press, choose, focused } = await selectorPage(t);
   await settle("answer");
   await choose("roadmap-university", "northeastern");
@@ -172,7 +178,9 @@ test("after Retry loading roadmap, focus moves to the status line while the road
   await settle("fail");
   const error = find((element) => element.getAttribute("class") === "roadmap-selector-error");
   assert.equal(error?.textContent, "Unable to load roadmap: Could not reach the server. Check your connection and retry. Retry loading roadmap");
-  assert.ok(document.activeElement === error, `focus moves to the error text, not to ${focused()}`);
+  // The error is not a focus target: a span with tabindex is a generic with a name, and the live region already reads it (#220).
+  assert.equal(error?.getAttribute("tabindex"), null, "the error text takes no focus");
+  assert.ok(document.activeElement === status, `focus stays on the status line, not on ${focused()}`);
 
   await press("Retry loading roadmap");
   await settle("answer");

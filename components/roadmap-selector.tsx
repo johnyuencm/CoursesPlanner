@@ -85,10 +85,11 @@ export function RoadmapSelectorView({
   const retry = (run: () => void) => () => { statusLine.current?.focus(); run(); };
   // Back goes away when it resets the selector, so it first moves focus to the University select (#156).
   const back = () => { universitySelect.current?.focus(); onReset(); };
-  // When the load ends, focus moves on to the error text (the retry failed) or to the select. Not if the person moved focus.
+  // When the load lands, focus moves on to the select. Not if the person moved focus.
+  // When the retry fails, focus stays on the status line: its live region reads the error once, and Tab reaches the Retry button (#220).
   useLayoutEffect(() => {
-    if (busy || document.activeElement !== statusLine.current) return;
-    (errorText.current ?? programSelect.current ?? universitySelect.current)?.focus();
+    if (busy || errorText.current || document.activeElement !== statusLine.current) return;
+    (programSelect.current ?? universitySelect.current)?.focus();
   }, [busy]);
   // The selector is only useful when at least one university can be opened.
   // Production has no ready roadmaps (D1), so hide a control that leads nowhere.
@@ -157,14 +158,14 @@ export function RoadmapSelectorView({
       </div>
       <div ref={statusLine} tabIndex={-1} className="roadmap-selector-status" role="status" aria-live="polite">
         {loading ? <span>Loading universities…</span>
-          : error ? <span ref={errorText} tabIndex={-1} className="roadmap-selector-error">Unable to load universities: {error} <button type="button" className="text-button" onClick={retry(onRetryUniversities)}>Retry loading universities</button></span>
-          : !universityId && listErrors.length ? <span ref={errorText} tabIndex={-1} className="roadmap-selector-error">{listErrors.map((entry) => `Unable to load programs for ${entry.university}: ${entry.status.reason}`).join(" ")} <button type="button" className="text-button" onClick={retry(onRetryUniversities)}>Retry loading programs</button></span>
+          : error ? <span ref={errorText} className="roadmap-selector-error">Unable to load universities: {error} <button type="button" className="text-button" onClick={retry(onRetryUniversities)}>Retry loading universities</button></span>
+          : !universityId && listErrors.length ? <span ref={errorText} className="roadmap-selector-error">{listErrors.map((entry) => `Unable to load programs for ${entry.university}: ${entry.status.reason}`).join(" ")} <button type="button" className="text-button" onClick={retry(onRetryUniversities)}>Retry loading programs</button></span>
           : !universityId ? <span className="muted">Select a university to browse its ready programs.</span>
           : programsLoading ? <span>Loading programs…</span>
-          : programsError ? <span ref={errorText} tabIndex={-1} className="roadmap-selector-error">Unable to load programs: {programsError} <button type="button" className="text-button" onClick={retry(onRetryPrograms)}>Retry loading programs</button></span>
+          : programsError ? <span ref={errorText} className="roadmap-selector-error">Unable to load programs: {programsError} <button type="button" className="text-button" onClick={retry(onRetryPrograms)}>Retry loading programs</button></span>
           : !programs.length ? <span className="muted">No programs discovered for this university yet.</span>
           : roadmapLoading ? <span>Loading roadmap…</span>
-          : roadmapError ? <span ref={errorText} tabIndex={-1} className="roadmap-selector-error">Unable to load roadmap: {roadmapError} <button type="button" className="text-button" onClick={retry(onRetryRoadmap)}>Retry loading roadmap</button></span>
+          : roadmapError ? <span ref={errorText} className="roadmap-selector-error">Unable to load roadmap: {roadmapError} <button type="button" className="text-button" onClick={retry(onRetryRoadmap)}>Retry loading roadmap</button></span>
           : programId ? <span>Showing the selected roadmap.</span>
           : <span className="muted">{readyCount} ready program{readyCount === 1 ? "" : "s"}. Other programs are still being crawled.</span>}
       </div>
