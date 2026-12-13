@@ -1,9 +1,11 @@
 ---
-reviewed_head_sha: 13c0a0a738206ba76d80a014cc3242c6582b36f5
+reviewed_head_sha: fc5ef5ebb710c93bbd585b9fefb10aef634c59ad
 ---
 # Issue 211 verification (implementer run)
 
 The implementer ran these checks in the worktree `.worktrees/211-explore-loaded-live` at `13c0a0a` (branch `claude/211-explore-loaded-live`, base `7029015`). This record is not the independent verification or review.
+
+The "Fix round" section at the end adds the checks at `fc5ef5e`, after the review nits N1 and N2.
 
 Code commits:
 
@@ -245,13 +247,64 @@ NOTE [phone 390px] cold load: catalog 228 ms, map code 279 ms, catalog first
 - AC2, the region is in the page, empty, before its text changes, and does not repeat: proof rows "the region is the same node" and "the region changed once"; "render: after Zoom in"; "page change". Unit test 1 (Zoom in, then a page change).
 - AC3, the #140 rule: proof rows "only the loading state speaks (#140)" in the load, catalog first, from Plan and retry flows. First assertion of each unit test.
 - AC4, a test, typecheck, test and build: the table above.
-- Failure path: proof rows "retry: after the load fails, the region is silent and no status speaks" and "retry: the failure card is the one alert that speaks".
+- Failure path: proof rows "retry: after the load fails, the region is silent and no status speaks" and "retry: the failure card is the one alert that speaks". Unit test 3 (fix round).
 
 ## Notes and risks
 
 - Not run: a real screen reader (NVDA, JAWS, VoiceOver) and a real phone. The 390 px runs use a Chromium viewport.
 - The load order was measured on the local production runtime only. The fix does not depend on the order: the proof forces each order.
 - `mapCodeLoaded` is module state. It is true after the first view in a browser tab loads the map code. A full reload resets it. It is false on the server, where `ssr: false` never runs the loader.
-- `onLanded` is an inline arrow. The `CourseGraph` effect runs again after each render of the view and calls `setLanded(true)` again. React skips the update, because the value does not change.
+- At `13c0a0a`, `onLanded` was an inline arrow. The `CourseGraph` effect ran again after each render of the view. React skipped the update, because the value did not change. The fix round (`ac2b163`) passes a stable callback (review nit N1).
 - The page has an empty alert, the framework's route announcer (`<next-route-announcer>`). The proof counts only alerts with text, as in #153.
 - The roadmap selector has its own polite status ("Loading universities…"). It is in a closed disclosure, so a screen reader does not read it, and it does not break the #140 rule. This change does not touch it.
+
+## Fix round (review nits N1 and N2)
+
+The tech_lead and project_manager seat gave PASS-WITH-NITS at `dffc0aa`. Its record is `docs/reviews/2026-12-13-issue211-tech_lead-project_manager.md`. The implementer fixed both nits on top of `73badf5`.
+
+Code commits:
+
+- `ac2b163` fix(explore): pass a stable onLanded to the map (#211 review N1)
+- `fc5ef5e` test(explore): cover the failed load and Try again order (#211 review N2)
+
+### N1: a stable `onLanded`
+
+- `ExploreWorkspace` passes `markLanded`, which is `useCallback(() => setLanded(true), [])`.
+- The `CourseGraph` effect now runs only when the catalog changes. It does not run after each render of the view.
+- The `onLanded` JSDoc has a new line: "May be called more than once; keep it idempotent."
+- The behavior does not change, so N1 has no new test. A test that counts effect runs tests the code structure, not the behavior.
+
+### N2: the failed load, then Try again
+
+Unit test 3 in `tests/explore-loaded-status.test.ts` does these steps:
+
+1. A new provider loads the catalog. The first request fails with `TypeError("Failed to fetch")`.
+2. Only the failure alert speaks. No status region speaks. The loaded region is empty.
+3. The test clicks Try again. The loading state is the only status that speaks (#140). The region is still empty.
+4. The second request answers. The same region says "Course map loaded." once.
+
+The red proof uses mutants, because the real code already handled this order. Each mutant is wrong only for the failure order. With each mutant, tests 1 and 2 pass and test 3 fails:
+
+| Mutant | File | Test 3 fails at |
+|---|---|---|
+| N2-a: speak when the load ends (`!catalogBusy`) | `components/course-graph.tsx` | "after the load fails, no status region speaks" |
+| N2-b: speak on the catalog or an error (`catalog \|\| catalogError`) | `components/course-graph.tsx` | "after the load fails, no status region speaks" |
+| N2-c: stay silent after an error (`waited` turns false on `catalogError`) | `components/explore-workspace.tsx` | "the region says that the map loaded" |
+
+With the real code, the file runs 3 tests, and 3 pass.
+
+### Checks at `fc5ef5e`
+
+| Check | Result |
+|---|---|
+| `npm run typecheck` | exit 0 |
+| `npm test` | exit 0, 422 tests, 422 pass, 0 fail (421 before the fix round) |
+| `npm run build` | exit 0 |
+| Browser proof on the fix build (`wrangler dev`, port 3211) | exit 0, 66 PASS, 0 FAIL |
+| `git merge-tree --write-tree HEAD FETCH_HEAD` with #153 (`8f356b1`) | exit 0, no conflict |
+
+- The proof ran at 1280 px (desktop) and 390 px (phone). All five flows pass at both widths.
+- Cold load: the catalog landed first at both widths (desktop: catalog 193 ms, map code 232 ms; phone: catalog 216 ms, map code 258 ms).
+- The retry rows pass at both widths. The failure card is the one alert that speaks. The loading state is the only status while the catalog loads again. The region says the message once.
+- The implementer stopped the server by its PIDs, then deleted `dist/` and `.vinext/`.
+- The merge check found no conflict. The implementer did not run the test suite on a merged tree in this round.
