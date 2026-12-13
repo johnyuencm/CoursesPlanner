@@ -109,6 +109,35 @@ test("an invalid programs.json names the file in the CLI and the build, with no 
   await assert.rejects(buildSnapshotAssets(root), { message });
 });
 
+test("a bad field in programs.json is named, with the file path, in the CLI and the build (#156)", async (t) => {
+  const root = await publishedCopy();
+  t.after(() => rm(root, { recursive: true, force: true }));
+  const valid = JSON.parse(await readFile(path.join(root, PROGRAMS), "utf8"));
+  type List = { universityId: string; university: string; adapter: string; sourceUrl: string; programs: { status: string }[] };
+  const cases: [field: string, change: (list: List) => void][] = [
+    // A status that does not exist. The index is the order in the file.
+    ["programs[3].status is invalid", (list) => { list.programs[3].status = "bogus"; }],
+    // Only the top-level universityId changed. The error named the first program, not this field (#156).
+    ["universityId does not match the university registry", (list) => { list.universityId = "northeastern-online"; }],
+    // Each other registry field. The new sourceUrl is on an allowed origin, so only the registry check can stop it.
+    ["university does not match the university registry", (list) => { list.university = "Northeastern University"; }],
+    ["adapter does not match the university registry", (list) => { list.adapter = "other-adapter"; }],
+    ["sourceUrl does not match the university registry", (list) => { list.sourceUrl = "https://catalog.northeastern.edu/graduate/"; }],
+  ];
+  for (const [field, change] of cases) {
+    const list = structuredClone(valid);
+    change(list);
+    await writeFile(path.join(root, PROGRAMS), JSON.stringify(list));
+    const message = `Program list is invalid: ${PROGRAMS}: ${field}`;
+    await assert.rejects(
+      runCatalogCli([`--roadmap=${KEY.split("/")[1]}`, "--university=northeastern"], { rootDir: root, write: () => {} }),
+      { message },
+      field,
+    );
+    await assert.rejects(buildSnapshotAssets(root), { message }, field);
+  }
+});
+
 test("a lost programs.json of a published university is missing on every app endpoint, not queued, and the list keeps the other universities (#151, #186)", async (t) => {
   const root = await publishedCopy();
   t.after(() => rm(root, { recursive: true, force: true }));
@@ -171,7 +200,7 @@ test("production keeps no university list that has an \"error\" entry, so a rest
   const programs = await readFile(path.join(root, PROGRAMS), "utf8");
   await rm(path.join(root, PROGRAMS));
   assert.deepEqual(await errors(), ["northeastern"]);
-  // "Retry loading universities" must read the file again, not a kept answer of the fault.
+  // "Retry loading programs" must read the file again, not a kept answer of the fault.
   await writeFile(path.join(root, PROGRAMS), programs);
   assert.deepEqual(await errors(), []);
   // A good list is kept, as the Workers CPU limit needs: a later loss does not show until a restart.

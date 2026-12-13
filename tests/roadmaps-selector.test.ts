@@ -335,7 +335,7 @@ test("a lost program list keeps the selector on screen: it opens by itself and g
   // No university can open, but the cause must stay on screen (#151). The panel opens, as for a failed list load.
   assert.match(markup, /^<details[^>]* open=""/);
   assert.match(markup, />Northeastern \(Unavailable\)</);
-  assert.match(markup, /Unable to load programs for Northeastern: The program list \(programs\.json\) is missing\. <button[^>]*>Retry loading universities</);
+  assert.match(markup, /Unable to load programs for Northeastern: The program list \(programs\.json\) is missing\. <button[^>]*>Retry loading programs</);
 });
 
 test("roadmap override hides Northeastern inspector actions", () => {

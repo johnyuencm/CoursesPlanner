@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { BookOpen, RotateCcw } from "lucide-react";
 import type { DiscoveredProgram, ProgramDirectoryResponse, ProgramRoadmap } from "@/lib/types";
 import type { UniversityRoadmapSummary } from "@/lib/source-types";
@@ -72,6 +72,20 @@ export function RoadmapSelectorView({
   // The person opens and closes the panel. It also opens by itself when a roadmap is chosen or a load fails.
   const [open, setOpen] = useState(Boolean(universityId) || Boolean(error) || listErrors.length > 0);
   useEffect(() => { if (universityId || error || listErrors.length) setOpen(true); }, [universityId, error, listErrors.length]);
+  const busy = loading || programsLoading || roadmapLoading;
+  // A retry button goes away while its load runs, so a retry first moves focus to the status line (tabindex -1, #156).
+  const statusLine = useRef<HTMLDivElement>(null);
+  const errorText = useRef<HTMLSpanElement>(null);
+  const universitySelect = useRef<HTMLSelectElement>(null);
+  const programSelect = useRef<HTMLSelectElement>(null);
+  const retry = (run: () => void) => () => { statusLine.current?.focus(); run(); };
+  // Back goes away when it resets the selector, so it first moves focus to the University select (#156).
+  const back = () => { universitySelect.current?.focus(); onReset(); };
+  // When the load ends, focus moves on to the error text (the retry failed) or to the select. Not if the person moved focus.
+  useLayoutEffect(() => {
+    if (busy || document.activeElement !== statusLine.current) return;
+    (errorText.current ?? programSelect.current ?? universitySelect.current)?.focus();
+  }, [busy]);
   // The selector is only useful when at least one university can be opened.
   // Production has no ready roadmaps (D1), so hide a control that leads nowhere.
   const hasSelectableUniversity = universities.some(isUniversitySelectable);
@@ -83,19 +97,20 @@ export function RoadmapSelectorView({
 
   // Keep the selector visible while loading or after a load error so the retry
   // control stays reachable; hide only once a successful load shows nothing usable.
+  // shortcut: focus falls to <body> if a retry leaves no university and no error; current data cannot do this, add a focus target if it can.
   if (!loading && !error && !hasSelectableUniversity && !listErrors.length) return null;
 
   return (
     // A closed disclosure by default: the map stays the first thing on the page, also on a phone.
     // It opens by itself when another roadmap is open or when loading failed, so the retry stays in view.
-    <details className="roadmap-selector" open={open} onToggle={(event) => setOpen(event.currentTarget.open)} aria-label="University and program prerequisite roadmaps" aria-busy={loading || programsLoading || roadmapLoading}>
+    <details className="roadmap-selector" open={open} onToggle={(event) => setOpen(event.currentTarget.open)} aria-label="University and program prerequisite roadmaps" aria-busy={busy}>
       <summary className="roadmap-selector-heading">
         <span>
           <h2 className="roadmap-selector-title"><BookOpen size={18} aria-hidden="true" /> Other university roadmaps</h2>
           <span className="muted small-text">Look at a ready program from another university. Your plan does not change.</span>
         </span>
       </summary>
-      {universityId && <p><button type="button" className="button button-secondary button-small" onClick={onReset}><RotateCcw size={14} aria-hidden="true" /> Back to the current program</button></p>}
+      {universityId && <p><button type="button" className="button button-secondary button-small" onClick={back}><RotateCcw size={14} aria-hidden="true" /> Back to the current program</button></p>}
       <p id="roadmap-selector-guide" className="roadmap-selector-guide">Ready programs appear first. Other discovered programs stay visible with their status but cannot open until ready.</p>
       {/* The guide explains option labels. With no university list (loading or failed), no option has one (#151). */}
       {universities.length > 0 && <div className="roadmap-status-guide" role="note" aria-label="Roadmap status guide">
@@ -108,7 +123,7 @@ export function RoadmapSelectorView({
       </div>}
       <div className="roadmap-selector-fields">
         <label className="field-label" htmlFor="roadmap-university">University
-          <select id="roadmap-university" aria-describedby="roadmap-selector-guide" value={universityId} disabled={loading} onChange={(event) => onUniversityChange(event.target.value)}>
+          <select ref={universitySelect} id="roadmap-university" aria-describedby="roadmap-selector-guide" value={universityId} disabled={loading} onChange={(event) => onUniversityChange(event.target.value)}>
             <option value="">Current program (default)</option>
             <optgroup label="United States">
               {us.map((entry) => (
@@ -128,7 +143,7 @@ export function RoadmapSelectorView({
         </label>
         {universityId && (
           <label className="field-label" htmlFor="roadmap-program">Program
-            <select id="roadmap-program" aria-describedby="roadmap-selector-guide" value={programId} disabled={programsLoading} onChange={(event) => onProgramChange(event.target.value)}>
+            <select ref={programSelect} id="roadmap-program" aria-describedby="roadmap-selector-guide" value={programId} disabled={programsLoading} onChange={(event) => onProgramChange(event.target.value)}>
               <option value="">Choose a ready program</option>
               {readyPrograms.length ? <optgroup label={`Ready programs (${readyPrograms.length})`}>{readyPrograms.map(renderProgram)}</optgroup> : null}
               {otherPrograms.length ? <optgroup label="Other discovered programs (not ready)">{otherPrograms.map(renderProgram)}</optgroup> : null}
@@ -136,16 +151,16 @@ export function RoadmapSelectorView({
           </label>
         )}
       </div>
-      <div className="roadmap-selector-status" role="status" aria-live="polite">
+      <div ref={statusLine} tabIndex={-1} className="roadmap-selector-status" role="status" aria-live="polite">
         {loading ? <span>Loading universities…</span>
-          : error ? <span className="roadmap-selector-error">Unable to load universities: {error} <button type="button" className="text-button" onClick={onRetryUniversities}>Retry loading universities</button></span>
-          : !universityId && listErrors.length ? <span className="roadmap-selector-error">{listErrors.map((entry) => `Unable to load programs for ${entry.university}: ${entry.status.reason}`).join(" ")} <button type="button" className="text-button" onClick={onRetryUniversities}>Retry loading universities</button></span>
+          : error ? <span ref={errorText} tabIndex={-1} className="roadmap-selector-error">Unable to load universities: {error} <button type="button" className="text-button" onClick={retry(onRetryUniversities)}>Retry loading universities</button></span>
+          : !universityId && listErrors.length ? <span ref={errorText} tabIndex={-1} className="roadmap-selector-error">{listErrors.map((entry) => `Unable to load programs for ${entry.university}: ${entry.status.reason}`).join(" ")} <button type="button" className="text-button" onClick={retry(onRetryUniversities)}>Retry loading programs</button></span>
           : !universityId ? <span className="muted">Select a university to browse its ready programs.</span>
           : programsLoading ? <span>Loading programs…</span>
-          : programsError ? <span className="roadmap-selector-error">Unable to load programs: {programsError} <button type="button" className="text-button" onClick={onRetryPrograms}>Retry loading programs</button></span>
+          : programsError ? <span ref={errorText} tabIndex={-1} className="roadmap-selector-error">Unable to load programs: {programsError} <button type="button" className="text-button" onClick={retry(onRetryPrograms)}>Retry loading programs</button></span>
           : !programs.length ? <span className="muted">No programs discovered for this university yet.</span>
           : roadmapLoading ? <span>Loading roadmap…</span>
-          : roadmapError ? <span className="roadmap-selector-error">Unable to load roadmap: {roadmapError} <button type="button" className="text-button" onClick={onRetryRoadmap}>Retry loading roadmap</button></span>
+          : roadmapError ? <span ref={errorText} tabIndex={-1} className="roadmap-selector-error">Unable to load roadmap: {roadmapError} <button type="button" className="text-button" onClick={retry(onRetryRoadmap)}>Retry loading roadmap</button></span>
           : programId ? <span>Showing the selected roadmap.</span>
           : <span className="muted">{readyCount} ready program{readyCount === 1 ? "" : "s"}. Other programs are still being crawled.</span>}
       </div>

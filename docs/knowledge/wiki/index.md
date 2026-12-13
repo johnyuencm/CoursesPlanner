@@ -2,6 +2,8 @@
 
 Newest record first. The date is the date in the file name.
 
+- [[work-lite-2026-12-13-156-retry-focus]] — [Focus after Retry and Back; the validator names the field (#156).](work-lite-2026-12-13-156-retry-focus.md)
+- [[work-lite-2026-12-13-211-explore-loaded-live]] — [The Explore page says when the course map loaded (#211).](work-lite-2026-12-13-211-explore-loaded-live.md)
 - [[work-lite-2026-12-12-141-plan-check-name]] — [One name and one list for the plan checks (#141).](work-lite-2026-12-12-141-plan-check-name.md)
 - [[work-lite-2026-12-12-153-board-loaded-live]] — [The board says when the course map loaded (#153).](work-lite-2026-12-12-153-board-loaded-live.md)
 - [[work-lite-2026-12-11-165-min-grade-clause]] — [A grade floor after the concurrency note belongs to its course (#165).](work-lite-2026-12-11-165-min-grade-clause.md)

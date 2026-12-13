@@ -29,6 +29,14 @@ const reasonFor = (error: unknown) =>
   (error instanceof Error ? error.message : String(error)).replace(/\s+/g, " ").trim().slice(0, 500) || "Roadmap crawl failed.";
 const crawlable = (university: UniversityDirectoryEntry) =>
   university.support === "supported" && university.enabled && university.crawl !== undefined;
+// The validator names the field. The crawler adds the file, so an operator can find it (#156).
+const validateProgramList = (programs: DiscoveredPrograms, allowedOrigins: readonly string[]) => {
+  try {
+    validateDiscoveredPrograms(programs, allowedOrigins);
+  } catch (error) {
+    throw new Error(`programs.json: ${(error as Error).message}`);
+  }
+};
 
 /**
  * The crawl state: the tracked programs.json and the ignored crawl status beside it. This module writes
@@ -137,7 +145,7 @@ export async function crawlRoadmaps(options: RoadmapCrawlOptions): Promise<Roadm
     const directory = universityDir(rootDir, university.id);
     const persist = async () => {
       if (programs) {
-        validateDiscoveredPrograms(programs, config.allowedOrigins);
+        validateProgramList(programs, config.allowedOrigins);
         status = summarize(programs, now().toISOString());
         await atomicWrite(path.join(directory, "programs.json"), json(programs));
       }
@@ -223,7 +231,7 @@ export async function crawlRoadmaps(options: RoadmapCrawlOptions): Promise<Roadm
             status: "queued", statusUpdatedAt: timestamp,
           })).sort((a, b) => a.officialUrl.localeCompare(b.officialUrl) || a.id.localeCompare(b.id)),
         };
-        validateDiscoveredPrograms(discovered, config.allowedOrigins);
+        validateProgramList(discovered, config.allowedOrigins);
         programs = discovered;
       } catch (error) {
         status = { ...status, status: "error", discoveryStatus: "error", updatedAt: now().toISOString(), reason: reasonFor(error) };

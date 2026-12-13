@@ -81,13 +81,15 @@ export class FakeElement extends FakeNode {
   focus() {
     if (FOCUSABLE.has(this.nodeName) ? !this.hasAttribute("disabled") : this.getAttribute("tabindex") === "-1") this.ownerDocument!.focused = this;
   }
-  /** Like a browser: capture listeners from the top down, then bubble listeners from this element up. */
-  click() {
+  click() { this.dispatch("click"); }
+  /** Like a browser: capture listeners from the top down, then bubble listeners from this element up.
+   *  A test sends "change" after it sets the value of a select (#156). */
+  dispatch(type: string) {
     const path: FakeNode[] = [];
     for (let node: FakeNode | null = this; node; node = node.parentNode) path.push(node);
-    const event = { type: "click", target: this, timeStamp: Date.now(), defaultPrevented: false, preventDefault() { event.defaultPrevented = true; }, stopPropagation() {} };
-    for (const node of [...path].reverse()) for (const listener of node.listeners.get("click:true") ?? []) listener(event);
-    for (const node of path) for (const listener of node.listeners.get("click:false") ?? []) listener(event);
+    const event = { type, target: this, timeStamp: Date.now(), defaultPrevented: false, preventDefault() { event.defaultPrevented = true; }, stopPropagation() {} };
+    for (const node of [...path].reverse()) for (const listener of node.listeners.get(`${type}:true`) ?? []) listener(event);
+    for (const node of path) for (const listener of node.listeners.get(`${type}:false`) ?? []) listener(event);
   }
 }
 

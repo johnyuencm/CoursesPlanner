@@ -125,7 +125,7 @@ function metadataUniversity(): UniversityDirectoryEntry {
   };
 }
 
-function crawlerFetch(calls: string[], disallowGraduate = false): typeof fetch {
+function crawlerFetch(calls: string[], disallowGraduate = false, sitemap = discoveryXml): typeof fetch {
   return async (input) => {
     const url = String(input);
     calls.push(url);
@@ -136,7 +136,7 @@ function crawlerFetch(calls: string[], disallowGraduate = false): typeof fetch {
       );
     }
     if (url.endsWith("/sitemap.xml")) {
-      return new Response(discoveryXml, {
+      return new Response(sitemap, {
         status: 200,
         headers: { "content-type": "application/xml", etag: '"sitemap"' },
       });
@@ -242,6 +242,69 @@ test("discovered programs and persisted crawl status validate queue state", () =
     () => validateRoadmapCrawlStatus(duplicateQueue),
     /duplicate program id/,
   );
+});
+
+/** A valid program list with two ready programs. `change` breaks one part of it. */
+function programList(change: (list: Record<string, unknown> & { programs: Record<string, unknown>[] }) => void) {
+  const program = (id: string) => ({
+    id,
+    universityId: "example-university",
+    university: "Example University",
+    name: `Program ${id}`,
+    kind: "degree",
+    officialUrl: `${origin}/programs/${id}/`,
+    status: "ready",
+    statusUpdatedAt: timestamp,
+  });
+  const list = {
+    version: 1,
+    universityId: "example-university",
+    university: "Example University",
+    adapter: "fixture-adapter",
+    sourceUrl: `${origin}/programs/`,
+    discoveredAt: timestamp,
+    programs: [program("first-ms"), program("second-ms")] as Record<string, unknown>[],
+  };
+  change(list);
+  return list;
+}
+
+test("a program list error names the index and the field of the bad program (#156)", () => {
+  assert.doesNotThrow(() => validateDiscoveredPrograms(programList(() => {}), [origin]));
+  const cases: [message: string, change: Parameters<typeof programList>[0]][] = [
+    ["programs[1] must be an object", (list) => { list.programs[1] = "second-ms" as never; }],
+    ["programs[1].id is invalid", (list) => { list.programs[1].id = "Second MS"; }],
+    ["programs[1].id is a duplicate", (list) => { list.programs[1].id = "first-ms"; }],
+    ["programs[1].universityId does not match universityId", (list) => { list.programs[1].universityId = "other-university"; }],
+    ["programs[1].university does not match university", (list) => { list.programs[1].university = "Other University"; }],
+    ["programs[1].name is invalid", (list) => { list.programs[1].name = " "; }],
+    ["programs[1].kind is invalid", (list) => { list.programs[1].kind = "course"; }],
+    ["programs[1].status is invalid", (list) => { list.programs[1].status = "bogus"; }],
+    ["programs[1].statusUpdatedAt is invalid", (list) => { list.programs[1].statusUpdatedAt = "yesterday"; }],
+    ["programs[1].officialUrl must be an HTTPS URL on an allowed origin", (list) => { list.programs[1].officialUrl = "https://elsewhere.example.com/second-ms/"; }],
+    ["programs[1].officialUrl is a duplicate", (list) => { list.programs[1].officialUrl = list.programs[0].officialUrl; }],
+    ["programs[1].name is required for a ready program", (list) => { delete list.programs[1].name; }],
+    ["programs[1].reason is invalid", (list) => { list.programs[1].reason = "x".repeat(501); }],
+    ["programs[1].reason is required for an unsupported or error program", (list) => { list.programs[1].status = "error"; }],
+  ];
+  for (const [message, change] of cases) {
+    assert.throws(() => validateDiscoveredPrograms(programList(change), [origin]), { message }, message);
+  }
+});
+
+test("a program list error names the top-level field (#156)", () => {
+  const cases: [message: string, change: Parameters<typeof programList>[0]][] = [
+    ["universityId is invalid", (list) => { list.universityId = "Example University"; }],
+    ["university is invalid", (list) => { list.university = " "; }],
+    ["adapter is invalid", (list) => { delete list.adapter; }],
+    ["discoveredAt is invalid", (list) => { list.discoveredAt = "yesterday"; }],
+    ["sourceUrl must be an HTTPS URL", (list) => { list.sourceUrl = "http://catalog.example.edu/programs/"; }],
+    ["sourceUrl is outside allowed origins", (list) => { list.sourceUrl = "https://elsewhere.example.com/programs/"; }],
+    ["programs must be an array", (list) => { list.programs = {} as never; }],
+  ];
+  for (const [message, change] of cases) {
+    assert.throws(() => validateDiscoveredPrograms(programList(change), [origin]), { message }, message);
+  }
 });
 
 test("Northeastern adapter discovers official program leaves from the catalog sitemap", () => {
@@ -435,6 +498,26 @@ test("roadmap crawl enforces limits, metadata skips, and robots rules", async ()
     ) as DiscoveredPrograms;
     assert.equal(persisted.programs[0].status, "error");
     assert.match(persisted.programs[0].reason ?? "", /robots\.txt disallows/);
+  } finally {
+    await rm(rootDir, { recursive: true, force: true });
+  }
+});
+
+test("a discovery error names programs.json and the field that failed (#156)", async () => {
+  const rootDir = await mkdtemp(path.join(tmpdir(), "roadmap-discovery-error-"));
+  // The adapter removes the query after it removes duplicate links, so this sitemap gives one program twice.
+  const leaf = "https://catalog.northeastern.edu/graduate/computer-information-science/computer-science/computer-science-mscs-sea/";
+  const sitemap = `<urlset><url><loc>${leaf}</loc></url><url><loc>${leaf}?print=1</loc></url></urlset>`;
+  try {
+    const result = await crawlRoadmaps({
+      rootDir, universities: [supportedUniversity("us-supported", "us", 20)], limit: 1,
+      fetchImpl: crawlerFetch([], false, sitemap), now: () => new Date(timestamp),
+    });
+    assert.deepEqual(result.processed, [{ universityId: "us-supported", type: "discovery", status: "error" }]);
+    const status = JSON.parse(
+      await readFile(path.join(rootDir, "data", "catalogs", "us-supported", ".roadmap-crawl-status.json"), "utf8"),
+    ) as RoadmapCrawlStatus;
+    assert.equal(status.reason, "programs.json: programs[1].id is a duplicate");
   } finally {
     await rm(rootDir, { recursive: true, force: true });
   }

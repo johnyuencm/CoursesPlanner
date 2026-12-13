@@ -1,0 +1,211 @@
+// After a retry in the roadmap selector, keyboard focus has a place to go (#156). React's client renderer runs the real
+// selector, and the real /api/roadmaps handler answers from a temp copy of the published files.
+import { strict as assert } from "node:assert";
+import { readFile, rm, writeFile } from "node:fs/promises";
+import path from "node:path";
+import test, { type TestContext } from "node:test";
+import { act, createElement } from "react";
+import { createRoot } from "react-dom/client";
+import { NextRequest } from "next/server";
+
+import { handleRoadmapsRequest } from "../app/api/roadmaps/route";
+import { RoadmapSelector } from "../components/roadmap-selector";
+import { createFakeDom, type FakeElement } from "./fake-dom";
+import { PROGRAMS, publishedCopy } from "./published-copy";
+
+type OpenRequest = { url: string; resolve: (response: Response) => void; reject: (error: Error) => void };
+const failure = new TypeError("Failed to fetch");
+
+/** The selector in a fake DOM. fetch is the system boundary: each request stays open until the test fails it or answers it. */
+async function selectorPage(t: TestContext) {
+  const rootDir = await publishedCopy();
+  t.after(() => rm(rootDir, { recursive: true, force: true }));
+  const { document, window } = createFakeDom();
+  const requests: OpenRequest[] = [];
+  const globals = globalThis as Record<string, unknown>;
+  const saved = { window: globals.window, document: globals.document, fetch: globals.fetch, IS_REACT_ACT_ENVIRONMENT: globals.IS_REACT_ACT_ENVIRONMENT };
+  Object.assign(globals, { window, document, IS_REACT_ACT_ENVIRONMENT: true, fetch: (url: string) => new Promise<Response>((resolve, reject) => { requests.push({ url, resolve, reject }); }) });
+  t.after(() => Object.assign(globals, saved));
+  const logged: unknown[][] = [];
+  t.mock.method(console, "error", (...args: unknown[]) => { logged.push(args); });
+
+  const find = (match: (element: FakeElement) => boolean) => [...document.elements()].find(match);
+  const busy = () => find((element) => element.nodeName === "DETAILS")?.getAttribute("aria-busy") === "true";
+  /** Fail the oldest open request, or answer it with the real handler. Then wait until the selector is not busy. */
+  const settle = async (outcome: "fail" | "answer") => {
+    const request = requests.shift();
+    assert.ok(request, "the selector sent a request");
+    const response = outcome === "answer" ? await handleRoadmapsRequest(new NextRequest(new URL(request.url, "http://localhost")), rootDir) : undefined;
+    await act(async () => {
+      if (response) request.resolve(response);
+      else request.reject(failure);
+    });
+    // The selector reads the response body in later tasks. React changes the DOM only when an act ends, so wait outside act.
+    for (let tries = 0; tries < 200 && busy(); tries += 1) await act(() => new Promise((resolve) => setTimeout(resolve, 5)));
+    assert.ok(!busy(), "the load ends");
+  };
+  const press = async (label: string) => {
+    const button = find((element) => element.nodeName === "BUTTON" && element.textContent.trim() === label);
+    assert.ok(button, `the selector offers ${label}`);
+    button.focus(); // A keyboard user presses the button.
+    await act(async () => button.click());
+  };
+  /** A keyboard user picks an option of a select. */
+  const choose = async (id: string, value: string) => {
+    const select = document.getElementById(id);
+    assert.ok(select, `the selector has #${id}`);
+    select.focus();
+    Object.assign(select, { value });
+    await act(async () => select.dispatch("change"));
+  };
+  // Compare nodes with ===: a failed assert prints its values, and a node holds the whole tree. Name the focused node instead.
+  const focused = () => `${document.activeElement.nodeName} "${document.activeElement.textContent}"`;
+
+  const root = createRoot(document.body.appendChild(document.createElement("main")) as unknown as Element);
+  await act(async () => root.render(createElement(RoadmapSelector, { onRoadmapChange: () => {} })));
+  return { document, rootDir, root, logged, find, settle, press, choose, focused };
+}
+
+test("after Retry loading universities, focus moves to the status line while the list loads, to the error text when the retry fails, and to the University select when the list lands (#156)", async (t) => {
+  const { document, root, logged, find, settle, press, focused } = await selectorPage(t);
+  await settle("fail");
+  const status = find((element) => element.getAttribute("role") === "status");
+  assert.ok(status, "the selector has a status line");
+  assert.match(status.textContent, /^Unable to load universities: Failed to fetch /, "the first load fails");
+
+  await press("Retry loading universities");
+  // The button goes away while the list loads. The fake DOM focuses a div only with tabindex -1, so this also checks that the
+  // status line stays out of the Tab order.
+  assert.equal(status.textContent, "Loading universities…");
+  assert.ok(document.activeElement === status, `focus moves to the status line, not to ${focused()}`);
+
+  await settle("fail");
+  const error = find((element) => element.getAttribute("class") === "roadmap-selector-error");
+  assert.match(error?.textContent ?? "", /^Unable to load universities: Failed to fetch /, "the retry fails");
+  assert.ok(document.activeElement === error, `focus moves to the error text, not to ${focused()}`);
+
+  // A good retry, the common case: the list lands, so the University select is ready for a choice.
+  await press("Retry loading universities");
+  await settle("answer");
+  assert.equal(status.textContent, "Select a university to browse its ready programs.");
+  assert.ok(document.activeElement === document.getElementById("roadmap-university"), `focus moves to the University select, not to ${focused()}`);
+  assert.deepEqual(logged.map((args) => args.map(String).join(" ")), [], "nothing is logged as an error");
+  await act(async () => root.unmount());
+});
+
+test("after Retry loading programs for a lost program list, focus moves to the status line, to the error text while the file is lost, and to the University select when it is back (#156)", async (t) => {
+  const { document, rootDir, root, logged, find, settle, press, focused } = await selectorPage(t);
+  // The published program list of Northeastern is lost, so the list lands with Northeastern "Unavailable" (#186).
+  const programsFile = path.join(rootDir, PROGRAMS);
+  const programs = await readFile(programsFile, "utf8");
+  await rm(programsFile);
+  await settle("answer");
+  const status = find((element) => element.getAttribute("role") === "status");
+  assert.ok(status, "the selector has a status line");
+  const lost = "Unable to load programs for Northeastern: The program list (programs.json) is missing. Retry loading programs";
+  assert.equal(status.textContent, lost);
+
+  await press("Retry loading programs");
+  assert.equal(status.textContent, "Loading universities…");
+  assert.ok(document.activeElement === status, `focus moves to the status line, not to ${focused()}`);
+
+  // The file is still lost, so the retry gives the same text. Focus on the error text shows that the retry ran.
+  await settle("answer");
+  const error = find((element) => element.getAttribute("class") === "roadmap-selector-error");
+  assert.equal(error?.textContent, lost);
+  assert.ok(document.activeElement === error, `focus moves to the error text, not to ${focused()}`);
+
+  await writeFile(programsFile, programs);
+  await press("Retry loading programs");
+  await settle("answer");
+  assert.equal(status.textContent, "Select a university to browse its ready programs.");
+  assert.ok(document.activeElement === document.getElementById("roadmap-university"), `focus moves to the University select, not to ${focused()}`);
+  // Each load of the lost list logs the file (#151).
+  assert.deepEqual(logged.map((args) => args.map(String).join(" ")), Array(2).fill(`Roadmap read failed: Program list is missing: ${PROGRAMS}`));
+  await act(async () => root.unmount());
+});
+
+test("after Retry loading programs, focus moves to the status line while the programs load, to the error text when the retry fails, and to the Program select when they land (#156)", async (t) => {
+  const { document, root, logged, find, settle, press, choose, focused } = await selectorPage(t);
+  await settle("answer");
+  await choose("roadmap-university", "northeastern");
+  await settle("fail");
+  const status = find((element) => element.getAttribute("role") === "status");
+  assert.ok(status, "the selector has a status line");
+  assert.equal(status.textContent, "Unable to load programs: Failed to fetch Retry loading programs");
+  // A failed load alone does not move focus. The person keeps it on the University select.
+  assert.ok(document.activeElement === document.getElementById("roadmap-university"), `focus stays on the University select, not on ${focused()}`);
+
+  await press("Retry loading programs");
+  assert.equal(status.textContent, "Loading programs…");
+  assert.ok(document.activeElement === status, `focus moves to the status line, not to ${focused()}`);
+
+  await settle("fail");
+  const error = find((element) => element.getAttribute("class") === "roadmap-selector-error");
+  assert.equal(error?.textContent, "Unable to load programs: Failed to fetch Retry loading programs");
+  assert.ok(document.activeElement === error, `focus moves to the error text, not to ${focused()}`);
+
+  await press("Retry loading programs");
+  await settle("answer");
+  assert.equal(status.textContent, "5 ready programs. Other programs are still being crawled.");
+  assert.ok(document.activeElement === document.getElementById("roadmap-program"), `focus moves to the Program select, not to ${focused()}`);
+  assert.deepEqual(logged.map((args) => args.map(String).join(" ")), [], "nothing is logged as an error");
+  await act(async () => root.unmount());
+});
+
+test("after Retry loading roadmap, focus moves to the status line while the roadmap loads, to the error text when the retry fails, and to the Program select when it lands (#156)", async (t) => {
+  const { document, root, logged, find, settle, press, choose, focused } = await selectorPage(t);
+  await settle("answer");
+  await choose("roadmap-university", "northeastern");
+  await settle("answer");
+  await choose("roadmap-program", "computer-science-mscs-sea-8b0d00dbda");
+  await settle("fail");
+  const status = find((element) => element.getAttribute("role") === "status");
+  assert.ok(status, "the selector has a status line");
+  assert.equal(status.textContent, "Unable to load roadmap: Failed to fetch Retry loading roadmap");
+  assert.ok(document.activeElement === document.getElementById("roadmap-program"), `focus stays on the Program select, not on ${focused()}`);
+
+  await press("Retry loading roadmap");
+  assert.equal(status.textContent, "Loading roadmap…");
+  assert.ok(document.activeElement === status, `focus moves to the status line, not to ${focused()}`);
+
+  await settle("fail");
+  const error = find((element) => element.getAttribute("class") === "roadmap-selector-error");
+  assert.equal(error?.textContent, "Unable to load roadmap: Failed to fetch Retry loading roadmap");
+  assert.ok(document.activeElement === error, `focus moves to the error text, not to ${focused()}`);
+
+  await press("Retry loading roadmap");
+  await settle("answer");
+  assert.equal(status.textContent, "Showing the selected roadmap.");
+  assert.ok(document.activeElement === document.getElementById("roadmap-program"), `focus moves to the Program select, not to ${focused()}`);
+  assert.deepEqual(logged.map((args) => args.map(String).join(" ")), [], "nothing is logged as an error");
+  await act(async () => root.unmount());
+});
+
+test("after Back to the current program, focus moves to the University select, also when Back cancels a load (#156)", async (t) => {
+  const { document, root, logged, find, settle, press, choose, focused } = await selectorPage(t);
+  await settle("answer");
+  await choose("roadmap-university", "northeastern");
+  await settle("answer");
+  await choose("roadmap-program", "computer-science-mscs-sea-8b0d00dbda");
+  await settle("answer");
+  const status = find((element) => element.getAttribute("role") === "status");
+  assert.ok(status, "the selector has a status line");
+  assert.equal(status.textContent, "Showing the selected roadmap.");
+  const university = document.getElementById("roadmap-university");
+
+  // The button goes away when it resets the selector. The University select is the next control for a new choice.
+  await press("Back to the current program");
+  assert.equal(status.textContent, "Select a university to browse its ready programs.");
+  assert.ok(!find((element) => element.nodeName === "BUTTON"), "the Back button goes away");
+  assert.ok(document.activeElement === university, `focus moves to the University select, not to ${focused()}`);
+
+  // Back while the programs load: the reset cancels the load, so the load end must not move focus.
+  await choose("roadmap-university", "northeastern");
+  assert.equal(status.textContent, "Loading programs…");
+  await press("Back to the current program");
+  assert.equal(status.textContent, "Select a university to browse its ready programs.");
+  assert.ok(document.activeElement === university, `focus moves to the University select, not to ${focused()}`);
+  assert.deepEqual(logged.map((args) => args.map(String).join(" ")), [], "nothing is logged as an error");
+  await act(async () => root.unmount());
+});
