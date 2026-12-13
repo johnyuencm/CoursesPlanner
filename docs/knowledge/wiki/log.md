@@ -21,3 +21,4 @@
 - 2026-12-12 | root-cause | [[work-lite-2026-12-12-141-plan-check-name]] | Each place wrote its own list of plan checks; one `PLAN_CHECKS` record keyed by `PlanIssue` kind now feeds every text (#141).
 - 2026-12-13 | feature | [[work-lite-2026-12-13-211-explore-loaded-live]] | A polite status line says "Course map loaded." when the Explore map lands after a wait (#211, PR #219).
 - 2026-12-13 | root-cause | [[work-lite-2026-12-13-156-retry-focus]] | Retry buttons unmounted on load and nothing took focus; the status line now holds focus during the retry (#156).
+- 2026-12-13 | docs | docs/deploy.md | Weekly tidy: deploy pins match package.json (vinext 1.4.8, `@vinext/cloudflare` 1.5.1). The journal index adds the 2026-12-07 pull-tickets note and the 2026-12-13 review fixes.
