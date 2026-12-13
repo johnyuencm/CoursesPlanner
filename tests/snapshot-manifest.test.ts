@@ -113,11 +113,16 @@ test("a bad field in programs.json is named, with the file path, in the CLI and 
   const root = await publishedCopy();
   t.after(() => rm(root, { recursive: true, force: true }));
   const valid = JSON.parse(await readFile(path.join(root, PROGRAMS), "utf8"));
-  const cases: [field: string, change: (list: { universityId: string; programs: { status: string }[] }) => void][] = [
+  type List = { universityId: string; university: string; adapter: string; sourceUrl: string; programs: { status: string }[] };
+  const cases: [field: string, change: (list: List) => void][] = [
     // A status that does not exist. The index is the order in the file.
     ["programs[3].status is invalid", (list) => { list.programs[3].status = "bogus"; }],
     // Only the top-level universityId changed. The error named the first program, not this field (#156).
     ["universityId does not match the university registry", (list) => { list.universityId = "northeastern-online"; }],
+    // Each other registry field. The new sourceUrl is on an allowed origin, so only the registry check can stop it.
+    ["university does not match the university registry", (list) => { list.university = "Northeastern University"; }],
+    ["adapter does not match the university registry", (list) => { list.adapter = "other-adapter"; }],
+    ["sourceUrl does not match the university registry", (list) => { list.sourceUrl = "https://catalog.northeastern.edu/graduate/"; }],
   ];
   for (const [field, change] of cases) {
     const list = structuredClone(valid);
