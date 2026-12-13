@@ -129,11 +129,10 @@ export async function readPrograms(university: UniversityDirectoryEntry, rootDir
   });
   if (programs === undefined) return undefined;
   try {
-    validateDiscoveredPrograms(programs, university.crawl!.allowedOrigins);
-    if (
-      programs.universityId !== university.id || programs.university !== university.university ||
-      programs.adapter !== university.crawl!.adapter || programs.sourceUrl !== university.crawl!.discoverySource.url
-    ) throw new Error("Discovered programs do not match the university registry");
+    const crawl = university.crawl!;
+    validateDiscoveredPrograms(programs, crawl.allowedOrigins, {
+      universityId: university.id, university: university.university, adapter: crawl.adapter, sourceUrl: crawl.discoverySource.url,
+    });
   } catch (error) {
     throw invalidPrograms(university.id, error);
   }

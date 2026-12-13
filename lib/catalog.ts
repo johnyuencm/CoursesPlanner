@@ -470,6 +470,7 @@ export function validateProgramRoadmap(
 export function validateDiscoveredPrograms(
   value: unknown,
   allowedOrigins?: readonly string[],
+  registry?: Pick<DiscoveredPrograms, "universityId" | "university" | "adapter" | "sourceUrl">,
 ): asserts value is DiscoveredPrograms {
   if (!isRecord(value) || value.version !== 1) {
     throw new Error("Discovered programs must be a version 1 object");
@@ -485,6 +486,10 @@ export function validateDiscoveredPrograms(
     : new Set([sourceOrigin]);
   if (!isUrlFromOrigins(value.sourceUrl, origins)) throw new Error("sourceUrl must be an HTTPS URL on an allowed origin");
   if (!Array.isArray(value.programs)) throw new Error("programs must be an array");
+  // The registry is the source of truth. Check it before the programs, so a changed field is named, not the first program (#156).
+  for (const [field, expected] of Object.entries(registry ?? {})) {
+    if (value[field] !== expected) throw new Error(`${field} does not match the university registry`);
+  }
   const ids = new Set<string>();
   const urls = new Set<string>();
   // Each error names the index and the field, such as programs[3].status, so a person can find it in the file (#156).
