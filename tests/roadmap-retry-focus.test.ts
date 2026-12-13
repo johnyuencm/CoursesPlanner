@@ -1,7 +1,8 @@
 // After a retry in the roadmap selector, keyboard focus has a place to go (#156). React's client renderer runs the real
 // selector, and the real /api/roadmaps handler answers from a temp copy of the published files.
 import { strict as assert } from "node:assert";
-import { rm } from "node:fs/promises";
+import { readFile, rm, writeFile } from "node:fs/promises";
+import path from "node:path";
 import test, { type TestContext } from "node:test";
 import { act, createElement } from "react";
 import { createRoot } from "react-dom/client";
@@ -10,7 +11,7 @@ import { NextRequest } from "next/server";
 import { handleRoadmapsRequest } from "../app/api/roadmaps/route";
 import { RoadmapSelector } from "../components/roadmap-selector";
 import { createFakeDom, type FakeElement } from "./fake-dom";
-import { publishedCopy } from "./published-copy";
+import { PROGRAMS, publishedCopy } from "./published-copy";
 
 type OpenRequest = { url: string; resolve: (response: Response) => void; reject: (error: Error) => void };
 const failure = new TypeError("Failed to fetch");
@@ -81,5 +82,37 @@ test("after Retry loading universities, focus moves to the status line while the
   assert.equal(status.textContent, "Select a university to browse its ready programs.");
   assert.ok(document.activeElement === document.getElementById("roadmap-university"), `focus moves to the University select, not to ${focused()}`);
   assert.deepEqual(logged.map((args) => args.map(String).join(" ")), [], "nothing is logged as an error");
+  await act(async () => root.unmount());
+});
+
+test("after Retry loading universities for a lost program list, focus moves to the status line, to the error text while the file is lost, and to the University select when it is back (#156)", async (t) => {
+  const { document, rootDir, root, logged, find, settle, press, focused } = await selectorPage(t);
+  // The published program list of Northeastern is lost, so the list lands with Northeastern "Unavailable" (#186).
+  const programsFile = path.join(rootDir, PROGRAMS);
+  const programs = await readFile(programsFile, "utf8");
+  await rm(programsFile);
+  await settle("answer");
+  const status = find((element) => element.getAttribute("role") === "status");
+  assert.ok(status, "the selector has a status line");
+  const lost = "Unable to load programs for Northeastern: The program list (programs.json) is missing. Retry loading universities";
+  assert.equal(status.textContent, lost);
+
+  await press("Retry loading universities");
+  assert.equal(status.textContent, "Loading universities…");
+  assert.ok(document.activeElement === status, `focus moves to the status line, not to ${focused()}`);
+
+  // The file is still lost, so the retry gives the same text. Focus on the error text shows that the retry ran.
+  await settle("answer");
+  const error = find((element) => element.getAttribute("class") === "roadmap-selector-error");
+  assert.equal(error?.textContent, lost);
+  assert.ok(document.activeElement === error, `focus moves to the error text, not to ${focused()}`);
+
+  await writeFile(programsFile, programs);
+  await press("Retry loading universities");
+  await settle("answer");
+  assert.equal(status.textContent, "Select a university to browse its ready programs.");
+  assert.ok(document.activeElement === document.getElementById("roadmap-university"), `focus moves to the University select, not to ${focused()}`);
+  // Each load of the lost list logs the file (#151).
+  assert.deepEqual(logged.map((args) => args.map(String).join(" ")), Array(2).fill(`Roadmap read failed: Program list is missing: ${PROGRAMS}`));
   await act(async () => root.unmount());
 });
