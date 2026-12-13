@@ -25,6 +25,10 @@ const jsonError = (data: unknown, fallback: string): string =>
 
 const isAbortError = (error: unknown): boolean => error instanceof Error && error.name === "AbortError";
 
+// fetch rejects with a TypeError when the request does not reach the server. Its text, such as "Failed to fetch", tells the student nothing (#220).
+const loadErrorText = (error: unknown, fallback: string): string =>
+  error instanceof TypeError ? "Could not reach the server. Check your connection and retry." : error instanceof Error ? error.message : fallback;
+
 export type RoadmapSelectorViewProps = {
   universities: UniversityRoadmapSummary[];
   loading: boolean;
@@ -214,7 +218,7 @@ export function RoadmapSelector({ onRoadmapChange }: { onRoadmapChange: (roadmap
       setUniversities(data.universities);
     } catch (err) {
       if (!isCurrent(universityRequest, pending) || isAbortError(err)) return;
-      setError(err instanceof Error ? err.message : "Universities could not be loaded.");
+      setError(loadErrorText(err, "Universities could not be loaded."));
     } finally {
       if (isCurrent(universityRequest, pending)) {
         universityRequest.current = null;
@@ -235,7 +239,7 @@ export function RoadmapSelector({ onRoadmapChange }: { onRoadmapChange: (roadmap
       setPrograms(data.programs);
     } catch (err) {
       if (!isCurrent(programsRequest, pending) || isAbortError(err)) return;
-      setProgramsError(err instanceof Error ? err.message : "Programs could not be loaded.");
+      setProgramsError(loadErrorText(err, "Programs could not be loaded."));
     } finally {
       if (isCurrent(programsRequest, pending)) {
         programsRequest.current = null;
@@ -259,7 +263,7 @@ export function RoadmapSelector({ onRoadmapChange }: { onRoadmapChange: (roadmap
       onRoadmapChange(data);
     } catch (err) {
       if (!isCurrent(roadmapRequest, pending) || isAbortError(err)) return;
-      setRoadmapError(err instanceof Error ? err.message : "Roadmap could not be loaded.");
+      setRoadmapError(loadErrorText(err, "Roadmap could not be loaded."));
     } finally {
       if (isCurrent(roadmapRequest, pending)) {
         roadmapRequest.current = null;
