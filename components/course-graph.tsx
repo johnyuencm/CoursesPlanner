@@ -987,10 +987,15 @@ function GraphWorkspace({ roadmap, requestedFocus = null }: { roadmap: ProgramRo
 export default function CourseGraph({
   roadmap = null,
   requestedFocus = null,
+  onLanded,
 }: {
   roadmap?: ProgramRoadmap | null;
   requestedFocus?: string | null;
+  /** Called when the map shows the catalog, so the page can tell a screen reader (#211). */
+  onLanded?: () => void;
 }) {
+  const { catalog } = useApp();
+  useEffect(() => { if (catalog) onLanded?.(); }, [catalog, onLanded]);
   const graphKey = roadmap ? `${roadmap.universityId}:${roadmap.programId}` : "default";
   return <GraphWorkspace key={graphKey} roadmap={roadmap} requestedFocus={requestedFocus} />;
 }

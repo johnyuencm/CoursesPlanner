@@ -18,10 +18,15 @@ export function ExploreWorkspace() {
   const params = useSearchParams();
   const { catalog } = useApp();
   const [roadmap, setRoadmap] = useState<ProgramRoadmap | null>(null);
+  // When the map lands after a load, a screen reader hears it once (#211), as on the planner board (#153). A view that mounts with the catalog says nothing.
+  // The region is outside the map code, because the map code can land after the catalog (on a first visit, it often does). So it is in the page, silent, before its text changes.
+  const [waitedForCatalog] = useState(!catalog);
+  const [landed, setLanded] = useState(false);
   // The URL focus applies to the app catalog only (course-graph ignores it while a roadmap is open).
   const requestedFocus = parseExploreFocus(params.get("focus"), catalogCodeGrammar(catalog));
   return <>
     <RoadmapSelector onRoadmapChange={setRoadmap} />
-    <CourseGraph roadmap={roadmap} requestedFocus={requestedFocus} />
+    <p className="sr-only" role="status">{landed && waitedForCatalog && "Course map loaded."}</p>
+    <CourseGraph roadmap={roadmap} requestedFocus={requestedFocus} onLanded={() => setLanded(true)} />
   </>;
 }
