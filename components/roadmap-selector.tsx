@@ -73,6 +73,9 @@ export function RoadmapSelectorView({
   const readyCount = readyPrograms.length;
   // The program list of these universities did not load. The reader gives discoveryStatus "error" and the cause (#186).
   const listErrors = universities.filter((entry) => entry.status.discoveryStatus === "error");
+  // Only a retry reloads the list: for the universities before the list first lands, for a lost program list after. Its texts use that noun (#220).
+  // shortcut: the noun comes from the list, not from the pressed button; keep the pressed noun in state if another control reloads the list.
+  const listNoun = universities.length ? "programs" : "universities";
   // The person opens and closes the panel. It also opens by itself when a roadmap is chosen or a load fails.
   const [open, setOpen] = useState(Boolean(universityId) || Boolean(error) || listErrors.length > 0);
   useEffect(() => { if (universityId || error || listErrors.length) setOpen(true); }, [universityId, error, listErrors.length]);
@@ -157,8 +160,8 @@ export function RoadmapSelectorView({
         )}
       </div>
       <div ref={statusLine} tabIndex={-1} className="roadmap-selector-status" role="status" aria-live="polite">
-        {loading ? <span>Loading universities…</span>
-          : error ? <span ref={errorText} className="roadmap-selector-error">Unable to load universities: {error} <button type="button" className="text-button" onClick={retry(onRetryUniversities)}>Retry loading universities</button></span>
+        {loading ? <span>{`Loading ${listNoun}…`}</span>
+          : error ? <span ref={errorText} className="roadmap-selector-error">{`Unable to load ${listNoun}: ${error}`} <button type="button" className="text-button" onClick={retry(onRetryUniversities)}>{`Retry loading ${listNoun}`}</button></span>
           : !universityId && listErrors.length ? <span ref={errorText} className="roadmap-selector-error">{listErrors.map((entry) => `Unable to load programs for ${entry.university}: ${entry.status.reason}`).join(" ")} <button type="button" className="text-button" onClick={retry(onRetryUniversities)}>Retry loading programs</button></span>
           : !universityId ? <span className="muted">Select a university to browse its ready programs.</span>
           : programsLoading ? <span>Loading programs…</span>

@@ -1,5 +1,5 @@
-// After a retry in the roadmap selector, keyboard focus has a place to go (#156). React's client renderer runs the real
-// selector, and the real /api/roadmaps handler answers from a temp copy of the published files.
+// After a retry in the roadmap selector, keyboard focus has a place to go (#156), and the status line says what happens in plain words (#220).
+// React's client renderer runs the real selector, and the real /api/roadmaps handler answers from a temp copy of the published files.
 import { strict as assert } from "node:assert";
 import { readFile, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
@@ -108,7 +108,8 @@ test("after Retry loading programs for a lost program list, focus moves to the s
   assert.equal(status.textContent, lost);
 
   await press("Retry loading programs");
-  assert.equal(status.textContent, "Loading universities…");
+  // The retry reloads the university list, and with it the program list of each university. The text uses the noun of the button (#220).
+  assert.equal(status.textContent, "Loading programs…");
   assert.ok(document.activeElement === status, `focus moves to the status line, not to ${focused()}`);
 
   // The file is still lost, so the retry gives the same text. The status line changes from the loading text to it, so it is read again.
@@ -205,6 +206,30 @@ test("a network failure gives a plain message, not the browser text, and a serve
   await choose("roadmap-university", "northeastern");
   await settle("answer");
   assert.equal(status.textContent, "Unable to load programs: The program list (programs.json) is missing. Retry loading programs");
+  assert.deepEqual(logged.map((args) => args.map(String).join(" ")), [`Roadmap read failed: Program list is missing: ${PROGRAMS}`]);
+  await act(async () => root.unmount());
+});
+
+test("after Retry loading programs for a lost program list, the status says programs, also when the retry does not reach the server (#220)", async (t) => {
+  const { rootDir, root, logged, find, settle, press } = await selectorPage(t);
+  const programsFile = path.join(rootDir, PROGRAMS);
+  const programs = await readFile(programsFile, "utf8");
+  await rm(programsFile);
+  await settle("answer");
+  const status = find((element) => element.getAttribute("role") === "status");
+  assert.ok(status, "the selector has a status line");
+
+  await press("Retry loading programs");
+  assert.equal(status.textContent, "Loading programs…");
+  // The list request fails before the server. The person asked for the programs, so the error and its button keep that noun.
+  await settle("fail");
+  assert.equal(status.textContent, "Unable to load programs: Could not reach the server. Check your connection and retry. Retry loading programs");
+  await press("Retry loading programs");
+  assert.equal(status.textContent, "Loading programs…");
+
+  await writeFile(programsFile, programs);
+  await settle("answer");
+  assert.equal(status.textContent, "Select a university to browse its ready programs.");
   assert.deepEqual(logged.map((args) => args.map(String).join(" ")), [`Roadmap read failed: Program list is missing: ${PROGRAMS}`]);
   await act(async () => root.unmount());
 });
