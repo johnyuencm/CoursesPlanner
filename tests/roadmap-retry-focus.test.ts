@@ -1,0 +1,85 @@
+// After a retry in the roadmap selector, keyboard focus has a place to go (#156). React's client renderer runs the real
+// selector, and the real /api/roadmaps handler answers from a temp copy of the published files.
+import { strict as assert } from "node:assert";
+import { rm } from "node:fs/promises";
+import test, { type TestContext } from "node:test";
+import { act, createElement } from "react";
+import { createRoot } from "react-dom/client";
+import { NextRequest } from "next/server";
+
+import { handleRoadmapsRequest } from "../app/api/roadmaps/route";
+import { RoadmapSelector } from "../components/roadmap-selector";
+import { createFakeDom, type FakeElement } from "./fake-dom";
+import { publishedCopy } from "./published-copy";
+
+type OpenRequest = { url: string; resolve: (response: Response) => void; reject: (error: Error) => void };
+const failure = new TypeError("Failed to fetch");
+
+/** The selector in a fake DOM. fetch is the system boundary: each request stays open until the test fails it or answers it. */
+async function selectorPage(t: TestContext) {
+  const rootDir = await publishedCopy();
+  t.after(() => rm(rootDir, { recursive: true, force: true }));
+  const { document, window } = createFakeDom();
+  const requests: OpenRequest[] = [];
+  const globals = globalThis as Record<string, unknown>;
+  const saved = { window: globals.window, document: globals.document, fetch: globals.fetch, IS_REACT_ACT_ENVIRONMENT: globals.IS_REACT_ACT_ENVIRONMENT };
+  Object.assign(globals, { window, document, IS_REACT_ACT_ENVIRONMENT: true, fetch: (url: string) => new Promise<Response>((resolve, reject) => { requests.push({ url, resolve, reject }); }) });
+  t.after(() => Object.assign(globals, saved));
+  const logged: unknown[][] = [];
+  t.mock.method(console, "error", (...args: unknown[]) => { logged.push(args); });
+
+  const find = (match: (element: FakeElement) => boolean) => [...document.elements()].find(match);
+  const busy = () => find((element) => element.nodeName === "DETAILS")?.getAttribute("aria-busy") === "true";
+  /** Fail the oldest open request, or answer it with the real handler. Then wait until the selector is not busy. */
+  const settle = async (outcome: "fail" | "answer") => {
+    const request = requests.shift();
+    assert.ok(request, "the selector sent a request");
+    const response = outcome === "answer" ? await handleRoadmapsRequest(new NextRequest(new URL(request.url, "http://localhost")), rootDir) : undefined;
+    await act(async () => {
+      if (response) request.resolve(response);
+      else request.reject(failure);
+    });
+    // The selector reads the response body in later tasks. React changes the DOM only when an act ends, so wait outside act.
+    for (let tries = 0; tries < 200 && busy(); tries += 1) await act(() => new Promise((resolve) => setTimeout(resolve, 5)));
+    assert.ok(!busy(), "the load ends");
+  };
+  const press = async (label: string) => {
+    const button = find((element) => element.nodeName === "BUTTON" && element.textContent === label);
+    assert.ok(button, `the selector offers ${label}`);
+    button.focus(); // A keyboard user presses the button.
+    await act(async () => button.click());
+  };
+  // Compare nodes with ===: a failed assert prints its values, and a node holds the whole tree. Name the focused node instead.
+  const focused = () => `${document.activeElement.nodeName} "${document.activeElement.textContent}"`;
+
+  const root = createRoot(document.body.appendChild(document.createElement("main")) as unknown as Element);
+  await act(async () => root.render(createElement(RoadmapSelector, { onRoadmapChange: () => {} })));
+  return { document, rootDir, root, logged, find, settle, press, focused };
+}
+
+test("after Retry loading universities, focus moves to the status line while the list loads, to the error text when the retry fails, and to the University select when the list lands (#156)", async (t) => {
+  const { document, root, logged, find, settle, press, focused } = await selectorPage(t);
+  await settle("fail");
+  const status = find((element) => element.getAttribute("role") === "status");
+  assert.ok(status, "the selector has a status line");
+  assert.match(status.textContent, /^Unable to load universities: Failed to fetch /, "the first load fails");
+
+  await press("Retry loading universities");
+  // The button goes away while the list loads. The fake DOM focuses a div only with tabindex -1, so this also checks that the
+  // status line stays out of the Tab order.
+  assert.equal(status.textContent, "Loading universities…");
+  assert.ok(document.activeElement === status, `focus moves to the status line, not to ${focused()}`);
+
+  await settle("fail");
+  const error = find((element) => element.getAttribute("class") === "roadmap-selector-error");
+  assert.match(error?.textContent ?? "", /^Unable to load universities: Failed to fetch /, "the retry fails");
+  assert.ok(document.activeElement === error, `focus moves to the error text, not to ${focused()}`);
+
+  // A good retry, the common case: the list lands, so the University select is ready for a choice.
+  await press("Retry loading universities");
+  await settle("answer");
+  assert.equal(status.textContent, "Select a university to browse its ready programs.");
+  assert.ok(document.activeElement === document.getElementById("roadmap-university"), `focus moves to the University select, not to ${focused()}`);
+  assert.deepEqual(logged.map((args) => args.map(String).join(" ")), [], "nothing is logged as an error");
+  await act(async () => root.unmount());
+});
