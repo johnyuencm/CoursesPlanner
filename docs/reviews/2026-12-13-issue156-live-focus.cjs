@@ -1,5 +1,5 @@
 // Live proof for #156 on the production runtime: where focus goes after each retry in the roadmap selector,
-// at desktop and phone width. Playwright is not in package.json. The cloud image has it preinstalled,
+// and after "Back to the current program", at desktop and phone width. Playwright is not in package.json. The cloud image has it preinstalled,
 // and Node finds it through NODE_PATH. Elsewhere: npm install -g playwright.
 // Run from the repository root:
 //   1. npm run build
@@ -115,9 +115,59 @@ async function retryFlow(browser, flow, width) {
   await page.close();
 }
 
+// "Back to the current program" goes away when it resets the selector. Check where focus goes after a roadmap shows,
+// and while the programs load (the reset cancels that load).
+async function backFlow(browser, width) {
+  const page = await browser.newPage({ viewport: { width, height: width < 500 ? 844 : 800 } });
+  const pageErrors = [];
+  page.on("pageerror", (error) => pageErrors.push(error.message));
+  await page.route((url) => url.hostname !== "127.0.0.1", (route) => route.abort());
+  let slow = false;
+  // The reset cancels a slow request before the wait ends, so continue() can fail. That is expected.
+  await page.route(programs, async (route) => {
+    if (slow) await wait(1500);
+    return route.continue().catch(() => {});
+  });
+  await page.goto(`${base}${EXPLORE}`);
+  await openSelector(page);
+  await page.selectOption("#roadmap-university", "northeastern");
+  await page.locator(`#roadmap-program option[value="${PROGRAM}"]`).waitFor({ state: "attached" });
+  await page.selectOption("#roadmap-program", PROGRAM);
+  const status = page.locator(".roadmap-selector-status");
+  await status.getByText("Showing the selected roadmap.").waitFor({ timeout: 10000 });
+  const label = `Back to the current program at ${width} px`;
+  const shot = async (step) => { if (shots) await page.screenshot({ path: `${shots}/${flows.length + 1}-back-${step}-${width}.png` }); };
+  const back = page.getByRole("button", { name: "Back to the current program" });
+  // A keyboard user moves to the Back button and presses Enter.
+  await back.focus();
+  await page.keyboard.press("Enter");
+  await status.getByText("Select a university").waitFor({ timeout: 10000 });
+  const afterBack = await focused(page);
+  await shot("roadmap");
+  check(`${label}: after Back, focus is on #roadmap-university`, afterBack.startsWith("SELECT#roadmap-university[tabindex=null] focus-visible"), afterBack);
+  check(`${label}: the Back button is gone`, (await back.count()) === 0);
+  slow = true;
+  await page.selectOption("#roadmap-university", "northeastern");
+  await status.getByText("Loading programs…").waitFor({ timeout: 10000 });
+  await back.focus();
+  await page.keyboard.press("Enter");
+  await status.getByText("Select a university").waitFor({ timeout: 10000 });
+  await wait(1700); // the cancelled load would have ended by now
+  const afterCancel = await focused(page);
+  await shot("loading");
+  check(`${label}: after Back while the programs load, focus is on #roadmap-university`, afterCancel.startsWith("SELECT#roadmap-university[tabindex=null] focus-visible"), afterCancel);
+  const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+  check(`${label}: no horizontal scroll`, overflow <= 0, `${overflow} px`);
+  check(`${label}: no page errors`, pageErrors.length === 0, pageErrors.join(" | ").slice(0, 160));
+  await page.close();
+}
+
 (async () => {
   const browser = await chromium.launch();
-  for (const width of [1280, 390]) for (const flow of flows) await retryFlow(browser, flow, width);
+  for (const width of [1280, 390]) {
+    for (const flow of flows) await retryFlow(browser, flow, width);
+    await backFlow(browser, width);
+  }
   await browser.close();
   console.log(results.join("\n"));
   process.exit(results.some((line) => line.startsWith("FAIL")) ? 1 : 0);
