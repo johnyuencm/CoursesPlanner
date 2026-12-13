@@ -152,3 +152,32 @@ test("after Retry loading programs, focus moves to the status line while the pro
   assert.deepEqual(logged.map((args) => args.map(String).join(" ")), [], "nothing is logged as an error");
   await act(async () => root.unmount());
 });
+
+test("after Retry loading roadmap, focus moves to the status line while the roadmap loads, to the error text when the retry fails, and to the Program select when it lands (#156)", async (t) => {
+  const { document, root, logged, find, settle, press, choose, focused } = await selectorPage(t);
+  await settle("answer");
+  await choose("roadmap-university", "northeastern");
+  await settle("answer");
+  await choose("roadmap-program", "computer-science-mscs-sea-8b0d00dbda");
+  await settle("fail");
+  const status = find((element) => element.getAttribute("role") === "status");
+  assert.ok(status, "the selector has a status line");
+  assert.equal(status.textContent, "Unable to load roadmap: Failed to fetch Retry loading roadmap");
+  assert.ok(document.activeElement === document.getElementById("roadmap-program"), `focus stays on the Program select, not on ${focused()}`);
+
+  await press("Retry loading roadmap");
+  assert.equal(status.textContent, "Loading roadmap…");
+  assert.ok(document.activeElement === status, `focus moves to the status line, not to ${focused()}`);
+
+  await settle("fail");
+  const error = find((element) => element.getAttribute("class") === "roadmap-selector-error");
+  assert.equal(error?.textContent, "Unable to load roadmap: Failed to fetch Retry loading roadmap");
+  assert.ok(document.activeElement === error, `focus moves to the error text, not to ${focused()}`);
+
+  await press("Retry loading roadmap");
+  await settle("answer");
+  assert.equal(status.textContent, "Showing the selected roadmap.");
+  assert.ok(document.activeElement === document.getElementById("roadmap-program"), `focus moves to the Program select, not to ${focused()}`);
+  assert.deepEqual(logged.map((args) => args.map(String).join(" ")), [], "nothing is logged as an error");
+  await act(async () => root.unmount());
+});

@@ -157,7 +157,7 @@ export function RoadmapSelectorView({
           : programsError ? <span ref={errorText} tabIndex={-1} className="roadmap-selector-error">Unable to load programs: {programsError} <button type="button" className="text-button" onClick={retry(onRetryPrograms)}>Retry loading programs</button></span>
           : !programs.length ? <span className="muted">No programs discovered for this university yet.</span>
           : roadmapLoading ? <span>Loading roadmap…</span>
-          : roadmapError ? <span className="roadmap-selector-error">Unable to load roadmap: {roadmapError} <button type="button" className="text-button" onClick={onRetryRoadmap}>Retry loading roadmap</button></span>
+          : roadmapError ? <span ref={errorText} tabIndex={-1} className="roadmap-selector-error">Unable to load roadmap: {roadmapError} <button type="button" className="text-button" onClick={retry(onRetryRoadmap)}>Retry loading roadmap</button></span>
           : programId ? <span>Showing the selected roadmap.</span>
           : <span className="muted">{readyCount} ready program{readyCount === 1 ? "" : "s"}. Other programs are still being crawled.</span>}
       </div>
