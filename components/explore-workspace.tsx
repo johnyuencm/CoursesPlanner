@@ -12,21 +12,24 @@ import { catalogCodeGrammar } from "@/lib/course-code";
 import { parseExploreFocus } from "@/lib/routes";
 
 // The fallback is what the map shows while the catalog loads, so nothing moves when the map code lands before the catalog (#149).
-const CourseGraph = dynamic(() => import("@/components/course-graph"), { ssr: false, loading: () => <><ExploreHeading /><LoadingState /></> });
+// After the first view loads the map code, the next views have it at once, so they show no loading state for it.
+let mapCodeLoaded = false;
+const CourseGraph = dynamic(() => import("@/components/course-graph").then((graph) => { mapCodeLoaded = true; return graph; }), { ssr: false, loading: () => <><ExploreHeading /><LoadingState /></> });
 
 export function ExploreWorkspace() {
   const params = useSearchParams();
   const { catalog } = useApp();
   const [roadmap, setRoadmap] = useState<ProgramRoadmap | null>(null);
-  // When the map lands after a load, a screen reader hears it once (#211), as on the planner board (#153). A view that mounts with the catalog says nothing.
+  // When the map replaces the loading state, a screen reader hears it once (#211), as on the planner board (#153).
+  // The view waits for the catalog, the map code, or both. A view that has both when it mounts shows no loading state and says nothing.
   // The region is outside the map code, because the map code can land after the catalog (on a first visit, it often does). So it is in the page, silent, before its text changes.
-  const [waitedForCatalog] = useState(!catalog);
+  const [waited] = useState(!catalog || !mapCodeLoaded);
   const [landed, setLanded] = useState(false);
   // The URL focus applies to the app catalog only (course-graph ignores it while a roadmap is open).
   const requestedFocus = parseExploreFocus(params.get("focus"), catalogCodeGrammar(catalog));
   return <>
     <RoadmapSelector onRoadmapChange={setRoadmap} />
-    <p className="sr-only" role="status">{landed && waitedForCatalog && "Course map loaded."}</p>
+    <p className="sr-only" role="status">{landed && waited && "Course map loaded."}</p>
     <CourseGraph roadmap={roadmap} requestedFocus={requestedFocus} onLanded={() => setLanded(true)} />
   </>;
 }
