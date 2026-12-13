@@ -2,8 +2,15 @@
 
 This file is the index. A short line stays here. A longer note lives in [`journal/entries/`](journal/entries/).
 
+## 2026-12-13
+
+- [Merge run 21:00 UTC](journal/entries/2026-12-13-merge-run-2100.md) — merged #213, #215, #219, #221, #216 and #217.
+- [Pull-tickets run 18:52 UTC](journal/entries/2026-12-13-pull-tickets-run-1852.md) — #156 retry focus and #211 Explore loaded message.
+- [Past-commit review 01:31 UTC](journal/entries/2026-12-13-past-commits-review-0131.md) — review of the 2026-12-12 merges. Verdict: ship, with one low fix (#216).
+
 ## 2026-12-12
 
+- [Pull-tickets run 21:52 UTC](journal/entries/2026-12-12-pull-tickets-run-2152.md) — #141 one plan-check list and #153 planner loaded message.
 - [Merge run 21:00 UTC](journal/entries/2026-12-12-merge-run-2100.md) — merged #209 and #210.
 - [Past-commit review 01:31 UTC](journal/entries/2026-12-12-past-commits-review-0131.md) — review of the 2026-12-11 merges. Verdict: fix, then ship.
 
