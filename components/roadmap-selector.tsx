@@ -77,11 +77,12 @@ export function RoadmapSelectorView({
   const statusLine = useRef<HTMLDivElement>(null);
   const errorText = useRef<HTMLSpanElement>(null);
   const universitySelect = useRef<HTMLSelectElement>(null);
+  const programSelect = useRef<HTMLSelectElement>(null);
   const retry = (run: () => void) => () => { statusLine.current?.focus(); run(); };
   // When the load ends, focus moves on to the error text (the retry failed) or to the select. Not if the person moved focus.
   useLayoutEffect(() => {
     if (busy || document.activeElement !== statusLine.current) return;
-    (errorText.current ?? universitySelect.current)?.focus();
+    (errorText.current ?? programSelect.current ?? universitySelect.current)?.focus();
   }, [busy]);
   // The selector is only useful when at least one university can be opened.
   // Production has no ready roadmaps (D1), so hide a control that leads nowhere.
@@ -139,7 +140,7 @@ export function RoadmapSelectorView({
         </label>
         {universityId && (
           <label className="field-label" htmlFor="roadmap-program">Program
-            <select id="roadmap-program" aria-describedby="roadmap-selector-guide" value={programId} disabled={programsLoading} onChange={(event) => onProgramChange(event.target.value)}>
+            <select ref={programSelect} id="roadmap-program" aria-describedby="roadmap-selector-guide" value={programId} disabled={programsLoading} onChange={(event) => onProgramChange(event.target.value)}>
               <option value="">Choose a ready program</option>
               {readyPrograms.length ? <optgroup label={`Ready programs (${readyPrograms.length})`}>{readyPrograms.map(renderProgram)}</optgroup> : null}
               {otherPrograms.length ? <optgroup label="Other discovered programs (not ready)">{otherPrograms.map(renderProgram)}</optgroup> : null}
@@ -153,7 +154,7 @@ export function RoadmapSelectorView({
           : !universityId && listErrors.length ? <span ref={errorText} tabIndex={-1} className="roadmap-selector-error">{listErrors.map((entry) => `Unable to load programs for ${entry.university}: ${entry.status.reason}`).join(" ")} <button type="button" className="text-button" onClick={retry(onRetryUniversities)}>Retry loading universities</button></span>
           : !universityId ? <span className="muted">Select a university to browse its ready programs.</span>
           : programsLoading ? <span>Loading programs…</span>
-          : programsError ? <span className="roadmap-selector-error">Unable to load programs: {programsError} <button type="button" className="text-button" onClick={onRetryPrograms}>Retry loading programs</button></span>
+          : programsError ? <span ref={errorText} tabIndex={-1} className="roadmap-selector-error">Unable to load programs: {programsError} <button type="button" className="text-button" onClick={retry(onRetryPrograms)}>Retry loading programs</button></span>
           : !programs.length ? <span className="muted">No programs discovered for this university yet.</span>
           : roadmapLoading ? <span>Loading roadmap…</span>
           : roadmapError ? <span className="roadmap-selector-error">Unable to load roadmap: {roadmapError} <button type="button" className="text-button" onClick={onRetryRoadmap}>Retry loading roadmap</button></span>
