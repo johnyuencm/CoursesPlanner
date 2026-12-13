@@ -93,7 +93,7 @@ test("after Retry loading universities, focus moves to the status line while the
   await act(async () => root.unmount());
 });
 
-test("after Retry loading universities for a lost program list, focus moves to the status line, to the error text while the file is lost, and to the University select when it is back (#156)", async (t) => {
+test("after Retry loading programs for a lost program list, focus moves to the status line, to the error text while the file is lost, and to the University select when it is back (#156)", async (t) => {
   const { document, rootDir, root, logged, find, settle, press, focused } = await selectorPage(t);
   // The published program list of Northeastern is lost, so the list lands with Northeastern "Unavailable" (#186).
   const programsFile = path.join(rootDir, PROGRAMS);
@@ -102,10 +102,10 @@ test("after Retry loading universities for a lost program list, focus moves to t
   await settle("answer");
   const status = find((element) => element.getAttribute("role") === "status");
   assert.ok(status, "the selector has a status line");
-  const lost = "Unable to load programs for Northeastern: The program list (programs.json) is missing. Retry loading universities";
+  const lost = "Unable to load programs for Northeastern: The program list (programs.json) is missing. Retry loading programs";
   assert.equal(status.textContent, lost);
 
-  await press("Retry loading universities");
+  await press("Retry loading programs");
   assert.equal(status.textContent, "Loading universities…");
   assert.ok(document.activeElement === status, `focus moves to the status line, not to ${focused()}`);
 
@@ -116,7 +116,7 @@ test("after Retry loading universities for a lost program list, focus moves to t
   assert.ok(document.activeElement === error, `focus moves to the error text, not to ${focused()}`);
 
   await writeFile(programsFile, programs);
-  await press("Retry loading universities");
+  await press("Retry loading programs");
   await settle("answer");
   assert.equal(status.textContent, "Select a university to browse its ready programs.");
   assert.ok(document.activeElement === document.getElementById("roadmap-university"), `focus moves to the University select, not to ${focused()}`);

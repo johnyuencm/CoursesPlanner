@@ -200,7 +200,7 @@ test("production keeps no university list that has an \"error\" entry, so a rest
   const programs = await readFile(path.join(root, PROGRAMS), "utf8");
   await rm(path.join(root, PROGRAMS));
   assert.deepEqual(await errors(), ["northeastern"]);
-  // "Retry loading universities" must read the file again, not a kept answer of the fault.
+  // "Retry loading programs" must read the file again, not a kept answer of the fault.
   await writeFile(path.join(root, PROGRAMS), programs);
   assert.deepEqual(await errors(), []);
   // A good list is kept, as the Workers CPU limit needs: a later loss does not show until a restart.

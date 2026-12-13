@@ -50,7 +50,7 @@ const flows = [
   { name: "Retry loading universities (list did not load)", match: list, fail: networkDrop, button: "Retry loading universities",
     loading: "Loading universities…", failed: "Unable to load universities: Failed to fetch", landed: "Select a university", select: "roadmap-university",
     prepare: async () => {} },
-  { name: "Retry loading universities (program list lost)", match: list, fail: lostProgramList, button: "Retry loading universities",
+  { name: "Retry loading programs (program list lost)", match: list, fail: lostProgramList, button: "Retry loading programs",
     loading: "Loading universities…", failed: "Unable to load programs for Northeastern: The program list (programs.json) is missing.", landed: "Select a university", select: "roadmap-university",
     prepare: async () => {} },
   { name: "Retry loading programs", match: programs, fail: networkDrop, button: "Retry loading programs",
