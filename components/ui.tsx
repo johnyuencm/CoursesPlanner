@@ -63,7 +63,8 @@ const LOADING_DELAY = 300;
 export function useSlowLoad(waiting: boolean) {
   const [slow, setSlow] = useState(false);
   const [shown, setShown] = useState(false);
-  // A layout effect: its cleanup runs in the commit that ends the wait, so the timer cannot fire after the content landed.
+  // The cleanup stops the timer in the commit that ends the wait, or on unmount.
+  // The timer can still fire just before that commit. Then the `shown` gate keeps the status correct.
   useLayoutEffect(() => {
     if (!waiting) return;
     const timer = window.setTimeout(() => setSlow(true), LOADING_DELAY);
