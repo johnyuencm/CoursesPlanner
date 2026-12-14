@@ -9,7 +9,7 @@ import { AppRouterContext } from "next/dist/shared/lib/app-router-context.shared
 import { AppProvider } from "../components/app-provider";
 import PlannerBoard from "../components/planner-board";
 import { readProgramCatalog } from "../lib/program-catalog";
-import { createFakeDom } from "./fake-dom";
+import { createFakeDom, FakeElement } from "./fake-dom";
 
 /** Real time passes. The loading state shows only after a short delay, about 300 ms (#212). */
 const wait = (ms: number) => act(async () => { await new Promise((resolve) => setTimeout(resolve, ms)); });
@@ -17,10 +17,12 @@ const wait = (ms: number) => act(async () => { await new Promise((resolve) => se
 /**
  * Mounts the board while the catalog loads. Each catalog request stays open until the test calls `answer` or `fail`.
  * The provider keeps one loaded catalog per tab (app-provider.tsx), so each test uses its own catalog key.
+ * `timers` replaces the window timers that the board reads.
  */
-async function mountBoard(t: TestContext, catalogKey: string) {
+async function mountBoard(t: TestContext, catalogKey: string, timers?: Pick<typeof globalThis, "setTimeout" | "clearTimeout">) {
   const catalog = await readProgramCatalog("northeastern/computer-science-mscs-976b977119");
   const { document, window } = createFakeDom();
+  Object.assign(window, timers);
   // fetch is the system boundary.
   let answer: () => void = () => {};
   let fail: () => void = () => {};
@@ -39,7 +41,7 @@ async function mountBoard(t: TestContext, catalogKey: string) {
   // A status region with text speaks. An empty one stays silent until its text changes (#140).
   const speaking = () => regions().filter((element) => element.textContent !== "");
   const landed = () => [...document.elements()].some((element) => element.getAttribute("class") === "semester-board");
-  return { document, root, regions, speaking, landed, answer: () => act(async () => answer()), fail: () => act(async () => fail()) };
+  return { document, root, regions, speaking, landed, answer: () => act(async () => answer()), answerOutsideAct: () => answer(), fail: () => act(async () => fail()) };
 }
 
 test("after a slow load, the loading state speaks once the delay ends, and when the board lands, one polite status says so once (#153, #212)", async (t) => {
@@ -120,5 +122,34 @@ test("after a failed load, Try again shows the loading state at once, and the bo
   await answer();
   assert.ok(landed(), "the board lands");
   assert.deepEqual(speaking().map((element) => element.textContent), ["Course map loaded."], "one status region says that the board loaded");
+  await act(async () => root.unmount());
+});
+
+test("a load that ends in the same render as the delay shows and says nothing (#212)", async (t) => {
+  // A long task (on a slow phone) can hold the delay past its time. Then React can render the end of the delay and the catalog together.
+  // The board replaces the loading state in that render, so the loading text never shows. Here the test holds the delay and ends it there.
+  let endDelay = () => {};
+  const timers = { setTimeout: (end: () => void) => { endDelay = end; return 0; }, clearTimeout: () => {} } as unknown as Pick<typeof globalThis, "setTimeout" | "clearTimeout">;
+  const { document, root, speaking, landed, answerOutsideAct } = await mountBoard(t, "test/loaded-status/one-render", timers);
+  let loadingShowed = false;
+  const insertBefore = FakeElement.prototype.insertBefore;
+  t.after(() => { FakeElement.prototype.insertBefore = insertBefore; });
+  FakeElement.prototype.insertBefore = function (this: FakeElement, ...args: Parameters<typeof insertBefore>) {
+    const node = insertBefore.apply(this, args);
+    if (document.body.contains(this) && document.body.textContent.includes("Loading the course map")) loadingShowed = true;
+    return node;
+  } as typeof insertBefore;
+
+  // From here React's own scheduler runs, as in a browser. In act, React does all its work in one task.
+  const globals = globalThis as Record<string, unknown>;
+  globals.IS_REACT_ACT_ENVIRONMENT = false;
+  endDelay();
+  answerOutsideAct();
+  await new Promise((resolve) => setTimeout(resolve, 100));
+  globals.IS_REACT_ACT_ENVIRONMENT = true;
+  assert.ok(landed(), "the board lands");
+  assert.ok(!loadingShowed, "the loading text never comes into the page");
+  // "Course map loaded." closes the message that the loading state opens. With no loading state, it is noise.
+  assert.equal(speaking().length, 0, "the board lands with no message, because the user heard no loading state");
   await act(async () => root.unmount());
 });

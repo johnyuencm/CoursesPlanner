@@ -255,10 +255,10 @@ export default function PlannerBoard() {
   const waiting = useRef<HTMLDivElement>(null);
   const backupHadFocus = Boolean(catalog && waiting.current?.contains(document.activeElement));
   // When the board lands after a slow load, a screen reader hears it once (#153). A board that mounts with the catalog says nothing.
-  // A load that ends before the loading state shows says nothing too: with no loading state, the message is noise (#212).
+  // It says so only after the loading state showed its text: with no loading state, the message is noise (#212).
   // Both returns render the region at the same place, so it is in the page, silent, before its text changes (#140).
-  const slow = useSlowLoad(!catalog);
-  const loadedStatus = <p className="sr-only" role="status">{catalog && slow && "Course map loaded."}</p>;
+  const load = useSlowLoad(!catalog);
+  const loadedStatus = <p className="sr-only" role="status">{catalog && load.shown && "Course map loaded."}</p>;
   if (!catalog) return <>
     <PageHeading title="Build your plan" description={catalogBusy ? "Your local plan remains available for backup while the catalog loads." : "Your local plan remains available. You can download a backup below."} actions={<div className="heading-actions"><span className={`save-status ${persistence}`}><span />{!hydrated ? "Local plan" : persistence === "saved" ? "Saved on this device" : persistence === "blocked" ? "Saving blocked" : persistence === "error" ? "Save failed" : "Preparing"}</span></div>} />
     {loadedStatus}
@@ -267,7 +267,7 @@ export default function PlannerBoard() {
     {/* The loading state, then the failure card in its place, comes before the backup panel: Try again is in the first screen on a phone (#145). */}
     {/* The card has the height of the loading state (globals.css), so the backup panel does not move when the load fails (#145). */}
     {/* shortcut: the two descriptions above wrap to the same line count only at 360-1280 px; re-measure the failure layout shift when either text changes. */}
-    <div ref={waiting} className={catalogBusy ? "board-placeholder" : "board-failed"}><SlowLoadContext.Provider value={slow}><CatalogState /></SlowLoadContext.Provider><PlanBackup /></div>
+    <div ref={waiting} className={catalogBusy ? "board-placeholder" : "board-failed"}><SlowLoadContext.Provider value={load}><CatalogState /></SlowLoadContext.Provider><PlanBackup /></div>
   </>;
 
   const updateTerms = (change: (terms: Semester[]) => Semester[]) => setPlan((current) => ({ ...current, semesters: change(current.semesters) }));

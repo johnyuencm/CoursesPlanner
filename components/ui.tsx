@@ -56,29 +56,34 @@ export function Meter({ value, max, label, detail }: { value: number; max: numbe
 const LOADING_DELAY = 300;
 
 /**
- * True when `waiting` stays true for LOADING_DELAY ms. Then it stays true.
- * A load that ends first shows and says nothing (#212). The server render and the hydration read false.
+ * The clock for one wait. A load that ends first shows and says nothing (#212). The server render and the hydration read false.
+ * `slow`: `waiting` stayed true for LOADING_DELAY ms, so a loading state shows its text. Then it stays true.
+ * `shown`: a loading state showed its text. Only then does the view say that its content loaded.
  */
 export function useSlowLoad(waiting: boolean) {
   const [slow, setSlow] = useState(false);
+  const [shown, setShown] = useState(false);
   // A layout effect: its cleanup runs in the commit that ends the wait, so the timer cannot fire after the content landed.
   useLayoutEffect(() => {
     if (!waiting) return;
     const timer = window.setTimeout(() => setSlow(true), LOADING_DELAY);
     return () => window.clearTimeout(timer);
   }, [waiting]);
-  return slow;
+  return { slow, shown, setShown };
 }
 
 /** The view that waits sets this, so its loading state and its "Course map loaded." status use one clock. */
-export const SlowLoadContext = createContext<boolean | undefined>(undefined);
+export const SlowLoadContext = createContext<ReturnType<typeof useSlowLoad> | undefined>(undefined);
 
 export function LoadingState() {
-  const viewSlow = useContext(SlowLoadContext);
+  const view = useContext(SlowLoadContext);
   // With no view clock, the loading state uses its own.
-  const ownSlow = useSlowLoad(viewSlow === undefined);
+  const own = useSlowLoad(view === undefined);
+  const { slow, setShown } = view ?? own;
+  // The delay can end in the render that puts the content in place of this state. Then the text never shows, and the view says nothing.
+  useEffect(() => { if (slow) setShown(true); }, [slow, setShown]);
   // The region is in the page, empty and silent, before its text comes, so a screen reader hears the text (#140).
-  return <div className="empty-state loading-state" role="status">{(viewSlow ?? ownSlow) && <><LoaderCircle className="spin" size={28} aria-hidden="true" /><h2>Loading the course map</h2><p>Reading the official catalog and the plan saved in this browser.</p></>}</div>;
+  return <div className="empty-state loading-state" role="status">{slow && <><LoaderCircle className="spin" size={28} aria-hidden="true" /><h2>Loading the course map</h2><p>Reading the official catalog and the plan saved in this browser.</p></>}</div>;
 }
 
 export function EmptyState({ icon, title, children, action, role }: { icon?: ReactNode; title: string; children: ReactNode; action?: ReactNode; role?: "alert" }) {

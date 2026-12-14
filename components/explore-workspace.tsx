@@ -23,14 +23,14 @@ export function ExploreWorkspace() {
   // The loading state can mount again while the view waits (fallback, then the map's own), so it reads the view clock, not its own.
   // The region is outside the map code, because the map code can land after the catalog (on a first visit, it often does). So it is in the page, silent, before its text changes.
   const [landed, setLanded] = useState(false);
-  const slow = useSlowLoad(!landed);
+  const load = useSlowLoad(!landed);
   // Stable, so the map effect runs only when the catalog changes, not after each render of this view.
   const markLanded = useCallback(() => setLanded(true), []);
   // The URL focus applies to the app catalog only (course-graph ignores it while a roadmap is open).
   const requestedFocus = parseExploreFocus(params.get("focus"), catalogCodeGrammar(catalog));
   return <>
     <RoadmapSelector onRoadmapChange={setRoadmap} />
-    <p className="sr-only" role="status">{landed && slow && "Course map loaded."}</p>
-    <SlowLoadContext.Provider value={slow}><CourseGraph roadmap={roadmap} requestedFocus={requestedFocus} onLanded={markLanded} /></SlowLoadContext.Provider>
+    <p className="sr-only" role="status">{landed && load.slow && "Course map loaded."}</p>
+    <SlowLoadContext.Provider value={load}><CourseGraph roadmap={roadmap} requestedFocus={requestedFocus} onLanded={markLanded} /></SlowLoadContext.Provider>
   </>;
 }
