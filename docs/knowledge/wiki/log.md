@@ -23,3 +23,4 @@
 - 2026-12-13 | root-cause | [[work-lite-2026-12-13-156-retry-focus]] | Retry buttons unmounted on load and nothing took focus; the status line now holds focus during the retry (#156).
 - 2026-12-13 | fix | [[work-lite-2026-12-13-220-retry-copy-role]] | Focus stays on the status line after a failed retry, so the error is read once; plain text for network and unreadable answers (#220, PR #225).
 - 2026-12-13 | decision | [[work-lite-2026-12-13-212-loading-delay]] | The loading text waits 300 ms; "Course map loaded." needs the text to have shown (`shown`, not `slow`), so a fast load is silent (#212).
+- 2026-12-13 | docs | docs/deploy.md | Weekly tidy: deploy pins match package.json (vinext 1.4.8, `@vinext/cloudflare` 1.5.1). The journal index adds the 2026-12-07 pull-tickets note and the 2026-12-13 review fixes.

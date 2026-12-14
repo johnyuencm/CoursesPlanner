@@ -102,7 +102,7 @@ Production is a Cloudflare Worker. It has no project filesystem. It serves only 
 | --- | --- | --- |
 | Browse the Northeastern catalog | Yes (committed snapshot under `data/`) | Yes |
 | Refresh catalog control | Shown only when the POST would be authorized (development, or a configured token) | Hidden: `GET /api/catalog` reports `refreshAvailable: false` |
-| Other-university roadmap selector | Shown once a supported university has at least one ready program, even while the rest of its crawl is still queued (after `npm run catalog:refresh -- --crawl-roadmaps` writes `data/catalogs/`); only ready programs can be opened | Yes: one committed roadmap (Northeastern MSCS Seattle) makes its university selectable. Other universities stay hidden until a crawl writes more `data/catalogs/` entries |
+| Other-university roadmap selector | Shown once a supported university has at least one ready program, even while the rest of its crawl is still queued (after `npm run catalog:refresh -- --crawl-roadmaps` writes `data/catalogs/`); only ready programs can be opened | Yes. Five published Northeastern roadmaps make that university selectable. Other universities stay hidden until their keys are in `data/published.json`. |
 | `POST /api/catalog` | Yes (development or token) | 401: no `CATALOG_REFRESH_TOKEN` is set, and the in-process fallback is off outside development |
 
 ### Adding another program or university
@@ -207,7 +207,7 @@ The UI's **Refresh Catalog** button calls same-origin `POST /api/catalog`. That 
 ### Generated files
 
 - `data/catalog.json`: complete validated payload used by the application for the default program.
-- `data/catalogs/<id>/`: per-program snapshots written by the catalog service. `data/catalogs/` is git-ignored except the committed Northeastern roadmap (`data/catalogs/northeastern/programs.json` and `roadmaps/computer-science-mscs-sea-8b0d00dbda.json`), which is regenerated offline from the tracked 2026-09-12 cache and keeps that source date. `data/published.json` lists the published roadmaps. The build copies them, `data/catalog.json` and the registry to the Worker static assets.
+- `data/catalogs/<id>/`: per-program snapshots written by the catalog service. Git ignores `data/catalogs/` except the Northeastern files named in `.gitignore`: `programs.json`, the five published roadmaps, and the tracked reports. The Seattle roadmap keeps the 2026-09-12 source date. `data/published.json` lists the published roadmaps. The build copies those files, `data/catalog.json` and the registry to the Worker static assets.
 - `data/courses.json`: normalized courses. Export/inspection only: no runtime code reads it, `data/catalog.json` already embeds the same courses.
 - `data/requirements.json`: normalized degree rules as a requirement model v2 tree of rule groups (`DegreeRequirementV2` in `lib/types.ts`). Export/inspection only, same as above.
 - `data/raw/.catalog-cache.json`: source URLs, validators, and fetch timestamps.

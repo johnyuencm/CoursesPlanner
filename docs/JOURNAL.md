@@ -4,9 +4,11 @@ This file is the index. A short line stays here. A longer note lives in [`journa
 
 ## 2026-12-13
 
+- [Weekly tidy](journal/entries/2026-12-13-weekly-tidy.md) — deploy pins, old path redirect, journal index, published roadmaps.
 - [Merge run 21:00 UTC](journal/entries/2026-12-13-merge-run-2100.md) — merged #213, #215, #219, #221, #216 and #217.
 - [Pull-tickets run 18:52 UTC](journal/entries/2026-12-13-pull-tickets-run-1852.md) — #156 retry focus and #211 Explore loaded message.
 - [Past-commit review 01:31 UTC](journal/entries/2026-12-13-past-commits-review-0131.md) — review of the 2026-12-12 merges. Verdict: ship, with one low fix (#216).
+- [Review fixes 01:31 UTC](journal/entries/2026-12-13-review-fixes-0131.md) — a grade floor with no course before it is one unknown node.
 
 ## 2026-12-12
 
@@ -38,6 +40,7 @@ This file is the index. A short line stays here. A longer note lives in [`journa
 ## 2026-12-07
 
 - [Merge run 21:00 UTC](journal/entries/2026-12-07-merge-run-2100.md) — merged #187.
+- [Pull-tickets run 18:52 UTC](journal/entries/2026-12-07-pull-tickets-1852.md) — #155: the CLI and the catalog service tell a lost list from a queued one.
 - [Merge run 12:30 UTC](journal/entries/2026-12-07-merge-run-1230.md) — merged #183, #181 and #184.
 - [Past-commit review 01:36 UTC](journal/entries/2026-12-07-past-commits-review-0136.md) — review of the 2026-12-06 fixes. Verdict: ship.
 

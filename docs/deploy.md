@@ -10,7 +10,7 @@ This file is operator notes. Students who use the planner do not need it.
 | --- | --- |
 | Production URL | https://coursesplanner.johnyc.com |
 | Runtime | Cloudflare Worker `coursesplanner`, Workers Free plan, no paid add-ons |
-| Build | [vinext](https://github.com/cloudflare/vinext) 1.4.7 (Vite version of the Next.js API), `@vinext/cloudflare` 1.5.0. Both pins are in [`package.json`](../package.json) |
+| Build | [vinext](https://github.com/cloudflare/vinext) 1.4.8 (Vite version of the Next.js API), `@vinext/cloudflare` 1.5.1. Both pins are in [`package.json`](../package.json) |
 | Config | [`wrangler.jsonc`](../wrangler.jsonc) (routes, assets, Worker entry [`worker.ts`](../worker.ts)), [`vite.config.ts`](../vite.config.ts) (vinext, static-assets cache) |
 | Custom domain | `routes: [{ pattern: "coursesplanner.johnyc.com", custom_domain: true }]`. `workers_dev` and `preview_urls` are off (house rule for every app under `johnyc.com`) |
 | DNS | Cloudflare zone `johnyc.com`. The Worker custom domain made the record (AAAA `100::`, proxied) on 2026-11-07. It replaced the DNS-only CNAME to Vercel (`e0273d0e708952dd.vercel-dns-017.com`). Shared map: [johnyuencm/johnyc-infra](https://github.com/johnyuencm/johnyc-infra) |

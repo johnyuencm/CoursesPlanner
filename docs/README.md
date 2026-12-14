@@ -13,11 +13,7 @@ This index lists the docs that this repo maintains. Historical review files stay
 
 ## Journal
 
-- [Journal index](JOURNAL.md)
-- [Weekly tidy, 2026-12-06](journal/entries/2026-12-06-weekly-tidy.md)
-- [Merge run 21:00 UTC, 2026-12-06](journal/entries/2026-12-06-merge-run-2100.md)
-- [Past-commit review 17:00 UTC, 2026-12-06](journal/entries/2026-12-06-past-commits-review-1700.md)
-- [Merge run 21:00 UTC, 2026-12-05](journal/entries/2026-12-05-merge-run-2100.md)
+- [Journal index](JOURNAL.md) — every entry in [`journal/entries/`](journal/entries/), newest first.
 
 ## Knowledge wiki
 
@@ -33,7 +29,8 @@ This index lists the docs that this repo maintains. Historical review files stay
 ## Records
 
 - [Review records](reviews/) — one file per review or verification. Proof scripts stay next to the note that cites them.
-- [Merge and architecture records](../artifacts/reviews/) — merge-run notes and the 2026-12-06 past-commit review.
+- [Merge and architecture records](../artifacts/reviews/) — dated merge-run notes and past-commit reviews.
+- [Panel reviews and architecture pages](../artifacts/) — review files and HTML pages in `artifacts/`. Dated merge records stay in [`artifacts/reviews/`](../artifacts/reviews/).
 - [Harness wiki index](../.ycm-harness/wiki/index.md) — generated page list. Update that index and its log with the harness tool. Schema: [harness wiki schema](../.ycm-harness/wiki/schema.md).
 
 ## Root guides

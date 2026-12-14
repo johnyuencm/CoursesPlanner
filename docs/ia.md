@@ -93,7 +93,7 @@ The old top-level URLs go to the default program. The query string stays (for ex
 | `/courses` | `<program>/courses` | `308` |
 | `/courses/<slug>` | `<program>/courses/<slug>` | `308` |
 | `/pathways` | `<program>/pathways` | `308` |
-| `<program>/pathways/<id>` | `<program>/pathways/<id>` | `308` |
+| `/pathways/<id>` | `<program>/pathways/<id>` | `308` |
 
 - `/` is the program picker. It does not redirect.
 - `legacyRedirects` in `lib/routes.ts` is the list. `next.config.ts` serves it as `redirects()`.
