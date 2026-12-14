@@ -2,8 +2,6 @@
 
 Newest record first. The date is the date in the file name.
 
-- [[work-lite-2026-12-14-224-roadmap-selector-text]] — [Roadmap selector: retry text agrees with its button, network text only on a failed fetch, 24 px "+N" button (#224).](work-lite-2026-12-14-224-roadmap-selector-text.md)
-- [[work-lite-2026-12-14-226-loading-ssr]] — [The loading text is in the server HTML; CSS waits 300 ms from one source (#226).](work-lite-2026-12-14-226-loading-ssr.md)
 - [[work-lite-2026-12-13-212-loading-delay]] — [The loading state shows only after 300 ms; a fast load is silent (#212).](work-lite-2026-12-13-212-loading-delay.md)
 - [[work-lite-2026-12-13-220-retry-copy-role]] — [Roadmap selector: retry noun, error read once, plain error text (#220).](work-lite-2026-12-13-220-retry-copy-role.md)
 - [[work-lite-2026-12-13-156-retry-focus]] — [Focus after Retry and Back; the validator names the field (#156).](work-lite-2026-12-13-156-retry-focus.md)
