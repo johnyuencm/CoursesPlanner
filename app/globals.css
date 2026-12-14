@@ -179,6 +179,8 @@ h4 { font-size: var(--fs-sm); letter-spacing: 0; }
 .button-add { background: var(--red-soft); color: var(--red-dark); border-color: var(--red-line); }
 .button-row { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; }
 .text-button, .text-link { border: 0; padding: 0; background: none; color: var(--red-dark); font-weight: 600; font-size: var(--fs-sm); cursor: pointer; display: inline-flex; align-items: center; gap: 0.25rem; text-align: left; }
+/* WCAG 2.5.8: a text button is at least 24 x 24 px at every width, also a short one such as "+2". The touch rule below makes it 44 px high (#224). */
+.text-button { min-height: 24px; min-width: 24px; }
 .text-button:hover, .text-link:hover { text-decoration: underline; text-underline-offset: 3px; }
 .text-button:disabled { opacity: 0.45; cursor: default; text-decoration: none; }
 .text-button.danger-text, .danger-text { color: var(--danger); }
