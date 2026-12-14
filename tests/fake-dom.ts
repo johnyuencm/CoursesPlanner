@@ -121,6 +121,33 @@ export class FakeDocument extends FakeNode {
   }
 }
 
+/**
+ * Window timers on a test clock: a timer runs only when the test moves the clock with `tick` (#226).
+ * A test of the loading delay (300 ms) does not wait in real time, and a slow test machine cannot end the delay early.
+ * `pending`: the timers that did not run and were not stopped, by id.
+ */
+export function createFakeClock() {
+  let now = 0;
+  let last = 0;
+  const pending = new Map<number, { at: number; run: () => void }>();
+  const earliest = () => [...pending].sort(([, a], [, b]) => a.at - b.at)[0];
+  return {
+    pending,
+    setTimeout: (run: () => void, ms = 0) => { pending.set(++last, { at: now + ms, run }); return last; },
+    clearTimeout: (id: number) => { pending.delete(id); },
+    /** Moves the clock `ms` forward. Each timer that is due runs, in time order. */
+    tick(ms: number) {
+      const end = now + ms;
+      for (let next = earliest(); next && next[1].at <= end; next = earliest()) {
+        pending.delete(next[0]);
+        now = next[1].at;
+        next[1].run();
+      }
+      now = end;
+    },
+  };
+}
+
 /** A document, and a window with it and an in-memory localStorage. */
 export function createFakeDom() {
   const document = new FakeDocument();
