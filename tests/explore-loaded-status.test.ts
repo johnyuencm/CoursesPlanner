@@ -155,13 +155,16 @@ test("when the catalog load fails, only the alert speaks, and after Try again on
   assert.equal(alerts().length, 1, "one alert speaks");
   assert.ok(alerts()[0].textContent.includes("The course catalog did not load"), "the alert is the failure card");
   assert.equal(region.textContent, "", "the region stays silent after the failure");
+  // The user reads the alert. The view still waits for the catalog, so the delay ends (#212).
+  await wait(350);
+  assert.equal(speaking().length, 0, "after the delay, still no status region speaks");
 
   const tryAgain = [...document.elements()].find((element) => element.nodeName === "BUTTON" && element.textContent.includes("Try again"));
   assert.ok(tryAgain, "the failure card offers Try again");
   await act(async () => tryAgain.click());
-  await wait(350);
+  // A new loading state mounts in place of the failure card. It reads the view clock, so it does not wait again.
   const whileLoading = speaking();
-  assert.equal(whileLoading.length, 1, "while the catalog loads again, only one status region speaks (#140)");
+  assert.equal(whileLoading.length, 1, "after Try again, the loading state shows at once, and only one status region speaks (#140)");
   assert.ok(whileLoading[0].textContent.includes("Loading the course map"), "the one region that speaks is the loading state");
   assert.equal(region.textContent, "", "the region is silent while the catalog loads again");
 

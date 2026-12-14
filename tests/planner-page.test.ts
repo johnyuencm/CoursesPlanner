@@ -163,7 +163,7 @@ test("after the request fails, the planner says so once, and only the failure ca
   assert.deepEqual([...html.matchAll(/role="(status|alert)"[^>]*>(?!<\/)/g)].map((match) => match[1]), ["alert"], "only one live region speaks, and it is an alert");
   assert.match(html, /role="alert"[^>]*>(?:(?!<\/h3>)[^])*<h3>The course catalog did not load<\/h3>/, "the alert holds the failure card");
   assert.ok(html.includes("Try again"), "the failure offers a retry");
-  assert.ok(!html.includes("Loading the course map"), "no loading state shows after the request fails");
+  assert.ok(!html.includes("loading-state"), "no loading state shows after the request fails");
   assert.ok(!html.includes("board-placeholder"), "the failure state reserves no blank screen for the board");
 });
 
