@@ -100,7 +100,9 @@ test("when the Explore map lands after a load, one polite status says so once, a
   // Compare nodes with ===: a failed assert prints its values, and a node holds the whole tree.
   assert.ok(loadedRegion() === region, "the region was in the page, silent, before its text changed, so a screen reader hears the change");
   assert.equal(region.textContent, MESSAGE, "the region says that the map loaded");
-  assert.equal(speaking().filter((element) => element.textContent === MESSAGE).length, 1, "one status region says it");
+  // The map summary shows at once, but it does not speak: some screen readers read a status region that mounts with text (#218).
+  assert.match(document.body.textContent, /\d+ courses\. \d+ relationships?\. Selected CS 5010, \d+ in focus\./, "the map summary shows");
+  assert.deepEqual(speaking().map((element) => element.textContent), [MESSAGE], "only one status region speaks, and it says that the map loaded");
 
   // A later render: the user zooms in. The region keeps the same text node, so its DOM does not change and nothing is said again.
   const text = region.firstChild;
@@ -112,10 +114,23 @@ test("when the Explore map lands after a load, one polite status says so once, a
   assert.notEqual(readout(), zoom, "the map renders again at the new zoom");
   assert.ok(loadedRegion() === region && region.firstChild === text, "the region keeps its text node, so the message does not repeat");
 
+  // A later change: the user shows the entire program. The map summary says the change, and the loaded message does not repeat (#218).
+  const silent = regions().filter((element) => element.textContent === "");
+  const scope = [...document.elements()].find((element) => element.nodeName === "SELECT" && element.textContent.includes("Entire program"));
+  assert.ok(scope, "the map offers Entire program");
+  Object.assign(scope, { value: "program" });
+  await act(async () => scope.dispatch("change"));
+  const changed = speaking().filter((element) => element !== region);
+  assert.equal(changed.length, 1, "one more status region speaks");
+  assert.match(changed[0].textContent, /^\d+ courses\. \d+ relationships?\. Selected CS 5010, \d+ in focus\.$/, "it says the new map summary");
+  assert.ok(silent.includes(changed[0]), "the summary region was in the page, silent, before its text changed, so a screen reader hears the change");
+  assert.ok(loadedRegion() === region && region.firstChild === text, "the loaded message does not repeat");
+
   // A page change: the catalog and the map code are already here, so the map shows at once, and nothing is said.
   await act(async () => root.render(page(key, "next visit")));
   assert.ok(!document.contains(region) && mapShows(), "the page change mounts a new Explore view, and the map shows at once");
   assert.equal(loadedRegion()?.textContent, "", "the new view has the region, and it is silent");
+  assert.deepEqual(speaking().map((element) => element.textContent), [], "no status region speaks: the new map summary does not speak either (#218)");
 });
 
 test("when the catalog lands after the map code, one polite status says so once (#211)", async (t) => {
@@ -134,7 +149,7 @@ test("when the catalog lands after the map code, one polite status says so once 
   assert.ok(mapShows(), "the map lands");
   assert.ok(loadedRegion() === region, "the region was in the page, silent, before its text changed");
   assert.equal(region.textContent, MESSAGE, "the region says that the map loaded");
-  assert.equal(speaking().filter((element) => element.textContent === MESSAGE).length, 1, "one status region says it");
+  assert.deepEqual(speaking().map((element) => element.textContent), [MESSAGE], "only one status region speaks, and it says that the map loaded");
 });
 
 test("when the catalog load fails, only the alert speaks, and after Try again one polite status says so once (#211)", async (t) => {
@@ -166,5 +181,5 @@ test("when the catalog load fails, only the alert speaks, and after Try again on
   assert.ok(mapShows(), "the map lands");
   assert.ok(loadedRegion() === region, "the region was in the page, silent, before its text changed");
   assert.equal(region.textContent, MESSAGE, "the region says that the map loaded");
-  assert.equal(speaking().filter((element) => element.textContent === MESSAGE).length, 1, "one status region says it");
+  assert.deepEqual(speaking().map((element) => element.textContent), [MESSAGE], "only one status region speaks, and it says that the map loaded");
 });
