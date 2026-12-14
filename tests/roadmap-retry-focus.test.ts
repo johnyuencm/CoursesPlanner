@@ -248,6 +248,21 @@ test("a 200 answer with body null gives the unreadable-answer text, not the netw
   await act(async () => root.unmount());
 });
 
+test("a 200 roadmap answer with body null gives the unreadable-answer text, not \"Showing the selected roadmap.\" (#224 U2)", async (t) => {
+  const { root, logged, find, settle, choose } = await selectorPage(t);
+  await settle("answer");
+  await choose("roadmap-university", "northeastern");
+  await settle("answer");
+  await choose("roadmap-program", "computer-science-mscs-sea-8b0d00dbda");
+  // The selector gives the whole answer to the map, so a null answer throws nothing by itself.
+  await settle("null");
+  const status = find((element) => element.getAttribute("role") === "status");
+  assert.ok(status, "the selector has a status line");
+  assert.equal(status.textContent, `Unable to load roadmap: ${UNREADABLE} Retry loading roadmap`);
+  assert.deepEqual(logged.map((args) => args.map(String).join(" ")), [], "nothing is logged as an error");
+  await act(async () => root.unmount());
+});
+
 test("after Retry loading programs for a lost program list, the status says programs, also when the retry does not reach the server (#220)", async (t) => {
   const { rootDir, root, logged, find, settle, press } = await selectorPage(t);
   const programsFile = path.join(rootDir, PROGRAMS);

@@ -274,6 +274,8 @@ export function RoadmapSelector({ onRoadmapChange }: { onRoadmapChange: (roadmap
       ).catch(unreachable);
       const data = (await response.json()) as ProgramRoadmap & { error?: string };
       if (!response.ok) throw new Error(jsonError(data, "Roadmap could not be loaded."));
+      // The map takes the whole answer, so a 200 with body null throws nothing by itself. The list loads throw a TypeError on it (#224).
+      if (!data) throw new TypeError("The roadmap answer is empty.");
       if (!isCurrent(roadmapRequest, pending)) return;
       onRoadmapChange(data);
     } catch (err) {
