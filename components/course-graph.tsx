@@ -1,6 +1,6 @@
 "use client";
 
-import { Fragment, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { Handle, MarkerType, Position, type Edge, type Node, type NodeProps } from "@xyflow/react";
 import { ArrowLeft, ArrowRight, CalendarPlus, ChevronDown, ChevronUp, Crosshair, Info, List, Maximize2, Minimize2, Network, Plus, RotateCcw, Search, X, ZoomIn, ZoomOut } from "lucide-react";
@@ -996,8 +996,7 @@ export default function CourseGraph({
   onLanded?: () => void;
 }) {
   const { catalog } = useApp();
-  // A layout effect: the page knows in the task that shows the map, so the loading delay cannot end between the two (#212).
-  useLayoutEffect(() => { if (catalog) onLanded?.(); }, [catalog, onLanded]);
+  useEffect(() => { if (catalog) onLanded?.(); }, [catalog, onLanded]);
   const graphKey = roadmap ? `${roadmap.universityId}:${roadmap.programId}` : "default";
   return <GraphWorkspace key={graphKey} roadmap={roadmap} requestedFocus={requestedFocus} />;
 }
