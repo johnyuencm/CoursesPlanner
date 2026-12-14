@@ -59,6 +59,7 @@ const LOADING_DELAY = 300;
  * The clock for one wait. A load that ends first shows and says nothing (#212). The server render and the hydration read false.
  * `slow`: `waiting` stayed true for LOADING_DELAY ms, so a loading state shows its text. Then it stays true.
  * `shown`: a loading state showed its text. Only then does the view say that its content loaded.
+ * One wait per mount: `slow` and `shown` never go back to false, so a second wait shows its text at once.
  */
 export function useSlowLoad(waiting: boolean) {
   const [slow, setSlow] = useState(false);
