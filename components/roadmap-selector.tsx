@@ -78,12 +78,16 @@ export function RoadmapSelectorView({
   const errorText = useRef<HTMLSpanElement>(null);
   const universitySelect = useRef<HTMLSelectElement>(null);
   const programSelect = useRef<HTMLSelectElement>(null);
-  const retry = (run: () => void) => () => { statusLine.current?.focus(); run(); };
+  // Set only by a retry, so a click that focuses the status line (tabindex -1) does not move focus later (review 2026-12-14 0131).
+  const retrying = useRef(false);
+  const retry = (run: () => void) => () => { retrying.current = true; statusLine.current?.focus(); run(); };
   // Back goes away when it resets the selector, so it first moves focus to the University select (#156).
   const back = () => { universitySelect.current?.focus(); onReset(); };
   // When the load ends, focus moves on to the error text (the retry failed) or to the select. Not if the person moved focus.
   useLayoutEffect(() => {
-    if (busy || document.activeElement !== statusLine.current) return;
+    if (busy || !retrying.current) return;
+    retrying.current = false;
+    if (document.activeElement !== statusLine.current) return;
     (errorText.current ?? programSelect.current ?? universitySelect.current)?.focus();
   }, [busy]);
   // The selector is only useful when at least one university can be opened.

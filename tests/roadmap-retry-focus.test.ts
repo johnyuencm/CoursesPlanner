@@ -25,7 +25,6 @@ async function selectorPage(t: TestContext) {
   const globals = globalThis as Record<string, unknown>;
   const saved = { window: globals.window, document: globals.document, fetch: globals.fetch, IS_REACT_ACT_ENVIRONMENT: globals.IS_REACT_ACT_ENVIRONMENT };
   Object.assign(globals, { window, document, IS_REACT_ACT_ENVIRONMENT: true, fetch: (url: string) => new Promise<Response>((resolve, reject) => { requests.push({ url, resolve, reject }); }) });
-  t.after(() => Object.assign(globals, saved));
   const logged: unknown[][] = [];
   t.mock.method(console, "error", (...args: unknown[]) => { logged.push(args); });
 
@@ -62,6 +61,8 @@ async function selectorPage(t: TestContext) {
   const focused = () => `${document.activeElement.nodeName} "${document.activeElement.textContent}"`;
 
   const root = createRoot(document.body.appendChild(document.createElement("main")) as unknown as Element);
+  // Unmount before the globals go back, also after a failed assert, so no effect runs against a restored document (review 2026-12-14 0131).
+  t.after(async () => { await act(async () => root.unmount()); Object.assign(globals, saved); });
   await act(async () => root.render(createElement(RoadmapSelector, { onRoadmapChange: () => {} })));
   return { document, rootDir, root, logged, find, settle, press, choose, focused };
 }
@@ -207,5 +208,17 @@ test("after Back to the current program, focus moves to the University select, a
   assert.equal(status.textContent, "Select a university to browse its ready programs.");
   assert.ok(document.activeElement === university, `focus moves to the University select, not to ${focused()}`);
   assert.deepEqual(logged.map((args) => args.map(String).join(" ")), [], "nothing is logged as an error");
+  await act(async () => root.unmount());
+});
+
+test("a click on the status line text during a load does not move focus when the load ends: only a retry does (review 2026-12-14 0131, N2)", async (t) => {
+  const { document, root, find, settle, focused } = await selectorPage(t);
+  const status = find((element) => element.getAttribute("role") === "status");
+  assert.ok(status, "the selector has a status line");
+  assert.equal(status.textContent, "Loading universities…");
+  // tabindex -1 lets a mouse click focus the status line. No retry ran, so the person keeps focus there.
+  status.focus();
+  await settle("answer");
+  assert.ok(document.activeElement === status, `focus stays on the status line, not on ${focused()}`);
   await act(async () => root.unmount());
 });
