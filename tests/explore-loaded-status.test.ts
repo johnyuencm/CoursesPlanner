@@ -64,6 +64,21 @@ const newRoot = (t: TestContext) => {
   t.after(() => act(async () => root.unmount()));
   return root;
 };
+// The map code loads in later tasks. Land it, and wait for the map inside act.
+const landMap = () => act(async () => {
+  landMapCode();
+  for (let tries = 0; tries < 400 && !mapShows(); tries += 1) await new Promise((resolve) => setTimeout(resolve, 5));
+});
+// Tests 2 and 3 need the map code before their view mounts. Each one loads it first, so each test also passes alone (#218).
+// The map shows only when the catalog and the map code are both here, so load it under a provider that has the catalog.
+const loadMapCodeFirst = async (t: TestContext) => {
+  const root = newRoot(t);
+  await act(async () => root.render(page("test/explore-loaded-status/map-code", "first visit")));
+  await act(async () => answer());
+  await landMap();
+  assert.ok(mapShows(), "the map code lands before the test");
+  await act(async () => root.unmount());
+};
 
 test("when the Explore map lands after a load, one polite status says so once, also when only the map code loads (#211)", async (t) => {
   // The catalog loads on another page first. Then the first Explore visit: the catalog is here, and the map code is not.
@@ -80,11 +95,7 @@ test("when the Explore map lands after a load, one polite status says so once, a
   assert.ok(region, "the Explore view has a polite status region while the map code loads");
   assert.equal(region.textContent, "", "the region is silent until the map is on the screen");
 
-  await act(async () => {
-    landMapCode();
-    // The map code loads in later tasks. Wait for the map inside act.
-    for (let tries = 0; tries < 400 && !mapShows(); tries += 1) await new Promise((resolve) => setTimeout(resolve, 5));
-  });
+  await landMap();
   assert.ok(mapShows(), "the map lands");
   // Compare nodes with ===: a failed assert prints its values, and a node holds the whole tree.
   assert.ok(loadedRegion() === region, "the region was in the page, silent, before its text changed, so a screen reader hears the change");
@@ -108,7 +119,8 @@ test("when the Explore map lands after a load, one polite status says so once, a
 });
 
 test("when the catalog lands after the map code, one polite status says so once (#211)", async (t) => {
-  // The first test landed the map code. A new provider (another program) has no catalog yet, so the view shows the loading state.
+  // The map code is here. A new provider (another program) has no catalog yet, so the view shows the loading state.
+  await loadMapCodeFirst(t);
   const root = newRoot(t);
   await act(async () => root.render(page("test/explore-loaded-status/another-program", "first visit")));
   const whileLoading = speaking();
@@ -128,7 +140,8 @@ test("when the catalog lands after the map code, one polite status says so once 
 test("when the catalog load fails, only the alert speaks, and after Try again one polite status says so once (#211)", async (t) => {
   // The provider sends the raw error to the console (#145). Keep the test output clean.
   t.mock.method(console, "error", () => {});
-  // The first test landed the map code. A new provider (another program) loads the catalog, and the first request fails.
+  // The map code is here. A new provider (another program) loads the catalog, and the first request fails.
+  await loadMapCodeFirst(t);
   const root = newRoot(t);
   await act(async () => root.render(page("test/explore-loaded-status/failed-load", "first visit")));
   const region = loadedRegion();
