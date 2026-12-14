@@ -77,7 +77,7 @@ const landMap = () => act(async () => {
   landMapCode();
   for (let tries = 0; tries < 400 && !mapShows(); tries += 1) await new Promise((resolve) => setTimeout(resolve, 5));
 });
-// Tests 2 and 3 need the map code before their view mounts. Each one loads it first, so each test also passes alone (#218).
+// Tests 2 to 6 need the map code before their view mounts. Each one loads it first, so each test also passes alone (#218, #226).
 // The map shows only when the catalog and the map code are both here, so load it under a provider that has the catalog.
 const loadMapCodeFirst = async (t: TestContext) => {
   const root = newRoot(t);
@@ -216,8 +216,9 @@ test("when the catalog load fails, only the alert speaks, and after Try again on
 });
 
 test("a load that ends within the delay shows and says nothing, also when the map lands (#212)", async (t) => {
-  // The first test landed the map code. A new provider (another program) loads the catalog, and it lands within the delay.
+  // The map code is here. A new provider (another program) loads the catalog, and it lands within the delay.
   const tick = useClock(t);
+  await loadMapCodeFirst(t);
   const root = newRoot(t);
   await act(async () => root.render(page("test/explore-loaded-status/fast-load", "first visit")));
   const region = loadedRegion();
@@ -242,6 +243,7 @@ test("a fast load says nothing also when the delay ends just after the map lands
   // React shows a map that waited for its code no earlier than 300 ms after its fallback. So a fast first visit lands at about the delay,
   // and the delay can end in the first task after the map lands. Here it ends there on purpose: the test moves the clock to the end of the delay there.
   const { clock } = useClock(t);
+  await loadMapCodeFirst(t);
   const insertBefore = FakeElement.prototype.insertBefore;
   t.after(() => {
     FakeElement.prototype.insertBefore = insertBefore;
@@ -279,6 +281,7 @@ test("a load that ends in the same render as the delay shows and says nothing (#
   // A long task (on a slow phone) can hold the delay past its time. Then React can render the end of the delay and the catalog together.
   // The map replaces the loading state in that render, so the loading text never shows. Here the test ends the delay just before the catalog answers.
   const { clock } = useClock(t);
+  await loadMapCodeFirst(t);
   const insertBefore = FakeElement.prototype.insertBefore;
   t.after(() => {
     FakeElement.prototype.insertBefore = insertBefore;
@@ -291,7 +294,7 @@ test("a load that ends in the same render as the delay shows and says nothing (#
     return node;
   } as typeof insertBefore;
 
-  // The first test landed the map code. A new provider (another program) loads the catalog.
+  // The map code is here. A new provider (another program) loads the catalog.
   const root = newRoot(t);
   await act(async () => root.render(page("test/explore-loaded-status/one-render", "first visit")));
   const region = loadedRegion();
