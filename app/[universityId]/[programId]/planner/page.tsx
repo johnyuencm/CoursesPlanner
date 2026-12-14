@@ -25,7 +25,7 @@ export default async function PlannerPage({ params }: Props) {
     <div className="static-page course-index">
       <section aria-labelledby="planner-about-title">
         <h2 id="planner-about-title">How the planner works</h2>
-        <p>Add courses to semesters. The planner checks each course against its prerequisites and corequisites in the catalog.
+        <p>Add courses to semesters. The planner checks {PLAN_CHECK_LIST}.
           {requirementTier(catalog.requirements, catalog.courses) === "audit" && " It also counts your credits against the degree rules below."} Your plan stays in this browser. Nothing goes to a server.</p>
       </section>
       <DegreeRules catalog={catalog} routes={routes} />

@@ -30,9 +30,10 @@ async function mountBoard(t: TestContext, catalogKey: string, timers?: Pick<type
   const globals = globalThis as Record<string, unknown>;
   const saved = { window: globals.window, self: globals.self, document: globals.document, fetch: globals.fetch, IS_REACT_ACT_ENVIRONMENT: globals.IS_REACT_ACT_ENVIRONMENT };
   Object.assign(globals, { window, self: window, document, IS_REACT_ACT_ENVIRONMENT: true, fetch: () => new Promise((resolve, reject) => { answer = () => resolve(response); fail = () => reject(new TypeError("Failed to fetch")); }) });
-  t.after(() => Object.assign(globals, saved));
 
   const root = createRoot(document.body.appendChild(document.createElement("div")) as unknown as Element);
+  // Unmount before the globals go back, also after a failed assert, so no effect runs against a restored document (review 2026-12-14 0131).
+  t.after(async () => { await act(async () => root.unmount()); Object.assign(globals, saved); });
   // The board calls useRouter(), which needs a mounted app router. Nothing here navigates.
   const page = createElement(AppProvider, { catalogKey, children: createElement("main", null, createElement(PlannerBoard)) });
   await act(async () => root.render(createElement(AppRouterContext.Provider, { value: {} as never }, page)));

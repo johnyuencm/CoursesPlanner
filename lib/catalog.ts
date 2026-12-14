@@ -480,10 +480,7 @@ export function validateDiscoveredPrograms(
   if (typeof value.university !== "string" || !value.university.trim()) throw new Error("university is invalid");
   if (typeof value.adapter !== "string" || !value.adapter.trim()) throw new Error("adapter is invalid");
   if (!validTimestamp(value.discoveredAt)) throw new Error("discoveredAt is invalid");
-  const sourceOrigin = httpsOrigin(value.sourceUrl, "sourceUrl");
-  const origins = allowedOrigins
-    ? roadmapOrigins(value.sourceUrl, allowedOrigins, "sourceUrl")
-    : new Set([sourceOrigin]);
+  const origins = roadmapOrigins(value.sourceUrl, allowedOrigins, "sourceUrl");
   if (!isUrlFromOrigins(value.sourceUrl, origins)) throw new Error("sourceUrl must be an HTTPS URL on an allowed origin");
   if (!Array.isArray(value.programs)) throw new Error("programs must be an array");
   // The registry is the source of truth. Check it before the programs, so a changed field is named, not the first program (#156).

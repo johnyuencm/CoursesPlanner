@@ -107,6 +107,8 @@ test("each text that lists the plan checks lists all of them, on both tiers (#14
     assert.doesNotMatch(text, /term order/i, `${tier} tier: no text names term order as a separate check`);
     // Before the #141 fix round, the Plan validity card said "Keep resolving catalog-based checks." No plan check has that name.
     assert.doesNotMatch(text, /catalog-based checks/i, `${tier} tier: no text names "catalog-based checks"`);
+    // Before review 2026-12-14 0131 (N1), "How the planner works" named only prerequisites and corequisites.
+    assert.ok(text.includes(`Add courses to semesters. The planner checks ${checks}.`), `${tier} tier: "How the planner works" names every check`);
   }
   for (const shown of [
     `Requirements (map tier) No degree audit The model does not cover every catalog rule. Plan checks: ${checks}.`,
