@@ -1,9 +1,11 @@
 ---
-reviewed_head_sha: 14b39896ad82d34c0792c80317157853ce952594
+reviewed_head_sha: 9666ec3a30cdc4184c091e0cdc8f7370d2823852
 ---
 # Issue 218 verification (implementer run)
 
 The implementer ran these checks in the worktree `.worktrees/218-test-order` at `14b3989` (branch `claude/218-explore-test-order`, base `bc4ce64`). This record is not the independent verification or review.
+
+The "Fix round" section at the end adds the checks at `9666ec3`, after the review finding F1.
 
 Code commits:
 
@@ -71,7 +73,7 @@ stateDiagram-v2
   Changed --> Changed: each later text change
 ```
 
-`app/globals.css` line 454 now selects `.graph-panel-heading > .graph-summary`. Before, it selected `.graph-panel-heading > span[role="status"]`. The map summary keeps its own full line in the heading. The browser proof shows the same layout and the same text style before and after the first change.
+`app/globals.css` line 454 now selects `.graph-panel-heading > .graph-summary`. Before, it selected `.graph-panel-heading > span[role="status"]`. The map summary keeps its own full line in the heading. The browser proof shows the same layout and the same text style before and after the first change. The fix round changes this rule again (see "Fix round").
 
 ### Decision: keep the status region
 
@@ -104,7 +106,7 @@ All single-test runs use the `npm test` loader and flag (`tsx --test`), plus `--
 | head: `npx tsx --test tests/explore-loaded-status.test.ts` | 0 | 3 tests, 3 pass |
 | head: `npm run typecheck` | 0 | no error |
 | head: `npm test` | 0 | 437 tests, 437 pass, 0 fail (base `bc4ce64`: 437 tests, 437 pass) |
-| head: `npm run build` | 0 | "Build complete." The only warning is the older `INEFFECTIVE_DYNAMIC_IMPORT` warning for `app/layout.tsx`. |
+| head: `npm run build` | 0 | "Build complete." Five warnings: 3 `INEFFECTIVE_DYNAMIC_IMPORT` (`app/layout.tsx`, `node_modules/vinext/dist/shims/slot.js`, `node_modules/vinext/dist/shims/default-global-error.js`) and 2 `MODULE_LEVEL_DIRECTIVE` ("use no memo" in `node_modules/react-compiler-runtime/dist/index.js`). This branch does not change these files. |
 | `npx wrangler dev --config dist/server/wrangler.json --port 3218 --ip 127.0.0.1` | - | head build served on port 3218, stopped after each run |
 | `NODE_PATH=/usr/local/lib/node_modules_global node docs/reviews/2026-12-14-issue218-browser-proof.cjs http://127.0.0.1:3218` | 0 | 24 PASS, 0 FAIL (1280 px and 390 px). Two runs on two separate builds of the head code gave the same output. |
 | the literal command in the issue: `node --test --test-name-pattern "<test 3>" tests/explore-loaded-status.test.ts` | 1, 1 | fails on base and on head with the same loader error: `Error [ERR_MODULE_NOT_FOUND]: Cannot find module '.../node_modules/next/dist/shared/lib/app-router-context.shared-runtime'`. Plain Node cannot load this file without tsx. |
@@ -192,3 +194,76 @@ These regions have the same class of problem: a live region that mounts with tex
 
 - `components/course-graph.tsx:863`: the zoom readout `<span className="graph-zoom-readout" aria-live="polite">` mounts with "100%". The #211 live log shows it inserted at 551 ms, together with the map summary.
 - `components/course-graph.tsx:812`: the find status `#graph-find-status` (`role="status"`) mounts with its text when the user types the first character of a search.
+- `components/course-graph.tsx:880`: the full screen message `.graph-fullscreen-status` (`role="status"`) mounts with its text when full screen fails.
+
+## Fix round (review finding F1)
+
+The tech_lead and project_manager seat gave PASS-WITH-NITS at `7bd0247`. Its record is `docs/reviews/2026-12-14-issue218-tech_lead-project_manager.md`. The implementer fixed F1 on top of `96f8a11`.
+
+Code commit:
+
+- `9666ec3` fix(explore): keep the full screen message on its own line (#218)
+
+### F1: the full screen message lost its own line
+
+- The full screen message (`<span className="graph-fullscreen-status" role="status">`) is a direct child of `.graph-panel-heading`.
+- On base, the rule `.graph-panel-heading > span[role="status"]` selected the message. The rule puts it on its own full line under the controls, in the `--fs-2xs` font size.
+- Commit `14b3989` changed the selector to `.graph-panel-heading > .graph-summary`. Then only `.graph-panel-heading span { display: flex; ... }` applied to the message, so it sat inline in the control row.
+- The fix keeps the base selector and adds the wrapper: `.graph-panel-heading > span[role="status"], .graph-panel-heading > .graph-summary`. Against base, the diff only adds a selector.
+- The fix keeps the base selector, not a new `.graph-fullscreen-status` selector. Then each status span that base styled keeps its line, also a later one.
+- The inner summary region is not a direct child of the heading, so the restored selector does not select it.
+
+```mermaid
+flowchart LR
+  H[".graph-panel-heading"] --> C["controls (search, zoom, Fit, Full screen)"]
+  H --> FS["span.graph-fullscreen-status role=status"]
+  H --> GS["span.graph-summary"]
+  GS --> R["span role=status (not a direct child of the heading)"]
+  S1["base: > span[role=status]"] -.-> FS
+  S2["14b3989: > .graph-summary"] -.-> GS
+  S3["9666ec3: > span[role=status], > .graph-summary"] -.-> FS
+  S3 -.-> GS
+```
+
+### The check
+
+The browser proof has a new step at the end of each flow:
+
+1. The proof makes `Element.prototype.requestFullscreen` reject.
+2. The proof clicks Full screen. The view shows "Full screen was blocked. You can still zoom and scroll the map here."
+3. The proof checks four things: `display: block`, `order: 1`, the message fills the heading line, and its font size is the map summary font size.
+
+The unit tests use a fake DOM without CSS layout. So the check is in the browser proof, where it reads the rendered layout, not the selector text.
+
+| Build | Exit | Result |
+|---|---|---|
+| `96f8a11` (before the fix) | 1 | red: 24 PASS, 2 FAIL. Desktop: `{"display":"flex","order":"0","size":"12px","summarySize":"11px","width":386,"line":606}`. Phone: `{"display":"flex","order":"0","size":"12px","summarySize":"11px","width":340,"line":340}` |
+| `9666ec3` (after the fix) | 0 | green: 26 PASS, 0 FAIL. Desktop: `{"display":"block","order":"1","size":"11px","summarySize":"11px","width":606,"line":606}`. Phone: the same with `"width":340,"line":340` |
+
+On the phone, the message filled the line before the fix too, because it wraps. The check failed there on `display`, `order` and the font size.
+
+In both runs, the 24 older lines of the proof are the same as in the first proof run.
+
+New proof lines at `9666ec3`:
+
+```text
+PASS [desktop 1280px] full screen blocked: the message has its own full line in the heading, in the summary font size ({"text":"Full screen was blocked. You can still zoom and scroll the map here.","display":"block","order":"1","size":"11px","summarySize":"11px","width":606,"line":606})
+PASS [phone 390px] full screen blocked: the message has its own full line in the heading, in the summary font size ({"text":"Full screen was blocked. You can still zoom and scroll the map here.","display":"block","order":"1","size":"11px","summarySize":"11px","width":340,"line":340})
+26 PASS, 0 FAIL
+```
+
+### Checks at `9666ec3`
+
+| Check | Exit | Result |
+|---|---|---|
+| `npm run typecheck` | 0 | no error |
+| `npm test` | 0 | 437 tests, 437 pass, 0 fail, 0 cancelled, 0 skipped, 0 todo |
+| `npx tsx --test --test-name-pattern "<test 1>" tests/explore-loaded-status.test.ts` | 0 | 1 test, 1 pass, no warning |
+| the same command for test 2 | 0 | 1 test, 1 pass, no warning |
+| the same command for test 3 | 0 | 1 test, 1 pass, no warning |
+| `npm run build` | 0 | "Build complete." The same five warnings as before the fix |
+| `npx wrangler dev --config dist/server/wrangler.json --port 3218 --ip 127.0.0.1`, then the browser proof | 0 | 26 PASS, 0 FAIL (1280 px and 390 px). Wrangler was stopped by process group after each run. |
+
+`.next`, `dist/` and `.vinext/` were deleted after the runs.
+
+The build row in "Commands and results" now names all five warnings. The first version of this record named only one. The three saved build logs (`14b3989`, `96f8a11`, `9666ec3`) give the same five warnings.
