@@ -1,6 +1,6 @@
 // Live proof for #220 on the production runtime, at desktop and phone width. Adapted from 2026-12-13-issue156-live-focus.cjs.
 // It checks the noun of each retry text (U1), the focus target and the Chrome accessibility tree when a retry fails (U2),
-// and the message for a network failure (U3). Playwright is not in package.json. The cloud image has it preinstalled,
+// and the message for a network failure (U3) and for an answer that is not JSON (N1). Playwright is not in package.json. The cloud image has it preinstalled,
 // and Node finds it through NODE_PATH. Elsewhere: npm install -g playwright.
 // Run from the repository root:
 //   1. npm run build
@@ -18,6 +18,7 @@ if (!base) {
 const PROGRAM = "computer-science-mscs-sea-8b0d00dbda";
 const EXPLORE = `/northeastern/${PROGRAM}/explore`;
 const OFFLINE = "Could not reach the server. Check your connection and retry.";
+const UNREADABLE = "The server sent an answer that could not be read. Retry later.";
 const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 const results = [];
 const check = (name, ok, detail = "") => { results.push(`${ok ? "PASS" : "FAIL"} ${name}${detail ? ` (${detail})` : ""}`); };
@@ -63,6 +64,8 @@ const programs = (url) => url.pathname === "/api/roadmaps" && url.searchParams.g
 const roadmap = (url) => url.pathname === "/api/roadmaps" && url.searchParams.get("program") === PROGRAM;
 // The browser gets a network error, so fetch rejects with a TypeError ("Failed to fetch" in Chrome).
 const networkDrop = (route) => route.abort("failed");
+// A Cloudflare error page (a 502, or a Worker over its CPU limit) is HTML, so response.json() throws a SyntaxError (#220 N1).
+const errorPage = (route) => route.fulfill({ status: 502, contentType: "text/html", body: "<!DOCTYPE html><html><head><title>502 Bad Gateway</title></head><body>Bad gateway</body></html>" });
 // The server gives this entry when the published programs.json of Northeastern is lost (#186). Only updatedAt differs.
 const lostProgramList = async (route) => {
   const response = await route.fetch();
@@ -101,6 +104,9 @@ const flows = [
       await page.locator(`#roadmap-program option[value="${PROGRAM}"]`).waitFor({ state: "attached" });
       await page.selectOption("#roadmap-program", PROGRAM);
     } },
+  { name: "Retry loading universities (HTML error page)", match: list, answers: [errorPage, errorPage], button: "Retry loading universities",
+    first: `Unable to load universities: ${UNREADABLE}`, loading: "Loading universities…", failed: `Unable to load universities: ${UNREADABLE}`,
+    landed: "Select a university", select: "roadmap-university", prepare: async () => {} },
 ];
 
 async function retryFlow(browser, flow, width) {
@@ -125,7 +131,9 @@ async function retryFlow(browser, flow, width) {
   const errorText = page.locator(".roadmap-selector-error");
   await errorText.waitFor({ timeout: 10000 });
   const first = await statusText(page);
-  check(`${label}: the first failure says "${flow.first}"`, first.startsWith(flow.first) && !first.includes("Failed to fetch"), first);
+  // No raw engine text: not the fetch text, and not the JSON parser text.
+  const raw = (text) => text.includes("Failed to fetch") || text.includes("not valid JSON");
+  check(`${label}: the first failure says "${flow.first}"`, first.startsWith(flow.first) && !raw(first), first);
   const retry = page.getByRole("button", { name: flow.button });
   // A keyboard user moves to the Retry button and presses Enter.
   await retry.focus();
@@ -142,7 +150,7 @@ async function retryFlow(browser, flow, width) {
   const tree = await accessibility(page);
   await shot("failed");
   check(`${label}: after the retry fails, the status says "${flow.failed}" and "${flow.button}"`,
-    failedText.startsWith(flow.failed) && failedText.endsWith(flow.button) && !failedText.includes("Failed to fetch"), failedText);
+    failedText.startsWith(flow.failed) && failedText.endsWith(flow.button) && !raw(failedText), failedText);
   check(`${label}: after the retry fails, focus stays on the status line`, afterFail.startsWith("DIV[tabindex=-1][role=status] focus-visible") && afterFail.includes(flow.failed), afterFail);
   check(`${label}: accessibility tree: focus on a status node, no generic node with a name, error text without tabindex`,
     tree.selector && tree.focusRole === "status" && tree.namedGenerics.length === 0 && tree.errorTabindex === null,
