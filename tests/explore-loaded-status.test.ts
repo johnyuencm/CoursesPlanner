@@ -1,4 +1,5 @@
-// When the Explore map lands, a screen reader hears it once (#211), as on the planner board (#153). React's client renderer runs the real provider and the Explore view.
+// When the Explore map lands, a screen reader hears it once (#211), as on the planner board (#153). A fast load shows and says nothing (#212).
+// React's client renderer runs the real provider and the Explore view.
 import { strict as assert } from "node:assert";
 import { register } from "node:module";
 import test, { type TestContext } from "node:test";
@@ -74,11 +75,15 @@ test("when the Explore map lands after a load, one polite status says so once, a
   await act(async () => root.render(page(key, "plan", createElement("h1", null, "Build your plan"))));
   await act(async () => answer());
   await act(async () => root.render(page(key, "first visit")));
+  assert.equal(speaking().length, 0, "at first, no status region speaks: the load can still end fast (#212)");
+  const beforeDelay = regions();
 
   await wait(350);
   const whileLoading = speaking();
-  assert.equal(whileLoading.length, 1, "while the map code loads, only one status region speaks (#140)");
+  assert.equal(whileLoading.length, 1, "after the delay, while the map code loads, only one status region speaks (#140)");
   assert.ok(whileLoading[0].textContent.includes("Loading the course map"), "the one region that speaks is the loading state");
+  // Compare nodes with ===: a failed assert prints its values, and a node holds the whole tree.
+  assert.ok(beforeDelay.some((element) => element === whileLoading[0]), "the loading state region was in the page, silent, before its text came, so a screen reader hears the text");
   const region = loadedRegion();
   assert.ok(region, "the Explore view has a polite status region while the map code loads");
   assert.equal(region.textContent, "", "the region is silent until the map is on the screen");
@@ -89,7 +94,6 @@ test("when the Explore map lands after a load, one polite status says so once, a
     for (let tries = 0; tries < 400 && !mapShows(); tries += 1) await new Promise((resolve) => setTimeout(resolve, 5));
   });
   assert.ok(mapShows(), "the map lands");
-  // Compare nodes with ===: a failed assert prints its values, and a node holds the whole tree.
   assert.ok(loadedRegion() === region, "the region was in the page, silent, before its text changed, so a screen reader hears the change");
   assert.equal(region.textContent, MESSAGE, "the region says that the map loaded");
   assert.equal(speaking().filter((element) => element.textContent === MESSAGE).length, 1, "one status region says it");
@@ -108,16 +112,23 @@ test("when the Explore map lands after a load, one polite status says so once, a
   await act(async () => root.render(page(key, "next visit")));
   assert.ok(!document.contains(region) && mapShows(), "the page change mounts a new Explore view, and the map shows at once");
   assert.equal(loadedRegion()?.textContent, "", "the new view has the region, and it is silent");
+  // The map has its own status region, which reads out the map. So check the loaded region and the loading text.
+  await wait(350);
+  assert.equal(loadedRegion()?.textContent, "", "the region stays silent after the delay too");
+  assert.ok(!document.body.textContent.includes("Loading the course map"), "no loading state shows after the delay");
 });
 
 test("when the catalog lands after the map code, one polite status says so once (#211)", async (t) => {
   // The first test landed the map code. A new provider (another program) has no catalog yet, so the view shows the loading state.
   const root = newRoot(t);
   await act(async () => root.render(page("test/explore-loaded-status/another-program", "first visit")));
+  assert.equal(speaking().length, 0, "at first, no status region speaks: the load can still end fast (#212)");
+  const beforeDelay = regions();
   await wait(350);
   const whileLoading = speaking();
-  assert.equal(whileLoading.length, 1, "while the catalog loads, only one status region speaks (#140)");
+  assert.equal(whileLoading.length, 1, "after the delay, while the catalog loads, only one status region speaks (#140)");
   assert.ok(whileLoading[0].textContent.includes("Loading the course map"), "the one region that speaks is the loading state");
+  assert.ok(beforeDelay.some((element) => element === whileLoading[0]), "the loading state region was in the page, silent, before its text came");
   const region = loadedRegion();
   assert.ok(region, "the Explore view has a polite status region while the catalog loads");
   assert.equal(region.textContent, "", "the region is silent while the catalog loads");
@@ -159,4 +170,26 @@ test("when the catalog load fails, only the alert speaks, and after Try again on
   assert.ok(loadedRegion() === region, "the region was in the page, silent, before its text changed");
   assert.equal(region.textContent, MESSAGE, "the region says that the map loaded");
   assert.equal(speaking().filter((element) => element.textContent === MESSAGE).length, 1, "one status region says it");
+});
+
+test("a load that ends within the delay shows and says nothing, also when the map lands (#212)", async (t) => {
+  // The first test landed the map code. A new provider (another program) loads the catalog, and it lands within the delay.
+  const root = newRoot(t);
+  await act(async () => root.render(page("test/explore-loaded-status/fast-load", "first visit")));
+  const region = loadedRegion();
+  assert.ok(region, "the Explore view has a polite status region while the catalog loads");
+  // About 150 ms: the fast load that the issue measured (390 px, no network delay).
+  await wait(150);
+  assert.ok(!document.body.textContent.includes("Loading the course map"), "the loading state does not show yet");
+  assert.equal(speaking().length, 0, "no status region speaks while the load can still end fast");
+
+  await act(async () => answer());
+  assert.ok(mapShows(), "the map lands");
+  // "Course map loaded." closes the message that the loading state opens. With no loading state, it is noise.
+  assert.ok(loadedRegion() === region, "the view keeps its region");
+  assert.equal(region.textContent, "", "the map lands with no message, because the user heard no loading state");
+  // The map has its own status region, which reads out the map. So check the loaded region and the loading text.
+  await wait(350);
+  assert.equal(region.textContent, "", "the region stays silent after the delay too");
+  assert.ok(!document.body.textContent.includes("Loading the course map"), "no loading state shows after the delay");
 });
