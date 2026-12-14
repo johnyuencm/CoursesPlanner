@@ -25,6 +25,13 @@ const jsonError = (data: unknown, fallback: string): string =>
 
 const isAbortError = (error: unknown): boolean => error instanceof Error && error.name === "AbortError";
 
+// fetch rejects with a TypeError when the request does not reach the server. Its text, such as "Failed to fetch", tells the student nothing (#220).
+// An answer that is not JSON, such as a Cloudflare error page, makes response.json() throw a SyntaxError with parser text (#220).
+const loadErrorText = (error: unknown, fallback: string): string =>
+  error instanceof TypeError ? "Could not reach the server. Check your connection and retry."
+    : error instanceof SyntaxError ? "The server sent an answer that could not be read. Retry later."
+    : error instanceof Error ? error.message : fallback;
+
 export type RoadmapSelectorViewProps = {
   universities: UniversityRoadmapSummary[];
   loading: boolean;
@@ -69,6 +76,9 @@ export function RoadmapSelectorView({
   const readyCount = readyPrograms.length;
   // The program list of these universities did not load. The reader gives discoveryStatus "error" and the cause (#186).
   const listErrors = universities.filter((entry) => entry.status.discoveryStatus === "error");
+  // Only a retry reloads the list: for the universities before the list first lands, for a lost program list after. Its texts use that noun (#220).
+  // shortcut: the noun comes from the list, not from the pressed button; keep the pressed noun in state if another control reloads the list.
+  const listNoun = universities.length ? "programs" : "universities";
   // The person opens and closes the panel. It also opens by itself when a roadmap is chosen or a load fails.
   const [open, setOpen] = useState(Boolean(universityId) || Boolean(error) || listErrors.length > 0);
   useEffect(() => { if (universityId || error || listErrors.length) setOpen(true); }, [universityId, error, listErrors.length]);
@@ -81,10 +91,11 @@ export function RoadmapSelectorView({
   const retry = (run: () => void) => () => { statusLine.current?.focus(); run(); };
   // Back goes away when it resets the selector, so it first moves focus to the University select (#156).
   const back = () => { universitySelect.current?.focus(); onReset(); };
-  // When the load ends, focus moves on to the error text (the retry failed) or to the select. Not if the person moved focus.
+  // When the load lands, focus moves on to the select. Not if the person moved focus.
+  // When the retry fails, focus stays on the status line: its live region reads the error once, and Tab reaches the Retry button (#220).
   useLayoutEffect(() => {
-    if (busy || document.activeElement !== statusLine.current) return;
-    (errorText.current ?? programSelect.current ?? universitySelect.current)?.focus();
+    if (busy || errorText.current || document.activeElement !== statusLine.current) return;
+    (programSelect.current ?? universitySelect.current)?.focus();
   }, [busy]);
   // The selector is only useful when at least one university can be opened.
   // Production has no ready roadmaps (D1), so hide a control that leads nowhere.
@@ -152,15 +163,15 @@ export function RoadmapSelectorView({
         )}
       </div>
       <div ref={statusLine} tabIndex={-1} className="roadmap-selector-status" role="status" aria-live="polite">
-        {loading ? <span>Loading universities…</span>
-          : error ? <span ref={errorText} tabIndex={-1} className="roadmap-selector-error">Unable to load universities: {error} <button type="button" className="text-button" onClick={retry(onRetryUniversities)}>Retry loading universities</button></span>
-          : !universityId && listErrors.length ? <span ref={errorText} tabIndex={-1} className="roadmap-selector-error">{listErrors.map((entry) => `Unable to load programs for ${entry.university}: ${entry.status.reason}`).join(" ")} <button type="button" className="text-button" onClick={retry(onRetryUniversities)}>Retry loading programs</button></span>
+        {loading ? <span>{`Loading ${listNoun}…`}</span>
+          : error ? <span ref={errorText} className="roadmap-selector-error">{`Unable to load ${listNoun}: ${error}`} <button type="button" className="text-button" onClick={retry(onRetryUniversities)}>{`Retry loading ${listNoun}`}</button></span>
+          : !universityId && listErrors.length ? <span ref={errorText} className="roadmap-selector-error">{listErrors.map((entry) => `Unable to load programs for ${entry.university}: ${entry.status.reason}`).join(" ")} <button type="button" className="text-button" onClick={retry(onRetryUniversities)}>Retry loading programs</button></span>
           : !universityId ? <span className="muted">Select a university to browse its ready programs.</span>
           : programsLoading ? <span>Loading programs…</span>
-          : programsError ? <span ref={errorText} tabIndex={-1} className="roadmap-selector-error">Unable to load programs: {programsError} <button type="button" className="text-button" onClick={retry(onRetryPrograms)}>Retry loading programs</button></span>
+          : programsError ? <span ref={errorText} className="roadmap-selector-error">Unable to load programs: {programsError} <button type="button" className="text-button" onClick={retry(onRetryPrograms)}>Retry loading programs</button></span>
           : !programs.length ? <span className="muted">No programs discovered for this university yet.</span>
           : roadmapLoading ? <span>Loading roadmap…</span>
-          : roadmapError ? <span ref={errorText} tabIndex={-1} className="roadmap-selector-error">Unable to load roadmap: {roadmapError} <button type="button" className="text-button" onClick={retry(onRetryRoadmap)}>Retry loading roadmap</button></span>
+          : roadmapError ? <span ref={errorText} className="roadmap-selector-error">Unable to load roadmap: {roadmapError} <button type="button" className="text-button" onClick={retry(onRetryRoadmap)}>Retry loading roadmap</button></span>
           : programId ? <span>Showing the selected roadmap.</span>
           : <span className="muted">{readyCount} ready program{readyCount === 1 ? "" : "s"}. Other programs are still being crawled.</span>}
       </div>
@@ -214,7 +225,7 @@ export function RoadmapSelector({ onRoadmapChange }: { onRoadmapChange: (roadmap
       setUniversities(data.universities);
     } catch (err) {
       if (!isCurrent(universityRequest, pending) || isAbortError(err)) return;
-      setError(err instanceof Error ? err.message : "Universities could not be loaded.");
+      setError(loadErrorText(err, "Universities could not be loaded."));
     } finally {
       if (isCurrent(universityRequest, pending)) {
         universityRequest.current = null;
@@ -235,7 +246,7 @@ export function RoadmapSelector({ onRoadmapChange }: { onRoadmapChange: (roadmap
       setPrograms(data.programs);
     } catch (err) {
       if (!isCurrent(programsRequest, pending) || isAbortError(err)) return;
-      setProgramsError(err instanceof Error ? err.message : "Programs could not be loaded.");
+      setProgramsError(loadErrorText(err, "Programs could not be loaded."));
     } finally {
       if (isCurrent(programsRequest, pending)) {
         programsRequest.current = null;
@@ -259,7 +270,7 @@ export function RoadmapSelector({ onRoadmapChange }: { onRoadmapChange: (roadmap
       onRoadmapChange(data);
     } catch (err) {
       if (!isCurrent(roadmapRequest, pending) || isAbortError(err)) return;
-      setRoadmapError(err instanceof Error ? err.message : "Roadmap could not be loaded.");
+      setRoadmapError(loadErrorText(err, "Roadmap could not be loaded."));
     } finally {
       if (isCurrent(roadmapRequest, pending)) {
         roadmapRequest.current = null;
