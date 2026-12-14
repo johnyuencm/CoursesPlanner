@@ -1,4 +1,5 @@
 // Browser proof for #218 on the production runtime: the map summary does not speak when the map lands, and it speaks each later change.
+// Fix round F1: a full screen message keeps its own full line in the map heading.
 // Playwright is not in package.json. The cloud image has it preinstalled (Playwright with Chromium),
 // and Node finds it through NODE_PATH (/usr/local/lib/node_modules_global). Elsewhere: npm install -g playwright.
 // Run from the repository root:
@@ -102,6 +103,19 @@ async function flow(browser, size) {
   const back = await heard(page);
   check("page change: the map summary shows, and its region is empty", SUMMARY.test(await summary.textContent()) && (await region.textContent()) === "");
   check("page change: nothing speaks", !back.some((entry) => SUMMARY.test(entry.text) || entry.text === MESSAGE), JSON.stringify(back));
+
+  // Fix round F1: the full screen message keeps its own full line in the heading, as on base. The proof blocks full screen to show it.
+  await page.evaluate(() => { Element.prototype.requestFullscreen = () => Promise.reject(new TypeError("The proof blocks full screen.")); });
+  await page.locator(".graph-fullscreen-toggle").click();
+  const blocked = page.locator(".graph-panel-heading > .graph-fullscreen-status");
+  await blocked.waitFor({ timeout: 5000 });
+  const own = await blocked.evaluate((element) => {
+    const heading = element.parentElement;
+    const padding = parseFloat(getComputedStyle(heading).paddingLeft) + parseFloat(getComputedStyle(heading).paddingRight);
+    const style = getComputedStyle(element);
+    return { text: element.textContent, display: style.display, order: style.order, size: style.fontSize, summarySize: getComputedStyle(heading.querySelector(".graph-summary")).fontSize, width: Math.round(element.getBoundingClientRect().width), line: Math.round(heading.getBoundingClientRect().width - padding) };
+  });
+  check("full screen blocked: the message has its own full line in the heading, in the summary font size", own.text.startsWith("Full screen was blocked.") && own.display === "block" && own.order === "1" && own.width === own.line && own.size === own.summarySize, JSON.stringify(own));
   await page.context().close();
 }
 
