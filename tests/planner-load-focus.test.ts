@@ -36,7 +36,7 @@ test("focus on Download backup stays on Download backup when the board lands, al
 
   const download = () => [...document.elements()].find((element) => element.nodeName === "BUTTON" && element.textContent.includes("Download backup"));
   const whileLoading = download();
-  assert.ok(document.body.textContent.includes("Loading the course map"), "the catalog loads");
+  assert.ok([...document.elements()].some((element) => element.getAttribute("class") === "board-placeholder"), "the catalog loads");
   assert.ok(whileLoading, "the backup panel offers Download backup while the catalog loads");
   whileLoading.focus(); // A keyboard user tabs to Download backup while the catalog loads.
   assert.ok(document.activeElement === whileLoading, "Download backup takes focus while the catalog loads");

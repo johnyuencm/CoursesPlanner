@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useId, useRef, useState, type ReactNode } from "react";
+import { createContext, useContext, useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { ArrowUpRight, LoaderCircle, X } from "lucide-react";
 import type { Course } from "@/lib/types";
 
@@ -52,8 +52,40 @@ export function Meter({ value, max, label, detail }: { value: number; max: numbe
   return <div className="meter-block"><div className="meter-caption"><span>{label}</span><strong>{value} <span>/ {max}{detail ? ` ${detail}` : ""}</span></strong></div><div className="meter-track" role="meter" aria-label={label} aria-valuenow={value} aria-valuemin={0} aria-valuemax={Math.max(value, max)} aria-valuetext={`${value} of ${max}${detail ? ` ${detail}` : ""}`}><div style={{ width: `${percent}%` }} /></div></div>;
 }
 
+// The fade-in of .loading-state in globals.css waits as long, so the box and its text come at the same time.
+const LOADING_DELAY = 300;
+
+/**
+ * The clock for one wait. A load that ends first shows and says nothing (#212). The server render and the hydration read false.
+ * `slow`: `waiting` stayed true for LOADING_DELAY ms, so a loading state shows its text. Then it stays true.
+ * `shown`: a loading state showed its text. Only then does the view say that its content loaded.
+ * One wait per mount: `slow` and `shown` never go back to false, so a second wait shows its text at once.
+ */
+export function useSlowLoad(waiting: boolean) {
+  const [slow, setSlow] = useState(false);
+  const [shown, setShown] = useState(false);
+  // The cleanup stops the timer in the commit that ends the wait, or on unmount.
+  // The timer can still fire just before that commit. Then the `shown` gate keeps the status correct.
+  useLayoutEffect(() => {
+    if (!waiting) return;
+    const timer = window.setTimeout(() => setSlow(true), LOADING_DELAY);
+    return () => window.clearTimeout(timer);
+  }, [waiting]);
+  return { slow, shown, setShown };
+}
+
+/**
+ * The view that waits sets this, so its loading state and its "Course map loaded." status use one clock.
+ * With no view clock (a test can render the map alone), the loading state stays empty, as in the server render.
+ */
+export const SlowLoadContext = createContext<ReturnType<typeof useSlowLoad>>({ slow: false, shown: false, setShown: () => {} });
+
 export function LoadingState() {
-  return <div className="empty-state loading-state" role="status"><LoaderCircle className="spin" size={28} aria-hidden="true" /><h2>Loading the course map</h2><p>Reading the official catalog and the plan saved in this browser.</p></div>;
+  const { slow, setShown } = useContext(SlowLoadContext);
+  // The delay can end in the render that puts the content in place of this state. Then the text never shows, and the view says nothing.
+  useEffect(() => { if (slow) setShown(true); }, [slow, setShown]);
+  // The region is in the page, empty and silent, before its text comes, so a screen reader hears the text (#140).
+  return <div className="empty-state loading-state" role="status">{slow && <><LoaderCircle className="spin" size={28} aria-hidden="true" /><h2>Loading the course map</h2><p>Reading the official catalog and the plan saved in this browser.</p></>}</div>;
 }
 
 export function EmptyState({ icon, title, children, action, role }: { icon?: ReactNode; title: string; children: ReactNode; action?: ReactNode; role?: "alert" }) {
