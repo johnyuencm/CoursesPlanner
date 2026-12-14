@@ -67,6 +67,21 @@ const newRoot = (t: TestContext) => {
   t.after(() => act(async () => root.unmount()));
   return root;
 };
+// The map code loads in later tasks. Land it, and wait for the map inside act.
+const landMap = () => act(async () => {
+  landMapCode();
+  for (let tries = 0; tries < 400 && !mapShows(); tries += 1) await new Promise((resolve) => setTimeout(resolve, 5));
+});
+// Tests 2 and 3 need the map code before their view mounts. Each one loads it first, so each test also passes alone (#218).
+// The map shows only when the catalog and the map code are both here, so load it under a provider that has the catalog.
+const loadMapCodeFirst = async (t: TestContext) => {
+  const root = newRoot(t);
+  await act(async () => root.render(page("test/explore-loaded-status/map-code", "first visit")));
+  await act(async () => answer());
+  await landMap();
+  assert.ok(mapShows(), "the map code lands before the test");
+  await act(async () => root.unmount());
+};
 
 test("when the Explore map lands after a load, one polite status says so once, also when only the map code loads (#211)", async (t) => {
   // The catalog loads on another page first. Then the first Explore visit: the catalog is here, and the map code is not.
@@ -88,15 +103,13 @@ test("when the Explore map lands after a load, one polite status says so once, a
   assert.ok(region, "the Explore view has a polite status region while the map code loads");
   assert.equal(region.textContent, "", "the region is silent until the map is on the screen");
 
-  await act(async () => {
-    landMapCode();
-    // The map code loads in later tasks. Wait for the map inside act.
-    for (let tries = 0; tries < 400 && !mapShows(); tries += 1) await new Promise((resolve) => setTimeout(resolve, 5));
-  });
+  await landMap();
   assert.ok(mapShows(), "the map lands");
   assert.ok(loadedRegion() === region, "the region was in the page, silent, before its text changed, so a screen reader hears the change");
   assert.equal(region.textContent, MESSAGE, "the region says that the map loaded");
-  assert.equal(speaking().filter((element) => element.textContent === MESSAGE).length, 1, "one status region says it");
+  // The map summary shows at once, but it does not speak: some screen readers read a status region that mounts with text (#218).
+  assert.match(document.body.textContent, /\d+ courses\. \d+ relationships?\. Selected CS 5010, \d+ in focus\./, "the map summary shows");
+  assert.deepEqual(speaking().map((element) => element.textContent), [MESSAGE], "only one status region speaks, and it says that the map loaded");
 
   // A later render: the user zooms in. The region keeps the same text node, so its DOM does not change and nothing is said again.
   const text = region.firstChild;
@@ -108,10 +121,23 @@ test("when the Explore map lands after a load, one polite status says so once, a
   assert.notEqual(readout(), zoom, "the map renders again at the new zoom");
   assert.ok(loadedRegion() === region && region.firstChild === text, "the region keeps its text node, so the message does not repeat");
 
+  // A later change: the user shows the entire program. The map summary says the change, and the loaded message does not repeat (#218).
+  const silent = regions().filter((element) => element.textContent === "");
+  const scope = [...document.elements()].find((element) => element.nodeName === "SELECT" && element.textContent.includes("Entire program"));
+  assert.ok(scope, "the map offers Entire program");
+  Object.assign(scope, { value: "program" });
+  await act(async () => scope.dispatch("change"));
+  const changed = speaking().filter((element) => element !== region);
+  assert.equal(changed.length, 1, "one more status region speaks");
+  assert.match(changed[0].textContent, /^\d+ courses\. \d+ relationships?\. Selected CS 5010, \d+ in focus\.$/, "it says the new map summary");
+  assert.ok(silent.includes(changed[0]), "the summary region was in the page, silent, before its text changed, so a screen reader hears the change");
+  assert.ok(loadedRegion() === region && region.firstChild === text, "the loaded message does not repeat");
+
   // A page change: the catalog and the map code are already here, so the map shows at once, and nothing is said.
   await act(async () => root.render(page(key, "next visit")));
   assert.ok(!document.contains(region) && mapShows(), "the page change mounts a new Explore view, and the map shows at once");
   assert.equal(loadedRegion()?.textContent, "", "the new view has the region, and it is silent");
+  assert.deepEqual(speaking().map((element) => element.textContent), [], "no status region speaks: the new map summary does not speak either (#218)");
   // The map has its own status region, which reads out the map. So check the loaded region and the loading text.
   await wait(350);
   assert.equal(loadedRegion()?.textContent, "", "the region stays silent after the delay too");
@@ -119,7 +145,8 @@ test("when the Explore map lands after a load, one polite status says so once, a
 });
 
 test("when the catalog lands after the map code, one polite status says so once (#211)", async (t) => {
-  // The first test landed the map code. A new provider (another program) has no catalog yet, so the view shows the loading state.
+  // The map code is here. A new provider (another program) has no catalog yet, so the view shows the loading state.
+  await loadMapCodeFirst(t);
   const root = newRoot(t);
   await act(async () => root.render(page("test/explore-loaded-status/another-program", "first visit")));
   assert.equal(speaking().length, 0, "at first, no status region speaks: the load can still end fast (#212)");
@@ -137,13 +164,14 @@ test("when the catalog lands after the map code, one polite status says so once 
   assert.ok(mapShows(), "the map lands");
   assert.ok(loadedRegion() === region, "the region was in the page, silent, before its text changed");
   assert.equal(region.textContent, MESSAGE, "the region says that the map loaded");
-  assert.equal(speaking().filter((element) => element.textContent === MESSAGE).length, 1, "one status region says it");
+  assert.deepEqual(speaking().map((element) => element.textContent), [MESSAGE], "only one status region speaks, and it says that the map loaded");
 });
 
 test("when the catalog load fails, only the alert speaks, and after Try again one polite status says so once (#211)", async (t) => {
   // The provider sends the raw error to the console (#145). Keep the test output clean.
   t.mock.method(console, "error", () => {});
-  // The first test landed the map code. A new provider (another program) loads the catalog, and the first request fails.
+  // The map code is here. A new provider (another program) loads the catalog, and the first request fails.
+  await loadMapCodeFirst(t);
   const root = newRoot(t);
   await act(async () => root.render(page("test/explore-loaded-status/failed-load", "first visit")));
   const region = loadedRegion();
@@ -172,7 +200,7 @@ test("when the catalog load fails, only the alert speaks, and after Try again on
   assert.ok(mapShows(), "the map lands");
   assert.ok(loadedRegion() === region, "the region was in the page, silent, before its text changed");
   assert.equal(region.textContent, MESSAGE, "the region says that the map loaded");
-  assert.equal(speaking().filter((element) => element.textContent === MESSAGE).length, 1, "one status region says it");
+  assert.deepEqual(speaking().map((element) => element.textContent), [MESSAGE], "only one status region speaks, and it says that the map loaded");
 });
 
 test("a load that ends within the delay shows and says nothing, also when the map lands (#212)", async (t) => {

@@ -127,6 +127,16 @@ function BandLabelNode({ data }: NodeProps<BandNode>) {
 
 const nodeTypes = { course: CourseNode, band: BandLabelNode };
 
+/** Some screen readers read a status region that mounts with text, so the map summary spoke with "Course map loaded." (#218).
+ *  The first text is plain. From its first change, the text is in a status region that was in the page, empty, so each change speaks.
+ *  A Find result keeps focus in the find field, so this region is what names the selected course. */
+function MapSummary({ text }: { text: string }) {
+  const [first] = useState(text);
+  const [changed, setChanged] = useState(false);
+  if (!changed && text !== first) setChanged(true);
+  return <span className="graph-summary">{changed ? null : text}<span role="status">{changed ? text : null}</span></span>;
+}
+
 export function nodeRequirementCopy(course: { requirementType: string; description: string; unlocks: string[]; prerequisites: Parameters<typeof expressionLabel>[0]; corequisites: Parameters<typeof expressionLabel>[0] } | undefined, kind: "prerequisites" | "corequisites") {
   if (!course) return "Unknown";
   // Only a placeholder lacks the rule. An external course with catalog text shows its rule, as the planner and drawer do (#166).
@@ -827,7 +837,7 @@ function GraphWorkspace({ roadmap, requestedFocus = null }: { roadmap: ProgramRo
             <button type="button" className="button button-secondary button-small" aria-label="Next course in history" disabled={navigation.index === navigation.entries.length - 1} onClick={() => goNavigation(navigation.index + 1)}><ArrowRight size={14} /></button>
           </div>
           <span>{depth === "program" ? <>Entire <strong>{programLabel}</strong> program</> : depth === "1" ? <><Crosshair size={15} /> Connections for <strong>{focusCode}</strong></> : depth === "unlocks" ? <>Unlocks of <strong>{focusCode}</strong></> : depth === "prerequisites" ? <>Prerequisites of <strong>{focusCode}</strong></> : <><Crosshair size={15} /> Course chain for <strong>{focusCode}</strong></>}</span>
-          <span role="status">{graph.courseNodes.length} courses. {graph.edges.length} {graph.edges.length === 1 ? "relationship" : "relationships"}. Selected {selectedCode}, {neighborhood.size} in focus{selectedRelationship ? `. ${relationshipCopy?.title ?? ""}` : criticalPathOn && bottleneckCodes?.length ? `. Critical path ${bottleneckCodes.join(" → ")}` : overlay ? `. ${overlay.personaName} overlay` : ""}.</span>
+          <MapSummary text={`${graph.courseNodes.length} courses. ${graph.edges.length} ${graph.edges.length === 1 ? "relationship" : "relationships"}. Selected ${selectedCode}, ${neighborhood.size} in focus${selectedRelationship ? `. ${relationshipCopy?.title ?? ""}` : criticalPathOn && bottleneckCodes?.length ? `. Critical path ${bottleneckCodes.join(" → ")}` : overlay ? `. ${overlay.personaName} overlay` : ""}.`} />
           <div className="segmented-control" aria-label="Map display">
             <button type="button" aria-pressed={view === "graph"} className={view === "graph" ? "selected" : ""} onClick={() => setView("graph")}><Network size={15} /> Map</button>
             <button type="button" aria-pressed={view === "table"} className={view === "table" ? "selected" : ""} onClick={() => setView("table")}><List size={15} /> Table</button>
