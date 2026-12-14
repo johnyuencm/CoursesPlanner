@@ -237,3 +237,38 @@ test("a fast load says nothing also when the delay ends just after the map lands
   assert.equal(region.textContent, "", "nothing says that the map loaded, because the user heard no loading state");
   assert.ok(!document.body.textContent.includes("Loading the course map"), "no loading state shows");
 });
+
+test("a load that ends in the same render as the delay shows and says nothing (#212)", async (t) => {
+  // A long task (on a slow phone) can hold the delay past its time. Then React can render the end of the delay and the catalog together.
+  // The map replaces the loading state in that render, so the loading text never shows. Here the test holds the delay and ends it there.
+  let endDelay = () => {};
+  const insertBefore = FakeElement.prototype.insertBefore;
+  t.after(() => {
+    Object.assign(window, { setTimeout, clearTimeout });
+    FakeElement.prototype.insertBefore = insertBefore;
+    globals.IS_REACT_ACT_ENVIRONMENT = true;
+  });
+  Object.assign(window, { setTimeout: (end: () => void) => { endDelay = end; return 0; }, clearTimeout: () => {} });
+  let loadingShowed = false;
+  FakeElement.prototype.insertBefore = function (this: FakeElement, ...args: Parameters<typeof insertBefore>) {
+    const node = insertBefore.apply(this, args);
+    if (document.body.contains(this) && document.body.textContent.includes("Loading the course map")) loadingShowed = true;
+    return node;
+  } as typeof insertBefore;
+
+  // The first test landed the map code. A new provider (another program) loads the catalog.
+  const root = newRoot(t);
+  await act(async () => root.render(page("test/explore-loaded-status/one-render", "first visit")));
+  const region = loadedRegion();
+  assert.ok(region && !mapShows(), "the map waits for the catalog, and the view has its status region");
+  // From here React's own scheduler runs, as in a browser. In act, React does all its work in one task.
+  globals.IS_REACT_ACT_ENVIRONMENT = false;
+  endDelay();
+  answer();
+  await new Promise((resolve) => setTimeout(resolve, 200));
+  globals.IS_REACT_ACT_ENVIRONMENT = true;
+  assert.ok(mapShows(), "the map lands");
+  assert.ok(!loadingShowed, "the loading text never comes into the page");
+  assert.ok(loadedRegion() === region, "the view keeps its region");
+  assert.equal(region.textContent, "", "nothing says that the map loaded, because the user heard no loading state");
+});
