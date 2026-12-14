@@ -1,9 +1,9 @@
 ---
-reviewed_head_sha: ba2fa957e898f7abcc4a25c99f87e14046658474
+reviewed_head_sha: 46abc55172e6753a0fcc3a60cbea91a939fe8dd1
 ---
 # Issue 212 verification (implementer run)
 
-The implementer ran these checks in the worktree `.worktrees/212-loading-delay` at `ba2fa95` (branch `claude/212-loading-delay`, base `bc4ce64`). This record is not the independent verification or review.
+The implementer ran these checks in the worktree `.worktrees/212-loading-delay` at `ba2fa95` (branch `claude/212-loading-delay`, base `bc4ce64`). This record is not the independent verification or review. The fix round at the end ran at `46abc55`.
 
 ## What changed
 
@@ -106,3 +106,67 @@ A separate probe on the head build logged the timers. At 1x CPU (12 first visits
 - The delay timer runs on the main thread, so long tasks make it late. The rule stays correct, but "300 ms" is a lower limit.
 - Unchanged from base: the planner heading text says "while the catalog loads" during the quiet 300 ms (not a live region). A loading box that mounts again starts its CSS fade-in again.
 - After a failure, the clock has run, so Try again shows the loading text at once. This is the intended result, and tests cover it.
+
+## Fix round (TL+PM nits)
+
+The TL+PM panel gave PASS-WITH-NITS at `bfd6487` (`docs/reviews/2026-12-13-issue212-tech_lead-project_manager.md`). This round fixes N3, N4 and N5. It also adds an assertion for mutant MA. The coordinator files N1, N6 and N7 as follow-ups, so this round does not change them. The checks in this section ran at `46abc55`.
+
+| Nit | Change | Commit |
+|---|---|---|
+| N3: the own clock of `LoadingState` is dead and has no test | Remove it. The context default (`slow: false`) is now the only path with no provider. | `7cd8781` |
+| N4: the timer comment claims too much | The comment now says that the timer can fire just before the commit that ends the wait. Then the `shown` gate keeps the status correct. | `d40a07c` |
+| N5: `slow` and `shown` never go back to false | The doc comment now says "One wait per mount". | `9b1a49a` |
+| MA: only a stray timer after the test end caught a missing `clearTimeout` | Planner test 2 records the window timers. It checks that the board stops the delay timer when the board lands. | `46abc55` |
+
+### Why N3 uses a context default and not a throw
+
+- Each `LoadingState` in the app renders under a view clock: the planner board, and the Explore fallback and map (`CatalogState` in `course-graph.tsx`).
+- Two tests render `CourseGraph` with no view: `tests/explore-page.test.ts` (server HTML) and `tests/catalog-retry-focus.test.ts` (Try again on the client). A throw would break both tests.
+- `tests/explore-page.test.ts` compares the HTML of the map alone with the Explore fallback. So it pins the default: with `slow: true`, that test fails.
+- With no view clock, the loading state now stays empty. Before, it used its own 300 ms clock. No app path and no test reads that difference.
+
+### Mutants for this round
+
+Each mutant ran on the six touched test files (`explore-page`, `catalog-retry-focus`, `planner-loaded-status`, `explore-loaded-status`, `planner-page`, `planner-load-focus`), except MA, MD and MB, which ran on planner test 2. `git checkout -- components` restored each mutant.
+
+| Mutant | Tests that fail |
+|---|---|
+| N3a: context default `slow: true` | `explore-page` (the #149 heading test) |
+| N3b: Explore without `SlowLoadContext.Provider` (the fallback and the map read the default) | Explore 1, 2, 3. Explore 4, 5, 6 then fail at "the map lands", because they need test 1 to load the map code (N6). |
+| N3c: planner without `SlowLoadContext.Provider` | planner 1, 3 |
+| MA: no `clearTimeout` in the cleanup | planner 2, at the new assertion |
+| MD: effect deps `[]` in place of `[waiting]` | planner 2, at the new assertion |
+| MB: `useEffect` in place of `useLayoutEffect` | none. The `shown` gate keeps the result correct, as the TL+PM record says. |
+
+The timer record keeps only the first window timer. That timer is the loading delay. A link (`next/link`) sets a 1 ms idle timer after the board lands, so a check on all timers could fail by chance.
+
+### Commands and results (fix round)
+
+| Command | Exit | Result |
+|---|---|---|
+| six touched test files, before and after N3 | 0 | 36 pass, 0 fail |
+| `tests/planner-loaded-status.test.ts`, 3 runs | 0 | 4 pass, 0 fail in each run |
+| `npm run typecheck` | 0 | no errors |
+| `npm test` | 0 | 443 pass, 0 fail, 14 s. Same count as `ba2fa95`: the timer check is a new assertion in an existing test. |
+| `npm run build` | 0 | 12 s. Same warnings as at `ba2fa95`: 2 environment warnings, 3 dynamic-import notes. |
+
+`dist/` and `.vinext/` were deleted after the live proof.
+
+### Live proof (fix round)
+
+The proof ran on a fresh head build at `46abc55`, with `wrangler dev` on port 3212. Two runs gave 80 PASS, 0 FAIL each, the same as at `ba2fa95`. The server was stopped by the process ids of its tree.
+
+| Flow | `46abc55` (2 runs, 1280 px and 390 px) |
+|---|---|
+| planner fast load | lands at 52 to 93 ms, silent |
+| Explore first visit | lands at 301 to 302 ms, fast path, silent |
+| from Plan, map code only | lands at 292 to 296 ms, silent |
+| back on Explore | lands at -1 to 0 ms, silent |
+| planner at 4x CPU | lands at 215 to 239 ms, no text, silent |
+| Explore first visit at 4x CPU | lands at 608 to 684 ms, no text, silent |
+| slow loads and retries | text after 300 ms (at once after Try again), then "Course map loaded." once |
+
+### Not done in this round
+
+- N1 (the planner server HTML has no loading text), N6 (test time and test patches that depend on React) and N7 (a fast Try again gives two messages): the coordinator files them as follow-ups.
+- MB survives. The layout effect only makes the time for a stray timer shorter.
