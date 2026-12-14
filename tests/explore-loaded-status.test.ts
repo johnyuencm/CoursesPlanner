@@ -11,7 +11,7 @@ import { SearchParamsContext } from "next/dist/shared/lib/hooks-client-context.s
 import { AppProvider } from "../components/app-provider";
 import { DEFAULT_CATALOG_KEY } from "../lib/catalog-key";
 import { readProgramCatalog } from "../lib/program-catalog";
-import { createFakeDom, type FakeElement } from "./fake-dom";
+import { createFakeDom, FakeElement } from "./fake-dom";
 
 // The map canvas (React Flow) needs a browser layout, which the fake DOM does not have, so it renders nothing (as in catalog-retry-focus.test.ts).
 // In a browser, the map code is a separate file. The view shows the loading state until the catalog and the map code are both here.
@@ -195,4 +195,45 @@ test("a load that ends within the delay shows and says nothing, also when the ma
   await wait(350);
   assert.equal(region.textContent, "", "the region stays silent after the delay too");
   assert.ok(!document.body.textContent.includes("Loading the course map"), "no loading state shows after the delay");
+});
+
+test("a fast load says nothing also when the delay ends just after the map lands (#212)", async (t) => {
+  // React shows a map that waited for its code no earlier than 300 ms after its fallback. So a fast first visit lands at about the delay,
+  // and the delay can end in the first task after the map lands. Here it ends there on purpose: the test holds the delay and ends it there.
+  const held = { end: () => {}, cleared: false };
+  const insertBefore = FakeElement.prototype.insertBefore;
+  t.after(() => {
+    Object.assign(window, { setTimeout, clearTimeout });
+    FakeElement.prototype.insertBefore = insertBefore;
+    globals.IS_REACT_ACT_ENVIRONMENT = true;
+  });
+  Object.assign(window, {
+    setTimeout: (end: () => void) => { held.end = end; return held; },
+    clearTimeout: (timer: unknown) => { if (timer === held) held.cleared = true; },
+  });
+  let mapLanded = false;
+  FakeElement.prototype.insertBefore = function (this: FakeElement, ...args: Parameters<typeof insertBefore>) {
+    const node = insertBefore.apply(this, args);
+    if (!mapLanded && document.body.contains(this) && mapShows()) {
+      mapLanded = true;
+      // The map takes time to show in a browser. React's scheduler then gives its next work (the effects) to a later task: it yields after 5 ms.
+      for (const end = performance.now() + 10; performance.now() < end;);
+      queueMicrotask(() => { if (!held.cleared) held.end(); });
+    }
+    return node;
+  } as typeof insertBefore;
+
+  const root = newRoot(t);
+  await act(async () => root.render(page("test/explore-loaded-status/at-the-delay", "first visit")));
+  const region = loadedRegion();
+  assert.ok(region && !mapShows(), "the map waits for the catalog, and the view has its status region");
+  // From here React's own scheduler runs, as in a browser. In act, React does all its work in one task.
+  globals.IS_REACT_ACT_ENVIRONMENT = false;
+  answer();
+  await new Promise((resolve) => setTimeout(resolve, 200));
+  globals.IS_REACT_ACT_ENVIRONMENT = true;
+  assert.ok(mapLanded && mapShows(), "the map lands");
+  assert.ok(loadedRegion() === region, "the view keeps its region");
+  assert.equal(region.textContent, "", "nothing says that the map loaded, because the user heard no loading state");
+  assert.ok(!document.body.textContent.includes("Loading the course map"), "no loading state shows");
 });
