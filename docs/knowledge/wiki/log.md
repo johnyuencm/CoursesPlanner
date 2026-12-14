@@ -21,3 +21,5 @@
 - 2026-12-12 | root-cause | [[work-lite-2026-12-12-141-plan-check-name]] | Each place wrote its own list of plan checks; one `PLAN_CHECKS` record keyed by `PlanIssue` kind now feeds every text (#141).
 - 2026-12-13 | feature | [[work-lite-2026-12-13-211-explore-loaded-live]] | A polite status line says "Course map loaded." when the Explore map lands after a wait (#211, PR #219).
 - 2026-12-13 | root-cause | [[work-lite-2026-12-13-156-retry-focus]] | Retry buttons unmounted on load and nothing took focus; the status line now holds focus during the retry (#156).
+- 2026-12-13 | fix | [[work-lite-2026-12-13-220-retry-copy-role]] | Focus stays on the status line after a failed retry, so the error is read once; plain text for network and unreadable answers (#220, PR #225).
+- 2026-12-13 | decision | [[work-lite-2026-12-13-212-loading-delay]] | The loading text waits 300 ms; "Course map loaded." needs the text to have shown (`shown`, not `slow`), so a fast load is silent (#212).
