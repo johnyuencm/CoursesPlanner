@@ -2,8 +2,16 @@
 
 This file is the index. A short line stays here. A longer note lives in [`journal/entries/`](journal/entries/).
 
+## 2026-12-14
+
+- [Merge run 21:00 UTC](journal/entries/2026-12-14-merge-run-2100.md) — merged #225, #227, #234, #230, #222, #231 and #232.
+- [Past-commit review 16:54 UTC](journal/entries/2026-12-14-past-commits-review-1654.md) — second pass of the 2026-12-13 merges. No new finding.
+- [Past-commit review 01:31 UTC](journal/entries/2026-12-14-past-commits-review-0131.md) — review of the 2026-12-13 merges. Verdict: ship, with low fixes (#230).
+- [Review fixes 01:31 UTC](journal/entries/2026-12-14-review-fixes-0131.md) — plan check list, retry-only focus, test cleanup (#230).
+
 ## 2026-12-13
 
+- [Pull-tickets run 21:52 UTC](journal/entries/2026-12-13-pull-tickets-run-2152.md) — #212 loading delay and #220 retry copy.
 - [Weekly tidy](journal/entries/2026-12-13-weekly-tidy.md) — deploy pins, old path redirect, journal index, published roadmaps.
 - [Merge run 21:00 UTC](journal/entries/2026-12-13-merge-run-2100.md) — merged #213, #215, #219, #221, #216 and #217.
 - [Pull-tickets run 18:52 UTC](journal/entries/2026-12-13-pull-tickets-run-1852.md) — #156 retry focus and #211 Explore loaded message.
