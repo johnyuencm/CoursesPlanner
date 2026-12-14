@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Architecture pass 2026-12-14</title>
+<style>
+  :root { --bg: #fafaf9; --fg: #1c1917; --muted: #57534e; --line: rgba(120,113,108,.35); --box: #ffffff; --accent: #0f766e; --warn: #b45309; --ok: #ecfdf5; --okline: #6ee7b7; }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --bg: #1c1917; --fg: #f5f5f4; --muted: #a8a29e; --box: #292524; --accent: #5eead4; --warn: #fbbf24; --ok: #022c22; --okline: #065f46; } }
+  :root[data-theme="dark"] { --bg: #1c1917; --fg: #f5f5f4; --muted: #a8a29e; --box: #292524; --accent: #5eead4; --warn: #fbbf24; --ok: #022c22; --okline: #065f46; }
+  body { margin: 0; font: 16px/1.5 system-ui, sans-serif; background: var(--bg); color: var(--fg); }
+  main { max-width: 56rem; margin: 0 auto; padding: 24px 16px; }
+  h1 { font-size: 1.5rem; margin: 0 0 .5rem; }
+  h2 { font-size: 1.2rem; margin: 2rem 0 .5rem; }
+  h3 { font-size: 1.05rem; margin: 0 0 .5rem; }
+  .muted { color: var(--muted); font-size: .9rem; }
+  code { overflow-wrap: anywhere; font-size: .9em; }
+  .card { background: var(--box); border: 1px solid var(--line); border-radius: 12px; padding: 16px; margin: 16px 0; }
+  .badge { display: inline-block; font-size: .8rem; font-weight: 600; border-radius: 999px; padding: 2px 10px; border: 1px solid currentColor; }
+  .strong { color: var(--accent); } .explore { color: var(--warn); } .spec { color: var(--muted); }
+  .summary { background: var(--ok); border: 1px solid var(--okline); border-radius: 12px; padding: 12px 16px; }
+  .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  @media (max-width: 640px) { .pair { grid-template-columns: 1fr; } }
+  svg { width: 100%; height: auto; display: block; }
+  svg text { fill: var(--fg); font: 12px system-ui, sans-serif; }
+  svg .b { fill: var(--box); stroke: var(--line); }
+  svg .k { fill: var(--box); stroke: var(--accent); stroke-width: 3; }
+  svg .bad { fill: var(--box); stroke: var(--warn); stroke-width: 2; }
+  svg .a { stroke: var(--muted); fill: none; marker-end: url(#h); }
+  dt { font-weight: 600; margin-top: .5rem; } dd { margin: 0 0 0 1rem; }
+</style>
+</head>
+<body>
+<main>
+<svg width="0" height="0" aria-hidden="true" style="position:absolute"><defs><marker id="h" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#78716c"/></marker></defs></svg>
+<h1>Architecture pass: merges of 2026-12-13</h1>
+<p class="muted">Range <code>70290153870556f1ad8d5eee60dc4c1df9b79633..bc4ce646d66b5c7f9a595781df4072da6dad7162</code> on <code>master</code>. Date: 2026-12-14. Procedure: <code>improve-codebase-architecture</code> with the <code>codebase-design</code> vocabulary, unattended: no questions, the Top is taken. Scope: the code files of the range (<code>components/planner-board.tsx</code>, <code>components/explore-workspace.tsx</code>, <code>components/course-graph.tsx</code>, <code>components/roadmap-selector.tsx</code>, <code>lib/catalog.ts</code>, <code>lib/roadmap-reader.ts</code>, <code>catalog-service/roadmaps.ts</code>, <code>lib/validation.ts</code>, <code>lib/requirements-v2.ts</code>, the planner page, <code>scraper/parser.ts</code>). The repo has <code>GLOSSARY.md</code>. It has no <code>CONTEXT.md</code> and no <code>docs/adr/</code>. Review report: <a href="2026-12-14-0131-past-commits-review.md"><code>artifacts/reviews/2026-12-14-0131-past-commits-review.md</code></a>.</p>
+<p class="muted">Legend: box = module. Thick green box = deep module. Orange box = logic that is copied.</p>
+
+<div class="summary"><strong>Result:</strong> three candidates. The Top is C1 at "Worth exploring". It is not "Strong", so this run files an issue and opens no refactor PR. PLAN_CHECKS (#141) and the registry check inside <code>validateDiscoveredPrograms</code> (#156) are already good deepenings in this range.</div>
+
+<article class="card" id="c1">
+<h2>C1. One loaded-status module for the planner board and the Explore map</h2>
+<p><span class="badge explore">Worth exploring</span> <span class="badge spec">in-process</span></p>
+<p class="muted"><code>components/planner-board.tsx</code> · <code>components/explore-workspace.tsx</code> · <code>components/course-graph.tsx</code> · <code>tests/planner-loaded-status.test.ts</code> · <code>tests/explore-loaded-status.test.ts</code></p>
+<div class="pair">
+<svg viewBox="0 0 320 200" role="img" aria-label="Before: two modules each latch a wait flag and render their own region">
+  <text x="10" y="16">Before</text>
+  <rect class="bad" x="10" y="30" width="140" height="70" rx="8"/><text x="20" y="52">planner-board</text><text x="20" y="70">waitedForCatalog</text><text x="20" y="88">own sr-only region</text>
+  <rect class="bad" x="170" y="30" width="140" height="70" rx="8"/><text x="180" y="52">explore-workspace</text><text x="180" y="70">waited + landed</text><text x="180" y="88">mapCodeLoaded flag</text>
+  <rect class="b" x="170" y="130" width="140" height="50" rx="8"/><text x="180" y="152">course-graph</text><text x="180" y="170">onLanded effect</text>
+  <path class="a" d="M240,130 L240,104"/>
+</svg>
+<svg viewBox="0 0 320 200" role="img" aria-label="After: one deep loaded-status module that both pages call">
+  <text x="10" y="16">After</text>
+  <rect class="b" x="10" y="30" width="130" height="44" rx="8"/><text x="20" y="56">planner-board</text>
+  <rect class="b" x="180" y="30" width="130" height="44" rx="8"/><text x="190" y="56">explore-workspace</text>
+  <rect class="k" x="60" y="120" width="200" height="60" rx="8"/><text x="72" y="144">useLoadedStatus(ready)</text><text x="72" y="164">latch, region, one text</text>
+  <path class="a" d="M75,74 L130,118"/><path class="a" d="M245,74 L190,118"/>
+</svg>
+</div>
+<dl>
+<dt>Problem</dt><dd>Two modules hold the same rule ("say Course map loaded. once, only after a wait") with two different latches, two regions and two tests.</dd>
+<dt>Solution</dt><dd>One hook or small module takes a <code>ready</code> value, latches the wait at mount and returns the silent region. Each page passes what it waits for.</dd>
+<dt>Wins</dt><dd><ul><li>One place for the 300 ms rule</li><li>One test surface for the region</li><li>Module flag leaves Explore</li><li>#212, #218 fixes land once</li></ul></dd>
+<dt>Why not Strong</dt><dd>Open PR #227 changes both copies now (the 300 ms delay). A refactor beside it would conflict, and the owner has not chosen the delay design yet.</dd>
+</dl>
+</article>
+
+<article class="card" id="c2">
+<h2>C2. Roadmap selector: one error line with its retry</h2>
+<p><span class="badge spec">Speculative</span> <span class="badge spec">in-process</span></p>
+<p class="muted"><code>components/roadmap-selector.tsx</code></p>
+<div class="pair">
+<svg viewBox="0 0 320 150" role="img" aria-label="Before: four copied error branches">
+  <text x="10" y="16">Before</text>
+  <rect class="bad" x="10" y="30" width="70" height="40" rx="6"/><text x="16" y="54">universities</text>
+  <rect class="bad" x="88" y="30" width="70" height="40" rx="6"/><text x="94" y="54">lost list</text>
+  <rect class="bad" x="166" y="30" width="70" height="40" rx="6"/><text x="172" y="54">programs</text>
+  <rect class="bad" x="244" y="30" width="70" height="40" rx="6"/><text x="250" y="54">roadmap</text>
+  <text x="10" y="100">Each: span ref, class, text, button, retry()</text>
+</svg>
+<svg viewBox="0 0 320 150" role="img" aria-label="After: one error line render">
+  <text x="10" y="16">After</text>
+  <rect class="k" x="60" y="40" width="200" height="56" rx="8"/><text x="72" y="64">errorLine(text, label, run)</text><text x="72" y="84">ref and retry in one place</text>
+</svg>
+</div>
+<dl>
+<dt>Problem</dt><dd>Four branches copy the error markup. #156 and #225 each had to edit all four.</dd>
+<dt>Solution</dt><dd>One render function for the error line. The status ternary passes text, label and the retry.</dd>
+<dt>Why Speculative</dt><dd>The interface stays nearly as wide as the implementation. Deletion test: it moves the markup, it does not hide a rule. Open PR #225 edits these lines.</dd>
+</dl>
+</article>
+
+<article class="card" id="c3">
+<h2>C3. The program list validator names its source</h2>
+<p><span class="badge spec">Speculative</span> <span class="badge spec">in-process</span></p>
+<p class="muted"><code>lib/catalog.ts</code> · <code>lib/roadmap-reader.ts</code> · <code>catalog-service/roadmaps.ts</code></p>
+<dl>
+<dt>Problem</dt><dd>The reader adds <code>Program list is invalid: data/catalogs/&lt;id&gt;/programs.json: </code>. The crawler adds <code>programs.json: </code>, also for a discovered list that has no file yet.</dd>
+<dt>Solution</dt><dd>Give <code>validateDiscoveredPrograms</code> a source label, so each caller states where the list came from.</dd>
+<dt>Why Speculative</dt><dd>Two callers, two short prefixes. The gain is small. The discovery text is a wording question, sent to issue 220.</dd>
+</dl>
+</article>
+
+<section class="card" id="top">
+<h2>Top recommendation</h2>
+<p><a href="#c1">C1, one loaded-status module</a>. It removes a module-level flag and a copied rule, and it gives #212 and #218 one place to fix. Strength is "Worth exploring", so this run files an issue (see the review report) and does not open a refactor PR.</p>
+</section>
+</main>
+</body>
+</html>
