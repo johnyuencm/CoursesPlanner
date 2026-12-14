@@ -72,14 +72,14 @@ export function useSlowLoad(waiting: boolean) {
   return { slow, shown, setShown };
 }
 
-/** The view that waits sets this, so its loading state and its "Course map loaded." status use one clock. */
-export const SlowLoadContext = createContext<ReturnType<typeof useSlowLoad> | undefined>(undefined);
+/**
+ * The view that waits sets this, so its loading state and its "Course map loaded." status use one clock.
+ * With no view clock (a test can render the map alone), the loading state stays empty, as in the server render.
+ */
+export const SlowLoadContext = createContext<ReturnType<typeof useSlowLoad>>({ slow: false, shown: false, setShown: () => {} });
 
 export function LoadingState() {
-  const view = useContext(SlowLoadContext);
-  // With no view clock, the loading state uses its own.
-  const own = useSlowLoad(view === undefined);
-  const { slow, setShown } = view ?? own;
+  const { slow, setShown } = useContext(SlowLoadContext);
   // The delay can end in the render that puts the content in place of this state. Then the text never shows, and the view says nothing.
   useEffect(() => { if (slow) setShown(true); }, [slow, setShown]);
   // The region is in the page, empty and silent, before its text comes, so a screen reader hears the text (#140).
