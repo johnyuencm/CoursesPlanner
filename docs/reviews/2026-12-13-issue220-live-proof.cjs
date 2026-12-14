@@ -18,7 +18,8 @@ if (!base) {
 const PROGRAM = "computer-science-mscs-sea-8b0d00dbda";
 const EXPLORE = `/northeastern/${PROGRAM}/explore`;
 const OFFLINE = "Could not reach the server. Check your connection and retry.";
-const UNREADABLE = "The server sent an answer that could not be read. Retry later.";
+// #224 U1 changed "Retry later." to this text, because a Retry button is next to it.
+const UNREADABLE = "The server sent an answer that could not be read. Wait a minute, then retry.";
 const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 const results = [];
 const check = (name, ok, detail = "") => { results.push(`${ok ? "PASS" : "FAIL"} ${name}${detail ? ` (${detail})` : ""}`); };

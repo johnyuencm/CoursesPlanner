@@ -213,13 +213,14 @@ test("a network failure gives a plain message, not the browser text, and a serve
   await act(async () => root.unmount());
 });
 
-test("an answer that is not JSON, such as an HTML error page, gives a plain message, not the parser text (#220)", async (t) => {
+test("an answer that is not JSON, such as an HTML error page, gives a plain message, not the parser text, that agrees with its Retry button (#220, #224)", async (t) => {
   const { root, find, settle, press } = await selectorPage(t);
   // response.json() throws a SyntaxError with parser text, such as `Unexpected token '<', "<!DOCTYPE "... is not valid JSON`.
   await settle("error page");
   const status = find((element) => element.getAttribute("role") === "status");
   assert.ok(status, "the selector has a status line");
-  assert.equal(status.textContent, "Unable to load universities: The server sent an answer that could not be read. Retry later. Retry loading universities");
+  // A Retry button is next to the text, so the text does not say "Retry later" (#224 U1).
+  assert.equal(status.textContent, "Unable to load universities: The server sent an answer that could not be read. Wait a minute, then retry. Retry loading universities");
   await press("Retry loading universities");
   await settle("answer");
   assert.equal(status.textContent, "Select a university to browse its ready programs.");
