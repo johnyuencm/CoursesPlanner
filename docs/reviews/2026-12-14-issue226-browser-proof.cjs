@@ -1,6 +1,7 @@
 // Browser proof for #226 on the production runtime. The planner server HTML has the loading text, and the box fades in after the delay.
 // So with slow or no JS, the user sees the loading text, not an empty box (N1). A fast load still shows and says nothing (#212).
 // The status region says the text on the JS clock, as before (#140, #212). The box gets its delay from LOADING_DELAY (N6).
+// It also runs on the code before #226, where the box itself was the status region. There, the N1 and N6 checks fail.
 // Playwright is not in package.json. The cloud image has it preinstalled (Playwright with Chromium),
 // and Node finds it through NODE_PATH. Elsewhere: npm install -g playwright.
 // Run from the repository root:
@@ -34,14 +35,15 @@ const check = (name, ok, detail = "") => { results.push(`${ok ? "PASS" : "FAIL"}
 
 /** Runs in the page before its own scripts. Times are performance.now() in ms.
  *  boxes: each loading box, from the time it came into the page (seen) to the time it went out (gone). start: when its fade-in animation started.
- *  firstVisible, fullyVisible: the first frame with box opacity above 0.01, and at 0.99 or more. maxOpacity: the most in any frame.
+ *  firstVisible: the first frame with box opacity above 0.01. maxOpacity: the most in any frame.
+ *  textShown: the first frame with box opacity 0.99 or more and the loading heading in the box. An empty box does not count.
  *  A frame runs on the main thread. A long task can hold it, but the fade-in can go on in the compositor. So no frame sample is no proof that nothing showed.
  *  statusChanges: each DOM change inside a status region. A screen reader reads these changes. "loading" is the status of the loading box.
  *  catalogFetches: when the page asks for the catalog. The planner asks at hydration, in the commit that starts the status clock.
  *  landed: when the board or the map legend came into the page. */
-function watch() {
+function watch(loading) {
   const now = () => Math.round(performance.now() * 10) / 10;
-  const proof = { boxes: [], statusChanges: [], catalogFetches: [], landed: null, maxOpacity: 0, firstVisible: null, fullyVisible: null };
+  const proof = { boxes: [], statusChanges: [], catalogFetches: [], landed: null, maxOpacity: 0, firstVisible: null, textShown: null };
   window.proof = proof;
   let box = null;
   new MutationObserver((mutations) => {
@@ -67,7 +69,8 @@ function watch() {
       const opacity = Number(getComputedStyle(current).opacity);
       proof.maxOpacity = Math.max(proof.maxOpacity, opacity);
       if (opacity > 0.01 && proof.firstVisible === null) proof.firstVisible = now();
-      if (opacity >= 0.99 && proof.fullyVisible === null) proof.fullyVisible = now();
+      const heading = current.querySelector("h2");
+      if (opacity >= 0.99 && proof.textShown === null && heading && heading.textContent.startsWith(loading) && heading.getClientRects().length) proof.textShown = now();
     }
     requestAnimationFrame(frame);
   };
@@ -92,12 +95,16 @@ const lived = (box) => (box && box.gone !== null ? Math.round(box.gone - box.see
 const fadeRan = (proof) => proof.boxes.map((box) => (box.gone === null || box.start === null ? null : Math.max(0, Math.round(box.gone - box.start - DELAY))));
 /** The most opacity that the compositor can show in `ran` ms of the linear fade-in. A frame sample can miss it in a long task. */
 const peak = (ran) => (ran === null ? null : Math.round(Math.min(1, ran / FADE) * 100) / 100);
+/** The status region of the loading box. It also matches the box itself: before #226 the box was the status region. */
+const BOX_STATUS = '.loading-state[role="status"], .loading-state [role="status"]';
+/** Waits until the status of the loading box says the loading text. */
+const loadingSpoke = (page, timeout) => page.waitForFunction(({ selector, text }) => [...document.querySelectorAll(selector)].some((element) => element.textContent.startsWith(text)), { selector: BOX_STATUS, text: LOADING }, { timeout });
 
 async function newPage(browser, size, options = {}) {
   const context = await browser.newContext({ viewport: size, ...options });
   context.setDefaultTimeout(8000);
   const page = await context.newPage();
-  await page.addInitScript(watch);
+  await page.addInitScript(watch, LOADING);
   return page;
 }
 
@@ -123,7 +130,7 @@ function visibleRule(proof, flow) {
   if (proof.firstVisible === null) return false;
   const box = boxAt(proof, proof.firstVisible);
   const from = box ? box.start ?? box.seen : null;
-  check(`${flow}: the loading text showed only after the delay of its box`, from !== null && proof.firstVisible - from >= DELAY - EARLY, `${from === null ? "?" : Math.round(proof.firstVisible - from)} ms after the fade-in clock of the box started`);
+  check(`${flow}: the loading box showed only after its delay`, from !== null && proof.firstVisible - from >= DELAY - EARLY, `${from === null ? "?" : Math.round(proof.firstVisible - from)} ms after the fade-in clock of the box started`);
   return true;
 }
 
@@ -159,7 +166,7 @@ async function noJs(browser, size) {
   if (!last) return context.close();
   check(`${flow}: the box fades in after the delay, and stays hidden until then`, last.name === "fade-in" && last.delay === DELAY && last.fill === "both", `${last.name}, delay ${last.delay} ms, fill ${last.fill}`);
   const early = start === null ? [] : samples.filter((sample) => sample.now < start + DELAY - EARLY);
-  check(`${flow}: before the delay ends, the loading text is hidden`, early.length > 0 && early.every((sample) => sample.opacity <= SEEN), `${early.length} samples, most opacity ${Math.max(0, ...early.map((sample) => sample.opacity))}`);
+  check(`${flow}: before the delay ends, the box is hidden`, early.length > 0 && early.every((sample) => sample.opacity <= SEEN), `${early.length} samples, most opacity ${Math.max(0, ...early.map((sample) => sample.opacity))}`);
   const visible = samples.find((sample) => sample.opacity > SEEN);
   notes.push(`${view} ${flow}: fade-in started at ${start === null ? "?" : Math.round(start)} ms, first visible sample ${visible && start !== null ? Math.round(visible.now - start) : "never"} ms after that, ${samples.length} styled samples, ${unstyled} before the stylesheet`);
   check(`${flow}: after the fade-in, the user sees the loading text`, last.opacity === 1 && last.text.startsWith(LOADING), `opacity ${last.opacity}, "${last.text.slice(0, 60)}"`);
@@ -174,7 +181,7 @@ async function fastLoad(page, flow) {
   const proof = await settle(page);
   notes.push(`${view} ${flow}: ${describe(proof)}`);
   const ran = fadeRan(proof);
-  check(`${flow}: each box went out before its fade-in could show it, so the loading text never showed`, proof.boxes.length > 0 && ran.every((ms) => ms !== null && peak(ms) <= SEEN) && proof.maxOpacity <= SEEN, describe(proof));
+  check(`${flow}: each box went out before its fade-in could show it, so nothing showed`, proof.boxes.length > 0 && ran.every((ms) => ms !== null && peak(ms) <= SEEN) && proof.maxOpacity <= SEEN, describe(proof));
   check(`${flow}: the status did not say the loading text, and the page did not say "${MESSAGE}"`, !(await speechRule(page, proof, flow)));
 }
 
@@ -190,22 +197,23 @@ async function slowCpuLoad(page, flow) {
 async function slowJs(page, flow) {
   const proof = await settle(page);
   const hydration = proof.catalogFetches[0];
-  notes.push(`${view} ${flow}: box came at ${Math.round(proof.boxes[0]?.seen)} ms, fade-in started at ${Math.round(proof.boxes[0]?.start)} ms, text first visible at ${proof.firstVisible === null ? "never" : Math.round(proof.firstVisible)} ms, hydration at ${Math.round(hydration)} ms, landed at ${Math.round(proof.landed)} ms`);
+  notes.push(`${view} ${flow}: box came at ${Math.round(proof.boxes[0]?.seen)} ms, fade-in started at ${Math.round(proof.boxes[0]?.start)} ms, box first visible at ${proof.firstVisible === null ? "never" : Math.round(proof.firstVisible)} ms, text fully shown at ${proof.textShown === null ? "never" : Math.round(proof.textShown)} ms, hydration at ${Math.round(hydration)} ms, landed at ${Math.round(proof.landed)} ms`);
   visibleRule(proof, flow);
-  check(`${flow}: the user saw the loading text before the scripts ran, not an empty box`, proof.fullyVisible !== null && proof.fullyVisible < hydration, `fully visible at ${proof.fullyVisible === null ? "never" : Math.round(proof.fullyVisible)} ms, hydration at ${Math.round(hydration)} ms`);
+  check(`${flow}: the user saw the loading text before the scripts ran, not an empty box`, proof.textShown !== null && proof.textShown < hydration, `text fully shown at ${proof.textShown === null ? "never" : Math.round(proof.textShown)} ms, hydration at ${Math.round(hydration)} ms`);
   await speechRule(page, proof, flow);
 }
 
 /** A slow catalog (1.5 s). The text shows after the delay, the status says it, and then the page says the message once. */
 async function slowLoad(page, flow) {
-  await page.waitForFunction((text) => [...document.querySelectorAll('.loading-state [role="status"]')].some((element) => element.textContent.startsWith(text)), LOADING, { timeout: 15000 });
+  await loadingSpoke(page, 15000);
   const whileLoading = await speaking(page);
   check(`${flow}: while it loads, only the loading state speaks (#140)`, whileLoading.length === 1 && whileLoading[0].startsWith(LOADING), JSON.stringify(whileLoading));
-  const hidden = await page.$$eval(".loading-state h2, .loading-state p:not([role])", (elements) => elements.map((element) => element.getAttribute("aria-hidden")));
-  check(`${flow}: after the status speaks, the visible text is hidden from a screen reader, so it does not hear the words twice`, hidden.length === 2 && hidden.every((value) => value === "true"), JSON.stringify(hidden));
+  // A copy of the words outside the status region must be hidden from a screen reader. Before #226 the words were only in the status region.
+  const copies = await page.$$eval(".loading-state h2, .loading-state p:not([role])", (elements) => elements.filter((element) => !element.closest('[role="status"]')).map((element) => element.getAttribute("aria-hidden")));
+  check(`${flow}: after the status speaks, the visible text outside it is hidden from a screen reader, so it does not hear the words twice`, copies.every((value) => value === "true"), JSON.stringify(copies));
   const proof = await settle(page);
   visibleRule(proof, flow);
-  check(`${flow}: the user saw the loading text before the view landed`, proof.fullyVisible !== null && proof.fullyVisible < proof.landed, `fully visible at ${Math.round(proof.fullyVisible)} ms, landed at ${Math.round(proof.landed)} ms`);
+  check(`${flow}: the user saw the loading text before the view landed`, proof.textShown !== null && proof.textShown < proof.landed, `text fully shown at ${proof.textShown === null ? "never" : Math.round(proof.textShown)} ms, landed at ${Math.round(proof.landed)} ms`);
   const said = await speechRule(page, proof, flow);
   check(`${flow}: the status said the loading text`, said);
 }
@@ -218,7 +226,7 @@ async function retry(page, flow) {
   const alerts = (await page.getByRole("alert").allTextContents()).filter((text) => text.trim());
   check(`${flow}: after the load fails, the failure card is the one alert, and no status speaks`, alerts.length === 1 && alerts[0].includes("The course catalog did not load") && (await speaking(page)).length === 0, JSON.stringify([alerts, await speaking(page)]));
   await again.click();
-  await page.waitForFunction((text) => [...document.querySelectorAll('.loading-state [role="status"]')].some((element) => element.textContent.startsWith(text)), LOADING, { timeout: 2000 });
+  await loadingSpoke(page, 2000);
   const whileLoading = await speaking(page);
   check(`${flow}: after Try again, only the loading state speaks (#140)`, whileLoading.length === 1 && whileLoading[0].startsWith(LOADING), JSON.stringify(whileLoading));
   const proof = await settle(page);
@@ -257,7 +265,7 @@ const flows = {
   const box = html.match(/<div class="empty-state loading-state"[^]*?<\/div>/)?.[0] ?? "";
   check("planner HTML: the loading box has the delay as an inline style", box.startsWith('<div class="empty-state loading-state" style="animation-delay:300ms">'), box.slice(0, 80));
   check("planner HTML: the loading box has the loading text", box.includes(`<h2>${LOADING}</h2>`) && box.includes("Reading the official catalog and the plan saved in this browser."));
-  check("planner HTML: the status region of the box is empty, so it is silent", box.endsWith('<p class="sr-only" role="status"></p></div>'), box.slice(-60));
+  check("planner HTML: the loading box has a status region, and it is empty, so it is silent (#140)", /role="status"/.test(box) && !/role="status"[^>]*>(?!<\/)/.test(box), box.slice(-60));
   check("planner HTML: no status region speaks", !/role="status"[^>]*>(?!<\/)/.test(html));
   check("planner HTML: the box is not in a hidden part that only a script can show", !/<div hidden id="S:/.test(html));
 
