@@ -1,6 +1,7 @@
-// When the board lands, a screen reader hears it once (#153). React's client renderer runs the real provider and the planner board.
+// When the board lands, a screen reader hears it once (#153). A fast load shows and says nothing (#212).
+// React's client renderer runs the real provider and the planner board.
 import { strict as assert } from "node:assert";
-import test from "node:test";
+import test, { type TestContext } from "node:test";
 import { act, createElement } from "react";
 import { createRoot } from "react-dom/client";
 import { AppRouterContext } from "next/dist/shared/lib/app-router-context.shared-runtime";
@@ -10,10 +11,14 @@ import PlannerBoard from "../components/planner-board";
 import { readProgramCatalog } from "../lib/program-catalog";
 import { createFakeDom } from "./fake-dom";
 
-test("when the board lands, one polite status says so once, from a region that was in the page before the load ended (#153)", async (t) => {
+/** Real time passes. The loading state shows only after a short delay, about 300 ms (#212). */
+const wait = (ms: number) => act(async () => { await new Promise((resolve) => setTimeout(resolve, ms)); });
+
+/** Mounts the board while the catalog loads. The catalog request stays open until the test calls `answer`. */
+async function mountBoard(t: TestContext) {
   const catalog = await readProgramCatalog("northeastern/computer-science-mscs-976b977119");
   const { document, window } = createFakeDom();
-  // fetch is the system boundary. The catalog request stays open until the test answers it.
+  // fetch is the system boundary.
   let answer: () => void = () => {};
   const response = { ok: true, headers: { get: () => null }, json: async () => catalog };
   const globals = globalThis as Record<string, unknown>;
@@ -29,15 +34,25 @@ test("when the board lands, one polite status says so once, from a region that w
   const regions = () => [...document.elements()].filter((element) => element.getAttribute("role") === "status");
   // A status region with text speaks. An empty one stays silent until its text changes (#140).
   const speaking = () => regions().filter((element) => element.textContent !== "");
+  const landed = () => [...document.elements()].some((element) => element.getAttribute("class") === "semester-board");
+  return { document, root, regions, speaking, landed, answer: () => act(async () => answer()) };
+}
+
+test("after a slow load, the loading state speaks once the delay ends, and when the board lands, one polite status says so once (#153, #212)", async (t) => {
+  const { document, root, regions, speaking, landed, answer } = await mountBoard(t);
+  assert.equal(speaking().length, 0, "at first, no status region speaks: the load can still end fast (#212)");
+  const beforeDelay = regions();
+  await wait(350);
   const whileLoading = speaking();
-  assert.equal(whileLoading.length, 1, "while the catalog loads, only one status region speaks (#140)");
+  assert.equal(whileLoading.length, 1, "after the delay, only one status region speaks (#140)");
   assert.ok(whileLoading[0].textContent.includes("Loading the course map"), "the one region that speaks is the loading state");
+  // Compare nodes with ===: a failed assert prints its values, and a node holds the whole tree.
+  assert.ok(beforeDelay.some((element) => element === whileLoading[0]), "the loading state region was in the page, silent, before its text came, so a screen reader hears the text");
   const beforeLoad = regions();
 
-  await act(async () => answer());
-  assert.ok([...document.elements()].some((element) => element.getAttribute("class") === "semester-board"), "the board lands");
+  await answer();
+  assert.ok(landed(), "the board lands");
   assert.deepEqual(speaking().map((element) => element.textContent), ["Course map loaded."], "one status region says that the board loaded");
-  // Compare nodes with ===: a failed assert prints its values, and a node holds the whole tree.
   const loaded = speaking()[0];
   assert.ok(beforeLoad.some((element) => element === loaded), "the region was in the page, silent, before its text changed, so a screen reader hears the change");
 
@@ -57,5 +72,23 @@ test("when the board lands, one polite status says so once, from a region that w
   await act(async () => root.render(createElement(AppRouterContext.Provider, { value: {} as never }, again)));
   assert.ok(!document.contains(loaded), "the page change mounts a new board");
   assert.ok(regions().length > 0 && speaking().length === 0, "the new board has the region, and it is silent");
+  await wait(350);
+  assert.equal(speaking().length, 0, "the new board stays silent after the delay too");
+  await act(async () => root.unmount());
+});
+
+test("a load that ends within the delay shows and says nothing, also when the board lands (#212)", async (t) => {
+  const { document, root, speaking, landed, answer } = await mountBoard(t);
+  // About 150 ms: the fast load that the issue measured (390 px, no network delay).
+  await wait(150);
+  assert.ok(!document.body.textContent.includes("Loading the course map"), "the loading state does not show yet");
+  assert.equal(speaking().length, 0, "no status region speaks while the load can still end fast");
+
+  await answer();
+  assert.ok(landed(), "the board lands");
+  // "Course map loaded." closes the message that the loading state opens. With no loading state, it is noise.
+  assert.equal(speaking().length, 0, "the board lands with no message, because the user heard no loading state");
+  await wait(350);
+  assert.equal(speaking().length, 0, "nothing speaks after the delay either");
   await act(async () => root.unmount());
 });

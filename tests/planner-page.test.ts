@@ -146,12 +146,13 @@ function boardWithoutCatalog(state: Partial<ReturnType<typeof useAppContextValue
 /** The words that say the catalog failed (#140). Before #145, the heading and the backup panel also said "unavailable". */
 const CATALOG_FAILED = /did not load|unavailable/gi;
 
-test("while the catalog loads, the planner shows a loading status, not the unavailable text (#140)", () => {
+test("while the catalog loads, the planner has the loading status, silent until the delay ends, not the unavailable text (#140, #212)", () => {
   // The provider's first state is the server render. `hydrated` is the state after the plan loads from browser storage.
   for (const html of [boardWithoutCatalog(), boardWithoutCatalog({ hydrated: true })]) {
-    assert.match(html, /<(\w+)[^>]*role="status"[^>]*>(?:(?!<\/\1>)[^])*Loading the course map/, "a status element shows the loading state");
+    // The loading state gets its text after about 300 ms (tests/planner-loaded-status.test.ts). A load that ends first says nothing (#212).
+    assert.ok(html.includes('<div class="empty-state loading-state" role="status"></div>'), "the loading state region is in the page, empty, before its text comes");
     // A status region with content speaks. An empty one stays silent until its text changes.
-    assert.equal(html.match(/role="status"[^>]*>(?!<\/)/g)?.length, 1, "only the loading state speaks while the catalog loads");
+    assert.equal(html.match(/role="status"[^>]*>(?!<\/)/g), null, "no status region speaks before the delay ends");
     assert.equal(html.match(CATALOG_FAILED), null, "no failure text shows while the catalog loads");
   }
 });
@@ -227,7 +228,7 @@ test("while the catalog loads, a placeholder one screen tall holds the place of 
   // The loaded board is taller than one screen at 1280 and 390 px. So the page text below the board
   // starts below the fold and stays there when the board lands (docs/reviews/2026-11-20-issue144-verification.md).
   for (const html of [boardWithoutCatalog(), boardWithoutCatalog({ hydrated: true })]) {
-    assert.match(html, /<div class="board-placeholder"><div [^>]*role="status"[^>]*>(?:(?!<\/div>)[^])*Loading the course map/, "the loading state is in the board placeholder");
+    assert.ok(html.includes('<div class="board-placeholder"><div class="empty-state loading-state" role="status"></div>'), "the loading state is in the board placeholder");
   }
   assert.match(readFileSync(path.join(process.cwd(), "app", "globals.css"), "utf8"), /\.board-placeholder \{ min-height: 100vh; \}/, "the placeholder is one screen tall");
 });

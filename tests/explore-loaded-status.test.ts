@@ -42,6 +42,8 @@ const hidden = (element: FakeElement) => {
 const speaking = () => regions().filter((element) => element.textContent !== "" && !hidden(element));
 const loadedRegion = () => regions().find((element) => element.getAttribute("class") === "sr-only");
 const mapShows = () => document.body.textContent.includes("Unlocks after this course");
+/** Real time passes. The loading state shows only after a short delay, about 300 ms (#212). */
+const wait = (ms: number) => act(async () => { await new Promise((resolve) => setTimeout(resolve, ms)); });
 
 // fetch is the system boundary. Each catalog request stays open until the test answers it or fails it. The roadmap selector's requests stay open.
 const catalog = await readProgramCatalog(DEFAULT_CATALOG_KEY);
@@ -73,6 +75,7 @@ test("when the Explore map lands after a load, one polite status says so once, a
   await act(async () => answer());
   await act(async () => root.render(page(key, "first visit")));
 
+  await wait(350);
   const whileLoading = speaking();
   assert.equal(whileLoading.length, 1, "while the map code loads, only one status region speaks (#140)");
   assert.ok(whileLoading[0].textContent.includes("Loading the course map"), "the one region that speaks is the loading state");
@@ -111,6 +114,7 @@ test("when the catalog lands after the map code, one polite status says so once 
   // The first test landed the map code. A new provider (another program) has no catalog yet, so the view shows the loading state.
   const root = newRoot(t);
   await act(async () => root.render(page("test/explore-loaded-status/another-program", "first visit")));
+  await wait(350);
   const whileLoading = speaking();
   assert.equal(whileLoading.length, 1, "while the catalog loads, only one status region speaks (#140)");
   assert.ok(whileLoading[0].textContent.includes("Loading the course map"), "the one region that speaks is the loading state");
@@ -144,6 +148,7 @@ test("when the catalog load fails, only the alert speaks, and after Try again on
   const tryAgain = [...document.elements()].find((element) => element.nodeName === "BUTTON" && element.textContent.includes("Try again"));
   assert.ok(tryAgain, "the failure card offers Try again");
   await act(async () => tryAgain.click());
+  await wait(350);
   const whileLoading = speaking();
   assert.equal(whileLoading.length, 1, "while the catalog loads again, only one status region speaks (#140)");
   assert.ok(whileLoading[0].textContent.includes("Loading the course map"), "the one region that speaks is the loading state");
