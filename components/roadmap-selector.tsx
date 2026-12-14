@@ -26,8 +26,11 @@ const jsonError = (data: unknown, fallback: string): string =>
 const isAbortError = (error: unknown): boolean => error instanceof Error && error.name === "AbortError";
 
 // fetch rejects with a TypeError when the request does not reach the server. Its text, such as "Failed to fetch", tells the student nothing (#220).
+// An answer that is not JSON, such as a Cloudflare error page, makes response.json() throw a SyntaxError with parser text (#220).
 const loadErrorText = (error: unknown, fallback: string): string =>
-  error instanceof TypeError ? "Could not reach the server. Check your connection and retry." : error instanceof Error ? error.message : fallback;
+  error instanceof TypeError ? "Could not reach the server. Check your connection and retry."
+    : error instanceof SyntaxError ? "The server sent an answer that could not be read. Retry later."
+    : error instanceof Error ? error.message : fallback;
 
 export type RoadmapSelectorViewProps = {
   universities: UniversityRoadmapSummary[];

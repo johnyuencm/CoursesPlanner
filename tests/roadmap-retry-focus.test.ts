@@ -15,6 +15,8 @@ import { PROGRAMS, publishedCopy } from "./published-copy";
 
 type OpenRequest = { url: string; resolve: (response: Response) => void; reject: (error: Error) => void };
 const failure = new TypeError("Failed to fetch");
+/** A Cloudflare error page, such as a 502 or a Worker over its CPU limit, is HTML, not JSON. */
+const errorPage = () => new Response("<!DOCTYPE html><html><head><title>502 Bad Gateway</title></head><body>Bad gateway</body></html>", { status: 502, headers: { "content-type": "text/html" } });
 
 /** The selector in a fake DOM. fetch is the system boundary: each request stays open until the test fails it or answers it. */
 async function selectorPage(t: TestContext) {
@@ -31,11 +33,11 @@ async function selectorPage(t: TestContext) {
 
   const find = (match: (element: FakeElement) => boolean) => [...document.elements()].find(match);
   const busy = () => find((element) => element.nodeName === "DETAILS")?.getAttribute("aria-busy") === "true";
-  /** Fail the oldest open request, or answer it with the real handler. Then wait until the selector is not busy. */
-  const settle = async (outcome: "fail" | "answer") => {
+  /** Fail the oldest open request, answer it with the real handler, or answer it with an HTML error page. Then wait until the selector is not busy. */
+  const settle = async (outcome: "fail" | "answer" | "error page") => {
     const request = requests.shift();
     assert.ok(request, "the selector sent a request");
-    const response = outcome === "answer" ? await handleRoadmapsRequest(new NextRequest(new URL(request.url, "http://localhost")), rootDir) : undefined;
+    const response = outcome === "answer" ? await handleRoadmapsRequest(new NextRequest(new URL(request.url, "http://localhost")), rootDir) : outcome === "error page" ? errorPage() : undefined;
     await act(async () => {
       if (response) request.resolve(response);
       else request.reject(failure);
@@ -207,6 +209,19 @@ test("a network failure gives a plain message, not the browser text, and a serve
   await settle("answer");
   assert.equal(status.textContent, "Unable to load programs: The program list (programs.json) is missing. Retry loading programs");
   assert.deepEqual(logged.map((args) => args.map(String).join(" ")), [`Roadmap read failed: Program list is missing: ${PROGRAMS}`]);
+  await act(async () => root.unmount());
+});
+
+test("an answer that is not JSON, such as an HTML error page, gives a plain message, not the parser text (#220)", async (t) => {
+  const { root, find, settle, press } = await selectorPage(t);
+  // response.json() throws a SyntaxError with parser text, such as `Unexpected token '<', "<!DOCTYPE "... is not valid JSON`.
+  await settle("error page");
+  const status = find((element) => element.getAttribute("role") === "status");
+  assert.ok(status, "the selector has a status line");
+  assert.equal(status.textContent, "Unable to load universities: The server sent an answer that could not be read. Retry later. Retry loading universities");
+  await press("Retry loading universities");
+  await settle("answer");
+  assert.equal(status.textContent, "Select a university to browse its ready programs.");
   await act(async () => root.unmount());
 });
 
