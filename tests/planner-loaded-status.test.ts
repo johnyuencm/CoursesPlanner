@@ -84,7 +84,14 @@ test("after a slow load, the loading state speaks once the delay ends, and when 
 });
 
 test("a load that ends within the delay shows and says nothing, also when the board lands (#212)", async (t) => {
-  const { document, root, speaking, landed, answer } = await mountBoard(t, "test/loaded-status/fast-load");
+  // Real window timers, with a record. The first timer is the loading delay. A link sets a short timer later.
+  const started: unknown[] = [];
+  const stopped = new Set<unknown>();
+  const timers = {
+    setTimeout: (run: () => void, ms: number) => { const timer = setTimeout(run, ms); started.push(timer); return timer; },
+    clearTimeout: (timer: ReturnType<typeof setTimeout>) => { stopped.add(timer); clearTimeout(timer); },
+  } as unknown as Pick<typeof globalThis, "setTimeout" | "clearTimeout">;
+  const { document, root, speaking, landed, answer } = await mountBoard(t, "test/loaded-status/fast-load", timers);
   // About 150 ms: the fast load that the issue measured (390 px, no network delay).
   await wait(150);
   assert.ok(!landed(), "the board still waits for the catalog");
@@ -93,6 +100,7 @@ test("a load that ends within the delay shows and says nothing, also when the bo
 
   await answer();
   assert.ok(landed(), "the board lands");
+  assert.ok(started.length > 0 && stopped.has(started[0]), "the board stops the delay timer when it lands, so no stray timer fires later");
   // "Course map loaded." closes the message that the loading state opens. With no loading state, it is noise.
   assert.equal(speaking().length, 0, "the board lands with no message, because the user heard no loading state");
   await wait(350);
