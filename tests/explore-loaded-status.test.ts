@@ -43,6 +43,7 @@ const hidden = (element: FakeElement) => {
 const speaking = () => regions().filter((element) => element.textContent !== "" && !hidden(element));
 const loadedRegion = () => regions().find((element) => element.getAttribute("class") === "sr-only");
 const mapShows = () => document.body.textContent.includes("Unlocks after this course");
+const loadingBox = () => [...document.elements()].find((element) => element.getAttribute("class") === "empty-state loading-state");
 /** The window timers that the view reads run on a test clock for one test. The returned function moves it, so no test waits for the loading delay in real time (#226). */
 const useClock = (t: TestContext) => {
   const clock = createFakeClock();
@@ -225,11 +226,12 @@ test("a load that ends within the delay shows and says nothing, also when the ma
   assert.ok(region, "the Explore view has a polite status region while the catalog loads");
   // The load ends 1 ms before the delay. The issue measured a fast load at about 150 ms (390 px, no network delay).
   await tick(299);
-  assert.ok(!document.body.textContent.includes("Loading the course map"), "the loading state does not show yet");
+  assert.equal(loadingBox()?.style.animationDelay, "300ms", "the loading text waits for the fade-in of its box at 300 ms, so it does not show yet (#226)");
   assert.equal(speaking().length, 0, "no status region speaks while the load can still end fast");
 
   await act(async () => answer());
   assert.ok(mapShows(), "the map lands");
+  assert.equal(loadingBox(), undefined, "the map replaces the loading box before its fade-in starts, so the text never shows");
   // "Course map loaded." closes the message that the loading state opens. With no loading state, it is noise.
   assert.ok(loadedRegion() === region, "the view keeps its region");
   assert.equal(region.textContent, "", "the map lands with no message, because the user heard no loading state");
@@ -277,9 +279,10 @@ test("a fast load says nothing also when the delay ends just after the map lands
   assert.ok(!document.body.textContent.includes("Loading the course map"), "no loading state shows");
 });
 
-test("a load that ends in the same render as the delay shows and says nothing (#212)", async (t) => {
+test("a load that ends in the same render as the delay says nothing (#212)", async (t) => {
   // A long task (on a slow phone) can hold the delay past its time. Then React can render the end of the delay and the catalog together.
-  // The map replaces the loading state in that render, so the loading text never shows. Here the test ends the delay just before the catalog answers.
+  // The map replaces the loading state in that render, so its status never says the loading text. Here the test ends the delay just before the catalog answers.
+  // The visible text follows its own CSS fade-in, which a long task does not hold (#226). The map can come after it, so this test checks only the status.
   const { clock } = useClock(t);
   await loadMapCodeFirst(t);
   const insertBefore = FakeElement.prototype.insertBefore;
@@ -287,10 +290,10 @@ test("a load that ends in the same render as the delay shows and says nothing (#
     FakeElement.prototype.insertBefore = insertBefore;
     globals.IS_REACT_ACT_ENVIRONMENT = true;
   });
-  let loadingShowed = false;
+  let loadingSaid = false;
   FakeElement.prototype.insertBefore = function (this: FakeElement, ...args: Parameters<typeof insertBefore>) {
     const node = insertBefore.apply(this, args);
-    if (document.body.contains(this) && document.body.textContent.includes("Loading the course map")) loadingShowed = true;
+    if (document.body.contains(this) && speaking().some((element) => element.textContent.includes("Loading the course map"))) loadingSaid = true;
     return node;
   } as typeof insertBefore;
 
@@ -306,7 +309,7 @@ test("a load that ends in the same render as the delay shows and says nothing (#
   await new Promise((resolve) => setTimeout(resolve, 200));
   globals.IS_REACT_ACT_ENVIRONMENT = true;
   assert.ok(mapShows(), "the map lands");
-  assert.ok(!loadingShowed, "the loading text never comes into the page");
+  assert.ok(!loadingSaid, "the loading text never comes into a status region");
   assert.ok(loadedRegion() === region, "the view keeps its region");
   assert.equal(region.textContent, "", "nothing says that the map loaded, because the user heard no loading state");
 });

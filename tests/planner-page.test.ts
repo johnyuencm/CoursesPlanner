@@ -148,15 +148,23 @@ function boardWithoutCatalog(state: Partial<ReturnType<typeof useAppContextValue
 /** The words that say the catalog failed (#140). Before #145, the heading and the backup panel also said "unavailable". */
 const CATALOG_FAILED = /did not load|unavailable/gi;
 
-test("while the catalog loads, the planner has the loading status, silent until the delay ends, not the unavailable text (#140, #212)", () => {
+test("while the catalog loads, the planner HTML has the loading text, which shows after the delay, and a silent status, not the unavailable text (#140, #212, #226)", () => {
   // The provider's first state is the server render. `hydrated` is the state after the plan loads from browser storage.
   for (const html of [boardWithoutCatalog(), boardWithoutCatalog({ hydrated: true })]) {
-    // The loading state gets its text after about 300 ms (tests/planner-loaded-status.test.ts). A load that ends first says nothing (#212).
-    assert.ok(html.includes('<div class="empty-state loading-state" role="status"></div>'), "the loading state region is in the page, empty, before its text comes");
+    // The text is in the server HTML, so with slow or no JS the box is not empty. It shows when the fade-in starts (#226).
+    // The status clock has the same delay (tests/planner-loaded-status.test.ts). A load that ends first removes the box: it shows and says nothing (#212).
+    assert.ok(html.includes('<div class="empty-state loading-state" style="animation-delay:300ms">'), "the loading box fades in after 300 ms");
+    // A screen reader can read the visible text until the status says the same words, also with no JS.
+    assert.ok(html.includes("<h2>Loading the course map</h2><p>Reading the official catalog and the plan saved in this browser.</p>"), "the loading text is in the server HTML");
+    assert.ok(html.includes('<p class="sr-only" role="status"></p></div>'), "the loading status region is in the box, empty, before its text comes (#140)");
     // A status region with content speaks. An empty one stays silent until its text changes.
     assert.equal(html.match(/role="status"[^>]*>(?!<\/)/g), null, "no status region speaks before the delay ends");
     assert.equal(html.match(CATALOG_FAILED), null, "no failure text shows while the catalog loads");
   }
+  // One source for the delay: the box gets it from the status clock (#226). A delay in the stylesheet could differ from it.
+  const rules = readFileSync(path.join(process.cwd(), "app", "globals.css"), "utf8").match(/\.loading-state[^{}]*\{[^}]*\}/g) ?? [];
+  assert.ok(rules.some((rule) => rule.includes("animation: fade-in var(--dur) linear both;")), "the box stays hidden until its fade-in starts");
+  assert.ok(rules.every((rule) => !/\d+m?s\b/.test(rule)), "no stylesheet rule gives the loading box a delay of its own");
 });
 
 test("after the request fails, the planner says so once, and only the failure card speaks, as an alert (#140, #145)", () => {
@@ -230,7 +238,7 @@ test("while the catalog loads, a placeholder one screen tall holds the place of 
   // The loaded board is taller than one screen at 1280 and 390 px. So the page text below the board
   // starts below the fold and stays there when the board lands (docs/reviews/2026-11-20-issue144-verification.md).
   for (const html of [boardWithoutCatalog(), boardWithoutCatalog({ hydrated: true })]) {
-    assert.ok(html.includes('<div class="board-placeholder"><div class="empty-state loading-state" role="status"></div>'), "the loading state is in the board placeholder");
+    assert.ok(html.includes('<div class="board-placeholder"><div class="empty-state loading-state"'), "the loading state is in the board placeholder");
   }
   assert.match(readFileSync(path.join(process.cwd(), "app", "globals.css"), "utf8"), /\.board-placeholder \{ min-height: 100vh; \}/, "the placeholder is one screen tall");
 });
