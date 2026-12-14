@@ -1,11 +1,12 @@
 ---
-reviewed_head_sha: a187a958e0934ab47ff9383bf2f4a8e22e1f0402
+reviewed_head_sha: 75f352f8c0d26b6da5cb50c4e114e9850f215e30
 ---
 # Issue 220 verification (implementer run)
 
 The implementer ran these checks in the worktree `.worktrees/220-retry-copy-role`.
 The branch is `claude/220-retry-copy-role`. The base is `bc4ce64` (`origin/master`).
-The code head is `a187a95`. Commit `7116e41` adds only the live proof script.
+The code head is `75f352f`. The sections before "Fix round (TL+PM N1)" cover the code head `a187a95`.
+Commits `7116e41` and `a614ef2` change only the live proof script.
 This record is not an independent review.
 
 ## What changed
@@ -256,3 +257,96 @@ Procedure for the human test:
 - Limit: `listNoun` comes from the list, not from the pressed button. This is correct while only the two Retry buttons reload the list. The `shortcut:` comment in the code says when to keep the pressed noun in state.
 - Limit (from #156, not changed): while a load runs, focus is on the status line, and the live region also reads "Loading …". A screen reader can read the loading text two times. Only a real screen reader test can show this.
 - Scope check: no other screen shows the raw `Failed to fetch` text. The catalog banner (`components/app-shell.tsx`) and the planner card already use plain words (#145, #149). In other test files, "Failed to fetch" is test input for the catalog provider.
+
+## Fix round (TL+PM N1)
+
+The TL+PM review (`docs/reviews/2026-12-13-issue220-tech_lead-project_manager.md`) gave PASS-WITH-NITS at `595f4b8`.
+This round fixes N1 only. N2 is about the PR text for the screen reader item, so it needs no code change.
+The code head is now `75f352f`.
+
+| Nit | Commit | Change |
+|---|---|---|
+| N1 | `75f352f` | `components/roadmap-selector.tsx`: `loadErrorText` maps a `SyntaxError` to "The server sent an answer that could not be read. Retry later." A Cloudflare error page (a 502, or a Worker over its CPU limit) is HTML, so `response.json()` throws this error. Network failures and server reasons keep their texts. |
+| N1 | `75f352f` | `tests/roadmap-retry-focus.test.ts`: `settle` can answer a request with an HTML 502 page. A new test checks the message, then the retry. |
+| N1 | `a614ef2` | `docs/reviews/2026-12-13-issue220-live-proof.cjs`: flow 6 answers the list request with an HTML 502. The text checks also reject the JSON parser text. |
+
+Wording: no #145 text fits this case. The catalog card (`components/catalog-state.tsx`) shows one fixed sentence for each failure: "Check your connection, or try later."
+The selector gives a cause and an action, as in its network message. The text is the one that the TL+PM review suggests.
+Its action "Retry later" agrees with the #145 words "try later" and with the Retry button after it.
+
+### Commands and results (fix round)
+
+| Command | Code | Exit | Result |
+|---|---|---|---|
+| `git pull --ff-only origin claude/220-retry-copy-role` | `29f379a` | 0 | already up to date |
+| `npx tsx --test tests/roadmap-retry-focus.test.ts` | `29f379a` component, new test | 1 | 7 pass, 1 fail: the new test |
+| `npx tsx --test tests/roadmap-retry-focus.test.ts tests/roadmaps-selector.test.ts tests/explore-loaded-status.test.ts` | `75f352f` | 0 | 30 pass, 0 fail |
+| `npm run typecheck` | `75f352f` | 0 | no error |
+| `npm test` | `75f352f` | 0 | 440 pass, 0 fail, 0 cancelled, 0 skipped (1 new test) |
+| `rm -rf dist .vinext && npm run build` | `75f352f` | 0 | "Build complete." Two warnings (proxy, Vite config), as before. |
+| `npx wrangler dev --config dist/server/wrangler.json --port 3220 --ip 127.0.0.1` | `75f352f` | - | served the build. Stopped by its own process group after the run. |
+| `NODE_PATH="$(npm root -g)" node docs/reviews/2026-12-13-issue220-live-proof.cjs http://127.0.0.1:3220 <shots dir>` | `75f352f` | 0 | 130 PASS, 0 FAIL (script at `a614ef2`) |
+| The same script on port 3221, on a build of `29f379a` (`git archive` into the session scratchpad) | `29f379a` | 1 | 124 PASS, 6 FAIL, all in flow 6 |
+| `rm -rf dist .vinext .wrangler` | - | 0 | build output and wrangler state removed. `git status` shows no change. |
+
+### Red test proof (fix round)
+
+| Test | Red result on the old code |
+|---|---|
+| an answer that is not JSON, such as an HTML error page, gives a plain message, not the parser text (#220) | expected `Unable to load universities: The server sent an answer that could not be read. Retry later. Retry loading universities`, got `Unable to load universities: Unexpected token '<', "<!DOCTYPE "... is not valid JSON Retry loading universities` |
+
+The new test is test 6 in `tests/roadmap-retry-focus.test.ts`. The old test 6 is now test 7, and the Back test is now test 8.
+The sections before this round use the old numbers.
+
+### Mutants (fix round)
+
+Each mutant changed `components/roadmap-selector.tsx`. A scratch copy restored the file after each run.
+
+| Mutant | Result | Failure |
+|---|---|---|
+| a `SyntaxError` gets the network text | killed | the new test: `Unable to load universities: Could not reach the server. …` |
+| each `Error` gets the new text, not only a `SyntaxError` | killed | test 5: the server reason is lost (`Unable to load programs: The server sent an answer that could not be read. …`) |
+
+### Live results (fix round)
+
+Flow 6 answers the first and the second list request with status 502, `content-type: text/html` and an HTML body. Later requests pass.
+The lines of flows 1 to 5 and of Back are the same as at `a187a95`. A `diff` of the two outputs, without flow 6, is empty.
+The 390 px lines are the same as the 1280 px lines, except the width.
+
+Flow 6 at `75f352f`, 1280 px:
+
+```text
+PASS Retry loading universities (HTML error page) at 1280 px: the first failure says "Unable to load universities: The server sent an answer that could not be read. Retry later." (Unable to load universities: The server sent an answer that could not be read. Retry later. Retry loading universities)
+PASS Retry loading universities (HTML error page) at 1280 px: after "Retry loading universities", the status says "Loading universities…" (Loading universities…)
+PASS Retry loading universities (HTML error page) at 1280 px: while it loads, focus is on the status line (DIV[tabindex=-1][role=status] focus-visible "Loading universities…")
+PASS Retry loading universities (HTML error page) at 1280 px: after the retry fails, the status says "Unable to load universities: The server sent an answer that could not be read. Retry later." and "Retry loading universities" (Unable to load universities: The server sent an answer that could not be read. Retry later. Retry loading universities)
+PASS Retry loading universities (HTML error page) at 1280 px: after the retry fails, focus stays on the status line (DIV[tabindex=-1][role=status] focus-visible "Unable to load universities: The server sent an answer that could not be read. Retry later. Retry loading universities")
+PASS Retry loading universities (HTML error page) at 1280 px: accessibility tree: focus on a status node, no generic node with a name, error text without tabindex (selector with status line true; focus status ""; named generics []; error tabindex null)
+PASS Retry loading universities (HTML error page) at 1280 px: Tab from the status line reaches "Retry loading universities" (BUTTON[tabindex=null] focus-visible "Retry loading universities")
+PASS Retry loading universities (HTML error page) at 1280 px: after the load lands, focus is on #roadmap-university (SELECT#roadmap-university[tabindex=null] focus-visible "Current program (default)MIT (Unverified)Stanford (Unverified)Carnegie Mellon (Unverified)UC Berkeley (Unverified)UIUC (")
+PASS Retry loading universities (HTML error page) at 1280 px: no horizontal scroll (0 px)
+PASS Retry loading universities (HTML error page) at 1280 px: no page errors
+```
+
+On the build of `29f379a`, flow 6 fails 3 checks at each width. The FAIL lines at 1280 px (text shortened):
+
+```text
+FAIL Retry loading universities (HTML error page) at 1280 px: the first failure says "Unable to load universities: The server sent an answer that could not be read. Retry later." (Unable to load universities: Unexpected token '<', "<!DOCTYPE "... is not valid JSON Retry loading universitie…)
+FAIL Retry loading universities (HTML error page) at 1280 px: after the retry fails, the status says "Unable to load universities: The server sent an answer that could not be read. Retry later." and "Retry loading universities" (Unable to load universities: Unexpected token '<', "<!DOCTYPE "... is not valid JSON Retry loading universitie…)
+FAIL Retry loading universities (HTML error page) at 1280 px: after the retry fails, focus stays on the status line (DIV[tabindex=-1][role=status] focus-visible "Unable to load universities: Unexpected token '<', "<!DOCTYPE "..…)
+```
+
+The third check fails on its text part only. Focus is on the status line, but the status line shows the parser text.
+
+A visual check of the 390 px screenshot of flow 6 after the failed retry showed a focus ring on the status line.
+The message wraps to two lines, and "Retry loading universities" is under it. No text is cut.
+
+### Acceptance and risk update
+
+| Item | Status | Proof |
+|---|---|---|
+| N1: an answer that is not JSON shows a plain message, not the parser text. | Done | The new test, 2 killed mutants, live flow 6. |
+| N2: the PR says that the screen reader speech is not tested. | Open for the PR author | No code change. See the TL+PM record. |
+
+- This round fixes the first risk in "Findings and risks" (an answer that is not JSON).
+- The second risk now has a sibling: `loadErrorText` reads each `SyntaxError` as an answer that the page cannot read. In each `try` block, only `response.json()` and the `onRoadmapChange` prop can throw one.
