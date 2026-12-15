@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Architecture pass 2026-12-15</title>
+<style>
+  :root { --bg: #fafaf9; --fg: #1c1917; --muted: #57534e; --line: rgba(120,113,108,.35); --box: #ffffff; --accent: #0f766e; --warn: #b45309; --ok: #ecfdf5; --okline: #6ee7b7; }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --bg: #1c1917; --fg: #f5f5f4; --muted: #a8a29e; --box: #292524; --accent: #5eead4; --warn: #fbbf24; --ok: #022c22; --okline: #065f46; } }
+  :root[data-theme="dark"] { --bg: #1c1917; --fg: #f5f5f4; --muted: #a8a29e; --box: #292524; --accent: #5eead4; --warn: #fbbf24; --ok: #022c22; --okline: #065f46; }
+  body { margin: 0; font: 16px/1.5 system-ui, sans-serif; background: var(--bg); color: var(--fg); }
+  main { max-width: 56rem; margin: 0 auto; padding: 24px 16px; }
+  h1 { font-size: 1.5rem; margin: 0 0 .5rem; }
+  h2 { font-size: 1.2rem; margin: 2rem 0 .5rem; }
+  h3 { font-size: 1.05rem; margin: 0 0 .5rem; }
+  .muted { color: var(--muted); font-size: .9rem; }
+  code { overflow-wrap: anywhere; font-size: .9em; }
+  .card { background: var(--box); border: 1px solid var(--line); border-radius: 12px; padding: 16px; margin: 16px 0; }
+  .badge { display: inline-block; font-size: .8rem; font-weight: 600; border-radius: 999px; padding: 2px 10px; border: 1px solid currentColor; }
+  .strong { color: var(--accent); } .explore { color: var(--warn); } .spec { color: var(--muted); }
+  .summary { background: var(--ok); border: 1px solid var(--okline); border-radius: 12px; padding: 12px 16px; }
+  .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  @media (max-width: 640px) { .pair { grid-template-columns: 1fr; } }
+  svg { width: 100%; height: auto; display: block; }
+  svg text { fill: var(--fg); font: 12px system-ui, sans-serif; }
+  svg .b { fill: var(--box); stroke: var(--line); }
+  svg .k { fill: var(--box); stroke: var(--accent); stroke-width: 3; }
+  svg .bad { fill: var(--box); stroke: var(--warn); stroke-width: 2; }
+  svg .a { stroke: var(--muted); fill: none; marker-end: url(#h); }
+  dt { font-weight: 600; margin-top: .5rem; } dd { margin: 0 0 0 1rem; }
+</style>
+</head>
+<body>
+<main>
+<svg width="0" height="0" aria-hidden="true" style="position:absolute"><defs><marker id="h" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#78716c"/></marker></defs></svg>
+<h1>Architecture pass: merge run of 2026-12-14 21:00</h1>
+<p class="muted">Range <code>bc4ce646d66b5c7f9a595781df4072da6dad7162..af504f702555480c919d9c31a50676fb34bd20ff</code> on <code>master</code>. Date: 2026-12-15. Procedure: <code>improve-codebase-architecture</code> with the <code>codebase-design</code> vocabulary, unattended: no questions, the Top is taken. Scope: the code files of the range (<code>components/ui.tsx</code>, <code>components/planner-board.tsx</code>, <code>components/explore-workspace.tsx</code>, <code>components/course-graph.tsx</code>, <code>components/roadmap-selector.tsx</code>, <code>lib/catalog.ts</code>, the planner page, <code>app/globals.css</code>). The repo has <code>GLOSSARY.md</code>. It has no <code>CONTEXT.md</code> and no <code>docs/adr/</code>. Review report: <a href="2026-12-15-0131-past-commits-review.md"><code>artifacts/reviews/2026-12-15-0131-past-commits-review.md</code></a>.</p>
+<p class="muted">Legend: box = module. Thick green box = deep module. Orange box = logic that is copied.</p>
+
+<div class="summary"><strong>Result:</strong> three candidates. The Top is C1 at "Worth exploring". It is not "Strong", so this run opens no refactor PR. It adds the proposal to issue #233, which asks for the same pattern in three more places. <code>useSlowLoad</code> with <code>SlowLoadContext</code> (#212) is already a good deepening: one clock per view, read by every loading state below it.</div>
+
+<article class="card" id="c1">
+<h2>C1. One quiet status module for the Explore map regions</h2>
+<p><span class="badge explore">Worth exploring</span> <span class="badge spec">in-process</span></p>
+<p class="muted"><code>components/course-graph.tsx</code> (<code>MapSummary</code>, zoom readout, <code>.graph-fullscreen-status</code>, <code>#graph-find-status</code>) · <code>tests/explore-loaded-status.test.ts</code></p>
+<div class="pair">
+<svg viewBox="0 0 320 200" role="img" aria-label="Before: one region uses MapSummary, three regions mount with text">
+  <text x="10" y="16">Before</text>
+  <rect class="k" x="10" y="30" width="140" height="60" rx="8"/><text x="20" y="54">MapSummary</text><text x="20" y="72">quiet until user acts</text>
+  <rect class="bad" x="170" y="30" width="140" height="40" rx="8"/><text x="180" y="55">zoom readout</text>
+  <rect class="bad" x="170" y="80" width="140" height="40" rx="8"/><text x="180" y="105">fullscreen status</text>
+  <rect class="bad" x="170" y="130" width="140" height="40" rx="8"/><text x="180" y="155">find status</text>
+  <text x="20" y="130">3 regions speak</text><text x="20" y="148">at mount (#233)</text>
+</svg>
+<svg viewBox="0 0 320 200" role="img" aria-label="After: one quiet status module used by four regions">
+  <text x="10" y="16">After</text>
+  <rect class="k" x="60" y="130" width="200" height="56" rx="8"/><text x="72" y="154">QuietStatus(text)</text><text x="72" y="172">plain first, speaks on change</text>
+  <rect class="b" x="10" y="30" width="70" height="36" rx="8"/><text x="16" y="53">summary</text>
+  <rect class="b" x="90" y="30" width="60" height="36" rx="8"/><text x="96" y="53">zoom</text>
+  <rect class="b" x="160" y="30" width="70" height="36" rx="8"/><text x="166" y="53">fullscreen</text>
+  <rect class="b" x="240" y="30" width="70" height="36" rx="8"/><text x="250" y="53">find</text>
+  <path class="a" d="M45,66 L120,128"/><path class="a" d="M120,66 L140,128"/><path class="a" d="M195,66 L180,128"/><path class="a" d="M275,66 L200,128"/>
+</svg>
+</div>
+<dl>
+<dt>Problem</dt><dd>The rule "a status region is in the page, empty, before its text comes" (#140) is written again in each region. <code>MapSummary</code> is the only adapter today. This review found a defect in it (F1: it spoke for changes that the map made itself). Issue #233 asks for the same rule in three more regions, so three more copies would carry the same risk.</dd>
+<dt>Solution</dt><dd>Move <code>MapSummary</code> to a small module with the interface <code>QuietStatus({ text })</code>. Its implementation holds the plain first text, the user-event flag and the region. Each Explore region calls it.</dd>
+<dt>Benefits</dt><dd>Locality: the mount rule and the user-event rule live in one place. Leverage: #233 becomes three one-line changes. Tests: one test file pins the module once (silent at mount, silent for effect changes, speaks after a user event). The Explore test then checks only that each region uses it.</dd>
+<dt>Why not Strong</dt><dd>One adapter today is a hypothetical seam. The seam becomes real when #233 adds the second adapter. So do this refactor as part of #233, not alone.</dd>
+</dl>
+</article>
+
+<article class="card" id="c2">
+<h2>C2. One loaded-status module for the planner board and the Explore map</h2>
+<p><span class="badge explore">Worth exploring</span> <span class="badge spec">existing issue #228</span></p>
+<p class="muted"><code>components/planner-board.tsx</code> · <code>components/explore-workspace.tsx</code> · <code>components/ui.tsx</code></p>
+<dl>
+<dt>Problem</dt><dd>This range made the copy larger. Each view now calls <code>useSlowLoad</code>, wraps its loading state in <code>SlowLoadContext.Provider</code> and renders its own sr-only region with "Course map loaded.". The texts and the gate (<code>load.shown</code>) are the same in both.</dd>
+<dt>Solution</dt><dd>Issue #228 already proposes <code>useLoadedStatus(ready)</code>. This range adds the provider to what that module would own.</dd>
+<dt>Why not now</dt><dd>Open PR #239 rewrites <code>LoadingState</code> in <code>components/ui.tsx</code>. A refactor now would conflict with it. Do C2 after #239 lands.</dd>
+</dl>
+</article>
+
+<article class="card" id="c3">
+<h2>C3. One error-text module for the roadmap selector reads</h2>
+<p><span class="badge spec">Speculative</span></p>
+<p class="muted"><code>components/roadmap-selector.tsx</code> (<code>jsonError</code>, <code>loadErrorText</code>, three <code>catch</code> blocks)</p>
+<dl>
+<dt>Problem</dt><dd>Three reads each map a thrown value to a text in their own <code>catch</code>. The mapping looks at the error class, not at where the error came from, so a parent error reads as a network error (issue #236, open PR #237).</dd>
+<dt>Solution</dt><dd>A <code>readJson(url)</code> module that returns a tagged result: unreachable, unreadable, server text, or data. The three reads would then only pick a noun.</dd>
+<dt>Why Speculative</dt><dd>Open PR #237 already moves the network text to the <code>fetch</code> call. Wait for it, then apply the deletion test again.</dd>
+</dl>
+</article>
+
+<h2>Top recommendation</h2>
+<p><strong>C1, Worth exploring.</strong> It is the only candidate whose seam gets a second adapter soon (#233), and F1 shows that the rule is easy to get wrong in a copy. It is not Strong, so this run opens no refactor PR. The proposal is a comment on issue #233.</p>
+</main>
+</body>
+</html>
