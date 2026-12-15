@@ -4,20 +4,21 @@
 // U3: a new loading box of the same wait does not replay the fade-in. This occurs after Try again,
 //     and when the Explore map code replaces the box of its fallback.
 // It also prints the most box opacity per run at 4x CPU, so a reader can compare the faint flash on base and head.
+// Give a compare URL too, and the 4x runs alternate between the two servers. Then both builds see the same machine load.
 // It runs on the code before #238 too. There, the U1, U2 and U3 checks fail.
 // Playwright is not in package.json. The cloud image has it preinstalled (Playwright with Chromium),
 // and Node finds it through NODE_PATH. Elsewhere: npm install -g playwright.
 // Run from the repository root:
 //   1. npm run build
 //   2. npx wrangler dev --config dist/server/wrangler.json --port 3238 --ip 127.0.0.1   (leave it running)
-//   3. node docs/reviews/2026-12-15-issue238-live-proof.cjs http://127.0.0.1:3238 [runs at 4x CPU, default 5]
+//   3. node docs/reviews/2026-12-15-issue238-live-proof.cjs http://127.0.0.1:3238 [runs at 4x CPU, default 5] [compare URL]
 //   4. Stop wrangler dev before the next build. It keeps files in dist/server, and the build fails with ENOTEMPTY.
 // Set SHOTS=<folder> to save a screenshot of each page with JS off. Exit 0: every check passes. Exit 1: a check failed.
 const { chromium } = require("playwright");
 
-const [base, runsText = "5"] = process.argv.slice(2);
+const [base, runsText = "5", compare] = process.argv.slice(2);
 if (!base) {
-  console.error("Usage: node docs/reviews/2026-12-15-issue238-live-proof.cjs <base URL, such as http://127.0.0.1:3238> [runs at 4x CPU]");
+  console.error("Usage: node docs/reviews/2026-12-15-issue238-live-proof.cjs <base URL, such as http://127.0.0.1:3238> [runs at 4x CPU] [compare URL]");
   process.exit(2);
 }
 const runs = Number(runsText);
@@ -42,16 +43,18 @@ const count = (text, part) => text.split(part).length - 1;
 /** Runs in the page before its own scripts. Times are performance.now() in ms.
  *  boxes: each loading box that came into the page, with the most opacity that a frame showed for it.
  *  drops: a frame where the box had less than 0.5 opacity, just after a frame where a box had 0.99 or more. A new box that replays the fade-in does this.
- *  retryAt: when the user pressed Try again. shownAfterRetry: the first frame after that with box opacity 0.99 or more. */
+ *  retryAt: when the user pressed Try again. shownAfterRetry: the first frame after that with box opacity 0.99 or more.
+ *  content: when the plan board or the map came into the page. */
 function watch() {
   const now = () => Math.round(performance.now());
-  const proof = { boxes: [], drops: [], maxOpacity: 0, retryAt: null, shownAfterRetry: null };
+  const proof = { boxes: [], drops: [], maxOpacity: 0, retryAt: null, shownAfterRetry: null, content: null };
   window.proof = proof;
   let box = null;
   new MutationObserver(() => {
     const next = document.querySelector(".loading-state");
     if (next && next !== box) proof.boxes.push({ seen: now(), most: 0 });
     box = next;
+    if (proof.content === null && document.querySelector(".semester-board, .graph-legend")) proof.content = now();
   }).observe(document, { subtree: true, childList: true });
   document.addEventListener("click", (event) => {
     if (event.target instanceof Element && event.target.closest("button")?.textContent.includes("Try again")) { proof.retryAt = now(); proof.shownAfterRetry = null; }
@@ -194,23 +197,29 @@ async function fastLoad(page, route) {
   check(`${route} fast load: no loading box showed (#212)`, proof.maxOpacity <= 0.01, `${proof.boxes.length} boxes, most opacity ${proof.maxOpacity}`);
 }
 
-/** At 4x CPU (DevTools CPU throttling), the most box opacity in a frame per run. Above 0 with a landed view is the faint flash. */
-async function slowCpuPeaks(browser, size, route) {
-  const peaks = [];
-  const drops = [];
+/** At 4x CPU (DevTools CPU throttling), the most box opacity in a frame per run. Above 0 with a landed view is the faint flash.
+ *  With a compare URL, the runs alternate between the two servers. The flash changes a lot with the machine load. */
+async function slowCpuPeaks(browser, size, route, peaks) {
+  const servers = [[base, ""], ...(compare ? [[compare, " (compare)"]] : [])];
+  const found = new Map(servers.map(([, label]) => [label, []]));
   for (let run = 0; run < runs; run += 1) {
-    const page = await newPage(browser, size, `${route} at 4x CPU`);
-    await (await page.context().newCDPSession(page)).send("Emulation.setCPUThrottlingRate", { rate: 4 });
-    await page.goto(`${base}${PROGRAM}/${route}`);
-    await page.locator(".semester-board, .graph-legend").first().waitFor({ timeout: 30000 });
-    await wait(800);
-    const proof = await proofOf(page);
-    peaks.push(Math.round(proof.maxOpacity * 100) / 100);
-    drops.push(proof.drops.length);
-    await page.context().close();
+    for (const [url, label] of run % 2 ? [...servers].reverse() : servers) {
+      const page = await newPage(browser, size, `${route} at 4x CPU`);
+      await (await page.context().newCDPSession(page)).send("Emulation.setCPUThrottlingRate", { rate: 4 });
+      await page.goto(`${url}${PROGRAM}/${route}`);
+      await page.locator(".semester-board, .graph-legend").first().waitFor({ timeout: 30000 });
+      await wait(800);
+      const proof = await proofOf(page);
+      const landed = proof.content - (proof.boxes[0]?.seen ?? proof.content);
+      found.get(label).push({ peak: Math.round(proof.maxOpacity * 100) / 100, boxes: proof.boxes.length, landed, drops: proof.drops.length });
+      await page.context().close();
+    }
   }
-  notes.push(`${view} ${route} at 4x CPU, ${runs} runs: most box opacity in a frame ${JSON.stringify(peaks)}, drops ${JSON.stringify(drops)}`);
-  return peaks;
+  for (const [label, list] of found) {
+    const of = (key) => JSON.stringify(list.map((item) => item[key]));
+    notes.push(`${view} ${route} at 4x CPU${label}, ${runs} runs: most box opacity in a frame ${of("peak")}, boxes ${of("boxes")}, content ms after the first box ${of("landed")}, drops ${of("drops")}`);
+    peaks[`${route} ${size.width}px${label}`] = list.map((item) => item.peak);
+  }
 }
 
 const flows = [
@@ -235,7 +244,7 @@ const flows = [
         try { await flow(page); page.flowErrors(); } catch (error) { check(`${flowName}: the flow ran to the end`, false, String(error.message).split("\n")[0]); }
         await page.context().close();
       }
-      for (const route of ["planner", "explore"]) peaks[`${route} ${size.width}px`] = await slowCpuPeaks(browser, size, route);
+      for (const route of ["planner", "explore"]) await slowCpuPeaks(browser, size, route, peaks);
     }
   } finally {
     await browser.close();
