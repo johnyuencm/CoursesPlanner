@@ -167,6 +167,16 @@ test("while the catalog loads, the planner HTML has the loading text, which show
   assert.ok(rules.every((rule) => !/\d+m?s\b/.test(rule)), "no stylesheet rule gives the loading box a delay of its own");
 });
 
+test("with no JavaScript, the loading box says that the course map needs JavaScript, and links to the course index (#238)", () => {
+  // With no JS the catalog never loads, so "Loading the course map" stays for ever. A noscript line tells why and gives a way out (#238 U2).
+  // The same box shows on Explore, so the line names the course map, as the loading heading does, not one page.
+  const [line] = boardWithoutCatalog().match(/<noscript>(?:(?!<\/noscript>)[^])*<\/noscript>/) ?? [];
+  assert.ok(line, "the loading box has a noscript line");
+  assert.match(line, /The course map needs JavaScript\./, "the line says what is wrong");
+  // The course index is plain HTML on the server, so it works with no JS (app/[universityId]/[programId]/courses/page.tsx).
+  assert.match(line, /<a [^>]*href="\/northeastern\/computer-science-mscs-sea-8b0d00dbda\/courses"[^>]*>course index<\/a>/, "the line links to the course index of this program");
+});
+
 test("after the request fails, the planner says so once, and only the failure card speaks, as an alert (#140, #145)", () => {
   const html = boardWithoutCatalog({ hydrated: true, catalogBusy: false, catalogError: "Failed to fetch" });
   assert.deepEqual(html.match(CATALOG_FAILED), ["did not load"], "the page says the catalog failed once, in the failure card");

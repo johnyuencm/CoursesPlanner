@@ -3,6 +3,7 @@
 import { createContext, useContext, useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { ArrowUpRight, LoaderCircle, X } from "lucide-react";
 import type { Course } from "@/lib/types";
+import { useRoutes } from "./app-provider";
 
 export function PageHeading({ eyebrow, title, description, actions }: { eyebrow?: string; title: string; description: string; actions?: ReactNode }) {
   return <header className="page-heading"><div>{eyebrow && <p className="eyebrow"><span />{eyebrow}</p>}<h1>{title}</h1><p className="page-description">{description}</p></div>{actions && <div className="heading-actions">{actions}</div>}</header>;
@@ -85,6 +86,7 @@ const LOADING_DETAIL = "Reading the official catalog and the plan saved in this 
 
 export function LoadingState() {
   const { slow, setShown } = useContext(SlowLoadContext);
+  const routes = useRoutes();
   // The delay can end in the render that puts the content in place of this state. Then the status never says the text, and the view says nothing.
   useEffect(() => { if (slow) setShown(true); }, [slow, setShown]);
   // The text is in the server HTML, so with slow or no JS the box is not empty (#226). It shows when the fade-in starts (globals.css).
@@ -97,6 +99,8 @@ export function LoadingState() {
     <LoaderCircle className="spin" size={28} aria-hidden="true" />
     <h2>{LOADING_TITLE}</h2>
     <p aria-hidden={said}>{LOADING_DETAIL}</p>
+    {/* With no JS the catalog never loads. This line tells why. The course index is plain HTML, so it works with no JS (#238). */}
+    <noscript><p>The course map needs JavaScript. Turn on JavaScript, or use the <a className="text-link" href={routes.courses}>course index</a>.</p></noscript>
     <p className="sr-only" role="status">{slow && LOADING_DETAIL}</p>
   </div>;
 }
