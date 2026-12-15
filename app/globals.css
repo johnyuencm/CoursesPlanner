@@ -184,6 +184,8 @@ h4 { font-size: var(--fs-sm); letter-spacing: 0; }
 .text-button:hover, .text-link:hover { text-decoration: underline; text-underline-offset: 3px; }
 .text-button:disabled { opacity: 0.45; cursor: default; text-decoration: none; }
 .text-button.danger-text, .danger-text { color: var(--danger); }
+/* "Current target" is the "Set as target" button with aria-disabled, so focus stays on it after the press (#243). It reads as a status: no border, hover or press effect. */
+.target-button[aria-disabled="true"], .target-button[aria-disabled="true"]:hover { border-color: transparent; background: none; color: var(--green); cursor: default; text-decoration: none; transform: none; }
 .icon-button { width: 32px; height: 32px; flex: 0 0 auto; border: 1px solid transparent; border-radius: var(--radius-sm); background: transparent; display: inline-grid; place-items: center; cursor: pointer; color: var(--ink-soft); }
 .icon-button:hover:not(:disabled) { background: var(--surface-soft); border-color: var(--line); }
 .icon-button:disabled { opacity: 0.35; cursor: not-allowed; }
