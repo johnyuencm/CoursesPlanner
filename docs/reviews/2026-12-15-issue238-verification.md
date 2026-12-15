@@ -180,10 +180,10 @@ The values are the most box opacity in a frame. 0 means no flash.
 ## Not done, and why
 
 - U4 (the Explore CLS) is out of scope. #162 tracks it.
-- The screen reader check by a person (NVDA or VoiceOver) stays in #223. The U1 "done when" names it. This run checked only the Chromium accessibility tree.
-- The faint flash at 4x CPU stays. A minimum show time of about 500 ms would remove it. That is not a small change: `PlannerBoard`, `ExploreWorkspace` and `CatalogState` must keep the box after the content is ready, so the content comes later. The brief permits this: fix the replay only, and record the rest.
+- The screen reader check by a person (NVDA or VoiceOver) moves to #223. A comment there adds the loading-box procedure (press H, detail read once). The U1 "done when" names it. This run checked only the Chromium accessibility tree.
+- The faint flash at 4x CPU stays. A minimum show time of about 500 ms would remove it. That is not a small change: `PlannerBoard`, `ExploreWorkspace` and `CatalogState` must keep the box after the content is ready, so the content comes later. The brief permits this: fix the replay only, and record the rest. #249 tracks it.
 - U3 has one trade-off. When a new box comes before the delay ends, it now shows 300 ms after the first box, when the status speaks. Before, it showed 300 ms after the new box. In the 4x runs, no box replaced another box, so this did not change the flash.
-- With JS off, the plan backup still says "Wait for the catalog to finish loading before restoring." The brief limits U2 to the noscript line. That reason text has its own rules (#145, #149). The noscript line above it now tells the user that the course map needs JavaScript.
+- With JS off, the plan backup still says "Wait for the catalog to finish loading before restoring." The brief limits U2 to the noscript line. That reason text has its own rules (#145, #149). The noscript line above it now tells the user that the course map needs JavaScript. #249 tracks the backup text.
 
 ## Outputs
 
