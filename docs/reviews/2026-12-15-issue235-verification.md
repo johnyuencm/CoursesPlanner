@@ -186,8 +186,15 @@ At each width, each footer control lies inside the card.
 
 ## Limits
 
-- The proof measures the first 18 cards in their first state: "Details", "Add to Plan" and "Set as target". This is the widest footer.
-- The states "In your plan", "Completed", "Waived" and "Current target" have narrower labels. Only "Current target" was measured, on the head only.
+- The proof measures the first 18 cards in their first state: "Details", "Add to Plan" and "Set as target".
+- Correction (#243): this first state is not the widest footer on the base rule. An earlier version of this list said that it was.
+  A footer that does not wrap needs the min-content width of each control (see "Root cause").
+  "Completed" is one word, so its min-content width is 82.2 px. "Add to Plan" wraps between words, so its min-content width is 63.1 px.
+  On the base rule at 1280 px, Completed cards reach 44.2 px past the card edge. First-state cards reach 25.2 px, and Waived cards 23.7 px.
+  At 1366 px, Completed cards reach 16.9 px past the edge. The first state fits there.
+  These numbers come from `3420ed9` with the base rule put back (`flex-wrap: nowrap`), Chromium on Linux. The reviews found them first.
+- On the head, all 5 footer states fit: Completed, Waived, In your plan, Add to Plan and Current target.
+  The proof `2026-12-15-issue243-live-proof.cjs` seeds all 5 states and checks them at 15 widths.
 - Cards get taller where the footer wraps: 31 px more at 1280 and 1181 px, 47 to 48 px more at 621 and 320 px. At 1366 px, the card is 8 px shorter.
 - The 3-column cards from 1181 to about 1358 px stay narrow. Titles and the stats grid also wrap there. That layout is not in the scope of #235.
 - Only Chromium on Linux was used. No Firefox, Safari, or Windows and macOS fonts. Other fonts change the widths, but `flex-wrap` does not depend on them.
