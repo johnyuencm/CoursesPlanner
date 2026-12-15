@@ -179,6 +179,8 @@ h4 { font-size: var(--fs-sm); letter-spacing: 0; }
 .button-add { background: var(--red-soft); color: var(--red-dark); border-color: var(--red-line); }
 .button-row { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; }
 .text-button, .text-link { border: 0; padding: 0; background: none; color: var(--red-dark); font-weight: 600; font-size: var(--fs-sm); cursor: pointer; display: inline-flex; align-items: center; gap: 0.25rem; text-align: left; }
+/* WCAG 2.5.8: a text button is at least 24 px high at every width. The touch rule below makes it 44 px high (#224). */
+.text-button { min-height: 24px; }
 .text-button:hover, .text-link:hover { text-decoration: underline; text-underline-offset: 3px; }
 .text-button:disabled { opacity: 0.45; cursor: default; text-decoration: none; }
 .text-button.danger-text, .danger-text { color: var(--danger); }
@@ -275,6 +277,8 @@ h4 { font-size: var(--fs-sm); letter-spacing: 0; }
 .relationship-label { display: flex; align-items: center; gap: 0.25rem; margin-bottom: 0.375rem; color: var(--muted); font-size: var(--fs-2xs); }
 .relationship-chips, .detail-code-links { display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem; }
 .relationship-chips .muted { font-size: var(--fs-xs); }
+/* WCAG 2.5.8: a short chip button such as "+2" is at least 24 px wide (#224). Only here: a min-width replaces the flex min-width: auto, so a long text button such as "Set as target" can shrink below its text. */
+.relationship-chips .text-button { min-width: 24px; }
 .coreq-note { display: flex; align-items: center; flex-wrap: wrap; gap: 0.25rem; margin: 0.75rem 0 0; color: var(--amber); font-size: var(--fs-xs); }
 .course-card-footer { flex-wrap: wrap; min-height: 36px; padding-top: 0.5rem; border-top: 1px solid var(--line); margin-top: 0.5rem; }
 .compact-course .course-relationships, .compact-course .course-card-footer, .compact-course .dependency-fields { display: none; }

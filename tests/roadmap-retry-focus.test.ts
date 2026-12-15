@@ -17,6 +17,9 @@ type OpenRequest = { url: string; resolve: (response: Response) => void; reject:
 const failure = new TypeError("Failed to fetch");
 /** A Cloudflare error page, such as a 502 or a Worker over its CPU limit, is HTML, not JSON. */
 const errorPage = () => new Response("<!DOCTYPE html><html><head><title>502 Bad Gateway</title></head><body>Bad gateway</body></html>", { status: 502, headers: { "content-type": "text/html" } });
+/** A 200 answer with body null. The server was reached, but the answer is not a list or a roadmap (#224 U2). */
+const nullAnswer = () => new Response("null", { status: 200, headers: { "content-type": "application/json" } });
+const UNREADABLE = "The server sent an answer that could not be read. Wait a minute, then retry.";
 
 /** The selector in a fake DOM. fetch is the system boundary: each request stays open until the test fails it or answers it. */
 async function selectorPage(t: TestContext) {
@@ -32,11 +35,12 @@ async function selectorPage(t: TestContext) {
 
   const find = (match: (element: FakeElement) => boolean) => [...document.elements()].find(match);
   const busy = () => find((element) => element.nodeName === "DETAILS")?.getAttribute("aria-busy") === "true";
-  /** Fail the oldest open request, answer it with the real handler, or answer it with an HTML error page. Then wait until the selector is not busy. */
-  const settle = async (outcome: "fail" | "answer" | "error page") => {
+  /** Fail the oldest open request, answer it with the real handler, an HTML error page or a 200 with body null. Then wait until the selector is not busy. */
+  const settle = async (outcome: "fail" | "answer" | "error page" | "null") => {
     const request = requests.shift();
     assert.ok(request, "the selector sent a request");
-    const response = outcome === "answer" ? await handleRoadmapsRequest(new NextRequest(new URL(request.url, "http://localhost")), rootDir) : outcome === "error page" ? errorPage() : undefined;
+    const response = outcome === "answer" ? await handleRoadmapsRequest(new NextRequest(new URL(request.url, "http://localhost")), rootDir)
+      : outcome === "error page" ? errorPage() : outcome === "null" ? nullAnswer() : undefined;
     await act(async () => {
       if (response) request.resolve(response);
       else request.reject(failure);
@@ -213,16 +217,49 @@ test("a network failure gives a plain message, not the browser text, and a serve
   await act(async () => root.unmount());
 });
 
-test("an answer that is not JSON, such as an HTML error page, gives a plain message, not the parser text (#220)", async (t) => {
+test("an answer that is not JSON, such as an HTML error page, gives a plain message, not the parser text, that agrees with its Retry button (#220, #224)", async (t) => {
   const { root, find, settle, press } = await selectorPage(t);
   // response.json() throws a SyntaxError with parser text, such as `Unexpected token '<', "<!DOCTYPE "... is not valid JSON`.
   await settle("error page");
   const status = find((element) => element.getAttribute("role") === "status");
   assert.ok(status, "the selector has a status line");
-  assert.equal(status.textContent, "Unable to load universities: The server sent an answer that could not be read. Retry later. Retry loading universities");
+  // A Retry button is next to the text, so the text does not say "Retry later" (#224 U1).
+  assert.equal(status.textContent, "Unable to load universities: The server sent an answer that could not be read. Wait a minute, then retry. Retry loading universities");
   await press("Retry loading universities");
   await settle("answer");
   assert.equal(status.textContent, "Select a university to browse its ready programs.");
+  await act(async () => root.unmount());
+});
+
+test("a 200 answer with body null gives the unreadable-answer text, not the network text: the server was reached (#224 U2)", async (t) => {
+  const { root, logged, find, settle, press, choose } = await selectorPage(t);
+  // The code reads a field of the answer, so a null answer throws a TypeError. fetch itself did not fail.
+  await settle("null");
+  const status = find((element) => element.getAttribute("role") === "status");
+  assert.ok(status, "the selector has a status line");
+  assert.equal(status.textContent, `Unable to load universities: ${UNREADABLE} Retry loading universities`);
+
+  await press("Retry loading universities");
+  await settle("answer");
+  await choose("roadmap-university", "northeastern");
+  await settle("null");
+  assert.equal(status.textContent, `Unable to load programs: ${UNREADABLE} Retry loading programs`);
+  assert.deepEqual(logged.map((args) => args.map(String).join(" ")), [], "nothing is logged as an error");
+  await act(async () => root.unmount());
+});
+
+test("a 200 roadmap answer with body null gives the unreadable-answer text, not \"Showing the selected roadmap.\" (#224 U2)", async (t) => {
+  const { root, logged, find, settle, choose } = await selectorPage(t);
+  await settle("answer");
+  await choose("roadmap-university", "northeastern");
+  await settle("answer");
+  await choose("roadmap-program", "computer-science-mscs-sea-8b0d00dbda");
+  // The selector gives the whole answer to the map, so a null answer throws nothing by itself.
+  await settle("null");
+  const status = find((element) => element.getAttribute("role") === "status");
+  assert.ok(status, "the selector has a status line");
+  assert.equal(status.textContent, `Unable to load roadmap: ${UNREADABLE} Retry loading roadmap`);
+  assert.deepEqual(logged.map((args) => args.map(String).join(" ")), [], "nothing is logged as an error");
   await act(async () => root.unmount());
 });
 

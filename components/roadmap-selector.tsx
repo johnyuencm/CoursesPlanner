@@ -26,10 +26,14 @@ const jsonError = (data: unknown, fallback: string): string =>
 const isAbortError = (error: unknown): boolean => error instanceof Error && error.name === "AbortError";
 
 // fetch rejects with a TypeError when the request does not reach the server. Its text, such as "Failed to fetch", tells the student nothing (#220).
+// Only that rejection gets the network text: a TypeError after fetch resolves, such as from a 200 with body null, comes after the server answered (#224).
+const unreachable = (error: unknown): never => {
+  throw error instanceof TypeError ? new Error("Could not reach the server. Check your connection and retry.") : error;
+};
 // An answer that is not JSON, such as a Cloudflare error page, makes response.json() throw a SyntaxError with parser text (#220).
+// An answer with the wrong shape, such as a 200 with body null, makes the code throw a TypeError with engine text (#224).
 const loadErrorText = (error: unknown, fallback: string): string =>
-  error instanceof TypeError ? "Could not reach the server. Check your connection and retry."
-    : error instanceof SyntaxError ? "The server sent an answer that could not be read. Retry later."
+  error instanceof SyntaxError || error instanceof TypeError ? "The server sent an answer that could not be read. Wait a minute, then retry."
     : error instanceof Error ? error.message : fallback;
 
 export type RoadmapSelectorViewProps = {
@@ -222,7 +226,7 @@ export function RoadmapSelector({ onRoadmapChange }: { onRoadmapChange: (roadmap
     setLoading(true);
     setError(null);
     try {
-      const response = await fetch("/api/roadmaps", { cache: "no-store", signal: pending.controller.signal });
+      const response = await fetch("/api/roadmaps", { cache: "no-store", signal: pending.controller.signal }).catch(unreachable);
       const data = (await response.json()) as RoadmapListResponse & { error?: string };
       if (!response.ok) throw new Error(jsonError(data, "Universities could not be loaded."));
       if (!isCurrent(universityRequest, pending)) return;
@@ -243,7 +247,7 @@ export function RoadmapSelector({ onRoadmapChange }: { onRoadmapChange: (roadmap
     setProgramsLoading(true);
     setProgramsError(null);
     try {
-      const response = await fetch(`/api/roadmaps?university=${encodeURIComponent(id)}`, { cache: "no-store", signal: pending.controller.signal });
+      const response = await fetch(`/api/roadmaps?university=${encodeURIComponent(id)}`, { cache: "no-store", signal: pending.controller.signal }).catch(unreachable);
       const data = (await response.json()) as ProgramDirectoryResponse & { error?: string };
       if (!response.ok) throw new Error(jsonError(data, "Programs could not be loaded."));
       if (!isCurrent(programsRequest, pending)) return;
@@ -267,9 +271,11 @@ export function RoadmapSelector({ onRoadmapChange }: { onRoadmapChange: (roadmap
       const response = await fetch(
         `/api/roadmaps?university=${encodeURIComponent(selectedUniversityId)}&program=${encodeURIComponent(selectedProgramId)}`,
         { cache: "no-store", signal: pending.controller.signal },
-      );
+      ).catch(unreachable);
       const data = (await response.json()) as ProgramRoadmap & { error?: string };
       if (!response.ok) throw new Error(jsonError(data, "Roadmap could not be loaded."));
+      // The map takes the whole answer, so a 200 with body null throws nothing by itself. The list loads throw a TypeError on it (#224).
+      if (!data) throw new TypeError("The roadmap answer is empty.");
       if (!isCurrent(roadmapRequest, pending)) return;
       onRoadmapChange(data);
     } catch (err) {
