@@ -355,7 +355,11 @@ export function SetAsTargetButton({ code, compact = false }: { code: string; com
       aria-disabled={current || undefined}
       onClick={current ? undefined : () => setCourseTargetCode(code)}
     >
-      <Target size={14} /> {current ? "Current target" : "Set as target"}
+      <Target size={14} />
+      {/* data-other: the label of the other state. CSS stacks it, hidden, under this label, so both states have one width (#243). */}
+      <span className="target-button-label" data-other={current ? "Set as target" : "Current target"}>
+        <span>{current ? "Current target" : "Set as target"}</span>
+      </span>
     </button>
   );
 }
