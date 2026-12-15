@@ -4,7 +4,9 @@
 - **Date:** 2026-12-15. **Issue:** [johnyuencm/harness#262](https://github.com/johnyuencm/harness/issues/262). This record also answers [#201](https://github.com/johnyuencm/CoursesPlanner/issues/201).
 - **Base:** `master` at `af504f7`: `next` 16.5.1, `vinext` 1.4.8, `@vinext/cloudflare` 1.5.1, `wrangler` 4.171.1.
 - **Result:** 10 moderate findings before. 9 moderate findings after. No high or critical finding. `npm audit` with the dev tree gives the same 9 findings.
-- **Owner decision** (delegated to an agent, 2026-12-05, on harness#262): accept `ws`, `fflate` and `terser` as dev/build only. Recheck on 2027-01-05, or at the next `vinext` or `wrangler` bump, whichever is first.
+- **Owner decision** (delegated to an agent, 2026-12-05, on harness#262): accept `ws`, `fflate` and `terser` as dev/build only. Recheck on 2027-01-05, or at the next `vinext` or `wrangler` bump, whichever is first. This record adds `@vinext/cloudflare` and `cheerio` to the triggers; follow the list in [Recheck](#recheck).
+- **Open owner items:** the `css-what` acceptance ([Why `css-what` stays](#why-css-what-stays)), the optional `fflate` override ([Why `fflate` stays](#why-fflate-stays)), and the routine prompt step ([johnyuencm/harness#385](https://github.com/johnyuencm/harness/issues/385)).
+- **Next recheck:** [#242](https://github.com/johnyuencm/CoursesPlanner/issues/242).
 
 ## Decisions
 
@@ -101,7 +103,7 @@ curl -s -X POST -H 'content-type: application/json' \
 
 ### The security review routine
 
-- The routine that filed harness#259 on 2026-12-01 has no definition in a repo of this workspace. It is also not one of the cloud scheduled tasks of the account. A cloud session cannot list desktop-local scheduled tasks. This record does not change a routine or a scheduled task.
+- The routine that filed harness#259 on 2026-12-01 has no definition in a repo of this workspace. A check of the first page of the account's cloud scheduled tasks did not find it. A cloud session cannot list desktop-local scheduled tasks. This record does not change a routine or a scheduled task. [johnyuencm/harness#385](https://github.com/johnyuencm/harness/issues/385) tracks the owner action.
 - The "Security advisories" section of [`AGENTS.md`](../../AGENTS.md) points each agent in this repo to this file.
 - Owner action: add this step to the prompt of that routine: "For CoursesPlanner, check advisories for `vinext` and `@vinext/cloudflare`, not only `next`. Follow `docs/security/audit-decisions.md`."
 
@@ -109,8 +111,13 @@ curl -s -X POST -H 'content-type: application/json' \
 
 Recheck on 2027-01-05, or at the next bump of `vinext`, `@vinext/cloudflare`, `wrangler` or `cheerio`, whichever is first.
 
+[#242](https://github.com/johnyuencm/CoursesPlanner/issues/242) tracks the next recheck.
+
 1. Run `npm ci`, then `npm audit --omit=dev`.
-2. Upgrade each finding that has a non-major fix.
-3. Run `npm run build`, then the `dist/server` loop in [Evidence](#evidence). Each count must be 0.
-4. Do the [vinext advisories](#vinext-advisories) check.
-5. Update this file: the date, the result, the table and the next recheck date.
+2. Upgrade each finding that has a non-major fix (a patch or minor version in range). Do not run `npm audit fix --force`: today it installs `vinext` 0.2.1 and `cheerio` 0.22.0, which are major downgrades.
+3. For a finding with no non-major fix:
+   - Accept it, with a row in the table, only when the package is not in `dist/server` (step 4) and the advisory is not in `vinext` or `@vinext/cloudflare`.
+   - Otherwise stop. Open an issue for the owner with the advisory, the chain and the step 4 result.
+4. Run `npm run build`, then the `dist/server` loop in [Evidence](#evidence). Each count must be 0. Add the package names of new findings to the loop. A count above 0 means the code is in the Worker: open an owner issue as in step 3.
+5. Do the [vinext advisories](#vinext-advisories) check. The pass result is `{}`. Any advisory: open an owner issue.
+6. Update this file: the date, the result, the table and the next recheck date. Open a new recheck issue for that date.
