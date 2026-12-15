@@ -130,7 +130,7 @@ const nodeTypes = { course: CourseNode, band: BandLabelNode };
 /** Some screen readers read a status region that mounts with text, so the map summary spoke with "Course map loaded." (#218).
  *  The first text is plain. From its first change, the text is in a status region that was in the page, empty, so each change speaks.
  *  A Find result keeps focus in the find field, so this region is what names the selected course.
- *  The map changes the text in its own effects just after it lands (career target, #74 first course). Until the user acts, the text stays plain (review 2026-12-15 0131). */
+ *  The map changes the text in its own effects just after it lands (career target, issue 74 first course). Until the user acts, the text stays plain (review 2026-12-15 0131). */
 function MapSummary({ text }: { text: string }) {
   const [first, setFirst] = useState(text);
   const [userActed, setUserActed] = useState(false);
