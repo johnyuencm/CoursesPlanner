@@ -213,7 +213,7 @@ In each place, focus stayed on the button, `aria-disabled` was `"true"`, the wid
 
 ## Out of scope
 
-- L2: at 1181 to about 1358 px, the course grid has 3 narrow columns. Many footers there have 3 rows. That layout is a separate change.
+- L2: at 1181 to about 1358 px, the course grid has 3 narrow columns. Many footers there have 3 rows. That layout is a separate change. #246 tracks it.
   The #243 proof shows 12 of 18 footers with 3 rows at 1280 px, and 16 of 18 at 1181 px. The base and the head have the same counts.
 - The header `CourseTargetControl` does not change.
 
@@ -222,6 +222,7 @@ In each place, focus stayed on the button, `aria-disabled` was `"true"`, the wid
 - Only Chromium on Linux was used (Playwright 1.63.0, headless). No Firefox or Safari, and no Windows or macOS fonts.
 - No real screen reader was used. The proof reads the accessibility tree through Playwright `getByRole`.
 - The unit test uses the small DOM in `tests/fake-dom.ts`, not a real browser. The live proof covers the real browser.
+- In the Explore inspector, the target button is full width. "Current target" is now centered in it (286 px at 1280 px). On the base, the span was at the left. The proof covers only `/courses`.
 - A footer with one row now packs its controls on the left. Before, `space-between` spread them across the card. This is the L1 change.
 - The "Current target" button now shows the Target icon. The base span had no icon.
 - At 621 px, the 2 Completed cards have 2 footer rows on the head and 1 row on the base (see "Footer rows").

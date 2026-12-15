@@ -44,4 +44,10 @@ test("after Set as target on a course card, focus stays on the same control, whi
   assert.equal(control.textContent.trim(), "Current target", "the control now says Current target");
   // A plain button would tell a screen reader that a press does something. This one says that it is unavailable.
   assert.equal(control.getAttribute("aria-disabled"), "true", "a screen reader hears that Current target cannot be pressed");
+  // A real browser drops focus from a `disabled` button. The fake DOM does not, so check the attribute.
+  assert.equal(control.getAttribute("disabled"), null, "the control is not disabled, so focus can stay on it");
+  // A second press must do nothing: the target stays and the control keeps its state.
+  await act(async () => control.click());
+  assert.equal(control.textContent.trim(), "Current target", "a second press keeps Current target");
+  assert.equal(control.getAttribute("aria-disabled"), "true", "a second press keeps the control unavailable");
 });
