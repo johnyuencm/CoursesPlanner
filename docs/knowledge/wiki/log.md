@@ -28,3 +28,5 @@
 - 2026-12-14 | decision | [[work-lite-2026-12-14-226-loading-ssr]] | The loading text renders on the server and CSS delays it 300 ms, so the clock starts at first paint, not at hydration (#226).
 - 2026-12-15 | fix | [[work-lite-2026-12-15-235-card-footer-wrap]] | The course card footer wraps, so "Set as target" stays inside the card (#235, PR #244).
 - 2026-12-15 | decision | [[work-lite-2026-12-15-262-audit-decisions]] | npm audit decisions: terser upgraded, fflate and css-what accepted as build only, recheck on 2027-01-05 (harness#262, #242).
+- 2026-12-15 | fix | [[work-lite-2026-12-15-243-target-focus]] | "Set as target" stays one button with `aria-disabled` when current, so keyboard focus stays (#243, PR #248).
+- 2026-12-15 | fix | [[work-lite-2026-12-15-238-loading-heading]] | The loading heading stays readable, a noscript line explains JS, and a second box does not replay the fade (#238).

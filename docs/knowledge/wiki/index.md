@@ -2,6 +2,8 @@
 
 Newest record first. The date is the date in the file name.
 
+- [[work-lite-2026-12-15-238-loading-heading]] — [Loading heading stays in the accessibility tree; noscript line; no fade replay (#238).](work-lite-2026-12-15-238-loading-heading.md)
+- [[work-lite-2026-12-15-243-target-focus]] — [Focus stays on Set as target; one width; left-packed footer (#243).](work-lite-2026-12-15-243-target-focus.md)
 - [[work-lite-2026-12-15-262-audit-decisions]] — [npm audit decisions written down; terser upgraded; recheck on 2027-01-05 (harness#262).](work-lite-2026-12-15-262-audit-decisions.md)
 - [[work-lite-2026-12-15-235-card-footer-wrap]] — [The course card footer wraps inside its card (#235).](work-lite-2026-12-15-235-card-footer-wrap.md)
 - [[work-lite-2026-12-14-224-roadmap-selector-text]] — [Roadmap selector: retry text agrees with its button, network text only on a failed fetch, 24 px "+N" button (#224).](work-lite-2026-12-14-224-roadmap-selector-text.md)
