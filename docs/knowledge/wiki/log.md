@@ -26,3 +26,5 @@
 - 2026-12-13 | docs | docs/deploy.md | Weekly tidy: deploy pins match package.json (vinext 1.4.8, `@vinext/cloudflare` 1.5.1). The journal index adds the 2026-12-07 pull-tickets note and the 2026-12-13 review fixes.
 - 2026-12-14 | fix | [[work-lite-2026-12-14-224-roadmap-selector-text]] | The network text shows only when fetch itself fails; the unreadable-answer text agrees with its Retry button (#224, PR #237).
 - 2026-12-14 | decision | [[work-lite-2026-12-14-226-loading-ssr]] | The loading text renders on the server and CSS delays it 300 ms, so the clock starts at first paint, not at hydration (#226).
+- 2026-12-15 | fix | [[work-lite-2026-12-15-235-card-footer-wrap]] | The course card footer wraps, so "Set as target" stays inside the card (#235, PR #244).
+- 2026-12-15 | decision | [[work-lite-2026-12-15-262-audit-decisions]] | npm audit decisions: terser upgraded, fflate and css-what accepted as build only, recheck on 2027-01-05 (harness#262, #242).

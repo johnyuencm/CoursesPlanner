@@ -10,6 +10,7 @@ This index lists the docs that this repo maintains. Historical review files stay
 - [Add a CourseLeaf college](add-courseleaf-college.md) — config steps for one college.
 - [Catalog inspection](catalog-inspection.md) — MSCS Seattle source notes from before implementation.
 - [Plan backups](plan-backup.md) — download and restore rules.
+- [npm audit decisions](security/audit-decisions.md) — accepted advisories, the vinext advisory check and the recheck steps.
 
 ## Journal
 
