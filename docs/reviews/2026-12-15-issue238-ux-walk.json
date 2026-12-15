@@ -1,0 +1,14 @@
+{
+  "baseUrl": "http://127.0.0.1:3438",
+  "home": { "path": "/northeastern/computer-science-mscs-sea-8b0d00dbda/planner", "ready": ".semester-board" },
+  "screens": [
+    { "name": "Explore", "steps": [{ "click": "a[href='/northeastern/computer-science-mscs-sea-8b0d00dbda/explore']:visible" }], "ready": ".graph-legend" },
+    { "name": "Courses", "steps": [{ "click": "a[href='/northeastern/computer-science-mscs-sea-8b0d00dbda/courses']:visible" }], "ready": "h1" }
+  ],
+  "lists": [
+    { "name": "Planner catalog", "path": "/northeastern/computer-science-mscs-sea-8b0d00dbda/planner", "api": "/api/catalog", "empty": ".empty-state:not(.loading-state)", "content": ".semester-board" },
+    { "name": "Explore catalog", "path": "/northeastern/computer-science-mscs-sea-8b0d00dbda/explore", "api": "/api/catalog", "empty": ".empty-state:not(.loading-state)", "content": ".graph-legend" }
+  ],
+  "sends": [],
+  "throttleMs": 2500
+}
