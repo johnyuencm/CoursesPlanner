@@ -7,6 +7,8 @@
 //   - the pressed control is a button named "Current target" and marked unavailable (aria-disabled) for a screen reader (M1);
 //   - the press keeps the width of each target control and the height of each card, so the footer does not reflow (L3).
 // It presses "Set as target" on 4 cards: Add to Plan, Completed, Waived and In your plan. Each press also gives the old target card "Set as target" back.
+// The Tab check also passes on the base: there, focus goes to BODY, but Chromium starts the next Tab at the place of the removed control.
+// So the Tab check only guards the head: the "Current target" button stays in the Tab order and sends Tab on to the next card.
 // /courses redirects (308) to the program page below.
 // Playwright is not in package.json. The cloud image has it preinstalled. Elsewhere: npm install -g playwright, then NODE_PATH="$(npm root -g)".
 // Run from the repository root:
