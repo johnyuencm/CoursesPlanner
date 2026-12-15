@@ -21,10 +21,12 @@ test("after Set as target on a course card, focus stays on the same control, whi
   // fetch is the system boundary. The card does not use the catalog request, so it stays open.
   // `self`: the Link that Node loads waits for requestIdleCallback, and its polyfill calls self.setTimeout.
   Object.assign(globals, { window, self: globalThis, document, IS_REACT_ACT_ENVIRONMENT: true, fetch: () => new Promise(() => {}) });
-  t.after(() => Object.assign(globals, saved));
-
   const root = createRoot(document.body.appendChild(document.createElement("div")) as unknown as Element);
-  t.after(() => act(async () => root.unmount()));
+  // Unmount first, then give the globals back: React reads the window while it unmounts.
+  t.after(async () => {
+    await act(async () => root.unmount());
+    Object.assign(globals, saved);
+  });
   // The card links (next/link) need a mounted app router. Nothing here navigates.
   const page = createElement(AppProvider, { catalogKey: "test/set-target-focus", children: createElement("main", null, createElement(CourseCard, { course })) });
   await act(async () => root.render(createElement(AppRouterContext.Provider, { value: {} as never }, page)));
