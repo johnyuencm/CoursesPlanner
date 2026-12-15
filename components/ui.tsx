@@ -89,14 +89,15 @@ export function LoadingState() {
   useEffect(() => { if (slow) setShown(true); }, [slow, setShown]);
   // The text is in the server HTML, so with slow or no JS the box is not empty (#226). It shows when the fade-in starts (globals.css).
   // A load that ends first removes the box before then, so it shows nothing (#212).
-  // A screen reader can read the visible text until the status says the same words. Then it is hidden, so the words do not come twice.
+  // The heading stays readable, so heading navigation finds it while the box shows (#238, WCAG 1.3.1).
+  // The status says only the detail. Then the visible detail is hidden, so a screen reader reads each text once.
   const said = slow || undefined;
   // The status region is in the page, empty and silent, before its text comes, so a screen reader hears the text (#140).
   return <div className="empty-state loading-state" style={{ animationDelay: `${LOADING_DELAY}ms` }}>
     <LoaderCircle className="spin" size={28} aria-hidden="true" />
-    <h2 aria-hidden={said}>{LOADING_TITLE}</h2>
+    <h2>{LOADING_TITLE}</h2>
     <p aria-hidden={said}>{LOADING_DETAIL}</p>
-    <p className="sr-only" role="status">{slow && `${LOADING_TITLE}. ${LOADING_DETAIL}`}</p>
+    <p className="sr-only" role="status">{slow && LOADING_DETAIL}</p>
   </div>;
 }
 

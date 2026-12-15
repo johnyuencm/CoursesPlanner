@@ -33,6 +33,8 @@ Object.assign(globals, { window, self: globalThis, document, IS_REACT_ACT_ENVIRO
 const { ExploreWorkspace } = await import("../components/explore-workspace");
 
 const MESSAGE = "Course map loaded.";
+/** What the status of the loading state says: the detail, not the visible heading again (#238). */
+const LOADING_SAID = "Reading the official catalog and the plan saved in this browser.";
 const regions = () => [...document.elements()].filter((element) => element.getAttribute("role") === "status");
 // A closed disclosure hides its content from a screen reader. The roadmap selector is one, and it says "Loading universities…" there.
 const hidden = (element: FakeElement) => {
@@ -107,7 +109,7 @@ test("when the Explore map lands after a load, one polite status says so once, a
   await tick(1);
   const whileLoading = speaking();
   assert.equal(whileLoading.length, 1, "after the delay, while the map code loads, only one status region speaks (#140)");
-  assert.ok(whileLoading[0].textContent.includes("Loading the course map"), "the one region that speaks is the loading state");
+  assert.equal(whileLoading[0].textContent, LOADING_SAID, "the one region that speaks is the loading state");
   // Compare nodes with ===: a failed assert prints its values, and a node holds the whole tree.
   assert.ok(beforeDelay.some((element) => element === whileLoading[0]), "the loading state region was in the page, silent, before its text came, so a screen reader hears the text");
   const region = loadedRegion();
@@ -168,7 +170,7 @@ test("when the catalog lands after the map code, one polite status says so once 
   await tick(1);
   const whileLoading = speaking();
   assert.equal(whileLoading.length, 1, "after the delay, while the catalog loads, only one status region speaks (#140)");
-  assert.ok(whileLoading[0].textContent.includes("Loading the course map"), "the one region that speaks is the loading state");
+  assert.equal(whileLoading[0].textContent, LOADING_SAID, "the one region that speaks is the loading state");
   assert.ok(beforeDelay.some((element) => element === whileLoading[0]), "the loading state region was in the page, silent, before its text came");
   const region = loadedRegion();
   assert.ok(region, "the Explore view has a polite status region while the catalog loads");
@@ -208,7 +210,7 @@ test("when the catalog load fails, only the alert speaks, and after Try again on
   // A new loading state mounts in place of the failure card. It reads the view clock, so it does not wait again.
   const whileLoading = speaking();
   assert.equal(whileLoading.length, 1, "after Try again, the loading state shows at once, and only one status region speaks (#140)");
-  assert.ok(whileLoading[0].textContent.includes("Loading the course map"), "the one region that speaks is the loading state");
+  assert.equal(whileLoading[0].textContent, LOADING_SAID, "the one region that speaks is the loading state");
   assert.equal(region.textContent, "", "the region is silent while the catalog loads again");
 
   await act(async () => answer());
@@ -295,7 +297,7 @@ test("a load that ends in the same render as the delay says nothing (#212)", asy
   let loadingSaid = false;
   FakeElement.prototype.insertBefore = function (this: FakeElement, ...args: Parameters<typeof insertBefore>) {
     const node = insertBefore.apply(this, args);
-    if (document.body.contains(this) && speaking().some((element) => element.textContent.includes("Loading the course map"))) loadingSaid = true;
+    if (document.body.contains(this) && speaking().some((element) => element.textContent.includes(LOADING_SAID))) loadingSaid = true;
     return node;
   } as typeof insertBefore;
 
