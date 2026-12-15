@@ -287,7 +287,8 @@ h4 { font-size: var(--fs-sm); letter-spacing: 0; }
 /* WCAG 2.5.8: a short chip button such as "+2" is at least 24 px wide (#224). Only here: a min-width replaces the flex min-width: auto, so a long text button such as "Set as target" can shrink below its text. */
 .relationship-chips .text-button { min-width: 24px; }
 .coreq-note { display: flex; align-items: center; flex-wrap: wrap; gap: 0.25rem; margin: 0.75rem 0 0; color: var(--amber); font-size: var(--fs-xs); }
-.course-card-footer { flex-wrap: wrap; min-height: 36px; padding-top: 0.5rem; border-top: 1px solid var(--line); margin-top: 0.5rem; }
+/* flex-start, not the shared space-between: a wrapped footer reads left to right on each row (#243). The gap sets where the row wraps, so the rows stay the same. */
+.course-card-footer { flex-wrap: wrap; justify-content: flex-start; min-height: 36px; padding-top: 0.5rem; border-top: 1px solid var(--line); margin-top: 0.5rem; }
 .compact-course .course-relationships, .compact-course .course-card-footer, .compact-course .dependency-fields { display: none; }
 .add-course-tile { min-height: 148px; display: grid; place-items: center; align-content: center; gap: 0.375rem; border: 1px dashed var(--line-strong); border-radius: var(--radius); background: rgba(255,255,255,0.7); color: var(--ink-soft); cursor: pointer; }
 .add-course-tile strong { color: var(--ink); font-size: var(--fs-md); }
