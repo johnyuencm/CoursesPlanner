@@ -2,8 +2,16 @@
 
 This file is the index. A short line stays here. A longer note lives in [`journal/entries/`](journal/entries/).
 
+## 2026-12-15
+
+- [Merge run 21:00 UTC](journal/entries/2026-12-15-merge-run-2100.md) — merged #239, #244, #240, #237, #245 and #241.
+- [Pull-tickets run 18:52 UTC](journal/entries/2026-12-15-pull-tickets-run-1852.md) — #235 card footer wrap and harness#262 npm audit decisions.
+- [Past-commit review 01:31 UTC](journal/entries/2026-12-15-past-commits-review-0131.md) — review of the 2026-12-14 merges. Fixes in #240.
+- [Review fixes 01:31 UTC](journal/entries/2026-12-15-review-fixes-0131.md) — the map summary speaks only after a user event; README publish step.
+
 ## 2026-12-14
 
+- [Pull-tickets run 21:52 UTC](journal/entries/2026-12-14-pull-tickets-run-2152.md) — #224 roadmap selector text and #226 loading text in the server HTML.
 - [Merge run 21:00 UTC](journal/entries/2026-12-14-merge-run-2100.md) — merged #225, #227, #234, #230, #222, #231 and #232.
 - [Past-commit review 16:54 UTC](journal/entries/2026-12-14-past-commits-review-1654.md) — second pass of the 2026-12-13 merges. No new finding.
 - [Past-commit review 01:31 UTC](journal/entries/2026-12-14-past-commits-review-0131.md) — review of the 2026-12-13 merges. Verdict: ship, with low fixes (#230).
