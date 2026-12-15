@@ -95,8 +95,8 @@ test("after a slow load, the loading state speaks once the delay ends, and when 
 
 test("a load that ends within the delay shows and says nothing, also when the board lands (#212)", async (t) => {
   const { root, speaking, landed, loadingBox, clock, tick, answer } = await mountBoard(t, "test/loaded-status/fast-load");
-  // The first timer is the loading delay. A link sets a short timer later.
-  const [delay] = clock.pending.keys();
+  // The loading delay is the timer due at 300 ms. Pick it by its delay, so another timer (a link sets a short one) cannot take its place (#238 F2).
+  const [delay] = [...clock.pending].find(([, timer]) => timer.at === 300) ?? [];
   // The load ends 1 ms before the delay. The issue measured a fast load at about 150 ms (390 px, no network delay).
   await tick(299);
   assert.ok(!landed(), "the board still waits for the catalog");
