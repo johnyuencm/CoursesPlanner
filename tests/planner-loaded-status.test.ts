@@ -9,20 +9,18 @@ import { AppRouterContext } from "next/dist/shared/lib/app-router-context.shared
 import { AppProvider } from "../components/app-provider";
 import PlannerBoard from "../components/planner-board";
 import { readProgramCatalog } from "../lib/program-catalog";
-import { createFakeDom, FakeElement } from "./fake-dom";
-
-/** Real time passes. The loading state shows only after a short delay, about 300 ms (#212). */
-const wait = (ms: number) => act(async () => { await new Promise((resolve) => setTimeout(resolve, ms)); });
+import { createFakeClock, createFakeDom, FakeElement } from "./fake-dom";
 
 /**
  * Mounts the board while the catalog loads. Each catalog request stays open until the test calls `answer` or `fail`.
  * The provider keeps one loaded catalog per tab (app-provider.tsx), so each test uses its own catalog key.
- * `timers` replaces the window timers that the board reads.
+ * The window timers that the board reads run on a test clock. `tick` moves it, so no test waits for the loading delay in real time (#226).
  */
-async function mountBoard(t: TestContext, catalogKey: string, timers?: Pick<typeof globalThis, "setTimeout" | "clearTimeout">) {
+async function mountBoard(t: TestContext, catalogKey: string) {
   const catalog = await readProgramCatalog("northeastern/computer-science-mscs-976b977119");
   const { document, window } = createFakeDom();
-  Object.assign(window, timers);
+  const clock = createFakeClock();
+  Object.assign(window, { setTimeout: clock.setTimeout, clearTimeout: clock.clearTimeout });
   // fetch is the system boundary.
   let answer: () => void = () => {};
   let fail: () => void = () => {};
@@ -42,17 +40,28 @@ async function mountBoard(t: TestContext, catalogKey: string, timers?: Pick<type
   // A status region with text speaks. An empty one stays silent until its text changes (#140).
   const speaking = () => regions().filter((element) => element.textContent !== "");
   const landed = () => [...document.elements()].some((element) => element.getAttribute("class") === "semester-board");
-  return { document, root, regions, speaking, landed, answer: () => act(async () => answer()), answerOutsideAct: () => answer(), fail: () => act(async () => fail()) };
+  const loadingBox = () => [...document.elements()].find((element) => element.getAttribute("class") === "empty-state loading-state");
+  return { document, root, regions, speaking, landed, loadingBox, clock, tick: (ms: number) => act(async () => clock.tick(ms)), answer: () => act(async () => answer()), answerOutsideAct: () => answer(), fail: () => act(async () => fail()) };
 }
 
 test("after a slow load, the loading state speaks once the delay ends, and when the board lands, one polite status says so once (#153, #212)", async (t) => {
-  const { document, root, regions, speaking, landed, answer } = await mountBoard(t, "test/loaded-status");
+  const { document, root, regions, speaking, landed, loadingBox, tick, answer } = await mountBoard(t, "test/loaded-status");
   assert.equal(speaking().length, 0, "at first, no status region speaks: the load can still end fast (#212)");
+  // The text is in the page at once, so it can show with slow or no JS. It shows when the fade-in of its box starts (#226).
+  const box = loadingBox();
+  assert.ok(box && box.textContent.includes("Loading the course map"), "the loading box has its text at once");
+  // One delay for the eye and the ear: the status below speaks at 300 ms on the test clock.
+  assert.equal(box.style.animationDelay, "300ms", "the loading box fades in after 300 ms");
+  const words = () => [...box.elements()].filter((element) => (element.nodeName === "H2" || element.nodeName === "P") && !element.hasAttribute("role"));
+  assert.ok(words().length === 2 && words().every((element) => !element.hasAttribute("aria-hidden")), "until the status speaks, a screen reader can read the visible text");
   const beforeDelay = regions();
-  await wait(350);
+  await tick(299);
+  assert.equal(speaking().length, 0, "1 ms before the delay ends, still no status region speaks");
+  await tick(1);
   const whileLoading = speaking();
   assert.equal(whileLoading.length, 1, "after the delay, only one status region speaks (#140)");
   assert.ok(whileLoading[0].textContent.includes("Loading the course map"), "the one region that speaks is the loading state");
+  assert.ok(words().every((element) => element.getAttribute("aria-hidden") === "true"), "the status says the words, so a screen reader does not read the visible text again");
   // Compare nodes with ===: a failed assert prints its values, and a node holds the whole tree.
   assert.ok(beforeDelay.some((element) => element === whileLoading[0]), "the loading state region was in the page, silent, before its text came, so a screen reader hears the text");
   const beforeLoad = regions();
@@ -79,32 +88,28 @@ test("after a slow load, the loading state speaks once the delay ends, and when 
   await act(async () => root.render(createElement(AppRouterContext.Provider, { value: {} as never }, again)));
   assert.ok(!document.contains(loaded), "the page change mounts a new board");
   assert.ok(regions().length > 0 && speaking().length === 0, "the new board has the region, and it is silent");
-  await wait(350);
+  await tick(300);
   assert.equal(speaking().length, 0, "the new board stays silent after the delay too");
   await act(async () => root.unmount());
 });
 
 test("a load that ends within the delay shows and says nothing, also when the board lands (#212)", async (t) => {
-  // Real window timers, with a record. The first timer is the loading delay. A link sets a short timer later.
-  const started: unknown[] = [];
-  const stopped = new Set<unknown>();
-  const timers = {
-    setTimeout: (run: () => void, ms: number) => { const timer = setTimeout(run, ms); started.push(timer); return timer; },
-    clearTimeout: (timer: ReturnType<typeof setTimeout>) => { stopped.add(timer); clearTimeout(timer); },
-  } as unknown as Pick<typeof globalThis, "setTimeout" | "clearTimeout">;
-  const { document, root, speaking, landed, answer } = await mountBoard(t, "test/loaded-status/fast-load", timers);
-  // About 150 ms: the fast load that the issue measured (390 px, no network delay).
-  await wait(150);
+  const { root, speaking, landed, loadingBox, clock, tick, answer } = await mountBoard(t, "test/loaded-status/fast-load");
+  // The first timer is the loading delay. A link sets a short timer later.
+  const [delay] = clock.pending.keys();
+  // The load ends 1 ms before the delay. The issue measured a fast load at about 150 ms (390 px, no network delay).
+  await tick(299);
   assert.ok(!landed(), "the board still waits for the catalog");
-  assert.ok(!document.body.textContent.includes("Loading the course map"), "the loading state does not show yet");
+  assert.equal(loadingBox()?.style.animationDelay, "300ms", "the loading text waits for the fade-in of its box at 300 ms, so it does not show yet (#226)");
   assert.equal(speaking().length, 0, "no status region speaks while the load can still end fast");
 
   await answer();
   assert.ok(landed(), "the board lands");
-  assert.ok(started.length > 0 && stopped.has(started[0]), "the board stops the delay timer when it lands, so no stray timer fires later");
+  assert.equal(loadingBox(), undefined, "the board replaces the loading box before its fade-in starts, so the text never shows");
+  assert.ok(delay !== undefined && !clock.pending.has(delay), "the board stops the delay timer when it lands, so no stray timer fires later");
   // "Course map loaded." closes the message that the loading state opens. With no loading state, it is noise.
   assert.equal(speaking().length, 0, "the board lands with no message, because the user heard no loading state");
-  await wait(350);
+  await tick(300);
   assert.equal(speaking().length, 0, "nothing speaks after the delay either");
   await act(async () => root.unmount());
 });
@@ -112,12 +117,12 @@ test("a load that ends within the delay shows and says nothing, also when the bo
 test("after a failed load, Try again shows the loading state at once, and the board says that it loaded (#145, #212)", async (t) => {
   // The provider sends the raw error to the console (#145). Keep the test output clean.
   t.mock.method(console, "error", () => {});
-  const { document, root, speaking, landed, answer, fail } = await mountBoard(t, "test/loaded-status/failed-load");
+  const { document, root, speaking, landed, tick, answer, fail } = await mountBoard(t, "test/loaded-status/failed-load");
   await fail();
   const alerts = () => [...document.elements()].filter((element) => element.getAttribute("role") === "alert" && element.textContent !== "");
   assert.ok(alerts().length === 1 && alerts()[0].textContent.includes("The course catalog did not load"), "one alert speaks: the failure card");
   // The user reads the alert. The board still waits for the catalog, so the delay ends (#212).
-  await wait(350);
+  await tick(300);
   assert.equal(speaking().length, 0, "after the delay, still no status region speaks");
 
   const tryAgain = [...document.elements()].find((element) => element.nodeName === "BUTTON" && element.textContent.includes("Try again"));
@@ -134,30 +139,29 @@ test("after a failed load, Try again shows the loading state at once, and the bo
   await act(async () => root.unmount());
 });
 
-test("a load that ends in the same render as the delay shows and says nothing (#212)", async (t) => {
+test("a load that ends in the same render as the delay says nothing (#212)", async (t) => {
   // A long task (on a slow phone) can hold the delay past its time. Then React can render the end of the delay and the catalog together.
-  // The board replaces the loading state in that render, so the loading text never shows. Here the test holds the delay and ends it there.
-  let endDelay = () => {};
-  const timers = { setTimeout: (end: () => void) => { endDelay = end; return 0; }, clearTimeout: () => {} } as unknown as Pick<typeof globalThis, "setTimeout" | "clearTimeout">;
-  const { document, root, speaking, landed, answerOutsideAct } = await mountBoard(t, "test/loaded-status/one-render", timers);
-  let loadingShowed = false;
+  // The board replaces the loading state in that render, so its status never says the loading text. Here the test ends the delay just before the catalog answers.
+  // The visible text follows its own CSS fade-in, which a long task does not hold (#226). The board can come after it, so this test checks only the status.
+  const { document, root, speaking, landed, clock, answerOutsideAct } = await mountBoard(t, "test/loaded-status/one-render");
+  let loadingSaid = false;
   const insertBefore = FakeElement.prototype.insertBefore;
   t.after(() => { FakeElement.prototype.insertBefore = insertBefore; });
   FakeElement.prototype.insertBefore = function (this: FakeElement, ...args: Parameters<typeof insertBefore>) {
     const node = insertBefore.apply(this, args);
-    if (document.body.contains(this) && document.body.textContent.includes("Loading the course map")) loadingShowed = true;
+    if (document.body.contains(this) && speaking().some((element) => element.textContent.includes("Loading the course map"))) loadingSaid = true;
     return node;
   } as typeof insertBefore;
 
   // From here React's own scheduler runs, as in a browser. In act, React does all its work in one task.
   const globals = globalThis as Record<string, unknown>;
   globals.IS_REACT_ACT_ENVIRONMENT = false;
-  endDelay();
+  clock.tick(300);
   answerOutsideAct();
   await new Promise((resolve) => setTimeout(resolve, 100));
   globals.IS_REACT_ACT_ENVIRONMENT = true;
   assert.ok(landed(), "the board lands");
-  assert.ok(!loadingShowed, "the loading text never comes into the page");
+  assert.ok(!loadingSaid, "the loading text never comes into a status region");
   // "Course map loaded." closes the message that the loading state opens. With no loading state, it is noise.
   assert.equal(speaking().length, 0, "the board lands with no message, because the user heard no loading state");
   await act(async () => root.unmount());

@@ -52,14 +52,14 @@ export function Meter({ value, max, label, detail }: { value: number; max: numbe
   return <div className="meter-block"><div className="meter-caption"><span>{label}</span><strong>{value} <span>/ {max}{detail ? ` ${detail}` : ""}</span></strong></div><div className="meter-track" role="meter" aria-label={label} aria-valuenow={value} aria-valuemin={0} aria-valuemax={Math.max(value, max)} aria-valuetext={`${value} of ${max}${detail ? ` ${detail}` : ""}`}><div style={{ width: `${percent}%` }} /></div></div>;
 }
 
-// The fade-in of .loading-state in globals.css waits as long, so the box and its text come at the same time.
+// The one source of the loading delay (#226): the status clock waits this long, and LoadingState gives it to the fade-in of its box.
 const LOADING_DELAY = 300;
 
 /**
  * The clock for one wait. A load that ends first shows and says nothing (#212). The server render and the hydration read false.
- * `slow`: `waiting` stayed true for LOADING_DELAY ms, so a loading state shows its text. Then it stays true.
- * `shown`: a loading state showed its text. Only then does the view say that its content loaded.
- * One wait per mount: `slow` and `shown` never go back to false, so a second wait shows its text at once.
+ * `slow`: `waiting` stayed true for LOADING_DELAY ms, so the status of a loading state says its text. Then it stays true.
+ * `shown`: the status of a loading state said its text. Only then does the view say that its content loaded.
+ * One wait per mount: `slow` and `shown` never go back to false, so a second wait says its text at once.
  */
 export function useSlowLoad(waiting: boolean) {
   const [slow, setSlow] = useState(false);
@@ -76,16 +76,28 @@ export function useSlowLoad(waiting: boolean) {
 
 /**
  * The view that waits sets this, so its loading state and its "Course map loaded." status use one clock.
- * With no view clock (a test can render the map alone), the loading state stays empty, as in the server render.
+ * With no view clock (a test can render the map alone), the status of the loading state stays empty, as in the server render.
  */
 export const SlowLoadContext = createContext<ReturnType<typeof useSlowLoad>>({ slow: false, shown: false, setShown: () => {} });
 
+const LOADING_TITLE = "Loading the course map";
+const LOADING_DETAIL = "Reading the official catalog and the plan saved in this browser.";
+
 export function LoadingState() {
   const { slow, setShown } = useContext(SlowLoadContext);
-  // The delay can end in the render that puts the content in place of this state. Then the text never shows, and the view says nothing.
+  // The delay can end in the render that puts the content in place of this state. Then the status never says the text, and the view says nothing.
   useEffect(() => { if (slow) setShown(true); }, [slow, setShown]);
-  // The region is in the page, empty and silent, before its text comes, so a screen reader hears the text (#140).
-  return <div className="empty-state loading-state" role="status">{slow && <><LoaderCircle className="spin" size={28} aria-hidden="true" /><h2>Loading the course map</h2><p>Reading the official catalog and the plan saved in this browser.</p></>}</div>;
+  // The text is in the server HTML, so with slow or no JS the box is not empty (#226). It shows when the fade-in starts (globals.css).
+  // A load that ends first removes the box before then, so it shows nothing (#212).
+  // A screen reader can read the visible text until the status says the same words. Then it is hidden, so the words do not come twice.
+  const said = slow || undefined;
+  // The status region is in the page, empty and silent, before its text comes, so a screen reader hears the text (#140).
+  return <div className="empty-state loading-state" style={{ animationDelay: `${LOADING_DELAY}ms` }}>
+    <LoaderCircle className="spin" size={28} aria-hidden="true" />
+    <h2 aria-hidden={said}>{LOADING_TITLE}</h2>
+    <p aria-hidden={said}>{LOADING_DETAIL}</p>
+    <p className="sr-only" role="status">{slow && `${LOADING_TITLE}. ${LOADING_DETAIL}`}</p>
+  </div>;
 }
 
 export function EmptyState({ icon, title, children, action, role }: { icon?: ReactNode; title: string; children: ReactNode; action?: ReactNode; role?: "alert" }) {

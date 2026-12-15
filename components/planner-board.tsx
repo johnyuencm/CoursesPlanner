@@ -255,7 +255,7 @@ export default function PlannerBoard() {
   const waiting = useRef<HTMLDivElement>(null);
   const backupHadFocus = Boolean(catalog && waiting.current?.contains(document.activeElement));
   // When the board lands after a slow load, a screen reader hears it once (#153). A board that mounts with the catalog says nothing.
-  // It says so only after the loading state showed its text: with no loading state, the message is noise (#212).
+  // It says so only after the loading state said its text: with no loading state, the message is noise (#212).
   // Both returns render the region at the same place, so it is in the page, silent, before its text changes (#140).
   const load = useSlowLoad(!catalog);
   const loadedStatus = <p className="sr-only" role="status">{catalog && load.shown && "Course map loaded."}</p>;

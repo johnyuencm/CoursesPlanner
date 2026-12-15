@@ -11,7 +11,7 @@ import { SearchParamsContext } from "next/dist/shared/lib/hooks-client-context.s
 import { AppProvider } from "../components/app-provider";
 import { DEFAULT_CATALOG_KEY } from "../lib/catalog-key";
 import { readProgramCatalog } from "../lib/program-catalog";
-import { createFakeDom, FakeElement } from "./fake-dom";
+import { createFakeClock, createFakeDom, FakeElement } from "./fake-dom";
 
 // The map canvas (React Flow) needs a browser layout, which the fake DOM does not have, so it renders nothing (as in catalog-retry-focus.test.ts).
 // In a browser, the map code is a separate file. The view shows the loading state until the catalog and the map code are both here.
@@ -43,8 +43,14 @@ const hidden = (element: FakeElement) => {
 const speaking = () => regions().filter((element) => element.textContent !== "" && !hidden(element));
 const loadedRegion = () => regions().find((element) => element.getAttribute("class") === "sr-only");
 const mapShows = () => document.body.textContent.includes("Unlocks after this course");
-/** Real time passes. The loading state shows only after a short delay, about 300 ms (#212). */
-const wait = (ms: number) => act(async () => { await new Promise((resolve) => setTimeout(resolve, ms)); });
+const loadingBox = () => [...document.elements()].find((element) => element.getAttribute("class") === "empty-state loading-state");
+/** The window timers that the view reads run on a test clock for one test. The returned function moves it, so no test waits for the loading delay in real time (#226). */
+const useClock = (t: TestContext) => {
+  const clock = createFakeClock();
+  Object.assign(window, { setTimeout: clock.setTimeout, clearTimeout: clock.clearTimeout });
+  t.after(() => { Object.assign(window, { setTimeout, clearTimeout }); });
+  return Object.assign((ms: number) => act(async () => clock.tick(ms)), { clock });
+};
 
 // fetch is the system boundary. Each catalog request stays open until the test answers it or fails it. The roadmap selector's requests stay open.
 const catalog = await readProgramCatalog(DEFAULT_CATALOG_KEY);
@@ -72,7 +78,7 @@ const landMap = () => act(async () => {
   landMapCode();
   for (let tries = 0; tries < 400 && !mapShows(); tries += 1) await new Promise((resolve) => setTimeout(resolve, 5));
 });
-// Tests 2 and 3 need the map code before their view mounts. Each one loads it first, so each test also passes alone (#218).
+// Tests 2 to 6 need the map code before their view mounts. Each one loads it first, so each test also passes alone (#218, #226).
 // The map shows only when the catalog and the map code are both here, so load it under a provider that has the catalog.
 const loadMapCodeFirst = async (t: TestContext) => {
   const root = newRoot(t);
@@ -85,6 +91,7 @@ const loadMapCodeFirst = async (t: TestContext) => {
 
 test("when the Explore map lands after a load, one polite status says so once, also when only the map code loads (#211)", async (t) => {
   // The catalog loads on another page first. Then the first Explore visit: the catalog is here, and the map code is not.
+  const tick = useClock(t);
   const root = newRoot(t);
   const key = "test/explore-loaded-status";
   await act(async () => root.render(page(key, "plan", createElement("h1", null, "Build your plan"))));
@@ -93,7 +100,9 @@ test("when the Explore map lands after a load, one polite status says so once, a
   assert.equal(speaking().length, 0, "at first, no status region speaks: the load can still end fast (#212)");
   const beforeDelay = regions();
 
-  await wait(350);
+  await tick(299);
+  assert.equal(speaking().length, 0, "1 ms before the delay ends, still no status region speaks");
+  await tick(1);
   const whileLoading = speaking();
   assert.equal(whileLoading.length, 1, "after the delay, while the map code loads, only one status region speaks (#140)");
   assert.ok(whileLoading[0].textContent.includes("Loading the course map"), "the one region that speaks is the loading state");
@@ -139,19 +148,22 @@ test("when the Explore map lands after a load, one polite status says so once, a
   assert.equal(loadedRegion()?.textContent, "", "the new view has the region, and it is silent");
   assert.deepEqual(speaking().map((element) => element.textContent), [], "no status region speaks: the new map summary does not speak either (#218)");
   // The map has its own status region, which reads out the map. So check the loaded region and the loading text.
-  await wait(350);
+  await tick(300);
   assert.equal(loadedRegion()?.textContent, "", "the region stays silent after the delay too");
   assert.ok(!document.body.textContent.includes("Loading the course map"), "no loading state shows after the delay");
 });
 
 test("when the catalog lands after the map code, one polite status says so once (#211)", async (t) => {
   // The map code is here. A new provider (another program) has no catalog yet, so the view shows the loading state.
+  const tick = useClock(t);
   await loadMapCodeFirst(t);
   const root = newRoot(t);
   await act(async () => root.render(page("test/explore-loaded-status/another-program", "first visit")));
   assert.equal(speaking().length, 0, "at first, no status region speaks: the load can still end fast (#212)");
   const beforeDelay = regions();
-  await wait(350);
+  await tick(299);
+  assert.equal(speaking().length, 0, "1 ms before the delay ends, still no status region speaks");
+  await tick(1);
   const whileLoading = speaking();
   assert.equal(whileLoading.length, 1, "after the delay, while the catalog loads, only one status region speaks (#140)");
   assert.ok(whileLoading[0].textContent.includes("Loading the course map"), "the one region that speaks is the loading state");
@@ -171,6 +183,7 @@ test("when the catalog load fails, only the alert speaks, and after Try again on
   // The provider sends the raw error to the console (#145). Keep the test output clean.
   t.mock.method(console, "error", () => {});
   // The map code is here. A new provider (another program) loads the catalog, and the first request fails.
+  const tick = useClock(t);
   await loadMapCodeFirst(t);
   const root = newRoot(t);
   await act(async () => root.render(page("test/explore-loaded-status/failed-load", "first visit")));
@@ -184,7 +197,7 @@ test("when the catalog load fails, only the alert speaks, and after Try again on
   assert.ok(alerts()[0].textContent.includes("The course catalog did not load"), "the alert is the failure card");
   assert.equal(region.textContent, "", "the region stays silent after the failure");
   // The user reads the alert. The view still waits for the catalog, so the delay ends (#212).
-  await wait(350);
+  await tick(300);
   assert.equal(speaking().length, 0, "after the delay, still no status region speaks");
 
   const tryAgain = [...document.elements()].find((element) => element.nodeName === "BUTTON" && element.textContent.includes("Try again"));
@@ -204,40 +217,39 @@ test("when the catalog load fails, only the alert speaks, and after Try again on
 });
 
 test("a load that ends within the delay shows and says nothing, also when the map lands (#212)", async (t) => {
-  // The first test landed the map code. A new provider (another program) loads the catalog, and it lands within the delay.
+  // The map code is here. A new provider (another program) loads the catalog, and it lands within the delay.
+  const tick = useClock(t);
+  await loadMapCodeFirst(t);
   const root = newRoot(t);
   await act(async () => root.render(page("test/explore-loaded-status/fast-load", "first visit")));
   const region = loadedRegion();
   assert.ok(region, "the Explore view has a polite status region while the catalog loads");
-  // About 150 ms: the fast load that the issue measured (390 px, no network delay).
-  await wait(150);
-  assert.ok(!document.body.textContent.includes("Loading the course map"), "the loading state does not show yet");
+  // The load ends 1 ms before the delay. The issue measured a fast load at about 150 ms (390 px, no network delay).
+  await tick(299);
+  assert.equal(loadingBox()?.style.animationDelay, "300ms", "the loading text waits for the fade-in of its box at 300 ms, so it does not show yet (#226)");
   assert.equal(speaking().length, 0, "no status region speaks while the load can still end fast");
 
   await act(async () => answer());
   assert.ok(mapShows(), "the map lands");
+  assert.equal(loadingBox(), undefined, "the map replaces the loading box before its fade-in starts, so the text never shows");
   // "Course map loaded." closes the message that the loading state opens. With no loading state, it is noise.
   assert.ok(loadedRegion() === region, "the view keeps its region");
   assert.equal(region.textContent, "", "the map lands with no message, because the user heard no loading state");
   // The map has its own status region, which reads out the map. So check the loaded region and the loading text.
-  await wait(350);
+  await tick(300);
   assert.equal(region.textContent, "", "the region stays silent after the delay too");
   assert.ok(!document.body.textContent.includes("Loading the course map"), "no loading state shows after the delay");
 });
 
 test("a fast load says nothing also when the delay ends just after the map lands (#212)", async (t) => {
   // React shows a map that waited for its code no earlier than 300 ms after its fallback. So a fast first visit lands at about the delay,
-  // and the delay can end in the first task after the map lands. Here it ends there on purpose: the test holds the delay and ends it there.
-  const held = { end: () => {}, cleared: false };
+  // and the delay can end in the first task after the map lands. Here it ends there on purpose: the test moves the clock to the end of the delay there.
+  const { clock } = useClock(t);
+  await loadMapCodeFirst(t);
   const insertBefore = FakeElement.prototype.insertBefore;
   t.after(() => {
-    Object.assign(window, { setTimeout, clearTimeout });
     FakeElement.prototype.insertBefore = insertBefore;
     globals.IS_REACT_ACT_ENVIRONMENT = true;
-  });
-  Object.assign(window, {
-    setTimeout: (end: () => void) => { held.end = end; return held; },
-    clearTimeout: (timer: unknown) => { if (timer === held) held.cleared = true; },
   });
   let mapLanded = false;
   FakeElement.prototype.insertBefore = function (this: FakeElement, ...args: Parameters<typeof insertBefore>) {
@@ -246,7 +258,8 @@ test("a fast load says nothing also when the delay ends just after the map lands
       mapLanded = true;
       // The map takes time to show in a browser. React's scheduler then gives its next work (the effects) to a later task: it yields after 5 ms.
       for (const end = performance.now() + 10; performance.now() < end;);
-      queueMicrotask(() => { if (!held.cleared) held.end(); });
+      // A stopped delay timer is not pending, so it does not run.
+      queueMicrotask(() => clock.tick(300));
     }
     return node;
   } as typeof insertBefore;
@@ -266,37 +279,37 @@ test("a fast load says nothing also when the delay ends just after the map lands
   assert.ok(!document.body.textContent.includes("Loading the course map"), "no loading state shows");
 });
 
-test("a load that ends in the same render as the delay shows and says nothing (#212)", async (t) => {
+test("a load that ends in the same render as the delay says nothing (#212)", async (t) => {
   // A long task (on a slow phone) can hold the delay past its time. Then React can render the end of the delay and the catalog together.
-  // The map replaces the loading state in that render, so the loading text never shows. Here the test holds the delay and ends it there.
-  let endDelay = () => {};
+  // The map replaces the loading state in that render, so its status never says the loading text. Here the test ends the delay just before the catalog answers.
+  // The visible text follows its own CSS fade-in, which a long task does not hold (#226). The map can come after it, so this test checks only the status.
+  const { clock } = useClock(t);
+  await loadMapCodeFirst(t);
   const insertBefore = FakeElement.prototype.insertBefore;
   t.after(() => {
-    Object.assign(window, { setTimeout, clearTimeout });
     FakeElement.prototype.insertBefore = insertBefore;
     globals.IS_REACT_ACT_ENVIRONMENT = true;
   });
-  Object.assign(window, { setTimeout: (end: () => void) => { endDelay = end; return 0; }, clearTimeout: () => {} });
-  let loadingShowed = false;
+  let loadingSaid = false;
   FakeElement.prototype.insertBefore = function (this: FakeElement, ...args: Parameters<typeof insertBefore>) {
     const node = insertBefore.apply(this, args);
-    if (document.body.contains(this) && document.body.textContent.includes("Loading the course map")) loadingShowed = true;
+    if (document.body.contains(this) && speaking().some((element) => element.textContent.includes("Loading the course map"))) loadingSaid = true;
     return node;
   } as typeof insertBefore;
 
-  // The first test landed the map code. A new provider (another program) loads the catalog.
+  // The map code is here. A new provider (another program) loads the catalog.
   const root = newRoot(t);
   await act(async () => root.render(page("test/explore-loaded-status/one-render", "first visit")));
   const region = loadedRegion();
   assert.ok(region && !mapShows(), "the map waits for the catalog, and the view has its status region");
   // From here React's own scheduler runs, as in a browser. In act, React does all its work in one task.
   globals.IS_REACT_ACT_ENVIRONMENT = false;
-  endDelay();
+  clock.tick(300);
   answer();
   await new Promise((resolve) => setTimeout(resolve, 200));
   globals.IS_REACT_ACT_ENVIRONMENT = true;
   assert.ok(mapShows(), "the map lands");
-  assert.ok(!loadingShowed, "the loading text never comes into the page");
+  assert.ok(!loadingSaid, "the loading text never comes into a status region");
   assert.ok(loadedRegion() === region, "the view keeps its region");
   assert.equal(region.textContent, "", "nothing says that the map loaded, because the user heard no loading state");
 });

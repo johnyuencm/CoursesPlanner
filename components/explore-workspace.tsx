@@ -19,7 +19,7 @@ export function ExploreWorkspace() {
   const { catalog } = useApp();
   const [roadmap, setRoadmap] = useState<ProgramRoadmap | null>(null);
   // When the map replaces the loading state, a screen reader hears it once (#211), as on the planner board (#153).
-  // The view waits for the catalog, the map code, or both. It says so only after the loading state showed its text (#212).
+  // The view waits for the catalog, the map code, or both. It says so only after the loading state said its text (#212).
   // The loading state can mount again while the view waits (fallback, then the map's own), so it reads the view clock, not its own.
   // The region is outside the map code, because the map code can land after the catalog (on a first visit, it often does). So it is in the page, silent, before its text changes.
   const [landed, setLanded] = useState(false);
