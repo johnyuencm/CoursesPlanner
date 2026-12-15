@@ -61,10 +61,14 @@ const LOADING_DELAY = 300;
  * `slow`: `waiting` stayed true for LOADING_DELAY ms, so the status of a loading state says its text. Then it stays true.
  * `shown`: the status of a loading state said its text. Only then does the view say that its content loaded.
  * One wait per mount: `slow` and `shown` never go back to false, so a second wait says its text at once.
+ * `fade`: the start time of the fade-in animation of the first loading box of the wait. The box shows LOADING_DELAY ms after it.
+ *   A new box of the wait uses the same start time, so it does not replay the fade-in (#238).
  */
 export function useSlowLoad(waiting: boolean) {
   const [slow, setSlow] = useState(false);
   const [shown, setShown] = useState(false);
+  // shortcut: the start time stays for the whole mount. No view waits twice in one mount now. A view that can must clear it after a wait that ended within the delay.
+  const fade = useRef<CSSNumberish | null>(null);
   // The cleanup stops the timer in the commit that ends the wait, or on unmount.
   // The timer can still fire just before that commit. Then the `shown` gate keeps the status correct.
   useLayoutEffect(() => {
@@ -72,21 +76,35 @@ export function useSlowLoad(waiting: boolean) {
     const timer = window.setTimeout(() => setSlow(true), LOADING_DELAY);
     return () => window.clearTimeout(timer);
   }, [waiting]);
-  return { slow, shown, setShown };
+  return { slow, shown, setShown, fade };
 }
+
+type SlowLoad = ReturnType<typeof useSlowLoad>;
 
 /**
  * The view that waits sets this, so its loading state and its "Course map loaded." status use one clock.
- * With no view clock (a test can render the map alone), the status of the loading state stays empty, as in the server render.
+ * With no view clock (a test can render the map alone), the status of the loading state stays empty, as in the server render,
+ * and each loading box fades in on its own.
  */
-export const SlowLoadContext = createContext<ReturnType<typeof useSlowLoad>>({ slow: false, shown: false, setShown: () => {} });
+export const SlowLoadContext = createContext<Omit<SlowLoad, "fade"> & Partial<Pick<SlowLoad, "fade">>>({ slow: false, shown: false, setShown: () => {} });
 
 const LOADING_TITLE = "Loading the course map";
 const LOADING_DETAIL = "Reading the official catalog and the plan saved in this browser.";
 
 export function LoadingState() {
-  const { slow, setShown } = useContext(SlowLoadContext);
+  const { slow, setShown, fade } = useContext(SlowLoadContext);
   const routes = useRoutes();
+  const box = useRef<HTMLDivElement>(null);
+  // A box that replaces a box of the same wait continues its fade-in. It does not wait for the delay again (#238).
+  // This occurs when the Explore map code replaces the box of its fallback, and after Try again.
+  // The first box of the wait keeps the start that the browser gives it. Its fade-in can start only in the next frame, so read the start when the box goes.
+  // The cleanup runs before React removes the box, so its animation is still there. The test DOM has no animations, so there this does nothing.
+  useLayoutEffect(() => {
+    const [animation] = box.current?.getAnimations?.() ?? [];
+    if (!animation || !fade) return;
+    if (fade.current !== null) animation.startTime = fade.current;
+    return () => { fade.current ??= animation.startTime; };
+  }, [fade]);
   // The delay can end in the render that puts the content in place of this state. Then the status never says the text, and the view says nothing.
   useEffect(() => { if (slow) setShown(true); }, [slow, setShown]);
   // The text is in the server HTML, so with slow or no JS the box is not empty (#226). It shows when the fade-in starts (globals.css).
@@ -95,7 +113,7 @@ export function LoadingState() {
   // The status says only the detail. Then the visible detail is hidden, so a screen reader reads each text once.
   const said = slow || undefined;
   // The status region is in the page, empty and silent, before its text comes, so a screen reader hears the text (#140).
-  return <div className="empty-state loading-state" style={{ animationDelay: `${LOADING_DELAY}ms` }}>
+  return <div ref={box} className="empty-state loading-state" style={{ animationDelay: `${LOADING_DELAY}ms` }}>
     <LoaderCircle className="spin" size={28} aria-hidden="true" />
     <h2>{LOADING_TITLE}</h2>
     <p aria-hidden={said}>{LOADING_DETAIL}</p>
