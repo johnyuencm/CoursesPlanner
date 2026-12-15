@@ -2,6 +2,8 @@
 
 Newest record first. The date is the date in the file name.
 
+- [[work-lite-2026-12-15-262-audit-decisions]] — [npm audit decisions written down; terser upgraded; recheck on 2027-01-05 (harness#262).](work-lite-2026-12-15-262-audit-decisions.md)
+- [[work-lite-2026-12-15-235-card-footer-wrap]] — [The course card footer wraps inside its card (#235).](work-lite-2026-12-15-235-card-footer-wrap.md)
 - [[work-lite-2026-12-13-212-loading-delay]] — [The loading state shows only after 300 ms; a fast load is silent (#212).](work-lite-2026-12-13-212-loading-delay.md)
 - [[work-lite-2026-12-13-220-retry-copy-role]] — [Roadmap selector: retry noun, error read once, plain error text (#220).](work-lite-2026-12-13-220-retry-copy-role.md)
 - [[work-lite-2026-12-13-156-retry-focus]] — [Focus after Retry and Back; the validator names the field (#156).](work-lite-2026-12-13-156-retry-focus.md)

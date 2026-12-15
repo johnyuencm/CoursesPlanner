@@ -24,3 +24,5 @@
 - 2026-12-13 | fix | [[work-lite-2026-12-13-220-retry-copy-role]] | Focus stays on the status line after a failed retry, so the error is read once; plain text for network and unreadable answers (#220, PR #225).
 - 2026-12-13 | decision | [[work-lite-2026-12-13-212-loading-delay]] | The loading text waits 300 ms; "Course map loaded." needs the text to have shown (`shown`, not `slow`), so a fast load is silent (#212).
 - 2026-12-13 | docs | docs/deploy.md | Weekly tidy: deploy pins match package.json (vinext 1.4.8, `@vinext/cloudflare` 1.5.1). The journal index adds the 2026-12-07 pull-tickets note and the 2026-12-13 review fixes.
+- 2026-12-15 | fix | [[work-lite-2026-12-15-235-card-footer-wrap]] | The course card footer wraps, so "Set as target" stays inside the card (#235, PR #244).
+- 2026-12-15 | decision | [[work-lite-2026-12-15-262-audit-decisions]] | npm audit decisions: terser upgraded, fflate and css-what accepted as build only, recheck on 2027-01-05 (harness#262, #242).
