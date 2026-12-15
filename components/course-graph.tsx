@@ -129,11 +129,22 @@ const nodeTypes = { course: CourseNode, band: BandLabelNode };
 
 /** Some screen readers read a status region that mounts with text, so the map summary spoke with "Course map loaded." (#218).
  *  The first text is plain. From its first change, the text is in a status region that was in the page, empty, so each change speaks.
- *  A Find result keeps focus in the find field, so this region is what names the selected course. */
+ *  A Find result keeps focus in the find field, so this region is what names the selected course.
+ *  The map changes the text in its own effects just after it lands (career target, #74 first course). Until the user acts, the text stays plain (review 2026-12-15 0131). */
 function MapSummary({ text }: { text: string }) {
-  const [first] = useState(text);
+  const [first, setFirst] = useState(text);
+  const [userActed, setUserActed] = useState(false);
   const [changed, setChanged] = useState(false);
-  if (!changed && text !== first) setChanged(true);
+  // Capture on the document runs before React's own listeners, so the change that the event causes already speaks.
+  useEffect(() => {
+    if (userActed) return;
+    const acted = () => setUserActed(true);
+    const types = ["pointerdown", "keydown", "click", "input", "change"];
+    for (const type of types) document.addEventListener(type, acted, true);
+    return () => { for (const type of types) document.removeEventListener(type, acted, true); };
+  }, [userActed]);
+  if (!userActed && text !== first) setFirst(text);
+  if (userActed && !changed && text !== first) setChanged(true);
   return <span className="graph-summary">{changed ? null : text}<span role="status">{changed ? text : null}</span></span>;
 }
 

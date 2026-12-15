@@ -3,12 +3,12 @@
 import { strict as assert } from "node:assert";
 import { register } from "node:module";
 import test, { type TestContext } from "node:test";
-import { act, createElement, type ReactElement } from "react";
+import { act, createElement, useEffect, type ReactElement } from "react";
 import { createRoot } from "react-dom/client";
 import { AppRouterContext } from "next/dist/shared/lib/app-router-context.shared-runtime";
 import { SearchParamsContext } from "next/dist/shared/lib/hooks-client-context.shared-runtime";
 
-import { AppProvider } from "../components/app-provider";
+import { AppProvider, useApp } from "../components/app-provider";
 import { DEFAULT_CATALOG_KEY } from "../lib/catalog-key";
 import { readProgramCatalog } from "../lib/program-catalog";
 import { createFakeDom, FakeElement } from "./fake-dom";
@@ -48,7 +48,9 @@ const wait = (ms: number) => act(async () => { await new Promise((resolve) => se
 
 // fetch is the system boundary. Each catalog request stays open until the test answers it or fails it. The roadmap selector's requests stay open.
 const catalog = await readProgramCatalog(DEFAULT_CATALOG_KEY);
-const response = { ok: true, headers: { get: () => null }, json: async () => catalog };
+// A test can serve another program catalog. The fetch stub reads it when the test answers.
+let served = catalog;
+const response = { ok: true, headers: { get: () => null }, json: async () => served };
 let answer: () => void = () => {};
 let fail: () => void = () => {};
 globals.fetch = (url: string) => new Promise((resolve, reject) => {
@@ -299,4 +301,47 @@ test("a load that ends in the same render as the delay shows and says nothing (#
   assert.ok(!loadingShowed, "the loading text never comes into the page");
   assert.ok(loadedRegion() === region, "the view keeps its region");
   assert.equal(region.textContent, "", "nothing says that the map loaded, because the user heard no loading state");
+});
+
+// The map changes its own summary in effects just after it lands: a career target shows the entire program with the persona overlay,
+// and a program without CS 5010 selects its first program course (#74). The user did nothing, so the summary must not speak (#218, #212).
+// Review 2026-12-15 0131: the summary spoke at landing in both cases.
+function SetCareerTarget() {
+  const { setCareerTargetId } = useApp();
+  useEffect(() => setCareerTargetId("robotics-software-engineer"), [setCareerTargetId]);
+  return createElement("h1", null, "Build your plan");
+}
+
+test("with a career target, the map summary does not speak when the map lands (review 2026-12-15 0131)", async (t) => {
+  await loadMapCodeFirst(t);
+  const root = newRoot(t);
+  const key = "test/explore-loaded-status/career-target";
+  await act(async () => root.render(page(key, "plan", createElement(SetCareerTarget))));
+  await act(async () => answer());
+  await act(async () => root.render(page(key, "first visit")));
+  assert.ok(mapShows(), "the map shows at once");
+  assert.match(document.body.textContent, /Robotics Software Engineer overlay\./, "the summary shows the persona overlay");
+  assert.deepEqual(speaking().map((element) => element.textContent), [], "no status region speaks: the overlay came from the career target, not from the user");
+});
+
+test("for a program without CS 5010, the map summary does not speak when the map lands, and speaks after a user change (review 2026-12-15 0131)", async (t) => {
+  await loadMapCodeFirst(t);
+  served = await readProgramCatalog("northeastern/data-science-ms-ptl-0da0db71be");
+  t.after(() => { served = catalog; });
+  const root = newRoot(t);
+  const key = "test/explore-loaded-status/no-cs-5010";
+  await act(async () => root.render(page(key, "plan", createElement("h1", null, "Build your plan"))));
+  await act(async () => answer());
+  await act(async () => root.render(page(key, "first visit")));
+  assert.ok(mapShows(), "the map shows at once");
+  assert.doesNotMatch(document.body.textContent, /Selected CS 5010/, "the map selects the first program course (#74)");
+  assert.deepEqual(speaking().map((element) => element.textContent), [], "no status region speaks: the selection came from the map, not from the user");
+
+  const scope = [...document.elements()].find((element) => element.nodeName === "SELECT" && element.textContent.includes("Entire program"));
+  assert.ok(scope, "the map offers Entire program");
+  Object.assign(scope, { value: "program" });
+  await act(async () => scope.dispatch("change"));
+  const changed = speaking();
+  assert.equal(changed.length, 1, "after the user change, one status region speaks");
+  assert.match(changed[0].textContent, /^\d+ courses\. \d+ relationships?\. Selected [A-Z]+ \d+, \d+ in focus\.$/, "it says the new map summary");
 });

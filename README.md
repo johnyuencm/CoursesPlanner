@@ -102,7 +102,7 @@ Production is a Cloudflare Worker. It has no project filesystem. It serves only 
 | --- | --- | --- |
 | Browse the Northeastern catalog | Yes (committed snapshot under `data/`) | Yes |
 | Refresh catalog control | Shown only when the POST would be authorized (development, or a configured token) | Hidden: `GET /api/catalog` reports `refreshAvailable: false` |
-| Other-university roadmap selector | Shown once a supported university has at least one ready program, even while the rest of its crawl is still queued (after `npm run catalog:refresh -- --crawl-roadmaps` writes `data/catalogs/`); only ready programs can be opened | Yes. Five published Northeastern roadmaps make that university selectable. Other universities stay hidden until their keys are in `data/published.json`. |
+| Other-university roadmap selector | Shown once a supported university has at least one ready program, even while the rest of its crawl is still queued (after `npm run catalog:refresh -- --crawl-roadmaps` writes `data/catalogs/`); only ready programs can be opened | Yes. Five published Northeastern roadmaps make that university selectable. Other universities stay hidden until their roadmap files are tracked (named in `.gitignore`) and their keys are in `data/published.json`. |
 | `POST /api/catalog` | Yes (development or token) | 401: no `CATALOG_REFRESH_TOKEN` is set, and the in-process fallback is off outside development |
 
 ### Adding another program or university
