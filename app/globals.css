@@ -276,7 +276,7 @@ h4 { font-size: var(--fs-sm); letter-spacing: 0; }
 .relationship-chips, .detail-code-links { display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem; }
 .relationship-chips .muted { font-size: var(--fs-xs); }
 .coreq-note { display: flex; align-items: center; flex-wrap: wrap; gap: 0.25rem; margin: 0.75rem 0 0; color: var(--amber); font-size: var(--fs-xs); }
-.course-card-footer { min-height: 36px; padding-top: 0.5rem; border-top: 1px solid var(--line); margin-top: 0.5rem; }
+.course-card-footer { flex-wrap: wrap; min-height: 36px; padding-top: 0.5rem; border-top: 1px solid var(--line); margin-top: 0.5rem; }
 .compact-course .course-relationships, .compact-course .course-card-footer, .compact-course .dependency-fields { display: none; }
 .add-course-tile { min-height: 148px; display: grid; place-items: center; align-content: center; gap: 0.375rem; border: 1px dashed var(--line-strong); border-radius: var(--radius); background: rgba(255,255,255,0.7); color: var(--ink-soft); cursor: pointer; }
 .add-course-tile strong { color: var(--ink); font-size: var(--fs-md); }
