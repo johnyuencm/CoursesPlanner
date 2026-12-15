@@ -12,6 +12,10 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 
 Production is vinext on Cloudflare Workers, not `next start`. `next dev` can hide differences. Verify a change with `npm run dev:vinext`, or with `npm run build` and then `npm start` (wrangler dev on port 3000). See `docs/deploy.md`.
 
+## Security advisories
+
+Production runs vinext, so a `next` advisory alone does not show the production risk. When you check advisories, or bump `vinext`, `@vinext/cloudflare`, `wrangler` or `cheerio`, follow and update `docs/security/audit-decisions.md`. It has the vinext advisory check and the recheck steps.
+
 ## Commander (ycm-harness plugin)
 
 Protocol lives in the enabled **ycm-harness** plugin and updates when that plugin updates. Do not use `~/.agents/system/` as protocol.
