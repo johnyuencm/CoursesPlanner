@@ -23,8 +23,11 @@ flowchart LR
 ## Merge note
 
 - This PR changes `components/course-graph.tsx`, `app/globals.css` and `tests/explore-loaded-status.test.ts`. Open PRs #248, #250 and #251 do not change `components/course-graph.tsx`.
-- #248 also changes `app/globals.css`. Check `git merge-tree` before the merge.
-- This PR and #250 both add lines at the top of `docs/knowledge/wiki/index.md` and the end of `docs/knowledge/wiki/log.md`. Keep both sets of lines, newest first in the index.
+- `git merge-tree` with `master` (`3420ed9`) and with #248 (`8374feb`): no conflict.
+- `git merge-tree` with #250 (`c588269`): three conflicts. Keep both sides in each.
+  - `tests/explore-loaded-status.test.ts`: #250 adds `LOADING_SAID` next to the `regions()` line, which this PR changes to count `aria-live` too.
+  - `docs/knowledge/wiki/index.md` (top) and `docs/knowledge/wiki/log.md` (end): both PRs add lines. Newest first in the index.
+  - After the merge, run `npm test`.
 - johnyc-infra#80: the fix is on the PR branch. The merge routine merges it. Issue #83 closes with that merge.
 
 ## New issues
