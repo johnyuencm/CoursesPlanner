@@ -137,6 +137,7 @@ function QuietStatus({ text, className, id }: { text: string; className: string;
   const [userActed, setUserActed] = useState(false);
   const [changed, setChanged] = useState(false);
   // Capture on the document runs before React's own listeners, so the change that the event causes already speaks.
+  // shortcut: a window capture keydown listener runs before this one, so its change as the first user event is silent; listen on window when a window shortcut changes a region (review 233 L1).
   useEffect(() => {
     if (userActed) return;
     const acted = () => setUserActed(true);
