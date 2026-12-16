@@ -32,3 +32,5 @@
 - 2026-12-15 | fix | [[work-lite-2026-12-15-238-loading-heading]] | The loading heading stays readable, a noscript line explains JS, and a second box does not replay the fade (#238).
 - 2026-12-16 | fix | [[work-lite-2026-12-16-83-youtube-file-lines]] | johnyc-infra YouTube sheets use File: lines with lengths (#83, PR #80).
 - 2026-12-16 | fix | [[work-lite-2026-12-16-233-quiet-status]] | Explore status regions stay in the page, empty, and speak only after a user event (#233, PR #254).
+- 2026-12-16 | fix | [[work-lite-2026-12-16-236-roadmap-retry-text]] | A retry that fails again says "Still unable" and gives a next step (#236, PR #259).
+- 2026-12-16 | fix | [[work-lite-2026-12-16-246-card-footer-rows]] | The /courses grid has 2 columns up to 1379 px, so card footers keep 2 rows (#246).
