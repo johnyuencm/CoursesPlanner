@@ -821,7 +821,9 @@ function GraphWorkspace({ roadmap, requestedFocus = null }: { roadmap: ProgramRo
                   }
                 }}
               />
-              {search.trim() ? <span id="graph-find-status" className="graph-find-count" role="status">{findStatus}</span> : <kbd className="graph-find-kbd" aria-hidden="true">Ctrl+F</kbd>}
+              {/* The find status is in the page, empty, before a search, so the first result of a search is a change, and it speaks (#233). */}
+              <QuietStatus id="graph-find-status" className="graph-find-count" text={findStatus} />
+              {search.trim() ? null : <kbd className="graph-find-kbd" aria-hidden="true">Ctrl+F</kbd>}
               <div className="graph-find-nav">
                 <button type="button" aria-label="Previous match" disabled={!matches.length} onClick={() => cycle(-1)}><ChevronUp size={14} /></button>
                 <button type="button" aria-label="Next match" disabled={!matches.length} onClick={() => cycle(1)}><ChevronDown size={14} /></button>

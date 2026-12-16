@@ -394,3 +394,36 @@ test("the zoom readout shows the zoom when the map lands, does not speak, and sp
   assert.equal(region.textContent, "125%", "the region says the new zoom, so a screen reader hears the change");
   assert.equal(readout.textContent, "125%", "the readout shows the new zoom once");
 });
+
+test("the find status is in the page, empty, before a search, and speaks the result of the search that the user types (#233)", async (t) => {
+  await showMap(t, "test/explore-loaded-status/find-status");
+  const status = document.getElementById("graph-find-status");
+  assert.ok(status, "the find status is in the page before a search, so its first result is a change");
+  const [region, ...more] = liveIn(status);
+  assert.ok(region && more.length === 0, "the find status has one live region");
+  assert.equal(status.textContent, "", "the find status is empty before a search");
+
+  const input = document.getElementById("graph-find");
+  assert.ok(input, "the map offers Find");
+  assert.equal(input.getAttribute("aria-describedby"), "graph-find-status", "the find field names the find status as its description");
+  // React's DOM code loads before the fake DOM, so it reads a text field as in a browser without the input event:
+  // from focusin it watches the field (with attachEvent, which the fake DOM does not have), and it reads the value on keyup.
+  Object.assign(input, { attachEvent() {}, detachEvent() {} });
+  await act(async () => input.dispatch("focusin"));
+  const type = (value: string) => act(async () => {
+    Object.assign(input, { value });
+    input.dispatch("input");
+    input.dispatch("keyup");
+  });
+  // No course has "zzz" in its code or title.
+  await type("zzz");
+  assert.ok(liveIn(status)[0] === region, "the region stays in the page");
+  assert.equal(region.textContent, "No matches", "the region says the result, so a screen reader hears it");
+  assert.equal(status.textContent, "No matches", "the find status shows the result once");
+
+  // The user clears the search. The status stays in the page, empty, for the next search.
+  await type("");
+  assert.ok(document.getElementById("graph-find-status") === status && liveIn(status)[0] === region, "the find status and its region stay in the page");
+  assert.equal(status.textContent, "", "the find status is empty again");
+  await act(async () => input.dispatch("focusout"));
+});
