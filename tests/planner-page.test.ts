@@ -154,7 +154,7 @@ test("while the catalog loads, the planner HTML has the loading text, which show
     // The text is in the server HTML, so with slow or no JS the box is not empty. It shows when the fade-in starts (#226).
     // The status clock has the same delay (tests/planner-loaded-status.test.ts). A load that ends first removes the box: it shows and says nothing (#212).
     assert.ok(html.includes('<div class="empty-state loading-state" style="animation-delay:300ms">'), "the loading box fades in after 300 ms");
-    // A screen reader can read the visible text until the status says the same words, also with no JS.
+    // A screen reader can read the visible text, also with no JS. Later the status says the detail, and the visible detail is hidden (#238).
     assert.ok(html.includes("<h2>Loading the course map</h2><p>Reading the official catalog and the plan saved in this browser.</p>"), "the loading text is in the server HTML");
     assert.ok(html.includes('<p class="sr-only" role="status"></p></div>'), "the loading status region is in the box, empty, before its text comes (#140)");
     // A status region with content speaks. An empty one stays silent until its text changes.
@@ -165,6 +165,16 @@ test("while the catalog loads, the planner HTML has the loading text, which show
   const rules = readFileSync(path.join(process.cwd(), "app", "globals.css"), "utf8").match(/\.loading-state[^{}]*\{[^}]*\}/g) ?? [];
   assert.ok(rules.some((rule) => rule.includes("animation: fade-in var(--dur) linear both;")), "the box stays hidden until its fade-in starts");
   assert.ok(rules.every((rule) => !/\d+m?s\b/.test(rule)), "no stylesheet rule gives the loading box a delay of its own");
+});
+
+test("with no JavaScript, the loading box says that the course map needs JavaScript, and links to the course index (#238)", () => {
+  // With no JS the catalog never loads, so "Loading the course map" stays for ever. A noscript line tells why and gives a way out (#238 U2).
+  // The same box shows on Explore, so the line names the course map, as the loading heading does, not one page.
+  const [line] = boardWithoutCatalog().match(/<noscript>(?:(?!<\/noscript>)[^])*<\/noscript>/) ?? [];
+  assert.ok(line, "the loading box has a noscript line");
+  assert.match(line, /The course map needs JavaScript\./, "the line says what is wrong");
+  // The course index is plain HTML on the server, so it works with no JS (app/[universityId]/[programId]/courses/page.tsx).
+  assert.match(line, /<a [^>]*href="\/northeastern\/computer-science-mscs-sea-8b0d00dbda\/courses"[^>]*>course index<\/a>/, "the line links to the course index of this program");
 });
 
 test("after the request fails, the planner says so once, and only the failure card speaks, as an alert (#140, #145)", () => {

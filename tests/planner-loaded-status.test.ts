@@ -11,6 +11,14 @@ import PlannerBoard from "../components/planner-board";
 import { readProgramCatalog } from "../lib/program-catalog";
 import { createFakeClock, createFakeDom, FakeElement } from "./fake-dom";
 
+/** What the status of the loading state says. The visible heading is not in it, so a screen reader does not read the heading twice (#238). */
+const LOADING_SAID = "Reading the official catalog and the plan saved in this browser.";
+/** A screen reader can read an element when no element from it up to the document has aria-hidden="true". */
+const readable = (element: FakeElement) => {
+  for (let node: FakeElement | null = element; node; node = node.parentNode as FakeElement | null) if (node.getAttribute?.("aria-hidden") === "true") return false;
+  return true;
+};
+
 /**
  * Mounts the board while the catalog loads. Each catalog request stays open until the test calls `answer` or `fail`.
  * The provider keeps one loaded catalog per tab (app-provider.tsx), so each test uses its own catalog key.
@@ -60,8 +68,12 @@ test("after a slow load, the loading state speaks once the delay ends, and when 
   await tick(1);
   const whileLoading = speaking();
   assert.equal(whileLoading.length, 1, "after the delay, only one status region speaks (#140)");
-  assert.ok(whileLoading[0].textContent.includes("Loading the course map"), "the one region that speaks is the loading state");
-  assert.ok(words().every((element) => element.getAttribute("aria-hidden") === "true"), "the status says the words, so a screen reader does not read the visible text again");
+  // The box shows now. Its heading stays in the accessibility tree, so heading navigation finds it (#238 U1, WCAG 1.3.1).
+  const [heading, detail] = words();
+  assert.ok(readable(heading), "while the box shows, a screen reader can read the loading heading");
+  // Each text has one readable copy: the heading in the box, the detail in the status.
+  assert.equal(whileLoading[0].textContent, LOADING_SAID, "the one region that speaks is the loading state, and it says the detail, not the heading again");
+  assert.equal(detail.getAttribute("aria-hidden"), "true", "the status says the detail, so a screen reader does not read the visible detail again");
   // Compare nodes with ===: a failed assert prints its values, and a node holds the whole tree.
   assert.ok(beforeDelay.some((element) => element === whileLoading[0]), "the loading state region was in the page, silent, before its text came, so a screen reader hears the text");
   const beforeLoad = regions();
@@ -95,8 +107,8 @@ test("after a slow load, the loading state speaks once the delay ends, and when 
 
 test("a load that ends within the delay shows and says nothing, also when the board lands (#212)", async (t) => {
   const { root, speaking, landed, loadingBox, clock, tick, answer } = await mountBoard(t, "test/loaded-status/fast-load");
-  // The first timer is the loading delay. A link sets a short timer later.
-  const [delay] = clock.pending.keys();
+  // The loading delay is the timer due at 300 ms. Pick it by its delay, so another timer (a link sets a short one) cannot take its place (#238 F2).
+  const [delay] = [...clock.pending].find(([, timer]) => timer.at === 300) ?? [];
   // The load ends 1 ms before the delay. The issue measured a fast load at about 150 ms (390 px, no network delay).
   await tick(299);
   assert.ok(!landed(), "the board still waits for the catalog");
@@ -131,7 +143,7 @@ test("after a failed load, Try again shows the loading state at once, and the bo
   // A new loading state mounts in place of the failure card. It reads the board clock, so it does not wait again.
   const whileLoading = speaking();
   assert.equal(whileLoading.length, 1, "after Try again, the loading state shows at once, and only one status region speaks (#140)");
-  assert.ok(whileLoading[0].textContent.includes("Loading the course map"), "the one region that speaks is the loading state");
+  assert.equal(whileLoading[0].textContent, LOADING_SAID, "the one region that speaks is the loading state");
 
   await answer();
   assert.ok(landed(), "the board lands");
@@ -149,7 +161,7 @@ test("a load that ends in the same render as the delay says nothing (#212)", asy
   t.after(() => { FakeElement.prototype.insertBefore = insertBefore; });
   FakeElement.prototype.insertBefore = function (this: FakeElement, ...args: Parameters<typeof insertBefore>) {
     const node = insertBefore.apply(this, args);
-    if (document.body.contains(this) && speaking().some((element) => element.textContent.includes("Loading the course map"))) loadingSaid = true;
+    if (document.body.contains(this) && speaking().some((element) => element.textContent.includes(LOADING_SAID))) loadingSaid = true;
     return node;
   } as typeof insertBefore;
 
