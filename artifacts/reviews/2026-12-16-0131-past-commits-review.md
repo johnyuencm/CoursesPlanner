@@ -55,7 +55,7 @@ flowchart LR
 |----|----------|-------|-------|--------|
 | 1216-F1 | LOW | CONFIRMED | `components/roadmap-selector.tsx` (#237) | Fixed in PR #251 |
 | 1216-F2 | LOW | CONFIRMED | `components/roadmap-selector.tsx` (mostly before #237) | Fixed in PR #251 |
-| 1216-R1 | NIT | CONFIRMED | record `3420ed9`, conflict table | Fixed in PR REVPR (this report) |
+| 1216-R1 | NIT | CONFIRMED | record `3420ed9`, conflict table | Fixed in PR #252 (this report) |
 | #245 a-c | LOW | PLAUSIBLE | `docs/security/audit-decisions.md` | Covered by #242 |
 | #239 a-b | LOW | PLAUSIBLE | `components/ui.tsx` loading box | Covered by #238 and PR #250 |
 | C2 | arch | PLAUSIBLE | `components/course-graph.tsx` | Covered by #233 |
