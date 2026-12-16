@@ -1,0 +1,53 @@
+// After "Set as target" on a course card, a keyboard user keeps focus on the card (#243). React's client renderer runs the real provider and the card.
+import { strict as assert } from "node:assert";
+import test from "node:test";
+import { act, createElement } from "react";
+import { createRoot } from "react-dom/client";
+import { AppRouterContext } from "next/dist/shared/lib/app-router-context.shared-runtime";
+
+import { AppProvider } from "../components/app-provider";
+import { CourseCard } from "../components/course-card";
+import { DEFAULT_CATALOG_KEY } from "../lib/catalog-key";
+import { readProgramCatalog } from "../lib/program-catalog";
+import { createFakeDom } from "./fake-dom";
+
+test("after Set as target on a course card, focus stays on the same control, which now says Current target and cannot be pressed (#243)", async (t) => {
+  const catalog = await readProgramCatalog(DEFAULT_CATALOG_KEY);
+  const course = catalog.courses.find((item) => item.code === "CS 5010");
+  assert.ok(course, "the packaged catalog has CS 5010");
+  const { document, window } = createFakeDom();
+  const globals = globalThis as Record<string, unknown>;
+  const saved = { window: globals.window, self: globals.self, document: globals.document, fetch: globals.fetch, IS_REACT_ACT_ENVIRONMENT: globals.IS_REACT_ACT_ENVIRONMENT };
+  // fetch is the system boundary. The card does not use the catalog request, so it stays open.
+  // `self`: the Link that Node loads waits for requestIdleCallback, and its polyfill calls self.setTimeout.
+  Object.assign(globals, { window, self: globalThis, document, IS_REACT_ACT_ENVIRONMENT: true, fetch: () => new Promise(() => {}) });
+  const root = createRoot(document.body.appendChild(document.createElement("div")) as unknown as Element);
+  // Unmount first, then give the globals back: React reads the window while it unmounts.
+  t.after(async () => {
+    await act(async () => root.unmount());
+    Object.assign(globals, saved);
+  });
+  // The card links (next/link) need a mounted app router. Nothing here navigates.
+  const page = createElement(AppProvider, { catalogKey: "test/set-target-focus", children: createElement("main", null, createElement(CourseCard, { course })) });
+  await act(async () => root.render(createElement(AppRouterContext.Provider, { value: {} as never }, page)));
+
+  const card = [...document.elements()].find((element) => element.nodeName === "ARTICLE");
+  const control = [...document.elements()].find((element) => element.nodeName === "BUTTON" && element.textContent.trim() === "Set as target");
+  assert.ok(card && control, "the card footer offers Set as target");
+  control.focus(); // A keyboard user tabs to Set as target and presses Enter. On a button, Enter is a click.
+  await act(async () => control.click());
+
+  const focused = document.activeElement;
+  // Compare nodes with ===: a failed assert prints its values, and a node holds the whole tree.
+  assert.ok(focused !== document.body && card.contains(focused), `focus stays on the card, not on ${focused.nodeName}`);
+  assert.ok(focused === control, `focus stays on the control that was pressed, not on ${focused.nodeName} "${focused.textContent.trim()}"`);
+  assert.equal(control.textContent.trim(), "Current target", "the control now says Current target");
+  // A plain button would tell a screen reader that a press does something. This one says that it is unavailable.
+  assert.equal(control.getAttribute("aria-disabled"), "true", "a screen reader hears that Current target cannot be pressed");
+  // A real browser drops focus from a `disabled` button. The fake DOM does not, so check the attribute.
+  assert.equal(control.getAttribute("disabled"), null, "the control is not disabled, so focus can stay on it");
+  // A second press must do nothing: the target stays and the control keeps its state.
+  await act(async () => control.click());
+  assert.equal(control.textContent.trim(), "Current target", "a second press keeps Current target");
+  assert.equal(control.getAttribute("aria-disabled"), "true", "a second press keeps the control unavailable");
+});

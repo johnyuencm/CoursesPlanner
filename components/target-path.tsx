@@ -345,16 +345,21 @@ export function WhyBlockedCard({
 
 export function SetAsTargetButton({ code, compact = false }: { code: string; compact?: boolean }) {
   const { courseTargetCode, setCourseTargetCode } = useApp();
-  if (courseTargetCode === code) {
-    return compact ? <span className="status-label">Current target</span> : <span className="status-label">Current target</span>;
-  }
+  const current = courseTargetCode === code;
+  // One button in both states, so keyboard focus stays on it after the press (#243).
+  // aria-disabled, not disabled: a disabled button loses focus. A screen reader hears "Current target, unavailable".
   return (
     <button
       type="button"
-      className={compact ? "text-button" : "button button-secondary button-small"}
-      onClick={() => setCourseTargetCode(code)}
+      className={`target-button ${compact ? "text-button" : "button button-secondary button-small"}`}
+      aria-disabled={current || undefined}
+      onClick={current ? undefined : () => setCourseTargetCode(code)}
     >
-      <Target size={14} /> Set as target
+      <Target size={14} />
+      {/* data-other: the label of the other state. CSS stacks it, hidden, under this label, so both states have one width (#243). */}
+      <span className="target-button-label" data-other={current ? "Set as target" : "Current target"}>
+        <span>{current ? "Current target" : "Set as target"}</span>
+      </span>
     </button>
   );
 }
