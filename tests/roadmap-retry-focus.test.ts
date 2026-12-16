@@ -19,6 +19,11 @@ const failure = new TypeError("Failed to fetch");
 const errorPage = () => new Response("<!DOCTYPE html><html><head><title>502 Bad Gateway</title></head><body>Bad gateway</body></html>", { status: 502, headers: { "content-type": "text/html" } });
 /** A 200 answer with body null. The server was reached, but the answer is not a list or a roadmap (#224 U2). */
 const nullAnswer = () => new Response("null", { status: 200, headers: { "content-type": "application/json" } });
+/** The server answers 200, but the connection drops while the body downloads: response.json() rejects with a TypeError (review 2026-12-16 0131, F1). */
+const droppedBody = () => new Response(new ReadableStream({ start(controller) { controller.error(new TypeError("network error")); } }), { status: 200, headers: { "content-type": "application/json" } });
+/** A 200 answer that is JSON but has no list or roadmap fields (review 2026-12-16 0131, F2). */
+const emptyObject = () => new Response("{}", { status: 200, headers: { "content-type": "application/json" } });
+const UNREACHABLE = "Could not reach the server. Check your connection and retry.";
 const UNREADABLE = "The server sent an answer that could not be read. Wait a minute, then retry.";
 
 /** The selector in a fake DOM. fetch is the system boundary: each request stays open until the test fails it or answers it. */
@@ -36,11 +41,12 @@ async function selectorPage(t: TestContext) {
   const find = (match: (element: FakeElement) => boolean) => [...document.elements()].find(match);
   const busy = () => find((element) => element.nodeName === "DETAILS")?.getAttribute("aria-busy") === "true";
   /** Fail the oldest open request, answer it with the real handler, an HTML error page or a 200 with body null. Then wait until the selector is not busy. */
-  const settle = async (outcome: "fail" | "answer" | "error page" | "null") => {
+  const settle = async (outcome: "fail" | "answer" | "error page" | "null" | "dropped body" | "empty object") => {
     const request = requests.shift();
     assert.ok(request, "the selector sent a request");
     const response = outcome === "answer" ? await handleRoadmapsRequest(new NextRequest(new URL(request.url, "http://localhost")), rootDir)
-      : outcome === "error page" ? errorPage() : outcome === "null" ? nullAnswer() : undefined;
+      : outcome === "error page" ? errorPage() : outcome === "null" ? nullAnswer()
+      : outcome === "dropped body" ? droppedBody() : outcome === "empty object" ? emptyObject() : undefined;
     await act(async () => {
       if (response) request.resolve(response);
       else request.reject(failure);
@@ -66,11 +72,12 @@ async function selectorPage(t: TestContext) {
   // Compare nodes with ===: a failed assert prints its values, and a node holds the whole tree. Name the focused node instead.
   const focused = () => `${document.activeElement.nodeName} "${document.activeElement.textContent}"`;
 
+  const roadmaps: unknown[] = [];
   const root = createRoot(document.body.appendChild(document.createElement("main")) as unknown as Element);
   // Unmount before the globals go back, also after a failed assert, so no effect runs against a restored document (review 2026-12-14 0131).
   t.after(async () => { await act(async () => root.unmount()); Object.assign(globals, saved); });
-  await act(async () => root.render(createElement(RoadmapSelector, { onRoadmapChange: () => {} })));
-  return { document, rootDir, root, logged, find, settle, press, choose, focused };
+  await act(async () => root.render(createElement(RoadmapSelector, { onRoadmapChange: (roadmap) => { roadmaps.push(roadmap); } })));
+  return { document, rootDir, root, logged, find, settle, press, choose, focused, roadmaps };
 }
 
 test("after Retry loading universities, focus moves to the status line while the list loads, stays there when the retry fails, and moves to the University select when the list lands (#156, #220)", async (t) => {
@@ -259,6 +266,51 @@ test("a 200 roadmap answer with body null gives the unreadable-answer text, not 
   const status = find((element) => element.getAttribute("role") === "status");
   assert.ok(status, "the selector has a status line");
   assert.equal(status.textContent, `Unable to load roadmap: ${UNREADABLE} Retry loading roadmap`);
+  assert.deepEqual(logged.map((args) => args.map(String).join(" ")), [], "nothing is logged as an error");
+  await act(async () => root.unmount());
+});
+
+test("a connection that drops while the answer downloads gives the network text, not the unreadable-answer text (review 2026-12-16 0131, F1)", async (t) => {
+  const { root, logged, find, settle, press, choose } = await selectorPage(t);
+  await settle("dropped body");
+  const status = find((element) => element.getAttribute("role") === "status");
+  assert.ok(status, "the selector has a status line");
+  assert.equal(status.textContent, `Unable to load universities: ${UNREACHABLE} Retry loading universities`);
+
+  await press("Retry loading universities");
+  await settle("answer");
+  await choose("roadmap-university", "northeastern");
+  await settle("dropped body");
+  assert.equal(status.textContent, `Unable to load programs: ${UNREACHABLE} Retry loading programs`);
+
+  await press("Retry loading programs");
+  await settle("answer");
+  await choose("roadmap-program", "computer-science-mscs-sea-8b0d00dbda");
+  await settle("dropped body");
+  assert.equal(status.textContent, `Unable to load roadmap: ${UNREACHABLE} Retry loading roadmap`);
+  assert.deepEqual(logged.map((args) => args.map(String).join(" ")), [], "nothing is logged as an error");
+  await act(async () => root.unmount());
+});
+
+test("a 200 answer {} gives the unreadable-answer text, and the map does not get it (review 2026-12-16 0131, F2)", async (t) => {
+  const { root, logged, find, settle, press, choose, roadmaps } = await selectorPage(t);
+  await settle("empty object");
+  const status = find((element) => element.getAttribute("role") === "status");
+  assert.ok(status, "the selector has a status line");
+  assert.equal(status.textContent, `Unable to load universities: ${UNREADABLE} Retry loading universities`);
+
+  await press("Retry loading universities");
+  await settle("answer");
+  await choose("roadmap-university", "northeastern");
+  await settle("empty object");
+  assert.equal(status.textContent, `Unable to load programs: ${UNREADABLE} Retry loading programs`);
+
+  await press("Retry loading programs");
+  await settle("answer");
+  await choose("roadmap-program", "computer-science-mscs-sea-8b0d00dbda");
+  await settle("empty object");
+  assert.equal(status.textContent, `Unable to load roadmap: ${UNREADABLE} Retry loading roadmap`);
+  assert.deepEqual(roadmaps.filter(Boolean), [], "the map gets no roadmap");
   assert.deepEqual(logged.map((args) => args.map(String).join(" ")), [], "nothing is logged as an error");
   await act(async () => root.unmount());
 });

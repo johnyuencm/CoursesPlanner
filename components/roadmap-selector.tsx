@@ -31,10 +31,22 @@ const unreachable = (error: unknown): never => {
   throw error instanceof TypeError ? new Error("Could not reach the server. Check your connection and retry.") : error;
 };
 // An answer that is not JSON, such as a Cloudflare error page, makes response.json() throw a SyntaxError with parser text (#220).
-// An answer with the wrong shape, such as a 200 with body null, makes the code throw a TypeError with engine text (#224).
+// An answer with the wrong shape, such as a 200 with body null or {}, fails its shape check with a TypeError (#224, review 2026-12-16 0131).
 const loadErrorText = (error: unknown, fallback: string): string =>
   error instanceof SyntaxError || error instanceof TypeError ? "The server sent an answer that could not be read. Wait a minute, then retry."
     : error instanceof Error ? error.message : fallback;
+
+type Answer<T> = T & { error?: string };
+/** One read for each roadmap request (review 2026-12-16 0131), so each load gets the same error texts.
+ *  A connection that drops while the body downloads makes response.json() reject with a TypeError: it gets the network text too (F1).
+ *  A 200 answer that fails `valid`, such as null or {}, throws before the selector stores it (F2). */
+async function getJson<T>(url: string, signal: AbortSignal, fallback: string, valid: (data: Answer<T>) => boolean): Promise<T> {
+  const response = await fetch(url, { cache: "no-store", signal }).catch(unreachable);
+  const data = (await response.json().catch(unreachable)) as Answer<T> | null;
+  if (!response.ok) throw new Error(jsonError(data, fallback));
+  if (!data || !valid(data)) throw new TypeError("The answer has the wrong shape.");
+  return data;
+}
 
 export type RoadmapSelectorViewProps = {
   universities: UniversityRoadmapSummary[];
@@ -226,9 +238,7 @@ export function RoadmapSelector({ onRoadmapChange }: { onRoadmapChange: (roadmap
     setLoading(true);
     setError(null);
     try {
-      const response = await fetch("/api/roadmaps", { cache: "no-store", signal: pending.controller.signal }).catch(unreachable);
-      const data = (await response.json()) as RoadmapListResponse & { error?: string };
-      if (!response.ok) throw new Error(jsonError(data, "Universities could not be loaded."));
+      const data = await getJson<RoadmapListResponse>("/api/roadmaps", pending.controller.signal, "Universities could not be loaded.", (answer) => Array.isArray(answer.universities));
       if (!isCurrent(universityRequest, pending)) return;
       setUniversities(data.universities);
     } catch (err) {
@@ -247,9 +257,7 @@ export function RoadmapSelector({ onRoadmapChange }: { onRoadmapChange: (roadmap
     setProgramsLoading(true);
     setProgramsError(null);
     try {
-      const response = await fetch(`/api/roadmaps?university=${encodeURIComponent(id)}`, { cache: "no-store", signal: pending.controller.signal }).catch(unreachable);
-      const data = (await response.json()) as ProgramDirectoryResponse & { error?: string };
-      if (!response.ok) throw new Error(jsonError(data, "Programs could not be loaded."));
+      const data = await getJson<ProgramDirectoryResponse>(`/api/roadmaps?university=${encodeURIComponent(id)}`, pending.controller.signal, "Programs could not be loaded.", (answer) => Array.isArray(answer.programs));
       if (!isCurrent(programsRequest, pending)) return;
       setPrograms(data.programs);
     } catch (err) {
@@ -268,14 +276,13 @@ export function RoadmapSelector({ onRoadmapChange }: { onRoadmapChange: (roadmap
     setRoadmapLoading(true);
     setRoadmapError(null);
     try {
-      const response = await fetch(
+      const data = await getJson<ProgramRoadmap>(
         `/api/roadmaps?university=${encodeURIComponent(selectedUniversityId)}&program=${encodeURIComponent(selectedProgramId)}`,
-        { cache: "no-store", signal: pending.controller.signal },
-      ).catch(unreachable);
-      const data = (await response.json()) as ProgramRoadmap & { error?: string };
-      if (!response.ok) throw new Error(jsonError(data, "Roadmap could not be loaded."));
-      // The map takes the whole answer, so a 200 with body null throws nothing by itself. The list loads throw a TypeError on it (#224).
-      if (!data) throw new TypeError("The roadmap answer is empty.");
+        pending.controller.signal,
+        "Roadmap could not be loaded.",
+        // The map reads these lists of the whole answer (lib/roadmaps.ts).
+        (answer) => Array.isArray(answer.courses) && Array.isArray(answer.programCourseCodes),
+      );
       if (!isCurrent(roadmapRequest, pending)) return;
       onRoadmapChange(data);
     } catch (err) {
