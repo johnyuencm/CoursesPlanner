@@ -129,9 +129,10 @@ const nodeTypes = { course: CourseNode, band: BandLabelNode };
 
 /** Some screen readers read a status region that mounts with text, so the map summary spoke with "Course map loaded." (#218).
  *  The first text is plain. From its first change, the text is in a status region that was in the page, empty, so each change speaks.
- *  A Find result keeps focus in the find field, so this region is what names the selected course.
- *  The map changes the text in its own effects just after it lands (career target, issue 74 first course). Until the user acts, the text stays plain (review 2026-12-15 0131). */
-function MapSummary({ text }: { text: string }) {
+ *  A Find result keeps focus in the find field, so the summary region is what names the selected course.
+ *  The map changes the text in its own effects just after it lands (career target, issue 74 first course). Until the user acts, the text stays plain (review 2026-12-15 0131).
+ *  The zoom readout, the find status and the full screen status use the same rule (#233). */
+function QuietStatus({ text, className, id }: { text: string; className: string; id?: string }) {
   const [first, setFirst] = useState(text);
   const [userActed, setUserActed] = useState(false);
   const [changed, setChanged] = useState(false);
@@ -145,7 +146,7 @@ function MapSummary({ text }: { text: string }) {
   }, [userActed]);
   if (!userActed && text !== first) setFirst(text);
   if (userActed && !changed && text !== first) setChanged(true);
-  return <span className="graph-summary">{changed ? null : text}<span role="status">{changed ? text : null}</span></span>;
+  return <span className={className} id={id}>{changed ? null : text}<span role="status">{changed ? text : null}</span></span>;
 }
 
 export function nodeRequirementCopy(course: { requirementType: string; description: string; unlocks: string[]; prerequisites: Parameters<typeof expressionLabel>[0]; corequisites: Parameters<typeof expressionLabel>[0] } | undefined, kind: "prerequisites" | "corequisites") {
@@ -848,7 +849,7 @@ function GraphWorkspace({ roadmap, requestedFocus = null }: { roadmap: ProgramRo
             <button type="button" className="button button-secondary button-small" aria-label="Next course in history" disabled={navigation.index === navigation.entries.length - 1} onClick={() => goNavigation(navigation.index + 1)}><ArrowRight size={14} /></button>
           </div>
           <span>{depth === "program" ? <>Entire <strong>{programLabel}</strong> program</> : depth === "1" ? <><Crosshair size={15} /> Connections for <strong>{focusCode}</strong></> : depth === "unlocks" ? <>Unlocks of <strong>{focusCode}</strong></> : depth === "prerequisites" ? <>Prerequisites of <strong>{focusCode}</strong></> : <><Crosshair size={15} /> Course chain for <strong>{focusCode}</strong></>}</span>
-          <MapSummary text={`${graph.courseNodes.length} courses. ${graph.edges.length} ${graph.edges.length === 1 ? "relationship" : "relationships"}. Selected ${selectedCode}, ${neighborhood.size} in focus${selectedRelationship ? `. ${relationshipCopy?.title ?? ""}` : criticalPathOn && bottleneckCodes?.length ? `. Critical path ${bottleneckCodes.join(" → ")}` : overlay ? `. ${overlay.personaName} overlay` : ""}.`} />
+          <QuietStatus className="graph-summary" text={`${graph.courseNodes.length} courses. ${graph.edges.length} ${graph.edges.length === 1 ? "relationship" : "relationships"}. Selected ${selectedCode}, ${neighborhood.size} in focus${selectedRelationship ? `. ${relationshipCopy?.title ?? ""}` : criticalPathOn && bottleneckCodes?.length ? `. Critical path ${bottleneckCodes.join(" → ")}` : overlay ? `. ${overlay.personaName} overlay` : ""}.`} />
           <div className="segmented-control" aria-label="Map display">
             <button type="button" aria-pressed={view === "graph"} className={view === "graph" ? "selected" : ""} onClick={() => setView("graph")}><Network size={15} /> Map</button>
             <button type="button" aria-pressed={view === "table"} className={view === "table" ? "selected" : ""} onClick={() => setView("table")}><List size={15} /> Table</button>
@@ -871,7 +872,7 @@ function GraphWorkspace({ roadmap, requestedFocus = null }: { roadmap: ProgramRo
           </div>
           <div className="graph-view-toolbar" aria-label="Map zoom and display controls">
             <button type="button" className="icon-button" aria-label="Zoom out" disabled={zoom <= GRAPH_MIN_ZOOM} onClick={() => changeZoom(-GRAPH_ZOOM_STEP)}><ZoomOut size={15} /></button>
-            <span className="graph-zoom-readout" aria-live="polite">{graphZoomPercent(zoom)}%</span>
+            <QuietStatus className="graph-zoom-readout" text={`${graphZoomPercent(zoom)}%`} />
             <button type="button" className="icon-button" aria-label="Zoom in" disabled={zoom >= GRAPH_MAX_ZOOM} onClick={() => changeZoom(GRAPH_ZOOM_STEP)}><ZoomIn size={15} /></button>
             <button type="button" className="button button-secondary button-small" onClick={() => setManualZoom(GRAPH_READABLE_ZOOM)}><RotateCcw size={14} /> 100%</button>
             <button type="button" className="button button-secondary button-small" onClick={() => { setView("graph"); setFitRequest((request) => request + 1); }}><Crosshair size={14} /> Fit</button>

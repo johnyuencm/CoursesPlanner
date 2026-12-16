@@ -33,7 +33,8 @@ Object.assign(globals, { window, self: globalThis, document, IS_REACT_ACT_ENVIRO
 const { ExploreWorkspace } = await import("../components/explore-workspace");
 
 const MESSAGE = "Course map loaded.";
-const regions = () => [...document.elements()].filter((element) => element.getAttribute("role") === "status");
+// A live region has the status role or an aria-live value. The zoom readout had aria-live and no role, so it spoke "100%" when the map landed (#233).
+const regions = () => [...document.elements()].filter((element) => element.getAttribute("role") === "status" || (element.getAttribute("aria-live") ?? "off") !== "off");
 // A closed disclosure hides its content from a screen reader. The roadmap selector is one, and it says "Loading universities…" there.
 const hidden = (element: FakeElement) => {
   for (let node = element.parentNode; node; node = node.parentNode) if (node.nodeName === "DETAILS" && !(node as FakeElement).hasAttribute("open")) return true;
@@ -133,12 +134,14 @@ test("when the Explore map lands after a load, one polite status says so once, a
   assert.ok(loadedRegion() === region && region.firstChild === text, "the region keeps its text node, so the message does not repeat");
 
   // A later change: the user shows the entire program. The map summary says the change, and the loaded message does not repeat (#218).
+  // The zoom readout already said the zoom that the user chose (#233), so count only the regions that start to speak.
   const silent = regions().filter((element) => element.textContent === "");
+  const spoke = speaking();
   const scope = [...document.elements()].find((element) => element.nodeName === "SELECT" && element.textContent.includes("Entire program"));
   assert.ok(scope, "the map offers Entire program");
   Object.assign(scope, { value: "program" });
   await act(async () => scope.dispatch("change"));
-  const changed = speaking().filter((element) => element !== region);
+  const changed = speaking().filter((element) => !spoke.includes(element));
   assert.equal(changed.length, 1, "one more status region speaks");
   assert.match(changed[0].textContent, /^\d+ courses\. \d+ relationships?\. Selected CS 5010, \d+ in focus\.$/, "it says the new map summary");
   assert.ok(silent.includes(changed[0]), "the summary region was in the page, silent, before its text changed, so a screen reader hears the change");
@@ -357,4 +360,37 @@ test("for a program without CS 5010, the map summary does not speak when the map
   const changed = speaking();
   assert.equal(changed.length, 1, "after the user change, one status region speaks");
   assert.match(changed[0].textContent, /^\d+ courses\. \d+ relationships?\. Selected [A-Z]+ \d+, \d+ in focus\.$/, "it says the new map summary");
+});
+
+// The zoom readout, the find status and the full screen status follow the map summary (#233).
+// Each one is in the page with an empty status region. Its text goes into the region only after a user change, so the change speaks.
+/** The map lands at once: the catalog loads on another page first, and the map code is here. */
+const showMap = async (t: TestContext, key: string) => {
+  await loadMapCodeFirst(t);
+  const root = newRoot(t);
+  await act(async () => root.render(page(key, "plan", createElement("h1", null, "Build your plan"))));
+  await act(async () => answer());
+  await act(async () => root.render(page(key, "first visit")));
+  assert.ok(mapShows(), "the map shows at once");
+};
+const withClass = (name: string) => [...document.elements()].find((element) => element.getAttribute("class") === name);
+/** The live regions in an element, the element included. */
+const liveIn = (element: FakeElement) => regions().filter((region) => element.contains(region));
+
+test("the zoom readout shows the zoom when the map lands, does not speak, and speaks the zoom that the user chooses (#233)", async (t) => {
+  await showMap(t, "test/explore-loaded-status/zoom-readout");
+  const readout = withClass("graph-zoom-readout");
+  assert.ok(readout, "the map shows the zoom readout");
+  assert.equal(readout.textContent, "100%", "the readout shows the zoom");
+  const [region, ...more] = liveIn(readout);
+  assert.ok(region && more.length === 0, "the readout has one live region");
+  assert.equal(region.textContent, "", "the region is in the page, empty: some screen readers read a region that mounts with text");
+  assert.equal(region.getAttribute("role"), "status", "the region is a polite status");
+
+  const zoomIn = [...document.elements()].find((element) => element.getAttribute("aria-label") === "Zoom in");
+  assert.ok(zoomIn, "the map offers Zoom in");
+  await act(async () => zoomIn.click());
+  assert.ok(liveIn(readout)[0] === region, "the region stays in the page");
+  assert.equal(region.textContent, "125%", "the region says the new zoom, so a screen reader hears the change");
+  assert.equal(readout.textContent, "125%", "the readout shows the new zoom once");
 });

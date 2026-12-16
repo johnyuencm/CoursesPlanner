@@ -445,6 +445,8 @@ textarea { resize: vertical; }
 .graph-panel-heading > .button[aria-pressed="true"] { border-color: var(--blue); color: var(--blue); }
 .graph-view-toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 0.25rem; }
 .graph-zoom-readout { min-width: 44px; justify-content: center; color: var(--ink-soft); font-size: var(--fs-xs); font-weight: 700; }
+/* The readout holds its first text and an empty status region (#233). With no gap between them, the text does not move when it goes into the region. */
+.graph-panel-heading .graph-zoom-readout { gap: 0; }
 .graph-fullscreen-status { color: var(--amber); }
 .segmented-control { display: flex; padding: 0.25rem; border: 1px solid var(--line); border-radius: var(--radius-sm); background: var(--surface-soft); }
 .segmented-control button { min-height: 31px; display: flex; align-items: center; gap: 0.375rem; border: 0; border-radius: var(--radius-sm); padding: 0 0.5rem; background: transparent; font-size: var(--fs-xs); cursor: pointer; }
