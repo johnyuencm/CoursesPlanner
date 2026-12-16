@@ -35,7 +35,8 @@ const { ExploreWorkspace } = await import("../components/explore-workspace");
 const MESSAGE = "Course map loaded.";
 /** What the status of the loading state says: the detail, not the visible heading again (#238). */
 const LOADING_SAID = "Reading the official catalog and the plan saved in this browser.";
-const regions = () => [...document.elements()].filter((element) => element.getAttribute("role") === "status");
+// A live region has the status role or an aria-live value. The zoom readout had aria-live and no role, so it spoke "100%" when the map landed (#233).
+const regions = () => [...document.elements()].filter((element) => element.getAttribute("role") === "status" || (element.getAttribute("aria-live") ?? "off") !== "off");
 // A closed disclosure hides its content from a screen reader. The roadmap selector is one, and it says "Loading universities…" there.
 const hidden = (element: FakeElement) => {
   for (let node = element.parentNode; node; node = node.parentNode) if (node.nodeName === "DETAILS" && !(node as FakeElement).hasAttribute("open")) return true;
@@ -135,12 +136,14 @@ test("when the Explore map lands after a load, one polite status says so once, a
   assert.ok(loadedRegion() === region && region.firstChild === text, "the region keeps its text node, so the message does not repeat");
 
   // A later change: the user shows the entire program. The map summary says the change, and the loaded message does not repeat (#218).
+  // The zoom readout already said the zoom that the user chose (#233), so count only the regions that start to speak.
   const silent = regions().filter((element) => element.textContent === "");
+  const spoke = speaking();
   const scope = [...document.elements()].find((element) => element.nodeName === "SELECT" && element.textContent.includes("Entire program"));
   assert.ok(scope, "the map offers Entire program");
   Object.assign(scope, { value: "program" });
   await act(async () => scope.dispatch("change"));
-  const changed = speaking().filter((element) => element !== region);
+  const changed = speaking().filter((element) => !spoke.includes(element));
   assert.equal(changed.length, 1, "one more status region speaks");
   assert.match(changed[0].textContent, /^\d+ courses\. \d+ relationships?\. Selected CS 5010, \d+ in focus\.$/, "it says the new map summary");
   assert.ok(silent.includes(changed[0]), "the summary region was in the page, silent, before its text changed, so a screen reader hears the change");
@@ -359,4 +362,94 @@ test("for a program without CS 5010, the map summary does not speak when the map
   const changed = speaking();
   assert.equal(changed.length, 1, "after the user change, one status region speaks");
   assert.match(changed[0].textContent, /^\d+ courses\. \d+ relationships?\. Selected [A-Z]+ \d+, \d+ in focus\.$/, "it says the new map summary");
+});
+
+// The zoom readout, the find status and the full screen status follow the map summary (#233).
+// Each one is in the page with an empty status region. Its text goes into the region only after a user change, so the change speaks.
+/** The map lands at once: the catalog loads on another page first, and the map code is here. */
+const showMap = async (t: TestContext, key: string) => {
+  await loadMapCodeFirst(t);
+  const root = newRoot(t);
+  await act(async () => root.render(page(key, "plan", createElement("h1", null, "Build your plan"))));
+  await act(async () => answer());
+  await act(async () => root.render(page(key, "first visit")));
+  assert.ok(mapShows(), "the map shows at once");
+};
+const withClass = (name: string) => [...document.elements()].find((element) => element.getAttribute("class") === name);
+/** The live regions in an element, the element included. */
+const liveIn = (element: FakeElement) => regions().filter((region) => element.contains(region));
+
+test("the zoom readout shows the zoom when the map lands, does not speak, and speaks the zoom that the user chooses (#233)", async (t) => {
+  await showMap(t, "test/explore-loaded-status/zoom-readout");
+  const readout = withClass("graph-zoom-readout");
+  assert.ok(readout, "the map shows the zoom readout");
+  assert.equal(readout.textContent, "100%", "the readout shows the zoom");
+  const [region, ...more] = liveIn(readout);
+  assert.ok(region && more.length === 0, "the readout has one live region");
+  assert.equal(region.textContent, "", "the region is in the page, empty: some screen readers read a region that mounts with text");
+  assert.equal(region.getAttribute("role"), "status", "the region is a polite status");
+
+  const zoomIn = [...document.elements()].find((element) => element.getAttribute("aria-label") === "Zoom in");
+  assert.ok(zoomIn, "the map offers Zoom in");
+  await act(async () => zoomIn.click());
+  assert.ok(liveIn(readout)[0] === region, "the region stays in the page");
+  assert.equal(region.textContent, "125%", "the region says the new zoom, so a screen reader hears the change");
+  assert.equal(readout.textContent, "125%", "the readout shows the new zoom once");
+});
+
+test("the find status is in the page, empty, before a search, and speaks the result of the search that the user types (#233)", async (t) => {
+  await showMap(t, "test/explore-loaded-status/find-status");
+  const status = document.getElementById("graph-find-status");
+  assert.ok(status, "the find status is in the page before a search, so its first result is a change");
+  const [region, ...more] = liveIn(status);
+  assert.ok(region && more.length === 0, "the find status has one live region");
+  assert.equal(status.textContent, "", "the find status is empty before a search");
+
+  const input = document.getElementById("graph-find");
+  assert.ok(input, "the map offers Find");
+  assert.equal(input.getAttribute("aria-describedby"), "graph-find-status", "the find field names the find status as its description");
+  // React's DOM code loads before the fake DOM, so it reads a text field as in a browser without the input event:
+  // from focusin it watches the field (with attachEvent, which the fake DOM does not have), and it reads the value on keyup.
+  Object.assign(input, { attachEvent() {}, detachEvent() {} });
+  await act(async () => input.dispatch("focusin"));
+  const type = (value: string) => act(async () => {
+    Object.assign(input, { value });
+    input.dispatch("input");
+    input.dispatch("keyup");
+  });
+  // No course has "zzz" in its code or title.
+  await type("zzz");
+  assert.ok(liveIn(status)[0] === region, "the region stays in the page");
+  assert.equal(region.textContent, "No matches", "the region says the result, so a screen reader hears it");
+  assert.equal(status.textContent, "No matches", "the find status shows the result once");
+
+  // The user clears the search. The status stays in the page, empty, for the next search.
+  await type("");
+  assert.ok(document.getElementById("graph-find-status") === status && liveIn(status)[0] === region, "the find status and its region stay in the page");
+  assert.equal(status.textContent, "", "the find status is empty again");
+  await act(async () => input.dispatch("focusout"));
+});
+
+test("the full screen status is in the page, empty, and speaks when the browser blocks full screen (#233)", async (t) => {
+  // The browser has full screen, and it blocks the request, for example in a frame without permission. Set it before the map mounts: the map reads it then.
+  const element = FakeElement.prototype as unknown as { requestFullscreen?: () => Promise<void> };
+  element.requestFullscreen = () => Promise.reject(new TypeError("Permissions check failed"));
+  Object.assign(document, { exitFullscreen: async () => {} });
+  t.after(() => {
+    delete element.requestFullscreen;
+    delete (document as unknown as { exitFullscreen?: unknown }).exitFullscreen;
+  });
+  await showMap(t, "test/explore-loaded-status/full-screen-status");
+  const status = withClass("graph-fullscreen-status");
+  assert.ok(status, "the full screen status is in the page before a message, so its first message is a change");
+  const [region, ...more] = liveIn(status);
+  assert.ok(region && more.length === 0, "the full screen status has one live region");
+  assert.equal(status.textContent, "", "the full screen status is empty");
+
+  const button = [...document.elements()].find((element) => element.getAttribute("class")?.includes("graph-fullscreen-toggle"));
+  assert.ok(button && !button.hasAttribute("disabled"), "the map offers Full screen");
+  await act(async () => button.click());
+  assert.ok(liveIn(status)[0] === region, "the region stays in the page");
+  assert.equal(region.textContent, "Full screen was blocked. You can still zoom and scroll the map here.", "the region says the message, so a screen reader hears it");
+  assert.equal(status.textContent, region.textContent, "the full screen status shows the message once");
 });

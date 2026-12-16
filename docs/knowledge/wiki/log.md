@@ -30,3 +30,5 @@
 - 2026-12-15 | decision | [[work-lite-2026-12-15-262-audit-decisions]] | npm audit decisions: terser upgraded, fflate and css-what accepted as build only, recheck on 2027-01-05 (harness#262, #242).
 - 2026-12-15 | fix | [[work-lite-2026-12-15-243-target-focus]] | "Set as target" stays one button with `aria-disabled` when current, so keyboard focus stays (#243, PR #248).
 - 2026-12-15 | fix | [[work-lite-2026-12-15-238-loading-heading]] | The loading heading stays readable, a noscript line explains JS, and a second box does not replay the fade (#238).
+- 2026-12-16 | fix | [[work-lite-2026-12-16-83-youtube-file-lines]] | johnyc-infra YouTube sheets use File: lines with lengths (#83, PR #80).
+- 2026-12-16 | fix | [[work-lite-2026-12-16-233-quiet-status]] | Explore status regions stay in the page, empty, and speak only after a user event (#233, PR #254).

@@ -2,6 +2,8 @@
 
 Newest record first. The date is the date in the file name.
 
+- [[work-lite-2026-12-16-233-quiet-status]] — [Explore map: zoom, find and full screen status stay silent at mount (#233).](work-lite-2026-12-16-233-quiet-status.md)
+- [[work-lite-2026-12-16-83-youtube-file-lines]] — [johnyc-infra#83: YouTube sheets use File: lines with lengths, so the chapter test checks the last chapter.](work-lite-2026-12-16-83-youtube-file-lines.md)
 - [[work-lite-2026-12-15-238-loading-heading]] — [Loading heading stays in the accessibility tree; noscript line; no fade replay (#238).](work-lite-2026-12-15-238-loading-heading.md)
 - [[work-lite-2026-12-15-243-target-focus]] — [Focus stays on Set as target; one width; left-packed footer (#243).](work-lite-2026-12-15-243-target-focus.md)
 - [[work-lite-2026-12-15-262-audit-decisions]] — [npm audit decisions written down; terser upgraded; recheck on 2027-01-05 (harness#262).](work-lite-2026-12-15-262-audit-decisions.md)
