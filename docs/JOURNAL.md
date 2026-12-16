@@ -2,8 +2,16 @@
 
 This file is the index. A short line stays here. A longer note lives in [`journal/entries/`](journal/entries/).
 
+## 2026-12-16
+
+- [Merge run 21:00 UTC](journal/entries/2026-12-16-merge-run-2100.md) — merged #248, #250, #254, #251 and #252.
+- [Pull-tickets run 18:52 UTC](journal/entries/2026-12-16-pull-tickets-run-1852.md) — #233 Explore status regions stay silent at mount.
+- [Past-commit review 01:31 UTC](journal/entries/2026-12-16-past-commits-review-0131.md) — review of the 2026-12-15 merges. Fixes in #251.
+- [Review fixes 01:31 UTC](journal/entries/2026-12-16-review-fixes-0131.md) — one `getJson()` read in the roadmap selector.
+
 ## 2026-12-15
 
+- [Pull-tickets run 21:52 UTC](journal/entries/2026-12-15-pull-tickets-run-2152.md) — #238 loading heading and #243 target focus.
 - [Merge run 21:00 UTC](journal/entries/2026-12-15-merge-run-2100.md) — merged #239, #244, #240, #237, #245 and #241.
 - [Pull-tickets run 18:52 UTC](journal/entries/2026-12-15-pull-tickets-run-1852.md) — #235 card footer wrap and harness#262 npm audit decisions.
 - [Past-commit review 01:31 UTC](journal/entries/2026-12-15-past-commits-review-0131.md) — review of the 2026-12-14 merges. Fixes in #240.
