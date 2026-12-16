@@ -82,7 +82,7 @@ async function selectorPage(t: TestContext) {
   return { document, rootDir, root, logged, find, settle, press, choose, focused, roadmaps };
 }
 
-test("after Retry loading universities, focus moves to the status line while the list loads, stays there when the retry fails, and moves to the University select when the list lands (#156, #220)", async (t) => {
+test("after Retry loading universities, focus moves to the status line while the list loads, stays there when the retry fails, and moves to the University select when the list lands (#156, #220, #236)", async (t) => {
   const { document, root, logged, find, settle, press, focused } = await selectorPage(t);
   await settle("fail");
   const status = find((element) => element.getAttribute("role") === "status");
@@ -97,7 +97,7 @@ test("after Retry loading universities, focus moves to the status line while the
 
   await settle("fail");
   const error = find((element) => element.getAttribute("class") === "roadmap-selector-error");
-  assert.match(error?.textContent ?? "", /^Unable to load universities: Could not reach the server\. Check your connection and retry\. /, "the retry fails");
+  assert.equal(error?.textContent, `Still unable to load universities: ${UNREACHABLE} ${LATER} Retry loading universities`, "the retry fails");
   // The error is not a focus target: a span with tabindex is a generic with a name, and the live region already reads it (#220).
   assert.equal(error?.getAttribute("tabindex"), null, "the error text takes no focus");
   assert.ok(document.activeElement === status, `focus stays on the status line, not on ${focused()}`);
@@ -347,7 +347,7 @@ test("a 200 answer {} gives the unreadable-answer text, and the map does not get
   await act(async () => root.unmount());
 });
 
-test("after Retry loading programs for a lost program list, the status says programs, also when the retry does not reach the server (#220)", async (t) => {
+test("after Retry loading programs for a lost program list, the status says programs, also when the retry does not reach the server (#220, #236)", async (t) => {
   const { rootDir, root, logged, find, settle, press } = await selectorPage(t);
   const programsFile = path.join(rootDir, PROGRAMS);
   const programs = await readFile(programsFile, "utf8");
@@ -359,8 +359,9 @@ test("after Retry loading programs for a lost program list, the status says prog
   await press("Retry loading programs");
   assert.equal(status.textContent, "Loading programs…");
   // The list request fails before the server. The person asked for the programs, so the error and its button keep that noun.
+  // The programs failed before the retry too, so the text says "Still unable" (#236).
   await settle("fail");
-  assert.equal(status.textContent, "Unable to load programs: Could not reach the server. Check your connection and retry. Retry loading programs");
+  assert.equal(status.textContent, `Still unable to load programs: ${UNREACHABLE} ${LATER} Retry loading programs`);
   await press("Retry loading programs");
   assert.equal(status.textContent, "Loading programs…");
 
