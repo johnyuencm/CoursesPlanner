@@ -32,14 +32,15 @@ function courseGridColumns(css: string, width: number): number {
   return columns;
 }
 
-test("the course grid has 2 columns up to 1365 px, so no card footer wraps to 3 rows (#246)", () => {
+test("the course grid has 2 columns up to 1379 px, so no card footer wraps to 3 rows (#246)", () => {
   const css = readFileSync(path.join(process.cwd(), "app", "globals.css"), "utf8");
   const columns = (width: number) => courseGridColumns(css, width);
   // Above 1180 px the sidebar (255 px) and the rail (320 px) stay. 3 columns there give a card content box of 136 px at 1181 px
-  // and 192 px at 1358 px, and footers wrap to 3 rows. At 1366 px the box is 194.5 px: DejaVu Sans, the widest font measured, needs 190 px.
-  for (const width of [1181, 1280, 1358, 1365]) assert.equal(columns(width), 2, `${width} px`);
+  // and 192 px at 1358 px, and footers wrap to 3 rows. A classic scrollbar takes 15 to 17 px more: at 1366 px the box is then 189.5 px.
+  // At 1380 px it is 193 px or more. DejaVu Sans, the widest font measured, needs 190 px for 2 rows.
+  for (const width of [1181, 1280, 1358, 1366, 1379]) assert.equal(columns(width), 2, `${width} px`);
   // The other widths keep their columns.
-  for (const width of [1366, 1440, 1920]) assert.equal(columns(width), 3, `${width} px`);
+  for (const width of [1380, 1440, 1920]) assert.equal(columns(width), 3, `${width} px`);
   for (const width of [621, 768, 1024, 1180]) assert.equal(columns(width), 2, `${width} px`);
   for (const width of [320, 390, 620]) assert.equal(columns(width), 1, `${width} px`);
 });

@@ -827,8 +827,9 @@ textarea { resize: vertical; }
 .delay-impact-list li { margin: 0.125rem 0; }
 .critical-path-card { margin-top: 0.75rem; }
 
-/* 2 course columns up to 1365 px. Above 1180 px the sidebar and the rail stay, so 3 columns make a card footer wrap to 3 rows (#246). */
-@media (max-width: 1365px) {
+/* 2 course columns up to 1379 px. Above 1180 px the sidebar and the rail stay, so 3 columns make a card footer wrap to 3 rows (#246).
+   The media width includes a classic scrollbar (15 to 17 px), so 3 columns start at 1380 px, not at 1366 px. */
+@media (max-width: 1379px) {
   .course-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
