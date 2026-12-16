@@ -25,6 +25,8 @@ const droppedBody = () => new Response(new ReadableStream({ start(controller) { 
 const emptyObject = () => new Response("{}", { status: 200, headers: { "content-type": "application/json" } });
 const UNREACHABLE = "Could not reach the server. Check your connection and retry.";
 const UNREADABLE = "The server sent an answer that could not be read. Wait a minute, then retry.";
+/** The next step after a retry that failed again, for example on a server bug that a wait does not fix (#236 U2). */
+const LATER = "If this continues, try again later.";
 
 /** The selector in a fake DOM. fetch is the system boundary: each request stays open until the test fails it or answers it. */
 async function selectorPage(t: TestContext) {
@@ -174,7 +176,7 @@ test("after Retry loading programs, focus moves to the status line while the pro
   await act(async () => root.unmount());
 });
 
-test("after Retry loading roadmap, focus moves to the status line while the roadmap loads, stays there when the retry fails, and moves to the Program select when it lands (#156, #220)", async (t) => {
+test("after Retry loading roadmap, focus moves to the status line while the roadmap loads, stays there when the retry fails, and moves to the Program select when it lands (#156, #220, #236)", async (t) => {
   const { document, root, logged, find, settle, press, choose, focused } = await selectorPage(t);
   await settle("answer");
   await choose("roadmap-university", "northeastern");
@@ -192,7 +194,8 @@ test("after Retry loading roadmap, focus moves to the status line while the road
 
   await settle("fail");
   const error = find((element) => element.getAttribute("class") === "roadmap-selector-error");
-  assert.equal(error?.textContent, "Unable to load roadmap: Could not reach the server. Check your connection and retry. Retry loading roadmap");
+  // "Loading roadmap…" can show too briefly to see, so a failed retry changes the text: the press shows (#236 U1).
+  assert.equal(error?.textContent, `Still unable to load roadmap: ${UNREACHABLE} ${LATER} Retry loading roadmap`);
   // The error is not a focus target: a span with tabindex is a generic with a name, and the live region already reads it (#220).
   assert.equal(error?.getAttribute("tabindex"), null, "the error text takes no focus");
   assert.ok(document.activeElement === status, `focus stays on the status line, not on ${focused()}`);
@@ -202,6 +205,26 @@ test("after Retry loading roadmap, focus moves to the status line while the road
   assert.equal(status.textContent, "Showing the selected roadmap.");
   assert.ok(document.activeElement === document.getElementById("roadmap-program"), `focus moves to the Program select, not to ${focused()}`);
   assert.deepEqual(logged.map((args) => args.map(String).join(" ")), [], "nothing is logged as an error");
+  await act(async () => root.unmount());
+});
+
+test("only a retry that fails again says \"Still unable\": a new choice is a new request, so its first failure says \"Unable\" (#236)", async (t) => {
+  const { root, find, settle, press, choose } = await selectorPage(t);
+  await settle("answer");
+  await choose("roadmap-university", "northeastern");
+  await settle("answer");
+  await choose("roadmap-program", "computer-science-mscs-sea-8b0d00dbda");
+  await settle("fail");
+  const status = find((element) => element.getAttribute("role") === "status");
+  assert.ok(status, "the selector has a status line");
+  await press("Retry loading roadmap");
+  await settle("fail");
+  assert.equal(status.textContent, `Still unable to load roadmap: ${UNREACHABLE} ${LATER} Retry loading roadmap`);
+
+  // The person chooses another program instead of a retry.
+  await choose("roadmap-program", "computer-science-mscs-976b977119");
+  await settle("fail");
+  assert.equal(status.textContent, `Unable to load roadmap: ${UNREACHABLE} Retry loading roadmap`);
   await act(async () => root.unmount());
 });
 

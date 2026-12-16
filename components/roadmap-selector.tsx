@@ -106,7 +106,13 @@ export function RoadmapSelectorView({
   const programSelect = useRef<HTMLSelectElement>(null);
   // Set only by a retry, so a click that focuses the status line (tabindex -1) does not move focus later (review 2026-12-14 0131).
   const retrying = useRef(false);
-  const retry = (run: () => void) => () => { retrying.current = true; statusLine.current?.focus(); run(); };
+  // "Loading…" can show too briefly to see, so a retry that fails again changes the text: the press shows (#236 U1).
+  // It also gives the next step, for example on a server bug that a wait does not fix (#236 U2).
+  // A new choice in a select is a new request, not a retry, so it clears the flag.
+  const [retried, setRetried] = useState(false);
+  const unable = retried ? "Still unable" : "Unable";
+  const later = retried ? " If this continues, try again later." : "";
+  const retry = (run: () => void) => () => { retrying.current = true; setRetried(true); statusLine.current?.focus(); run(); };
   // Back goes away when it resets the selector, so it first moves focus to the University select (#156).
   const back = () => { universitySelect.current?.focus(); onReset(); };
   // When the load lands, focus moves on to the select. Not if the person moved focus.
@@ -174,7 +180,7 @@ export function RoadmapSelectorView({
         </label>
         {universityId && (
           <label className="field-label" htmlFor="roadmap-program">Program
-            <select ref={programSelect} id="roadmap-program" aria-describedby="roadmap-selector-guide" value={programId} disabled={programsLoading} onChange={(event) => onProgramChange(event.target.value)}>
+            <select ref={programSelect} id="roadmap-program" aria-describedby="roadmap-selector-guide" value={programId} disabled={programsLoading} onChange={(event) => { setRetried(false); onProgramChange(event.target.value); }}>
               <option value="">Choose a ready program</option>
               {readyPrograms.length ? <optgroup label={`Ready programs (${readyPrograms.length})`}>{readyPrograms.map(renderProgram)}</optgroup> : null}
               {otherPrograms.length ? <optgroup label="Other discovered programs (not ready)">{otherPrograms.map(renderProgram)}</optgroup> : null}
@@ -191,7 +197,7 @@ export function RoadmapSelectorView({
           : programsError ? <span ref={errorText} className="roadmap-selector-error">Unable to load programs: {programsError} <button type="button" className="text-button" onClick={retry(onRetryPrograms)}>Retry loading programs</button></span>
           : !programs.length ? <span className="muted">No programs discovered for this university yet.</span>
           : roadmapLoading ? <span>Loading roadmap…</span>
-          : roadmapError ? <span ref={errorText} className="roadmap-selector-error">Unable to load roadmap: {roadmapError} <button type="button" className="text-button" onClick={retry(onRetryRoadmap)}>Retry loading roadmap</button></span>
+          : roadmapError ? <span ref={errorText} className="roadmap-selector-error">{unable} to load roadmap: {roadmapError}{later} <button type="button" className="text-button" onClick={retry(onRetryRoadmap)}>Retry loading roadmap</button></span>
           : programId ? <span>Showing the selected roadmap.</span>
           : <span className="muted">{readyCount} ready program{readyCount === 1 ? "" : "s"}. Other programs are still being crawled.</span>}
       </div>
