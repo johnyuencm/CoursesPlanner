@@ -28,8 +28,22 @@ const UNREADABLE = "The server sent an answer that could not be read. Wait a min
 /** The next step after a retry that failed again, for example on a server bug that a wait does not fix (#236 U2). */
 const LATER = "If this continues, try again later.";
 
-/** The selector in a fake DOM. fetch is the system boundary: each request stays open until the test fails it or answers it. */
-async function selectorPage(t: TestContext) {
+/** node:test fails a test on an unhandled rejection with its own process listener. Hold that listener back in one test, and keep the reasons. */
+function unhandledRejections(t: TestContext): unknown[] {
+  const reasons: unknown[] = [];
+  const runner = process.listeners("unhandledRejection");
+  const keep = (reason: unknown) => { reasons.push(reason); };
+  process.removeAllListeners("unhandledRejection").on("unhandledRejection", keep);
+  t.after(() => {
+    process.off("unhandledRejection", keep);
+    for (const listener of runner) process.on("unhandledRejection", listener);
+  });
+  return reasons;
+}
+
+/** The selector in a fake DOM. fetch is the system boundary: each request stays open until the test fails it or answers it.
+ *  `map` is the parent's part of onRoadmapChange. */
+async function selectorPage(t: TestContext, map: (roadmap: unknown) => void = () => {}) {
   const rootDir = await publishedCopy();
   t.after(() => rm(rootDir, { recursive: true, force: true }));
   const { document, window } = createFakeDom();
@@ -78,7 +92,7 @@ async function selectorPage(t: TestContext) {
   const root = createRoot(document.body.appendChild(document.createElement("main")) as unknown as Element);
   // Unmount before the globals go back, also after a failed assert, so no effect runs against a restored document (review 2026-12-14 0131).
   t.after(async () => { await act(async () => root.unmount()); Object.assign(globals, saved); });
-  await act(async () => root.render(createElement(RoadmapSelector, { onRoadmapChange: (roadmap) => { roadmaps.push(roadmap); } })));
+  await act(async () => root.render(createElement(RoadmapSelector, { onRoadmapChange: (roadmap) => { roadmaps.push(roadmap); map(roadmap); } })));
   return { document, rootDir, root, logged, find, settle, press, choose, focused, roadmaps };
 }
 
@@ -343,6 +357,24 @@ test("a 200 answer {} gives the unreadable-answer text, and the map does not get
   await settle("empty object");
   assert.equal(status.textContent, `Unable to load roadmap: ${UNREADABLE} Retry loading roadmap`);
   assert.deepEqual(roadmaps.filter(Boolean), [], "the map gets no roadmap");
+  assert.deepEqual(logged.map((args) => args.map(String).join(" ")), [], "nothing is logged as an error");
+  await act(async () => root.unmount());
+});
+
+test("an error of the map is not a load error: it does not get the unreadable-answer text, and it stays uncaught for the browser to report (#236 F1)", async (t) => {
+  const uncaught = unhandledRejections(t);
+  const mapError = new TypeError("Cannot read properties of undefined (reading 'courses')");
+  const { root, logged, find, settle, choose } = await selectorPage(t, (roadmap) => { if (roadmap) throw mapError; });
+  await settle("answer");
+  await choose("roadmap-university", "northeastern");
+  await settle("answer");
+  await choose("roadmap-program", "computer-science-mscs-sea-8b0d00dbda");
+  await settle("answer");
+  const status = find((element) => element.getAttribute("role") === "status");
+  assert.ok(status, "the selector has a status line");
+  // The answer of the server was good, so the status line does not blame it.
+  assert.equal(status.textContent, "Showing the selected roadmap.");
+  assert.deepEqual(uncaught, [mapError], "the error of the map stays uncaught");
   assert.deepEqual(logged.map((args) => args.map(String).join(" ")), [], "nothing is logged as an error");
   await act(async () => root.unmount());
 });

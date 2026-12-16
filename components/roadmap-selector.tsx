@@ -281,6 +281,7 @@ export function RoadmapSelector({ onRoadmapChange }: { onRoadmapChange: (roadmap
     const pending = beginRequest(roadmapRequest);
     setRoadmapLoading(true);
     setRoadmapError(null);
+    let roadmap: ProgramRoadmap | null = null;
     try {
       const data = await getJson<ProgramRoadmap>(
         `/api/roadmaps?university=${encodeURIComponent(selectedUniversityId)}&program=${encodeURIComponent(selectedProgramId)}`,
@@ -290,7 +291,7 @@ export function RoadmapSelector({ onRoadmapChange }: { onRoadmapChange: (roadmap
         (answer) => Array.isArray(answer.courses) && Array.isArray(answer.programCourseCodes),
       );
       if (!isCurrent(roadmapRequest, pending)) return;
-      onRoadmapChange(data);
+      roadmap = data;
     } catch (err) {
       if (!isCurrent(roadmapRequest, pending) || isAbortError(err)) return;
       setRoadmapError(loadErrorText(err, "Roadmap could not be loaded."));
@@ -300,6 +301,9 @@ export function RoadmapSelector({ onRoadmapChange }: { onRoadmapChange: (roadmap
         setRoadmapLoading(false);
       }
     }
+    // After the try block: an error of the parent is not a load error, so it does not get the unreadable-answer text.
+    // It stays uncaught, so the browser reports it (#236 F1).
+    if (roadmap) onRoadmapChange(roadmap);
   };
 
   useEffect(() => {
