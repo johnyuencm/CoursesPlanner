@@ -93,7 +93,7 @@ async function selectorPage(t: TestContext, map: (roadmap: unknown) => void = ()
   // Unmount before the globals go back, also after a failed assert, so no effect runs against a restored document (review 2026-12-14 0131).
   t.after(async () => { await act(async () => root.unmount()); Object.assign(globals, saved); });
   await act(async () => root.render(createElement(RoadmapSelector, { onRoadmapChange: (roadmap) => { roadmaps.push(roadmap); map(roadmap); } })));
-  return { document, rootDir, root, logged, find, settle, press, choose, focused, roadmaps };
+  return { document, rootDir, root, logged, find, settle, press, choose, focused, roadmaps, requests };
 }
 
 test("after Retry loading universities, focus moves to the status line while the list loads, stays there when the retry fails, and moves to the University select when the list lands (#156, #220, #236)", async (t) => {
@@ -298,6 +298,49 @@ test("a 200 answer with body null gives the unreadable-answer text, not the netw
   await settle("null");
   assert.equal(status.textContent, `Unable to load programs: ${UNREADABLE} Retry loading programs`);
   assert.deepEqual(logged.map((args) => args.map(String).join(" ")), [], "nothing is logged as an error");
+  await act(async () => root.unmount());
+});
+
+test("a retry that gets a 200 answer with body null again says \"Still unable\" and gives the next step (#236 U2, review 2026-12-16 2152 L3)", async (t) => {
+  const { root, find, settle, press } = await selectorPage(t);
+  await settle("null");
+  await press("Retry loading universities");
+  await settle("null");
+  const status = find((element) => element.getAttribute("role") === "status");
+  assert.equal(status?.textContent, `Still unable to load universities: ${UNREADABLE} ${LATER} Retry loading universities`);
+  await act(async () => root.unmount());
+});
+
+test("a retry of the university list that lands with a lost program list says \"Unable\": the cause is new (review 2026-12-16 2152, L1)", async (t) => {
+  const { rootDir, root, find, settle, press } = await selectorPage(t);
+  await settle("fail");
+  await rm(path.join(rootDir, PROGRAMS));
+  await press("Retry loading universities");
+  await settle("answer");
+  const status = find((element) => element.getAttribute("role") === "status");
+  assert.equal(status?.textContent, "Unable to load programs for Northeastern: The program list (programs.json) is missing. Retry loading programs");
+  await act(async () => root.unmount());
+});
+
+test("the answer of an old roadmap request does not reach the map: only the last choice does (review 2026-12-16 2152, L5)", async (t) => {
+  const { rootDir, root, settle, choose, roadmaps, requests } = await selectorPage(t);
+  await settle("answer");
+  await choose("roadmap-university", "northeastern");
+  await settle("answer");
+  await choose("roadmap-program", "computer-science-mscs-sea-8b0d00dbda");
+  await choose("roadmap-program", "computer-science-mscs-976b977119");
+  // Answer the old request first. The selector is still busy with the new one, so answer it outside settle.
+  const old = requests.shift();
+  assert.ok(old, "the old request is open");
+  const answer = await handleRoadmapsRequest(new NextRequest(new URL(old.url, "http://localhost")), rootDir);
+  await act(async () => old.resolve(answer));
+  await act(() => new Promise((resolve) => setTimeout(resolve, 20)));
+  // A new choice first clears the map with null. Count the roadmaps only.
+  const loaded = () => roadmaps.filter(Boolean);
+  assert.equal(loaded().length, 0, "the old answer does not reach the map");
+  await settle("answer");
+  assert.equal(loaded().length, 1, "the new answer reaches the map");
+  assert.match(JSON.stringify(loaded()[0]).slice(0, 2000), /976b977119/);
   await act(async () => root.unmount());
 });
 
