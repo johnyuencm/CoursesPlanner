@@ -427,3 +427,27 @@ test("the find status is in the page, empty, before a search, and speaks the res
   assert.equal(status.textContent, "", "the find status is empty again");
   await act(async () => input.dispatch("focusout"));
 });
+
+test("the full screen status is in the page, empty, and speaks when the browser blocks full screen (#233)", async (t) => {
+  // The browser has full screen, and it blocks the request, for example in a frame without permission. Set it before the map mounts: the map reads it then.
+  const element = FakeElement.prototype as unknown as { requestFullscreen?: () => Promise<void> };
+  element.requestFullscreen = () => Promise.reject(new TypeError("Permissions check failed"));
+  Object.assign(document, { exitFullscreen: async () => {} });
+  t.after(() => {
+    delete element.requestFullscreen;
+    delete (document as unknown as { exitFullscreen?: unknown }).exitFullscreen;
+  });
+  await showMap(t, "test/explore-loaded-status/full-screen-status");
+  const status = withClass("graph-fullscreen-status");
+  assert.ok(status, "the full screen status is in the page before a message, so its first message is a change");
+  const [region, ...more] = liveIn(status);
+  assert.ok(region && more.length === 0, "the full screen status has one live region");
+  assert.equal(status.textContent, "", "the full screen status is empty");
+
+  const button = [...document.elements()].find((element) => element.getAttribute("class")?.includes("graph-fullscreen-toggle"));
+  assert.ok(button && !button.hasAttribute("disabled"), "the map offers Full screen");
+  await act(async () => button.click());
+  assert.ok(liveIn(status)[0] === region, "the region stays in the page");
+  assert.equal(region.textContent, "Full screen was blocked. You can still zoom and scroll the map here.", "the region says the message, so a screen reader hears it");
+  assert.equal(status.textContent, region.textContent, "the full screen status shows the message once");
+});

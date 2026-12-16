@@ -460,7 +460,9 @@ textarea { resize: vertical; }
 .graph-panel-heading { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem; padding: 0.75rem 0.75rem; border-bottom: 1px solid var(--line); color: var(--muted); font-size: var(--fs-xs); }
 .graph-panel-heading .graph-search-wrap { flex: 1 1 380px; min-width: min(100%, 280px); }
 .graph-panel-heading > * { min-width: 0; max-width: 100%; }
-.graph-panel-heading > span[role="status"], .graph-panel-heading > .graph-summary { display: block; flex-basis: 100%; order: 1; font-size: var(--fs-2xs); overflow-wrap: anywhere; }
+.graph-panel-heading > .graph-fullscreen-status, .graph-panel-heading > .graph-summary { display: block; flex-basis: 100%; order: 1; font-size: var(--fs-2xs); overflow-wrap: anywhere; }
+/* With no message, the full screen status is in the page with an empty status region (#233). It takes no line: it fits at the end of the summary line. */
+.graph-panel-heading > .graph-fullscreen-status:has(> [role="status"]:empty) { flex-basis: 0; margin-left: -1rem; }
 .graph-panel-heading span { display: flex; gap: 0.25rem; align-items: center; }
 .flow-canvas { height: clamp(380px, calc(100dvh - 330px), 760px); overflow: auto; scrollbar-gutter: stable; background: #fbfcfd; }
 /* XYFlow's pane disables touch gestures even when its panning is off.

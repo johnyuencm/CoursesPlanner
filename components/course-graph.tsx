@@ -891,7 +891,8 @@ function GraphWorkspace({ roadmap, requestedFocus = null }: { roadmap: ProgramRo
               {isFullscreen ? <Minimize2 size={14} /> : <Maximize2 size={14} />} {isFullscreen ? "Exit full screen" : "Full screen"}
             </button>
           </div>
-          {fullscreenMessage ? <span className="graph-fullscreen-status" role="status">{fullscreenMessage}</span> : null}
+          {/* In the page, empty, before a message, so the first message is a change, and it speaks (#233). */}
+          <QuietStatus className="graph-fullscreen-status" text={fullscreenMessage} />
         </div>
         {view === "graph" ? <GraphCanvas nodes={graph.nodes} edges={graph.edges} nodeTypes={nodeTypes} selectedCode={selectedCode} zoom={zoom} fitRequest={fitRequest} acknowledgedFitRequest={acknowledgedFitRequest} onZoomChange={setCanvasZoom} onClearLineFocus={clearLineFocus} /> : <div className="relationship-table-wrap">
           <table className="relationship-table">
