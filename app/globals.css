@@ -827,6 +827,11 @@ textarea { resize: vertical; }
 .delay-impact-list li { margin: 0.125rem 0; }
 .critical-path-card { margin-top: 0.75rem; }
 
+/* 2 course columns up to 1365 px. Above 1180 px the sidebar and the rail stay, so 3 columns make a card footer wrap to 3 rows (#246). */
+@media (max-width: 1365px) {
+  .course-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
 @media (max-width: 1180px) {
   :root { --sidebar: 82px; }
   .brand { align-items: center; justify-content: center; padding-left: 0; padding-right: 0; }
@@ -837,7 +842,6 @@ textarea { resize: vertical; }
   .nav-link { justify-content: center; padding: 0.75rem 0.25rem; flex-direction: column; gap: 0.125rem; font-size: var(--fs-2xs); }
   .nav-full { display: none; }
   .nav-short { display: block; }
-  .course-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .page-with-rail, .planner-layout, .pathway-layout { grid-template-columns: minmax(0, 1fr); }
   .page-rail, .audit-panel { position: static; }
   .status-card-row, .status-card-row.four { grid-template-columns: repeat(3, minmax(0, 1fr)); }
