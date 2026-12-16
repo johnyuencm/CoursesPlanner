@@ -14,6 +14,7 @@
 //   - "DejaVu Sans, 17 px scrollbar": the widest local font measured. If the font is not installed, the setup is a SKIP line.
 // /courses redirects (308) to the program page below.
 // Playwright is not in package.json. The cloud image has it preinstalled. Elsewhere: npm install -g playwright, then NODE_PATH="$(npm root -g)".
+// If npm root -g does not hold playwright (some cloud images), set NODE_PATH to the folder that does, for example /opt/node22/lib/node_modules.
 // Run from the repository root:
 //   1. npm run build
 //   2. npx wrangler dev --config dist/server/wrangler.json --port 8795 --ip 127.0.0.1 --inspector-port 9235   (leave it running)

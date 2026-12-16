@@ -18,6 +18,8 @@ function courseGridColumns(css: string, width: number): number {
     if (brace === "{") { open.push(text); continue; }
     const selectors = (open.at(-1) ?? "").split(",").map((selector) => selector.trim());
     const value = /(?:^|;)\s*grid-template-columns\s*:\s*([^;]+)/.exec(text)?.[1].trim();
+    // The reader knows only grid-template-columns. A shorthand would set the columns without it, so it throws (review 2026-12-16 2152, finding 2).
+    if (selectors.includes(".course-grid") && /(?:^|;)\s*grid(?:-template)?\s*:/.test(text)) throw new Error(`The column reader cannot read a grid shorthand on .course-grid: ${text}`);
     if (value && selectors.includes(".course-grid")) {
       const matches = open.slice(0, -1).every((prelude) => {
         const max = /^@media\s*\(max-width:\s*(\d+)px\)$/.exec(prelude)?.[1];
