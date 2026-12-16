@@ -160,7 +160,7 @@ export function RoadmapSelectorView({
       </div>}
       <div className="roadmap-selector-fields">
         <label className="field-label" htmlFor="roadmap-university">University
-          <select ref={universitySelect} id="roadmap-university" aria-describedby="roadmap-selector-guide" value={universityId} disabled={loading} onChange={(event) => onUniversityChange(event.target.value)}>
+          <select ref={universitySelect} id="roadmap-university" aria-describedby="roadmap-selector-guide" value={universityId} disabled={loading} onChange={(event) => { setRetried(false); onUniversityChange(event.target.value); }}>
             <option value="">Current program (default)</option>
             <optgroup label="United States">
               {us.map((entry) => (
@@ -194,7 +194,7 @@ export function RoadmapSelectorView({
           : !universityId && listErrors.length ? <span ref={errorText} className="roadmap-selector-error">{listErrors.map((entry) => `Unable to load programs for ${entry.university}: ${entry.status.reason}`).join(" ")} <button type="button" className="text-button" onClick={retry(onRetryUniversities)}>Retry loading programs</button></span>
           : !universityId ? <span className="muted">Select a university to browse its ready programs.</span>
           : programsLoading ? <span>Loading programs…</span>
-          : programsError ? <span ref={errorText} className="roadmap-selector-error">Unable to load programs: {programsError} <button type="button" className="text-button" onClick={retry(onRetryPrograms)}>Retry loading programs</button></span>
+          : programsError ? <span ref={errorText} className="roadmap-selector-error">{unable} to load programs: {programsError}{later} <button type="button" className="text-button" onClick={retry(onRetryPrograms)}>Retry loading programs</button></span>
           : !programs.length ? <span className="muted">No programs discovered for this university yet.</span>
           : roadmapLoading ? <span>Loading roadmap…</span>
           : roadmapError ? <span ref={errorText} className="roadmap-selector-error">{unable} to load roadmap: {roadmapError}{later} <button type="button" className="text-button" onClick={retry(onRetryRoadmap)}>Retry loading roadmap</button></span>

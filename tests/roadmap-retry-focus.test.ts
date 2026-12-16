@@ -146,7 +146,7 @@ test("after Retry loading programs for a lost program list, focus moves to the s
   await act(async () => root.unmount());
 });
 
-test("after Retry loading programs, focus moves to the status line while the programs load, stays there when the retry fails, and moves to the Program select when they land (#156, #220)", async (t) => {
+test("after Retry loading programs, focus moves to the status line while the programs load, stays there when the retry fails, and moves to the Program select when they land (#156, #220, #236)", async (t) => {
   const { document, root, logged, find, settle, press, choose, focused } = await selectorPage(t);
   await settle("answer");
   await choose("roadmap-university", "northeastern");
@@ -163,7 +163,7 @@ test("after Retry loading programs, focus moves to the status line while the pro
 
   await settle("fail");
   const error = find((element) => element.getAttribute("class") === "roadmap-selector-error");
-  assert.equal(error?.textContent, "Unable to load programs: Could not reach the server. Check your connection and retry. Retry loading programs");
+  assert.equal(error?.textContent, `Still unable to load programs: ${UNREACHABLE} ${LATER} Retry loading programs`);
   // The error is not a focus target: a span with tabindex is a generic with a name, and the live region already reads it (#220).
   assert.equal(error?.getAttribute("tabindex"), null, "the error text takes no focus");
   assert.ok(document.activeElement === status, `focus stays on the status line, not on ${focused()}`);
@@ -225,6 +225,15 @@ test("only a retry that fails again says \"Still unable\": a new choice is a new
   await choose("roadmap-program", "computer-science-mscs-976b977119");
   await settle("fail");
   assert.equal(status.textContent, `Unable to load roadmap: ${UNREACHABLE} Retry loading roadmap`);
+
+  // The person goes back and chooses the university again instead of a retry.
+  await press("Retry loading roadmap");
+  await settle("fail");
+  assert.equal(status.textContent, `Still unable to load roadmap: ${UNREACHABLE} ${LATER} Retry loading roadmap`);
+  await press("Back to the current program");
+  await choose("roadmap-university", "northeastern");
+  await settle("fail");
+  assert.equal(status.textContent, `Unable to load programs: ${UNREACHABLE} Retry loading programs`);
   await act(async () => root.unmount());
 });
 
