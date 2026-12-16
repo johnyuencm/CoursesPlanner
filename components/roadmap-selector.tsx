@@ -191,7 +191,7 @@ export function RoadmapSelectorView({
       <div ref={statusLine} tabIndex={-1} className="roadmap-selector-status" role="status" aria-live="polite">
         {loading ? <span>{`Loading ${listNoun}…`}</span>
           : error ? <span ref={errorText} className="roadmap-selector-error">{`${unable} to load ${listNoun}: ${error}${later}`} <button type="button" className="text-button" onClick={retry(onRetryUniversities)}>{`Retry loading ${listNoun}`}</button></span>
-          : !universityId && listErrors.length ? <span ref={errorText} className="roadmap-selector-error">{listErrors.map((entry) => `Unable to load programs for ${entry.university}: ${entry.status.reason}`).join(" ")} <button type="button" className="text-button" onClick={retry(onRetryUniversities)}>Retry loading programs</button></span>
+          : !universityId && listErrors.length ? <span ref={errorText} className="roadmap-selector-error">{listErrors.map((entry) => `${unable} to load programs for ${entry.university}: ${entry.status.reason}`).join(" ") + later} <button type="button" className="text-button" onClick={retry(onRetryUniversities)}>Retry loading programs</button></span>
           : !universityId ? <span className="muted">Select a university to browse its ready programs.</span>
           : programsLoading ? <span>Loading programs…</span>
           : programsError ? <span ref={errorText} className="roadmap-selector-error">{unable} to load programs: {programsError}{later} <button type="button" className="text-button" onClick={retry(onRetryPrograms)}>Retry loading programs</button></span>

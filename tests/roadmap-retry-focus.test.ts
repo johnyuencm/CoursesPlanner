@@ -111,7 +111,7 @@ test("after Retry loading universities, focus moves to the status line while the
   await act(async () => root.unmount());
 });
 
-test("after Retry loading programs for a lost program list, focus moves to the status line, stays there while the file is lost, and moves to the University select when it is back (#156, #220)", async (t) => {
+test("after Retry loading programs for a lost program list, focus moves to the status line, stays there while the file is lost, and moves to the University select when it is back (#156, #220, #236)", async (t) => {
   const { document, rootDir, root, logged, find, settle, press, focused } = await selectorPage(t);
   // The published program list of Northeastern is lost, so the list lands with Northeastern "Unavailable" (#186).
   const programsFile = path.join(rootDir, PROGRAMS);
@@ -128,10 +128,10 @@ test("after Retry loading programs for a lost program list, focus moves to the s
   assert.equal(status.textContent, "Loading programs…");
   assert.ok(document.activeElement === status, `focus moves to the status line, not to ${focused()}`);
 
-  // The file is still lost, so the retry gives the same text. The status line changes from the loading text to it, so it is read again.
+  // The file is still lost, so the retry gives the same cause. The text says "Still unable", so the press shows (#236).
   await settle("answer");
   const error = find((element) => element.getAttribute("class") === "roadmap-selector-error");
-  assert.equal(error?.textContent, lost);
+  assert.equal(error?.textContent, `Still unable to load programs for Northeastern: The program list (programs.json) is missing. ${LATER} Retry loading programs`);
   // The error is not a focus target: a span with tabindex is a generic with a name, and the live region already reads it (#220).
   assert.equal(error?.getAttribute("tabindex"), null, "the error text takes no focus");
   assert.ok(document.activeElement === status, `focus stays on the status line, not on ${focused()}`);
