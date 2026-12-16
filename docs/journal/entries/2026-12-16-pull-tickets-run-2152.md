@@ -5,7 +5,7 @@ Routine `pull-tickets (all repos)`, round W. Harness source `johnyuencm/harness`
 | Rank | Repo | Ticket | Score | Result | PR |
 |------|------|--------|-------|--------|----|
 | 1 | CoursesPlanner | #236 Roadmap selector: a retry that fails again looks like nothing happened | 110 (ready-for-agent, bug, small) | TL+PM PASS-WITH-NITS, fix round `ee313b2`, UA PASS-WITH-NITS | #259 |
-| 2 | CoursesPlanner | #246 Course card footers wrap to 3 rows at 1181–1379 px | 110 (ready-for-agent, bug, small) | TL+PM PASS-WITH-NITS, fix round `003fb73`, UA PASS-WITH-NITS | this PR |
+| 2 | CoursesPlanner | #246 Course card footers wrap to 3 rows at 1181–1379 px | 110 (ready-for-agent, bug, small) | TL+PM PASS-WITH-NITS, fix round `003fb73`, UA PASS-WITH-NITS | #260 |
 
 Claims: CoursesPlanner#236 comment 7787006798, CoursesPlanner#246 comment 7787007525. Round V: johnyc-infra#83 closed with comment 7787002754.
 
