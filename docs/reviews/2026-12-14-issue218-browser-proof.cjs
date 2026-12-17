@@ -1,5 +1,6 @@
 // Browser proof for #218 on the production runtime: the map summary does not speak when the map lands, and it speaks each later change.
 // Fix round F1: a full screen message keeps its own full line in the map heading.
+// #253: the cold load holds the map code for 600 ms. Then it lasts longer than the 300 ms delay (#212), also on a fast local server.
 // Playwright is not in package.json. The cloud image has it preinstalled (Playwright with Chromium),
 // and Node finds it through NODE_PATH (/usr/local/lib/node_modules_global). Elsewhere: npm install -g playwright.
 // Run from the repository root:
@@ -8,6 +9,7 @@
 //   3. node docs/reviews/2026-12-14-issue218-browser-proof.cjs http://127.0.0.1:3218 [program path]
 //   4. Stop wrangler dev before the next build. It keeps files in dist/server, and the build fails with ENOTEMPTY.
 // [program path] defaults to /northeastern/computer-science-mscs-sea-8b0d00dbda. Exit 0: every check passes. Exit 1: a check failed.
+// Exit 2: no base URL, or no script had the map code text (MAP_CODE), so the proof did not hold the map code.
 const { chromium } = require("playwright");
 
 const [base, program = "/northeastern/computer-science-mscs-sea-8b0d00dbda"] = process.argv.slice(2);
@@ -17,7 +19,12 @@ if (!base) {
 }
 const MESSAGE = "Course map loaded.";
 const SUMMARY = /^\d+ courses\. \d+ relationships?\. Selected [A-Z]+ \d+[A-Z]?, \d+ in focus/;
+// Only the map code has this text (the label of the map legend). A match by text, not by file name, stays true after a new build hash.
+const MAP_CODE = "Map legend";
+const HOLD = 600;
 const viewports = [["desktop", { width: 1280, height: 800 }], ["phone", { width: 390, height: 844 }]];
+const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+const unheld = [];
 const results = [];
 let view = "";
 const check = (name, ok, detail = "") => { results.push(`${ok ? "PASS" : "FAIL"} ${view} ${name}${detail ? ` (${detail})` : ""}`); };
@@ -43,15 +50,29 @@ function logStatus() {
 const heard = (page) => page.evaluate(() => window.statusLog.splice(0));
 const summaryHeard = (log) => log.filter((entry) => SUMMARY.test(entry.text));
 
+/** Holds each script of this site that has the map code text for `ms`. Returns the count of held scripts. */
+async function holdMapCode(page, ms) {
+  const held = { count: 0 };
+  await page.route((url) => url.href.startsWith(base) && url.pathname.endsWith(".js"), async (route) => {
+    const response = await route.fetch();
+    const body = await response.text();
+    if (body.includes(MAP_CODE)) { held.count += 1; await wait(ms); }
+    return route.fulfill({ response, body });
+  });
+  return held;
+}
+
 async function flow(browser, size) {
   const page = await browser.newPage({ viewport: size });
   await page.addInitScript(logStatus);
   const summary = page.locator(".graph-summary");
   const region = summary.locator('[role="status"]');
+  const held = await holdMapCode(page, HOLD);
 
-  // A cold load: the map lands after the loading state.
+  // A cold load: the map lands after the loading state. The held map code makes the load slow, so the loading text shows (#212).
   await page.goto(`${base}${program}/explore`);
   await summary.waitFor({ timeout: 15000 });
+  if (held.count === 0) unheld.push(view);
   await page.waitForFunction((message) => document.querySelector('main p.sr-only[role="status"]')?.textContent === message, MESSAGE, { timeout: 5000 }).catch(() => {});
   await page.waitForTimeout(300);
   const landing = await heard(page);
@@ -132,5 +153,9 @@ async function flow(browser, size) {
   for (const line of results) console.log(line);
   const failed = results.filter((line) => line.startsWith("FAIL")).length;
   console.log(`${results.length - failed} PASS, ${failed} FAIL`);
+  if (unheld.length) {
+    console.error(`ERROR ${unheld.join(" ")}: no script had the text "${MAP_CODE}", so the proof did not hold the map code. Put a text that only the map code has in MAP_CODE.`);
+    process.exit(2);
+  }
   process.exit(failed ? 1 : 0);
 })().catch((error) => { console.error(error); process.exit(1); });
