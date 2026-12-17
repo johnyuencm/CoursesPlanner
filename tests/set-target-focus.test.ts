@@ -1,5 +1,7 @@
 // After "Set as target" on a course card, a keyboard user keeps focus on the card (#243). React's client renderer runs the real provider and the card.
 import { strict as assert } from "node:assert";
+import { readFileSync } from "node:fs";
+import path from "node:path";
 import test from "node:test";
 import { act, createElement } from "react";
 import { createRoot } from "react-dom/client";
@@ -50,4 +52,15 @@ test("after Set as target on a course card, focus stays on the same control, whi
   await act(async () => control.click());
   assert.equal(control.textContent.trim(), "Current target", "a second press keeps Current target");
   assert.equal(control.getAttribute("aria-disabled"), "true", "a second press keeps the control unavailable");
+});
+
+test("Current target shows no press or hover effect, also on a keyboard press (review 2026-12-17 0131)", () => {
+  // Space on a focused button makes it :active with no :hover. `.button:active:not(:disabled)` (0,3,0) then beat the 0,2,0 reset and scaled it to 0.97.
+  const css = readFileSync(path.join(process.cwd(), "app", "globals.css"), "utf8");
+  const [rule] = css.match(/^\.target-button\[aria-disabled="true"\][^{]*\{[^}]*\}/m) ?? [];
+  assert.ok(rule, "globals.css has the Current target rule");
+  const selectors = rule.slice(0, rule.indexOf("{")).split(",").map((selector) => selector.trim());
+  for (const state of [":hover", ":active"]) assert.ok(selectors.includes(`.target-button[aria-disabled="true"]${state}`), `the rule covers ${state}`);
+  assert.match(rule, /transform: none;/, "no press scale");
+  assert.match(rule, /opacity: 1;/, "no hover fade from .button:hover");
 });
