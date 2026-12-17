@@ -10,7 +10,7 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 
 ## Verify on the production runtime
 
-Production is vinext on Cloudflare Workers, not `next start`. `next dev` can hide differences. Verify a change with `npm run dev:vinext`, or with `npm run build` and then `npm start` (wrangler dev on port 3000). See `docs/deploy.md`.
+Production is vinext on Cloudflare Workers, not `next start`. `next dev` can hide differences. Verify a change with `npm run dev:vinext`, or with `npm run build` and then `npm start` (`vite preview` runs the built Worker in workerd on port 3000). See `docs/deploy.md`.
 
 ## Security advisories
 

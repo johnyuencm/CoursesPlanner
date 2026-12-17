@@ -1,6 +1,6 @@
 # npm audit decisions
 
-- **Scope:** `npm audit --omit=dev`. npm counts these packages as the production tree. The Worker runs only the code that the build writes to `dist/server`.
+- **Scope:** `npm audit --omit=dev`. npm counts these packages as the production tree. The Worker runs only the code that the build writes to the Worker bundle, `.cloudflare/output/v1/workers/default/bundle` (`dist/server` before #269).
 - **Date:** 2026-12-15. **Issue:** [johnyuencm/harness#262](https://github.com/johnyuencm/harness/issues/262). This record also answers [#201](https://github.com/johnyuencm/CoursesPlanner/issues/201).
 - **Base:** `master` at `af504f7`: `next` 16.5.1, `vinext` 1.4.8, `@vinext/cloudflare` 1.5.1, `wrangler` 4.171.1.
 - **Result:** 10 moderate findings before. 9 moderate findings after. No high or critical finding. `npm audit` with the dev tree gives the same 9 findings.
@@ -12,7 +12,7 @@
 
 npm lists each package on a vulnerable chain as a separate finding. This table has one row for each chain.
 
-| Finding | Advisories | Version | Decision | In `dist/server`? |
+| Finding | Advisories | Version | Decision | In the Worker bundle? |
 |---|---|---|---|---|
 | `ws` (high) | GHSA-37g9-w4hg-h9qr | 8.21.0 and 8.22.0 → 8.23.1 | Fixed on `master` before this record. The Dependabot group bump `a23961d` (2026-12-10) moved `ws` out of the range `>=8.0.0 <8.23.0`. No action. | No |
 | `terser` (moderate) | GHSA-6jpm-p5cq-9q44 | 5.51.2 → 5.51.4 | Upgraded in the lockfile only. `vite` (peer `^5.16.0`) and `minimizer-webpack-plugin` (`^5.51.0`) allow 5.51.4. | No. It is a build tool. |
@@ -30,7 +30,7 @@ flowchart LR
 - The fix is `fflate` 0.7.5. `satori` 0.33.5 pins `fflate` 0.7.3, and its dependency `@shuding/opentype.js` asks for `^0.7.3`.
 - npm offers only `vinext` 0.2.1 as a fix. That is a major downgrade.
 - `vinext` 1.4.9 (2026-12-14, the latest) also pins `@vercel/og` 1.0.3. It does not clear the finding.
-- The app imports no `next/og`, `@vercel/og` or `ImageResponse`. The build leaves `satori` and `fflate` out of `dist/server` (see [Evidence](#evidence)).
+- The app imports no `next/og`, `@vercel/og` or `ImageResponse`. The build leaves `satori` and `fflate` out of the Worker bundle (see [Evidence](#evidence)).
 - The advisory needs a malformed ZIP64 archive in `unzipSync`. The Worker does not contain that code.
 - Owner option (not done): a scoped override in `package.json`, `"overrides": { "satori@0.33.5": { "fflate": "0.7.5" } }`. A test in a scratch copy cleared the 5 findings of this chain. The lockfile change was the `fflate` entry only. The test did not run the build or the tests. The override is not done, because the owner accepted `fflate`. Also, each `vinext` bump must then check the override.
 
@@ -55,11 +55,11 @@ npm run build
 for p in fflate 'invalid zip data' node_modules/ws WebSocketServer 'Invalid WebSocket frame' \
   258EAFA5-E914-47DA-95CA-C5AB0DC85B11 terser minify_sync satori @vercel/og ImageResponse \
   cheerio css-what 'Unmatched selector'; do
-  printf '%s: %s\n' "$p" "$(grep -rlF -- "$p" dist/server | wc -l)"
+  printf '%s: %s\n' "$p" "$(grep -rlF -- "$p" .cloudflare/output/v1/workers/default/bundle | wc -l)"
 done
 ```
 
-Output of the loop (the number of files in `dist/server` that contain the string):
+Output of the loop (the number of files in the Worker bundle that contain the string). The 2026-12-15 run used `dist/server`. The 2026-12-17 run on `.cloudflare/output/v1/workers/default/bundle` (#269) gave the same output:
 
 ```text
 fflate: 0
@@ -80,13 +80,13 @@ Unmatched selector: 0
 
 - Each string is a package name or a string from the package code. The base `af504f7` gave the same output.
 - Control for the strings: they are in the packages. `invalid zip data` is in 6 files of `node_modules/fflate`. The WebSocket GUID is in 1 file of `node_modules/ws`. `minify_sync` is in 6 files of `node_modules/terser`. `Unmatched selector` is in 2 files of `node_modules/css-what`.
-- Control for the grep: `vinext` is in 824 of the 929 files in `dist/server`.
-- A bare `grep -rlw ws dist/server` finds 3 files. Each match is a short name that the minifier made, for example `function ws(e)`. It is not the `ws` package.
-- `dist/server/vinext-externals.json` is `[]`. The build bundles all Worker code, so no npm package stays external.
+- Control for the grep: `vinext` is in 824 of the 929 files in `dist/server` (2026-12-15), and in 55 of the 153 files in the bundle (2026-12-17). Since #269, `dist/server` holds only prerender data. Do not grep it for Worker code.
+- A bare `grep -rlw ws` on `dist/server` (2026-12-15) or on the bundle (2026-12-17) finds 3 files. Each match is a short name that the minifier made, for example `function ws(e)`. It is not the `ws` package.
+- `vinext-externals.json` is `[]`. Since #269 it is in `.cloudflare/output/v1/workers/default/`, before that in `dist/server`. The build bundles all Worker code, so no npm package stays external.
 
 ## vinext advisories
 
-`dist/server` holds vinext code, not Next.js server code. A `next` advisory alone does not show the production risk. Each advisory check must also cover `vinext` and `@vinext/cloudflare`.
+The Worker bundle holds vinext code, not Next.js server code. A `next` advisory alone does not show the production risk. Each advisory check must also cover `vinext` and `@vinext/cloudflare`.
 
 - Read https://github.com/cloudflare/vinext/security/advisories and the vinext release notes.
 - Ask the npm bulk advisory endpoint. It uses data from the GitHub Advisory Database:
@@ -116,8 +116,8 @@ Recheck on 2027-01-05, or at the next bump of `vinext`, `@vinext/cloudflare`, `w
 1. Run `npm ci`, then `npm audit --omit=dev`.
 2. Upgrade each finding that has a non-major fix (a patch or minor version in range). Do not run `npm audit fix --force`: today it installs `vinext` 0.2.1 and `cheerio` 0.22.0, which are major downgrades.
 3. For a finding with no non-major fix:
-   - Accept it, with a row in the table, only when the package is not in `dist/server` (step 4) and the advisory is not in `vinext` or `@vinext/cloudflare`.
+   - Accept it, with a row in the table, only when the package is not in the Worker bundle (step 4) and the advisory is not in `vinext` or `@vinext/cloudflare`.
    - Otherwise stop. Open an issue for the owner with the advisory, the chain and the step 4 result.
-4. Run `npm run build`, then the `dist/server` loop in [Evidence](#evidence). Each count must be 0. Add the package names of new findings to the loop. A count above 0 means the code is in the Worker: open an owner issue as in step 3.
+4. Run `npm run build`, then the Worker bundle loop in [Evidence](#evidence). Each count must be 0. Add the package names of new findings to the loop. A count above 0 means the code is in the Worker: open an owner issue as in step 3.
 5. Do the [vinext advisories](#vinext-advisories) check. The pass result is `{}`. Any advisory: open an owner issue.
 6. Update this file: the date, the result, the table and the next recheck date. Open a new recheck issue for that date.
