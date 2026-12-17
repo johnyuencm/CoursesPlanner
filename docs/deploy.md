@@ -130,6 +130,18 @@ npm run start
 
 `npm run start` runs `vite preview`. The Cloudflare Vite plugin runs the Build Output in workerd.
 
+`vite preview` has no `--inspector-port` flag. For a local CPU profile, set the plugin option `inspectorPort` (for example `cloudflare({ inspectorPort: 9230, ... })` in `vite.config.ts`) and attach the profiler to that port.
+
+### First deploy with `cf`
+
+The first `npm run deploy` after the move to `cloudflare.config.ts` (#269) is not checked yet. It needs a Cloudflare login, so the owner runs it:
+
+1. `npx cf auth login`, then `npm run deploy`.
+2. `curl -s -o /dev/null -w '%{http_code}\n'` on `https://coursesplanner.johnyc.com/`, one program page and `/nope-404`. Expect 200, 200, 404.
+3. `npx wrangler deployments list --name coursesplanner` shows the new version.
+4. In the dashboard, the Worker has one custom domain (`coursesplanner.johnyc.com`), no `workers.dev` URL and no preview URLs.
+5. Record the date, the Worker version and the results here. ETags change one time after this deploy.
+
 ## Rollback
 
 - Worker version: `npx wrangler rollback --name coursesplanner` (pick the earlier version), or `npx wrangler deployments list --name coursesplanner` to see versions. The repo has no Wrangler config, so give the Worker name. These commands need a Wrangler login (`npx wrangler login`).
