@@ -185,7 +185,8 @@ h4 { font-size: var(--fs-sm); letter-spacing: 0; }
 .text-button:disabled { opacity: 0.45; cursor: default; text-decoration: none; }
 .text-button.danger-text, .danger-text { color: var(--danger); }
 /* "Current target" is the "Set as target" button with aria-disabled, so focus stays on it after the press (#243). It reads as a status: no border, hover or press effect. */
-.target-button[aria-disabled="true"], .target-button[aria-disabled="true"]:hover { border-color: transparent; background: none; color: var(--green); cursor: default; text-decoration: none; transform: none; }
+/* :hover and :active reach 0,3,0, so they beat .button:hover and .button:active (a keyboard Space press is :active with no :hover). */
+.target-button[aria-disabled="true"], .target-button[aria-disabled="true"]:hover, .target-button[aria-disabled="true"]:active { border-color: transparent; background: none; color: var(--green); cursor: default; text-decoration: none; transform: none; opacity: 1; }
 /* Both labels share one grid cell, so the button has one width in both states and the card footer does not reflow after the press (#243).
    The other label is CSS text with visibility: hidden, so it is not in the button name or its textContent. */
 .target-button-label { display: inline-grid; align-items: center; }
