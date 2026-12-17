@@ -2,6 +2,7 @@
 
 Newest record first. The date is the date in the file name.
 
+- [[work-lite-2026-12-17-268-269-dependabot-fixes]] — [Dependabot #263 and #264 build: one lockfile peer range, and cloudflare.config.ts for the Vite plugin 2 (#268, #269).](work-lite-2026-12-17-268-269-dependabot-fixes.md)
 - [[work-lite-2026-12-17-253-proof-slow-map]] — [Explore #218 proof holds the map code so the loading state shows; fast-load case per width (#253).](work-lite-2026-12-17-253-proof-slow-map.md)
 - [[work-lite-2026-12-16-246-card-footer-rows]] — [Course card grid has 2 columns up to 1379 px, so footers keep 2 rows (#246).](work-lite-2026-12-16-246-card-footer-rows.md)
 - [[work-lite-2026-12-16-236-roadmap-retry-text]] — [Roadmap selector says "Still unable" when the same retry fails again (#236).](work-lite-2026-12-16-236-roadmap-retry-text.md)
