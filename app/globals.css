@@ -185,7 +185,8 @@ h4 { font-size: var(--fs-sm); letter-spacing: 0; }
 .text-button:disabled { opacity: 0.45; cursor: default; text-decoration: none; }
 .text-button.danger-text, .danger-text { color: var(--danger); }
 /* "Current target" is the "Set as target" button with aria-disabled, so focus stays on it after the press (#243). It reads as a status: no border, hover or press effect. */
-.target-button[aria-disabled="true"], .target-button[aria-disabled="true"]:hover { border-color: transparent; background: none; color: var(--green); cursor: default; text-decoration: none; transform: none; }
+/* :hover and :active reach 0,3,0, so they beat .button:hover and .button:active (a keyboard Space press is :active with no :hover). */
+.target-button[aria-disabled="true"], .target-button[aria-disabled="true"]:hover, .target-button[aria-disabled="true"]:active { border-color: transparent; background: none; color: var(--green); cursor: default; text-decoration: none; transform: none; opacity: 1; }
 /* Both labels share one grid cell, so the button has one width in both states and the card footer does not reflow after the press (#243).
    The other label is CSS text with visibility: hidden, so it is not in the button name or its textContent. */
 .target-button-label { display: inline-grid; align-items: center; }
@@ -827,6 +828,12 @@ textarea { resize: vertical; }
 .delay-impact-list li { margin: 0.125rem 0; }
 .critical-path-card { margin-top: 0.75rem; }
 
+/* 2 course columns up to 1379 px. Above 1180 px the sidebar and the rail stay, so 3 columns make a card footer wrap to 3 rows (#246).
+   The media width includes a classic scrollbar (15 to 17 px), so 3 columns start at 1380 px, not at 1366 px. */
+@media (max-width: 1379px) {
+  .course-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
 @media (max-width: 1180px) {
   :root { --sidebar: 82px; }
   .brand { align-items: center; justify-content: center; padding-left: 0; padding-right: 0; }
@@ -837,7 +844,6 @@ textarea { resize: vertical; }
   .nav-link { justify-content: center; padding: 0.75rem 0.25rem; flex-direction: column; gap: 0.125rem; font-size: var(--fs-2xs); }
   .nav-full { display: none; }
   .nav-short { display: block; }
-  .course-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .page-with-rail, .planner-layout, .pathway-layout { grid-template-columns: minmax(0, 1fr); }
   .page-rail, .audit-panel { position: static; }
   .status-card-row, .status-card-row.four { grid-template-columns: repeat(3, minmax(0, 1fr)); }

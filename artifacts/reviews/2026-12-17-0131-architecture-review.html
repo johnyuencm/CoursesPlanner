@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Architecture pass 2026-12-17</title>
+<style>
+  :root { --bg: #fafaf9; --fg: #1c1917; --muted: #57534e; --line: rgba(120,113,108,.35); --box: #ffffff; --accent: #0f766e; --warn: #b45309; --ok: #ecfdf5; --okline: #6ee7b7; }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --bg: #1c1917; --fg: #f5f5f4; --muted: #a8a29e; --box: #292524; --accent: #5eead4; --warn: #fbbf24; --ok: #022c22; --okline: #065f46; } }
+  :root[data-theme="dark"] { --bg: #1c1917; --fg: #f5f5f4; --muted: #a8a29e; --box: #292524; --accent: #5eead4; --warn: #fbbf24; --ok: #022c22; --okline: #065f46; }
+  body { margin: 0; font: 16px/1.5 system-ui, sans-serif; background: var(--bg); color: var(--fg); }
+  main { max-width: 56rem; margin: 0 auto; padding: 24px 16px; }
+  h1 { font-size: 1.5rem; margin: 0 0 .5rem; }
+  h2 { font-size: 1.2rem; margin: 2rem 0 .5rem; }
+  h3 { font-size: 1.05rem; margin: 0 0 .5rem; }
+  .muted { color: var(--muted); font-size: .9rem; }
+  code { overflow-wrap: anywhere; font-size: .9em; }
+  .card { background: var(--box); border: 1px solid var(--line); border-radius: 12px; padding: 16px; margin: 16px 0; }
+  .badge { display: inline-block; font-size: .8rem; font-weight: 600; border-radius: 999px; padding: 2px 10px; border: 1px solid currentColor; }
+  .strong { color: var(--accent); } .explore { color: var(--warn); } .spec { color: var(--muted); }
+  .summary { background: var(--ok); border: 1px solid var(--okline); border-radius: 12px; padding: 12px 16px; }
+  .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  @media (max-width: 640px) { .pair { grid-template-columns: 1fr; } }
+  svg { width: 100%; height: auto; display: block; }
+  svg text { fill: var(--fg); font: 12px system-ui, sans-serif; }
+  svg .b { fill: var(--box); stroke: var(--line); }
+  svg .k { fill: var(--box); stroke: var(--accent); stroke-width: 3; }
+  svg .bad { fill: var(--box); stroke: var(--warn); stroke-width: 2; }
+  svg .a { stroke: var(--muted); fill: none; marker-end: url(#h); }
+  dt { font-weight: 600; margin-top: .5rem; } dd { margin: 0 0 0 1rem; }
+</style>
+</head>
+<body>
+<main>
+<svg width="0" height="0" aria-hidden="true" style="position:absolute"><defs><marker id="h" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#78716c"/></marker></defs></svg>
+<h1>Architecture pass: merge run of 2026-12-15 21:00</h1>
+<p class="muted">Range <code>af504f702555480c919d9c31a50676fb34bd20ff..3420ed924d08681c44dc41ff9bb2f1d559bbbece</code> on <code>master</code>. Date: 2026-12-16. Procedure: <code>improve-codebase-architecture</code> with the <code>codebase-design</code> vocabulary, unattended: no questions, the Top is taken. Scope: the code files of the range: <code>components/roadmap-selector.tsx</code>, <code>components/ui.tsx</code>, <code>components/course-graph.tsx</code>, <code>components/planner-board.tsx</code>, <code>components/explore-workspace.tsx</code>, <code>app/globals.css</code>, five test files and the proof scripts under <code>docs/reviews/</code>. The repo has <code>GLOSSARY.md</code>. It has no <code>CONTEXT.md</code> and no <code>docs/adr/</code>. Review report: <a href="2026-12-16-0131-past-commits-review.md"><code>artifacts/reviews/2026-12-16-0131-past-commits-review.md</code></a>.</p>
+<svg width="0" height="0" aria-hidden="true" style="position:absolute"><defs><marker id="h" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#78716c"/></marker></defs></svg>
+<h1>Architecture pass: merge run of 2026-12-16 21:00</h1>
+<p class="muted">Range <code>3420ed924d08681c44dc41ff9bb2f1d559bbbece..7589da54de7cacfde90fa33db2a84d51f6815c7c</code> on <code>master</code>. Date: 2026-12-17. Procedure: <code>improve-codebase-architecture</code> with the <code>codebase-design</code> vocabulary, inline (no subagent). Scope: the code files that the range changed: <code>components/ui.tsx</code>, <code>components/course-graph.tsx</code>, <code>components/target-path.tsx</code>, <code>components/roadmap-selector.tsx</code>, <code>app/globals.css</code>. The repo has no <code>CONTEXT.md</code> and no <code>docs/adr/</code>.</p>
+<p class="muted">Legend: box = module. Thick green box = deep module. Orange box = logic that is copied.</p>
+
+<div class="summary"><strong>Result:</strong> two candidates. The Top is C1 at "Worth exploring". Issue #228 already tracks it (<code>needs-triage</code>), so this run adds new evidence to #228 and opens no refactor PR. C2 is a small move that issue #255 needs.</div>
+
+<h2>C1. One loading clock module <span class="badge explore">Worth exploring</span> <span class="badge strong">Top</span></h2>
+<div class="card">
+<dl>
+<dt>Files</dt><dd><code>components/ui.tsx</code> (<code>useSlowLoad</code>, <code>SlowLoadContext</code>, <code>LoadingState</code>), <code>components/planner-board.tsx</code>, <code>components/explore-workspace.tsx</code></dd>
+<dt>Problem</dt><dd>PR #250 adds a <code>fade</code> ref to the clock. The clock now has 4 parts: <code>slow</code>, <code>shown</code>, <code>setShown</code>, <code>fade</code>. Each view wires them by hand and holds its own "Course map loaded." region. The context type needs <code>Omit&lt;…&gt; &amp; Partial&lt;Pick&lt;…&gt;&gt;</code>. A <code>shortcut:</code> comment says the fade start is never cleared.</dd>
+<dt>Solution</dt><dd>One module, for example <code>useLoadedStatus(ready)</code>. It owns the delay, the fade start and the loaded region. It clears the fade start at the end of each wait. Each view passes only what it waits for.</dd>
+<dt>Benefits</dt><dd>Locality: the delay rule (#212, #226), the fade rule (#238) and the region rule (#140) live in one place. Leverage: a third view gets all of them with one call. Tests: one interface to test, not two copies of the wiring.</dd>
+</dl>
+<div class="pair">
+<div><p class="muted">Before</p>
+<svg viewBox="0 0 300 170" role="img" aria-label="Before: two views wire four clock parts each">
+<rect class="b" x="100" y="10" width="100" height="36" rx="6"/><text x="150" y="33" text-anchor="middle">ui.tsx clock</text>
+<rect class="bad" x="10" y="110" width="120" height="44" rx="6"/><text x="70" y="130" text-anchor="middle">planner-board</text><text x="70" y="146" text-anchor="middle">region + wiring</text>
+<rect class="bad" x="170" y="110" width="120" height="44" rx="6"/><text x="230" y="130" text-anchor="middle">explore-workspace</text><text x="230" y="146" text-anchor="middle">region + wiring</text>
+<path class="a" d="M70,108 L130,48"/><path class="a" d="M230,108 L170,48"/>
+<text x="150" y="80" text-anchor="middle">slow, shown, setShown, fade</text>
+</svg></div>
+<div><p class="muted">After</p>
+<svg viewBox="0 0 300 170" role="img" aria-label="After: one deep module, each view passes ready">
+<rect class="k" x="80" y="10" width="140" height="44" rx="6"/><text x="150" y="30" text-anchor="middle">useLoadedStatus</text><text x="150" y="46" text-anchor="middle">delay, fade, region</text>
+<rect class="b" x="10" y="110" width="120" height="36" rx="6"/><text x="70" y="133" text-anchor="middle">planner-board</text>
+<rect class="b" x="170" y="110" width="120" height="36" rx="6"/><text x="230" y="133" text-anchor="middle">explore-workspace</text>
+<path class="a" d="M70,108 L120,56"/><path class="a" d="M230,108 L180,56"/>
+<text x="150" y="85" text-anchor="middle">ready</text>
+</svg></div>
+</div>
+</div>
+
+<h2>C2. QuietStatus in the shared ui module <span class="badge explore">Worth exploring</span></h2>
+<div class="card">
+<dl>
+<dt>Files</dt><dd><code>components/course-graph.tsx</code> (<code>QuietStatus</code>), <code>components/roadmap-selector.tsx</code></dd>
+<dt>Problem</dt><dd>PR #254 makes <code>QuietStatus</code> the rule for 4 status regions of the map. It is a private function in a file of about 1,000 lines. Issue #255 (U2) asks the roadmap selector to use the same rule, in another file.</dd>
+<dt>Solution</dt><dd>Move <code>QuietStatus</code> to <code>components/ui.tsx</code> when #255 adds its second caller. One adapter is a hypothetical seam. Two adapters make it real.</dd>
+<dt>Benefits</dt><dd>Leverage: one "silent at mount, speaks after a user change" rule for the whole app. Tests: the rule gets one test file, not one per view.</dd>
+</dl>
+</div>
+
+<h2>Looked at, no candidate</h2>
+<div class="card">
+<p><code>getJson</code> in <code>components/roadmap-selector.tsx</code> (PR #251) is already the deep module of the last pass (C1 of 2026-12-16). <code>SetAsTargetButton</code> (PR #248) is one button with two states. Its width trick lives in CSS. Deleting it would not concentrate complexity.</p>
+</div>
+
+<h2>Top recommendation</h2>
+<div class="summary">C1, one loading clock module. It has the most leverage: PR #250 grew the clock again. It stays in issue #228, because the owner has not triaged it. The new evidence is in a comment on #228.</div>
+</main>
+</body>
+</html>
