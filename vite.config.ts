@@ -7,7 +7,7 @@ import { buildSnapshotAssets, programPageIndex } from "./lib/snapshot-manifest";
 const DEV_SNAPSHOTS = "virtual:published-snapshots";
 const PROGRAM_PAGES = "virtual:program-pages";
 
-/** Validate the published snapshots and ship them as static assets (dist/client/_snapshots/). */
+/** Validate the published snapshots and ship them as static assets (<client build>/_snapshots/). */
 function publishedSnapshots(): Plugin {
   return {
     name: "published-snapshots",
