@@ -20,17 +20,19 @@ const EXPLORE = `/northeastern/${PROGRAM}/explore`;
 const OFFLINE = "Could not reach the server. Check your connection and retry.";
 // #224 U1 changed "Retry later." to this text, because a Retry button is next to it.
 const UNREADABLE = "The server sent an answer that could not be read. Wait a minute, then retry.";
+// #236 U1: a retry that fails again says "Still unable", so the press shows. This next step ends the text (#236 U2).
+const LATER = "If this continues, try again later.";
 const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 const results = [];
 const check = (name, ok, detail = "") => { results.push(`${ok ? "PASS" : "FAIL"} ${name}${detail ? ` (${detail})` : ""}`); };
 
-/** What has focus: tag, id, tabindex, role, :focus-visible, and the first 120 characters of text. */
+/** What has focus: tag, id, tabindex, role, :focus-visible, and the first 240 characters of text. A failed retry text has up to 175 (#236). */
 const focused = (page) => page.evaluate(() => {
   const element = document.activeElement;
   const id = element.id ? `#${element.id}` : "";
   const role = element.getAttribute("role") ? `[role=${element.getAttribute("role")}]` : "";
   const visible = element.matches(":focus-visible") ? " focus-visible" : "";
-  return `${element.tagName}${id}[tabindex=${element.getAttribute("tabindex")}]${role}${visible} "${element.textContent.trim().replace(/\s+/g, " ").slice(0, 120)}"`;
+  return `${element.tagName}${id}[tabindex=${element.getAttribute("tabindex")}]${role}${visible} "${element.textContent.trim().replace(/\s+/g, " ").slice(0, 240)}"`;
 });
 const statusText = (page) => page.locator(".roadmap-selector-status").evaluate((element) => element.textContent.trim().replace(/\s+/g, " "));
 
@@ -80,6 +82,7 @@ const lostProgramList = async (route) => {
 };
 
 const LOST = "Unable to load programs for Northeastern: The program list (programs.json) is missing.";
+const LOST_AGAIN = `Still unable to load programs for Northeastern: The program list (programs.json) is missing. ${LATER}`;
 const openSelector = (page) => page.locator("summary.roadmap-selector-heading").click();
 const chooseNortheastern = async (page) => {
   await openSelector(page);
@@ -87,18 +90,18 @@ const chooseNortheastern = async (page) => {
 };
 const flows = [
   { name: "Retry loading universities (list did not load)", match: list, answers: [networkDrop, networkDrop], button: "Retry loading universities",
-    first: `Unable to load universities: ${OFFLINE}`, loading: "Loading universities…", failed: `Unable to load universities: ${OFFLINE}`,
+    first: `Unable to load universities: ${OFFLINE}`, loading: "Loading universities…", failed: `Still unable to load universities: ${OFFLINE} ${LATER}`,
     landed: "Select a university", select: "roadmap-university", prepare: async () => {} },
   { name: "Retry loading programs (program list lost)", match: list, answers: [lostProgramList, lostProgramList], button: "Retry loading programs",
-    first: LOST, loading: "Loading programs…", failed: LOST, landed: "Select a university", select: "roadmap-university", prepare: async () => {} },
+    first: LOST, loading: "Loading programs…", failed: LOST_AGAIN, landed: "Select a university", select: "roadmap-university", prepare: async () => {} },
   { name: "Retry loading programs (program list lost, then no network)", match: list, answers: [lostProgramList, networkDrop], button: "Retry loading programs",
-    first: LOST, loading: "Loading programs…", failed: `Unable to load programs: ${OFFLINE}`, landed: "Select a university", select: "roadmap-university",
+    first: LOST, loading: "Loading programs…", failed: `Still unable to load programs: ${OFFLINE} ${LATER}`, landed: "Select a university", select: "roadmap-university",
     prepare: async () => {} },
   { name: "Retry loading programs", match: programs, answers: [networkDrop, networkDrop], button: "Retry loading programs",
-    first: `Unable to load programs: ${OFFLINE}`, loading: "Loading programs…", failed: `Unable to load programs: ${OFFLINE}`,
+    first: `Unable to load programs: ${OFFLINE}`, loading: "Loading programs…", failed: `Still unable to load programs: ${OFFLINE} ${LATER}`,
     landed: "ready programs", select: "roadmap-program", prepare: chooseNortheastern },
   { name: "Retry loading roadmap", match: roadmap, answers: [networkDrop, networkDrop], button: "Retry loading roadmap",
-    first: `Unable to load roadmap: ${OFFLINE}`, loading: "Loading roadmap…", failed: `Unable to load roadmap: ${OFFLINE}`,
+    first: `Unable to load roadmap: ${OFFLINE}`, loading: "Loading roadmap…", failed: `Still unable to load roadmap: ${OFFLINE} ${LATER}`,
     landed: "Showing the selected roadmap.", select: "roadmap-program",
     prepare: async (page) => {
       await chooseNortheastern(page);
@@ -106,7 +109,7 @@ const flows = [
       await page.selectOption("#roadmap-program", PROGRAM);
     } },
   { name: "Retry loading universities (HTML error page)", match: list, answers: [errorPage, errorPage], button: "Retry loading universities",
-    first: `Unable to load universities: ${UNREADABLE}`, loading: "Loading universities…", failed: `Unable to load universities: ${UNREADABLE}`,
+    first: `Unable to load universities: ${UNREADABLE}`, loading: "Loading universities…", failed: `Still unable to load universities: ${UNREADABLE} ${LATER}`,
     landed: "Select a university", select: "roadmap-university", prepare: async () => {} },
 ];
 
