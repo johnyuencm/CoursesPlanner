@@ -2,6 +2,7 @@
 
 Newest record first. The date is the date in the file name.
 
+- [[work-lite-2026-12-17-253-proof-slow-map]] — [Explore #218 proof holds the map code so the loading state shows; fast-load case per width (#253).](work-lite-2026-12-17-253-proof-slow-map.md)
 - [[work-lite-2026-12-16-233-quiet-status]] — [Explore map: zoom, find and full screen status stay silent at mount (#233).](work-lite-2026-12-16-233-quiet-status.md)
 - [[work-lite-2026-12-16-83-youtube-file-lines]] — [johnyc-infra#83: YouTube sheets use File: lines with lengths, so the chapter test checks the last chapter.](work-lite-2026-12-16-83-youtube-file-lines.md)
 - [[work-lite-2026-12-15-238-loading-heading]] — [Loading heading stays in the accessibility tree; noscript line; no fade replay (#238).](work-lite-2026-12-15-238-loading-heading.md)
