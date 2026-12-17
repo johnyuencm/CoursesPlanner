@@ -21,9 +21,10 @@ if (!base) {
 const MESSAGE = "Course map loaded.";
 const LOADING = "Reading the official catalog and the plan saved in this browser.";
 const DELAY = 300;
-// The loading box fades in after the delay. React shows the map no sooner than 300 ms after its Suspense fallback (the React fallback throttle).
-// So a fast load shows the map when the fade-in starts, and a frame can paint its first milliseconds.
-// docs/reviews/2026-12-17-issue253-verification.md: opacity 0.0003 at most in 110 fast loads. Nobody can see the box below this opacity.
+// The loading box fades in after the delay, from opacity 0 to 1 in 220 ms (--dur). React shows the map no sooner than 300 ms after its Suspense fallback (the React fallback throttle).
+// So a fast load shows the map when the fade-in starts, and the frame at that time can paint the box at almost opacity 0.
+// docs/reviews/2026-12-17-issue253-verification.md: 6 of 240 fast loads painted the box, at opacity 0.000377 at most.
+// The check fails when a frame paints the box more than 22 ms (0.1 x 220 ms) into its fade-in.
 const UNSEEN = 0.1;
 const SUMMARY = /^\d+ courses\. \d+ relationships?\. Selected [A-Z]+ \d+[A-Z]?, \d+ in focus/;
 // Only the map code has this text (the label of the map legend). A match by text, not by file name, stays true after a new build hash.
