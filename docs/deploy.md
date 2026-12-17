@@ -11,8 +11,8 @@ This file is operator notes. Students who use the planner do not need it.
 | Production URL | https://coursesplanner.johnyc.com |
 | Runtime | Cloudflare Worker `coursesplanner`, Workers Free plan, no paid add-ons |
 | Build | [vinext](https://github.com/cloudflare/vinext) 1.4.9 (Vite version of the Next.js API), `@vinext/cloudflare` 1.5.1. Both pins are in [`package.json`](../package.json) |
-| Config | [`wrangler.jsonc`](../wrangler.jsonc) (routes, assets, Worker entry [`worker.ts`](../worker.ts)), [`vite.config.ts`](../vite.config.ts) (vinext, static-assets cache) |
-| Custom domain | `routes: [{ pattern: "coursesplanner.johnyc.com", custom_domain: true }]`. `workers_dev` and `preview_urls` are off (house rule for every app under `johnyc.com`) |
+| Config | [`cloudflare.config.ts`](../cloudflare.config.ts) (custom domain, assets, Worker entry [`worker.ts`](../worker.ts)), [`vite.config.ts`](../vite.config.ts) (vinext, static-assets cache). The Cloudflare Vite plugin 2 reads only `cloudflare.config.ts`, so the repo has no Wrangler config file (#269) |
+| Custom domain | `domains: ["coursesplanner.johnyc.com"]` (a custom domain). `workersDev` and `previewUrls` are off (house rule for every app under `johnyc.com`) |
 | DNS | Cloudflare zone `johnyc.com`. The Worker custom domain made the record (AAAA `100::`, proxied) on 2026-11-07. It replaced the DNS-only CNAME to Vercel (`e0273d0e708952dd.vercel-dns-017.com`). Shared map: [johnyuencm/johnyc-infra](https://github.com/johnyuencm/johnyc-infra) |
 | Cloudflare account | `99ea46219cc098a0c9db852d9e1fd0f6` |
 | Production Git branch | `master` (this repo does not use `main`) |
@@ -23,10 +23,10 @@ This file is operator notes. Students who use the planner do not need it.
 ```mermaid
 flowchart LR
   B[npm run build] --> P[vinext prerenders published pages]
-  P --> A[dist/client: static assets]
+  P --> A[assets: static files]
   B --> M[validate data/published.json snapshots]
   M --> A
-  B --> W[dist/server: Worker code]
+  B --> W[bundle: Worker code]
   A --> D[npm run deploy]
   W --> D
   D --> CF[Worker coursesplanner]
@@ -36,12 +36,12 @@ flowchart LR
   S -->|ASSETS binding| A
 ```
 
-- `npm run build` runs `vite build`. vinext prerenders the program picker (`/`) and every page of each published program at build time: `/<universityId>/<programId>` and its `explore`, `planner`, `courses`, `pathways`, all `courses/<slug>` and all `pathways/<id>`. The Worker serves them from static assets (`X-Vinext-Cache: HIT`). See [`docs/ia.md`](ia.md).
+- `npm run build` runs `vite build`. It writes the Build Output to `.cloudflare/output/v1/workers/default/`: `assets/` (static files) and `bundle/` (Worker code). vinext prerenders the program picker (`/`) and every page of each published program at build time: `/<universityId>/<programId>` and its `explore`, `planner`, `courses`, `pathways`, all `courses/<slug>` and all `pathways/<id>`. The Worker serves them from static assets (`X-Vinext-Cache: HIT`). See [`docs/ia.md`](ia.md).
 - `/api/catalog`, `/api/roadmaps`, `/sitemap.xml`, `/robots.txt` and 404 pages run in the Worker.
 - Workers has no project filesystem. The Worker reads the published snapshots from static assets. See [Published snapshots](#published-snapshots).
 - `POST /api/catalog` (refresh) stays off in production: it answers 401. Refresh the catalog with `npm run catalog:refresh`, commit `data/`, then deploy.
 - `app/global-not-found.tsx` renders route misses without the root layout, because a full layout render costs more CPU than the Free plan allows.
-- [`worker.ts`](../worker.ts) is the Worker entry (`main` in `wrangler.jsonc`). It answers a request for an unknown program, course or path page with the static 404 of [`lib/not-found.ts`](../lib/not-found.ts) and does not call vinext. All other requests go to vinext unchanged.
+- [`worker.ts`](../worker.ts) is the Worker entry (`entrypoint` in `cloudflare.config.ts`). It answers a request for an unknown program, course or path page with the static 404 of [`lib/not-found.ts`](../lib/not-found.ts) and does not call vinext. All other requests go to vinext unchanged.
 - The program overview, Explore, Paths, Plan and Courses pages include server-rendered catalog text in the prerendered HTML. Shared blocks live in [`components/program-summary.tsx`](../components/program-summary.tsx). The Courses index lives in the Courses page. Crawlers read this text without JavaScript. The interactive views load after it.
 
 ## Published snapshots
@@ -51,7 +51,7 @@ flowchart LR
   L[data/published.json<br/>catalog keys] --> V[build: validate]
   F[data/catalog.json<br/>universities.json<br/>data/catalogs/...] --> V
   V -->|missing or invalid| X[build fails]
-  V --> A[dist/client/_snapshots/<br/>manifest.json + files]
+  V --> A[assets/_snapshots/<br/>manifest.json + files]
   A -->|ASSETS binding| W[Worker readers]
 ```
 
@@ -90,7 +90,7 @@ flowchart LR
   - Reason for "error" and no new status value: the status guide already says "Unavailable: failed to load". A new value changes the crawl status format and each status check.
   - [`tests/snapshot-manifest.test.ts`](../tests/snapshot-manifest.test.ts) checks the three lists. [`tests/roadmaps-selector.test.ts`](../tests/roadmaps-selector.test.ts) checks the selector.
 - The build fails when a listed roadmap is missing, invalid or not `ready`. The Worker never lists a program that answers 503.
-- The build writes the files to `dist/client/_snapshots/<repo path>`. It also writes `_snapshots/manifest.json`. Each manifest entry has a catalog key, a tier (`audit` or `map`), an edition (the snapshot `lastUpdated`) and a file.
+- The build writes the files to `.cloudflare/output/v1/workers/default/assets/_snapshots/<repo path>`. It also writes `_snapshots/manifest.json`. Each manifest entry has a catalog key, a tier (`audit` or `map`), an edition (the snapshot `lastUpdated`) and a file.
 - The shipped `programs.json` keeps only the published programs. To unpublish a program, remove its key and deploy.
 - To publish a new program, commit its roadmap and `programs.json` (see `.gitignore`), then add its key.
 - The program pages (#71) come from `CATALOGS` in `lib/catalog-key.ts`. Add or remove the same key there. A test in `tests/course-pages.test.ts` fails when `data/published.json` and `CATALOGS` differ.
@@ -111,13 +111,15 @@ npm test
 npm run deploy
 ```
 
-`npm run deploy` runs `vinext-cloudflare deploy`: it builds, then uploads with Wrangler. It needs a Wrangler login (`npx wrangler login`) with Workers write access on the account above.
+`npm run deploy` runs `vinext-cloudflare deploy`: it builds, then uploads with the `cf` CLI (`cf deploy --prebuilt --mode production`). It needs a `cf` login (`npx cf auth login`) with Workers write access on the account above.
 
-If the upload fails with `fetch failed` (network), the build in `dist/` is still good. Run the upload again:
+If the upload fails with `fetch failed` (network), the Build Output in `.cloudflare/output/v1/` is still good. Run the upload again:
 
 ```bash
-npx wrangler deploy --config dist/server/wrangler.json
+npx cf deploy --prebuilt --mode production
 ```
+
+Do not use `npx wrangler deploy`: the repo has no Wrangler config. `cf` reads `cloudflare.config.ts` and the Build Output.
 
 Run the production Worker on your PC (workerd, port 3000):
 
@@ -126,9 +128,11 @@ npm run build
 npm run start
 ```
 
+`npm run start` runs `vite preview`. The Cloudflare Vite plugin runs the Build Output in workerd.
+
 ## Rollback
 
-- Worker version: `npx wrangler rollback` (pick the earlier version), or `npx wrangler deployments list` to see versions.
+- Worker version: `npx wrangler rollback --name coursesplanner` (pick the earlier version), or `npx wrangler deployments list --name coursesplanner` to see versions. The repo has no Wrangler config, so give the Worker name. These commands need a Wrangler login (`npx wrangler login`).
 - Full rollback to Vercel (only while the Vercel project exists): remove the Worker custom domain, then create the DNS-only CNAME `coursesplanner` → `e0273d0e708952dd.vercel-dns-017.com` again with the `cf` CLI. Vercel serves the frozen 2026-10-30 build.
 
 ## CPU per request (Workers Free limit: 10 ms)
@@ -320,7 +324,7 @@ Do these steps after the deploy of this fix. Do not change the Worker during the
    }'
    ```
 
-6. Add the numbers to a table below this section, with the Worker version (`npx wrangler deployments list`).
+6. Add the numbers to a table below this section, with the Worker version (`npx wrangler deployments list --name coursesplanner`).
 
 Pass: unknown-course 404 p50 6 ms or lower, with at least 40 events. Course page p50 4 ms or lower.
 If the unknown-course 404 and `/nothing` have the same CPU, the rest of the cost is the vinext `global-not-found` render, not `worker.ts`.
