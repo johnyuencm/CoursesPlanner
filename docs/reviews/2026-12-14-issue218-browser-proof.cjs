@@ -167,7 +167,7 @@ async function fastLoad(browser, size) {
   await page.waitForTimeout(DELAY + 300); // A late timer would show the loading text or say the message by now.
   const log = await heard(page);
   const opacity = await page.evaluate(() => window.loadingOpacity);
-  check("fast load: no loading text shows or speaks", opacity < UNSEEN && !log.some((entry) => entry.text.includes(LOADING)), `highest opacity of the loading box ${opacity}`);
+  check("fast load: no loading text shows or speaks", opacity < UNSEEN && !log.some((entry) => entry.text.includes(LOADING)), `highest opacity of the loading box ${opacity}; heard ${JSON.stringify(log.filter((entry) => entry.text.includes(LOADING)))}`); // Both causes in the detail (review 2026-12-17, finding 1).
   check("fast load: Course map loaded. does not speak", !log.some((entry) => entry.text === MESSAGE), JSON.stringify(log));
   await page.context().close();
 }
