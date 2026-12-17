@@ -1,6 +1,7 @@
 // Browser proof for #218 on the production runtime: the map summary does not speak when the map lands, and it speaks each later change.
 // Fix round F1: a full screen message keeps its own full line in the map heading.
 // #253: the cold load holds the map code for 600 ms. Then it lasts longer than the 300 ms delay (#212), also on a fast local server.
+// A second cold load at each width has no hold. Its map code and catalog come within the delay, so it shows and says nothing (#212).
 // Playwright is not in package.json. The cloud image has it preinstalled (Playwright with Chromium),
 // and Node finds it through NODE_PATH (/usr/local/lib/node_modules_global). Elsewhere: npm install -g playwright.
 // Run from the repository root:
@@ -18,6 +19,12 @@ if (!base) {
   process.exit(2);
 }
 const MESSAGE = "Course map loaded.";
+const LOADING = "Reading the official catalog and the plan saved in this browser.";
+const DELAY = 300;
+// The loading box fades in after the delay. React shows the map no sooner than 300 ms after its Suspense fallback (the React fallback throttle).
+// So a fast load shows the map when the fade-in starts, and a frame can paint its first milliseconds.
+// docs/reviews/2026-12-17-issue253-verification.md: opacity 0.0003 at most in 110 fast loads. Nobody can see the box below this opacity.
+const UNSEEN = 0.1;
 const SUMMARY = /^\d+ courses\. \d+ relationships?\. Selected [A-Z]+ \d+[A-Z]?, \d+ in focus/;
 // Only the map code has this text (the label of the map legend). A match by text, not by file name, stays true after a new build hash.
 const MAP_CODE = "Map legend";
@@ -45,6 +52,15 @@ function logStatus() {
       }
     }
   }).observe(document, { subtree: true, childList: true, characterData: true });
+}
+/** Runs in the page before its own scripts, for the fast load. It logs the highest opacity of a loading box in any frame. */
+function watchLoadingBox() {
+  window.loadingOpacity = 0;
+  const frame = () => {
+    for (const box of document.querySelectorAll(".loading-state")) window.loadingOpacity = Math.max(window.loadingOpacity, Number(getComputedStyle(box).opacity));
+    requestAnimationFrame(frame);
+  };
+  requestAnimationFrame(frame);
 }
 /** Reads the log since the last read. */
 const heard = (page) => page.evaluate(() => window.statusLog.splice(0));
@@ -140,12 +156,30 @@ async function flow(browser, size) {
   await page.context().close();
 }
 
+/** A cold load with no hold. On a fast local server the map code and the catalog come within the delay, so the load shows and says nothing (#212). */
+async function fastLoad(browser, size) {
+  const page = await browser.newPage({ viewport: size });
+  await page.addInitScript(logStatus);
+  await page.addInitScript(watchLoadingBox);
+  await page.goto(`${base}${program}/explore`);
+  await page.locator(".graph-summary").waitFor({ timeout: 15000 });
+  await page.waitForTimeout(DELAY + 300); // A late timer would show the loading text or say the message by now.
+  const log = await heard(page);
+  const opacity = await page.evaluate(() => window.loadingOpacity);
+  check("fast load: no loading text shows or speaks", opacity < UNSEEN && !log.some((entry) => entry.text.includes(LOADING)), `highest opacity of the loading box ${opacity}`);
+  check("fast load: Course map loaded. does not speak", !log.some((entry) => entry.text === MESSAGE), JSON.stringify(log));
+  await page.context().close();
+}
+
 (async () => {
   const browser = await chromium.launch();
   try {
     for (const [name, size] of viewports) {
       view = `[${name} ${size.width}px]`;
-      try { await flow(browser, size); } catch (error) { check("the flow ran to the end", false, String(error.message).split("\n")[0]); }
+      // The fast load comes second, so it does not pay for the first request to a new server.
+      for (const run of [flow, fastLoad]) {
+        try { await run(browser, size); } catch (error) { check(`${run.name} ran to the end`, false, String(error.message).split("\n")[0]); }
+      }
     }
   } finally {
     await browser.close();
