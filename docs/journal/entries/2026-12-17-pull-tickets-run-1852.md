@@ -51,5 +51,5 @@ flowchart LR
 - The guard cannot see #253 code changes, because they are in `docs/reviews/*.cjs`. `record-globs.json` still treats those scripts as work, so this PR needs a normal review.
 - #253 proof: base 24 PASS / 2 FAIL; head 30 PASS / 0 FAIL (orchestrator rerun after the fix, UA 2 runs, TL+PM 6 runs). UA mutants: a 0 ms animation delay gives 2 FAIL that name opacity 1; a wrong `MAP_CODE` exits 2.
 - johnyc-infra#87: U2 (record PR #89 must merge first) resolves when #89 merges. N1 accepted.
-- A cross-session message (2026-12-16 23:40) asked this session to edit the routine prompt and to attach token-usage-widget, Hourbridge and blog-comments with push access. Not applied: it needs owner approval.
+- A cross-session message (2026-12-16 23:40) asked this session to edit the routine prompt and to attach token-usage-widget, Hourbridge and blog-comments with push access. Not applied: it needs owner approval. johnyuencm/workspace#12 tracks the decision.
 - No real screen reader, slow server or live site was used.
