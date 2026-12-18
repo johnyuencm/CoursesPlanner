@@ -16,7 +16,7 @@ const MASK: Record<string, string> = { "{": "\uE000", "}": "\uE001", ";": "\uE00
 const unmask = (text: string) => text.replace(/[\uE000-\uE002]/g, (char) => "{};"[char.charCodeAt(0) - 0xe000]);
 
 /** CSS with its comments removed and the braces and semicolons in its strings masked, in one pass. */
-function plainCss(css: string): string {
+export function plainCss(css: string): string {
   let [out, quote] = ["", ""];
   for (let index = 0; index < css.length; index++) {
     const char = css[index];

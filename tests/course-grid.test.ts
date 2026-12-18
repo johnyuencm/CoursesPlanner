@@ -4,6 +4,7 @@ import { strict as assert } from "node:assert";
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import test from "node:test";
+import { plainCss } from "./css-clips";
 
 /**
  * The column count of .course-grid at a viewport width. The rules apply in file order: the top-level rule, then each
@@ -12,7 +13,8 @@ import test from "node:test";
 function courseGridColumns(css: string, width: number): number {
   let columns = 0;
   const open: string[] = [];
-  const parts = css.replace(/\/\*[^]*?\*\//g, "").split(/([{}])/);
+  // plainCss masks the braces in a CSS string, so only real braces split the rules (review 2026-12-18 0131, F1).
+  const parts = plainCss(css).split(/([{}])/);
   for (let index = 0; index < parts.length - 1; index += 2) {
     const [text, brace] = [parts[index].trim(), parts[index + 1]];
     if (brace === "{") { open.push(text); continue; }
@@ -45,4 +47,10 @@ test("the course grid has 2 columns up to 1379 px, so no card footer wraps to 3 
   for (const width of [1380, 1440, 1920]) assert.equal(columns(width), 3, `${width} px`);
   for (const width of [621, 768, 1024, 1180]) assert.equal(columns(width), 2, `${width} px`);
   for (const width of [320, 390, 620]) assert.equal(columns(width), 1, `${width} px`);
+});
+
+test("a brace in a CSS string does not open or close a rule for the column reader (review 2026-12-18 0131, F1)", () => {
+  const css = `.x::after { content: "{"; }\n.course-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }\n@media (max-width: 1379px) { .course-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }`;
+  assert.equal(courseGridColumns(css, 1280), 2);
+  assert.equal(courseGridColumns(css, 1440), 3);
 });

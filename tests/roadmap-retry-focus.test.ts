@@ -240,10 +240,10 @@ test("only a retry that fails again says \"Still unable\": a new choice is a new
   await settle("fail");
   assert.equal(status.textContent, `Unable to load roadmap: ${UNREACHABLE} Retry loading roadmap`);
 
-  // The person goes back and chooses the university again instead of a retry.
   await press("Retry loading roadmap");
   await settle("fail");
   assert.equal(status.textContent, `Still unable to load roadmap: ${UNREACHABLE} ${LATER} Retry loading roadmap`);
+  // The person goes back and chooses the university again instead of a retry.
   await press("Back to the current program");
   await choose("roadmap-university", "northeastern");
   await settle("fail");
