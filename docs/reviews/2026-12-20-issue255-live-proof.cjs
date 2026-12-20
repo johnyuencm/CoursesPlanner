@@ -2,6 +2,7 @@
 // U1: the find status speaks the result once the typing stops, not a count for each key. A search with no match says so.
 // Review L1: Enter changes only the position, so the new position speaks at once, also right after a key.
 // U2: the status region of the roadmap selector is empty when Explore lands. It speaks a change that the person causes.
+// User advocate review M1: a university list that fails at page load speaks the error with no user event.
 // A log in the page records each text change of each live region, with its time, as a screen reader can get it.
 // Playwright is not in package.json. The cloud image has it preinstalled. Elsewhere: npm install -g playwright.
 // Run from the repository root:
@@ -177,11 +178,35 @@ async function run(browser, width) {
   await page.close();
 }
 
+// User advocate review M1: an error is news, not a quiet status. "Loading universities…" at mount stays silent.
+async function loadError(browser, width) {
+  const label = `${width} px, list error at page load`;
+  const page = await browser.newPage({ viewport: { width, height: width < 500 ? 844 : 800 } });
+  const pageErrors = [];
+  page.on("pageerror", (error) => pageErrors.push(error.message));
+  await page.route((url) => url.hostname !== "127.0.0.1", (route) => route.abort());
+  // The first university list request does not reach the server, as on a lost connection.
+  await page.route((url) => url.pathname === "/api/roadmaps" && !url.search, (route) => route.abort(), { times: 1 });
+  await page.addInitScript(recordSpeech);
+  await page.goto(`${base}${EXPLORE}`);
+  await page.locator(".roadmap-selector-error").waitFor({ state: "attached", timeout: 20000 });
+  await page.waitForTimeout(500);
+  const selector = (await page.evaluate(() => window.said.slice())).filter((entry) => entry.region === "roadmap selector");
+  const line = await page.evaluate(() => document.querySelector(".roadmap-selector-status").textContent.trim().replace(/\s+/g, " "));
+  check(`${label}: the selector region says the error once`, selector.length === 1 && /^Unable to load universities: .+ Retry loading universities$/.test(selector[0].text),
+    selector.map((entry) => `"${entry.text}"`).join(", ") || "nothing");
+  check(`${label}: "Loading universities…" at mount does not speak`, !selector.some((entry) => entry.text.startsWith("Loading")));
+  check(`${label}: the status line shows the text once`, line === selector[0]?.text, line);
+  check(`${label}: no page errors`, pageErrors.length === 0, pageErrors.join(" | ").slice(0, 160));
+  await page.close();
+}
+
 (async () => {
   const browser = await chromium.launch();
   for (const width of [1280, 390]) {
     // A run that cannot finish is a FAIL line, not the end of the proof.
     await run(browser, width).catch((error) => check(`${width} px: the run finishes`, false, error.message.split("\n")[0]));
+    await loadError(browser, width).catch((error) => check(`${width} px: the list error run finishes`, false, error.message.split("\n")[0]));
   }
   await browser.close();
   console.log(results.join("\n"));
