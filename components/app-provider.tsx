@@ -76,7 +76,7 @@ interface AppContextValue {
   addPrerequisiteChain: (code: string) => void;
   workspaceSelection: WorkspaceSelection;
   setWorkspaceSelection: (next: WorkspaceSelection) => void;
-  /** The one toast. A new notice replaces the old one; an empty message clears it. */
+  /** The one toast. A new notice replaces the old one, but a keepUndo notice keeps a live Undo; an empty message clears it. */
   notice: Notice | null;
   /** Shows the toast and returns its id. */
   announce: (message: string, options?: NoticeOptions) => number;
@@ -89,6 +89,8 @@ export type NoticeOptions = {
   undoesPlanChange?: boolean;
   /** Move keyboard focus to the action (used after an in-place confirm step). */
   focusAction?: boolean;
+  /** Keep a live Undo: this message goes in front of the message of that Undo, and Undo still reverses only its own change (#247). */
+  keepUndo?: boolean;
 };
 export type Notice = NoticeOptions & { id: number; message: string; planVersion?: number };
 const WARNING: NoticeOptions = { tone: "warning" };
@@ -195,7 +197,19 @@ export function useAppContextValue(catalogKey: string = DEFAULT_CATALOG_KEY): Ap
   // Count plan changes during render, so an Undo for an old plan state can be withdrawn (StrictMode-safe: a second render sees the same plan).
   const planVersion = useRef({ plan, version: 0 });
   if (planVersion.current.plan !== plan) planVersion.current = { plan, version: planVersion.current.version + 1 };
+  // An Undo that would roll back later edits is withdrawn; the message stays.
+  const stale = notice?.action && notice.planVersion !== undefined && planVersion.current.version > notice.planVersion;
+  const liveNotice = useMemo(() => stale && notice ? { ...notice, action: undefined, focusAction: false } : notice, [notice, stale]);
+  // The toast as shown, for announce: a keepUndo message keeps only an Undo that is still live.
+  const shown = useRef(liveNotice);
+  shown.current = liveNotice;
   const announce = useCallback((message: string, options: NoticeOptions = {}) => {
+    const kept = shown.current;
+    if (message && options.keepUndo && kept?.action) {
+      // The kept id, Undo and plan version stay, so a later plan change still withdraws the Undo. Focus stays where it is.
+      setNotice({ ...kept, message: `${message} ${kept.message}`, focusAction: false });
+      return kept.id;
+    }
     // The plan change of the action itself has not rendered yet: it becomes version + 1.
     const id = ++noticeId;
     setNotice(message ? { ...options, id, message, planVersion: options.undoesPlanChange ? planVersion.current.version + 1 : undefined } : null);
@@ -526,9 +540,6 @@ export function useAppContextValue(catalogKey: string = DEFAULT_CATALOG_KEY): Ap
     setPicker({ semesterId, courseCode });
   }, []);
   const closePicker = useCallback(() => setPicker(null), []);
-  // An Undo that would roll back later edits is withdrawn; the message stays.
-  const stale = notice?.action && notice.planVersion !== undefined && planVersion.current.version > notice.planVersion;
-  const liveNotice = useMemo(() => stale && notice ? { ...notice, action: undefined, focusAction: false } : notice, [notice, stale]);
   const contextValue = useMemo<AppContextValue>(() => ({
     catalogKey, catalog, catalogBusy, catalogError, catalogMessage, refreshAvailable, refreshCatalog, reloadCatalog, plan, setPlan, progress,
     hydrated, persistence, storageError, retrySave: save, resetPlan, exportPlanBackup, restorePlanBackup, detailCode,

@@ -360,7 +360,7 @@ export function SetAsTargetButton({ code, compact = false }: { code: string; com
       className={`target-button ${compact ? "text-button" : "button button-secondary button-small"}`}
       aria-disabled={current || undefined}
       aria-describedby={current ? TARGET_HINT_ID : undefined}
-      onClick={current ? undefined : () => { setCourseTargetCode(code); announce(`${code} is your target.`); }}
+      onClick={current ? undefined : () => { setCourseTargetCode(code); announce(`${code} is your target.`, { keepUndo: true }); }}
     >
       <Target size={14} />
       {/* data-other: the label of the other state. CSS stacks it, hidden, under this label, so both states have one width (#243). */}
