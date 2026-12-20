@@ -123,8 +123,8 @@ export function LoadingState() {
   </div>;
 }
 
-/** The words in a node, so QuietStatus sees when its text changes.
- *  shortcut: it reads only the children of elements, so words that a component renders by itself are not seen; give QuietStatus plain elements. */
+/** The words in a node, so useQuietStatus sees when its text changes.
+ *  shortcut: it reads only the children of elements, so words that a component renders by itself are not seen; give useQuietStatus plain elements. */
 const wordsOf = (node: ReactNode): string =>
   typeof node === "string" || typeof node === "number" ? String(node)
     : Array.isArray(node) ? node.map(wordsOf).join("")
@@ -137,6 +137,13 @@ const wordsOf = (node: ReactNode): string =>
  *  The zoom readout, the find status and the full screen status use the same rule (#233).
  *  So does the status line of the roadmap selector: it mounted with "Loading universities…" (#255). Its text has elements, such as a Retry button. */
 export function QuietStatus({ text, className }: { text: ReactNode; className?: string }) {
+  const [plain, spoken] = useQuietStatus(text);
+  return <span className={className}>{plain}<span role="status">{spoken}</span></span>;
+}
+
+/** The rule of QuietStatus, for a status with its own markup: [plain, spoken]. Show plain as text, and put spoken in a status region that is always in the page.
+ *  The roadmap selector uses it, because its status region is also the focus target of a retry (#220). */
+export function useQuietStatus(text: ReactNode): [plain: ReactNode, spoken: ReactNode] {
   const words = wordsOf(text);
   const [first, setFirst] = useState(words);
   const [userActed, setUserActed] = useState(false);
@@ -152,7 +159,7 @@ export function QuietStatus({ text, className }: { text: ReactNode; className?: 
   }, [userActed]);
   if (!userActed && words !== first) setFirst(words);
   if (userActed && !changed && words !== first) setChanged(true);
-  return <span className={className}>{changed ? null : text}<span role="status">{changed ? text : null}</span></span>;
+  return changed ? [null, text] : [text, null];
 }
 
 export function EmptyState({ icon, title, children, action, role }: { icon?: ReactNode; title: string; children: ReactNode; action?: ReactNode; role?: "alert" }) {
