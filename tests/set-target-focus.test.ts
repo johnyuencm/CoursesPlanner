@@ -104,3 +104,16 @@ test("after Set as target, a screen reader hears that the course is now the targ
   // The name of the focused button changes too, but some screen readers do not say a name change.
   assert.deepEqual(said(), ["CS 5010 is your target."], "after the press, the toast says the new target");
 });
+
+test("Current target tells a screen reader where to change the target (#247)", async (t) => {
+  const { document, button } = await mountShell(t, "test/current-target-hint", createElement(CourseCard, { course: await cs5010() }));
+  const control = button("Set as target");
+  assert.ok(control, "the card footer offers Set as target");
+  assert.equal(control.getAttribute("aria-describedby"), null, "Set as target has no hint");
+  await act(async () => control.click());
+  // Without the hint, a screen reader says only "Current target, unavailable". A student can hear that as "not offered" (UA-L1).
+  const hints = (control.getAttribute("aria-describedby") ?? "").split(" ").filter(Boolean).map((id) => document.getElementById(id));
+  assert.equal(hints.map((hint) => hint?.textContent).join(" "), "Change it in My Target at the top.", "the description of Current target points to the My Target field");
+  // Hidden text is still a description, but it is not page text: a screen reader does not read it a second time, and the page does not change.
+  assert.ok(hints.every((hint) => hint?.hasAttribute("hidden")), "the hint is hidden page text");
+});
