@@ -1,5 +1,6 @@
 // Live proof for #255 on the production runtime, at desktop and phone width.
 // U1: the find status speaks the result once the typing stops, not a count for each key. A search with no match says so.
+// Review L1: Enter changes only the position, so the new position speaks at once, also right after a key.
 // U2: the status region of the roadmap selector is empty when Explore lands. It speaks a change that the person causes.
 // A log in the page records each text change of each live region, with its time, as a screen reader can get it.
 // Playwright is not in package.json. The cloud image has it preinstalled. Elsewhere: npm install -g playwright.
@@ -25,8 +26,8 @@ const check = (name, ok, detail = "") => { results.push(`${ok ? "PASS" : "FAIL"}
 const recordSpeech = () => {
   const said = [];
   const last = new Map();
-  Object.assign(window, { said, lastKey: 0 });
-  document.addEventListener("keydown", () => { window.lastKey = performance.now(); }, true);
+  Object.assign(window, { said, lastKey: 0, keys: [] });
+  document.addEventListener("keydown", () => { window.lastKey = performance.now(); window.keys.push(window.lastKey); }, true);
   const name = (element) => element.closest(".roadmap-selector") ? "roadmap selector"
     : element.closest("#graph-find-status") ? "find status"
     : element.className || element.parentElement?.className || element.tagName.toLowerCase();
@@ -110,6 +111,35 @@ async function run(browser, width) {
   const delay = burst[0] ? Math.round(burst[0].at - lastKey) : NaN;
   check(`${label}: it speaks when the typing stops for ${SETTLE_MS} ms`, delay >= SETTLE_MS - 10 && delay < SETTLE_MS + 400, `${delay} ms after the last key`);
   check(`${label}: the find field description is the spoken text`, (await description()) === `${matches} matches`, await description());
+
+  // Review L1: Enter changes only the position, so it speaks at once, with no settle. Three presses 300 ms apart speak three positions.
+  start = await from();
+  let firstKey = await page.evaluate(() => window.keys.length);
+  for (let press = 0; press < 3; press += 1) {
+    await page.keyboard.press("Enter");
+    await page.waitForTimeout(300);
+  }
+  const positions = await since(start, "find status");
+  const pressedAt = await page.evaluate((first) => window.keys.slice(first), firstKey);
+  check(`${label}: three Enter presses speak three positions`, positions.map((entry) => entry.text).join(", ") === `1 of ${matches}, 2 of ${matches}, 3 of ${matches}`,
+    positions.map((entry) => `"${entry.text}"`).join(", "));
+  const lags = positions.map((entry, index) => Math.round(entry.at - pressedAt[index]));
+  check(`${label}: each position speaks at once after its Enter`, lags.length === 3 && lags.every((lag) => lag >= 0 && lag < 200), lags.map((lag) => `${lag} ms`).join(", "));
+
+  // Enter right after a key ends the typing: the position speaks at once, and the timer of the last key does not speak again.
+  start = await from();
+  await page.keyboard.press("Control+A");
+  await page.keyboard.type("cs", { delay: 100 });
+  firstKey = await page.evaluate(() => window.keys.length);
+  await page.keyboard.press("Enter");
+  await page.waitForTimeout(SETTLE_MS + 500);
+  const quick = await since(start, "find status");
+  const enterAt = await page.evaluate((first) => window.keys[first], firstKey);
+  const quickShown = await shown();
+  check(`${label}: Enter right after a key speaks the new position once`, quick.length === 1 && quick[0].text === quickShown && /^1 of \d+$/.test(quickShown),
+    quick.map((entry) => `"${entry.text}"`).join(", "));
+  const quickLag = quick[0] ? Math.round(quick[0].at - enterAt) : NaN;
+  check(`${label}: it speaks at once after that Enter`, quickLag >= 0 && quickLag < 200, `${quickLag} ms`);
 
   start = await from();
   await page.keyboard.press("Control+A");
