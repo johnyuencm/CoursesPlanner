@@ -78,7 +78,7 @@ async function markCompleted(t: TestContext) {
   await act(async () => complete.click());
   assert.equal(shell.toast().message, MARKED, "the toast says what Mark completed did");
   assert.ok(shell.toast().undo, "the toast offers Undo");
-  assert.equal(shell.labelled("Remove CS 5010 from Fall 2026"), undefined, "CS 5010 is no longer in Fall 2026");
+  assert.ok(!shell.labelled("Remove CS 5010 from Fall 2026"), "CS 5010 is no longer in Fall 2026");
   return shell;
 }
 
@@ -230,4 +230,27 @@ test("after Mark completed and Set as target, Clear target keeps the Undo too, a
   assert.ok(undo, "the toast still offers Undo");
   await act(async () => undo.click());
   assert.ok(labelled("Remove CS 5010 from Fall 2026"), "Undo puts CS 5010 back in Fall 2026");
+});
+
+test("a later plan change still withdraws the kept Undo, and the next target message then replaces the toast (#247 user advocate M1)", async (t) => {
+  const { document, button, toast } = await markCompleted(t);
+  const set = button("Set as target");
+  assert.ok(set, "the card offers Set as target");
+  await act(async () => set.click());
+  assert.ok(toast().undo, "the toast still offers Undo");
+  // A later edit with no toast: Fall 2026 becomes a co-op term.
+  const type = [...document.elements()].find((element) => element.nodeName === "SELECT" && element.textContent.includes("Internship / co-op"));
+  assert.ok(type, "the board offers the semester type");
+  Object.assign(type, { value: "coop" });
+  await act(async () => type.dispatch("change"));
+  assert.ok([...document.elements()].some((element) => element.textContent === "Experience term"), "Fall 2026 is now a co-op term");
+  // Undo puts back the whole plan from before Mark completed. Now it would also undo the co-op change.
+  // Check with a boolean: a failed assert prints its values, and a node holds the whole tree.
+  assert.ok(!toast().undo, "the Undo is withdrawn");
+  assert.equal(toast().message, `CS 5010 is your target. ${MARKED}`, "the message stays");
+  // With no live Undo, a target message replaces the toast, as any message does.
+  const clear = button("Clear target");
+  assert.ok(clear, "the path card on the board offers Clear target");
+  await act(async () => clear.click());
+  assert.equal(toast().message, "CS 5010 is no longer your target.", "the toast says only the target change");
 });
