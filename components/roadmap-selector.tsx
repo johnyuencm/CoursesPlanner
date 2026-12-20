@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { isValidElement, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode, type Ref } from "react";
 import { BookOpen, RotateCcw } from "lucide-react";
 import type { DiscoveredProgram, ProgramDirectoryResponse, ProgramRoadmap } from "@/lib/types";
 import type { UniversityRoadmapSummary } from "@/lib/source-types";
@@ -13,6 +13,7 @@ import {
   sortPrograms,
   universityStatusText,
 } from "@/lib/roadmaps";
+import { useQuietStatus } from "./ui";
 
 type RoadmapListResponse = { universities: UniversityRoadmapSummary[] };
 type PendingRequest = { token: number; controller: AbortController };
@@ -66,6 +67,16 @@ export type RoadmapSelectorViewProps = {
   onRetryPrograms: () => void;
   onRetryRoadmap: () => void;
 };
+
+/** The status line shows the text. Its status region is the focus target of a retry, so focus is on the live region itself (#220).
+ *  The region is in the page, empty, so the load at mount does not speak. From the first change that the person causes, the text is in the region (#255).
+ *  An error also goes into the region with no user event, as on base: the person must know that a load failed (user advocate review M1). */
+function StatusLine({ text, ref }: { text: ReactNode; ref: Ref<HTMLDivElement> }) {
+  // Each error text of the line, and only an error text, is a span with this class.
+  const failed = isValidElement<{ className?: string }>(text) && text.props.className === "roadmap-selector-error";
+  const [plain, spoken] = useQuietStatus(text, failed);
+  return <div className="roadmap-selector-status">{plain}<div ref={ref} tabIndex={-1} role="status">{spoken}</div></div>;
+}
 
 export function RoadmapSelectorView({
   universities,
@@ -190,8 +201,7 @@ export function RoadmapSelectorView({
           </label>
         )}
       </div>
-      <div ref={statusLine} tabIndex={-1} className="roadmap-selector-status" role="status" aria-live="polite">
-        {loading ? <span>{`Loading ${listNoun}…`}</span>
+      <StatusLine ref={statusLine} text={loading ? <span>{`Loading ${listNoun}…`}</span>
           : error ? <span ref={errorText} className="roadmap-selector-error">{`${unable(listLoad)} to load ${listNoun}: ${error}${later(listLoad)}`} <button type="button" className="text-button" onClick={retry(listLoad, onRetryUniversities)}>{`Retry loading ${listNoun}`}</button></span>
           : !universityId && listErrors.length ? <span ref={errorText} className="roadmap-selector-error">{listErrors.map((entry) => `${unable("list programs")} to load programs for ${entry.university}: ${entry.status.reason}`).join(" ") + later("list programs")} <button type="button" className="text-button" onClick={retry("list programs", onRetryUniversities)}>Retry loading programs</button></span>
           : !universityId ? <span className="muted">Select a university to browse its ready programs.</span>
@@ -201,8 +211,7 @@ export function RoadmapSelectorView({
           : roadmapLoading ? <span>Loading roadmap…</span>
           : roadmapError ? <span ref={errorText} className="roadmap-selector-error">{unable("roadmap")} to load roadmap: {roadmapError}{later("roadmap")} <button type="button" className="text-button" onClick={retry("roadmap", onRetryRoadmap)}>Retry loading roadmap</button></span>
           : programId ? <span>Showing the selected roadmap.</span>
-          : <span className="muted">{readyCount} ready program{readyCount === 1 ? "" : "s"}. Other programs are still being crawled.</span>}
-      </div>
+          : <span className="muted">{readyCount} ready program{readyCount === 1 ? "" : "s"}. Other programs are still being crawled.</span>} />
     </details>
   );
 }

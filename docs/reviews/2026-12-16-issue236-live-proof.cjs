@@ -81,8 +81,13 @@ async function flow(browser, item, width) {
   await says("after the first failure", unable);
   await pressRetry();
   await says("after the retry fails", still);
-  const focus = await page.evaluate(() => `${document.activeElement.tagName}.${document.activeElement.className}`);
-  check(`${label}: after the retry fails, focus stays on the status line (#220)`, focus === "DIV.roadmap-selector-status", focus);
+  // #220: focus stays on the live region of the status line. Before #255, the line was that region. Since #255, the region is in the line.
+  const focus = await page.evaluate(() => {
+    const region = document.querySelector(".roadmap-selector-status[role=status], .roadmap-selector-status > [role=status]");
+    const element = document.activeElement;
+    return element === region ? "the status region of the status line" : `${element.tagName}.${element.className}`;
+  });
+  check(`${label}: after the retry fails, focus stays on the status line (#220)`, focus === "the status region of the status line", focus);
   // The "Still unable" text is longer. It must wrap, not scroll.
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
   check(`${label}: with the "Still unable" text, no horizontal scroll`, overflow <= 0, `${overflow} px`);

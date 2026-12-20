@@ -99,22 +99,25 @@ async function selectorPage(t: TestContext, map: (roadmap: unknown) => void = ()
 test("after Retry loading universities, focus moves to the status line while the list loads, stays there when the retry fails, and moves to the University select when the list lands (#156, #220, #236)", async (t) => {
   const { document, root, logged, find, settle, press, focused } = await selectorPage(t);
   await settle("fail");
-  const status = find((element) => element.getAttribute("role") === "status");
+  const status = find((element) => element.getAttribute("class") === "roadmap-selector-status");
   assert.ok(status, "the selector has a status line");
+  // A retry moves focus to the status region of the line: focus is on the live region itself, a status node (#220).
+  const region = find((element) => element.getAttribute("role") === "status");
+  assert.ok(region && status.contains(region), "the status line has a status region");
   assert.match(status.textContent, /^Unable to load universities: Could not reach the server\. Check your connection and retry\. /, "the first load fails");
 
   await press("Retry loading universities");
   // The button goes away while the list loads. The fake DOM focuses a div only with tabindex -1, so this also checks that the
   // status line stays out of the Tab order.
   assert.equal(status.textContent, "Loading universities…");
-  assert.ok(document.activeElement === status, `focus moves to the status line, not to ${focused()}`);
+  assert.ok(document.activeElement === region, `focus moves to the status line, not to ${focused()}`);
 
   await settle("fail");
   const error = find((element) => element.getAttribute("class") === "roadmap-selector-error");
   assert.equal(error?.textContent, `Still unable to load universities: ${UNREACHABLE} ${LATER} Retry loading universities`, "the retry fails");
   // The error is not a focus target: a span with tabindex is a generic with a name, and the live region already reads it (#220).
   assert.equal(error?.getAttribute("tabindex"), null, "the error text takes no focus");
-  assert.ok(document.activeElement === status, `focus stays on the status line, not on ${focused()}`);
+  assert.ok(document.activeElement === region, `focus stays on the status line, not on ${focused()}`);
 
   // A good retry, the common case: the list lands, so the University select is ready for a choice.
   await press("Retry loading universities");
@@ -132,15 +135,18 @@ test("after Retry loading programs for a lost program list, focus moves to the s
   const programs = await readFile(programsFile, "utf8");
   await rm(programsFile);
   await settle("answer");
-  const status = find((element) => element.getAttribute("role") === "status");
+  const status = find((element) => element.getAttribute("class") === "roadmap-selector-status");
   assert.ok(status, "the selector has a status line");
+  // A retry moves focus to the status region of the line: focus is on the live region itself, a status node (#220).
+  const region = find((element) => element.getAttribute("role") === "status");
+  assert.ok(region && status.contains(region), "the status line has a status region");
   const lost = "Unable to load programs for Northeastern: The program list (programs.json) is missing. Retry loading programs";
   assert.equal(status.textContent, lost);
 
   await press("Retry loading programs");
   // The retry reloads the university list, and with it the program list of each university. The text uses the noun of the button (#220).
   assert.equal(status.textContent, "Loading programs…");
-  assert.ok(document.activeElement === status, `focus moves to the status line, not to ${focused()}`);
+  assert.ok(document.activeElement === region, `focus moves to the status line, not to ${focused()}`);
 
   // The file is still lost, so the retry gives the same cause. The text says "Still unable", so the press shows (#236).
   await settle("answer");
@@ -148,7 +154,7 @@ test("after Retry loading programs for a lost program list, focus moves to the s
   assert.equal(error?.textContent, `Still unable to load programs for Northeastern: The program list (programs.json) is missing. ${LATER} Retry loading programs`);
   // The error is not a focus target: a span with tabindex is a generic with a name, and the live region already reads it (#220).
   assert.equal(error?.getAttribute("tabindex"), null, "the error text takes no focus");
-  assert.ok(document.activeElement === status, `focus stays on the status line, not on ${focused()}`);
+  assert.ok(document.activeElement === region, `focus stays on the status line, not on ${focused()}`);
 
   await writeFile(programsFile, programs);
   await press("Retry loading programs");
@@ -165,22 +171,25 @@ test("after Retry loading programs, focus moves to the status line while the pro
   await settle("answer");
   await choose("roadmap-university", "northeastern");
   await settle("fail");
-  const status = find((element) => element.getAttribute("role") === "status");
+  const status = find((element) => element.getAttribute("class") === "roadmap-selector-status");
   assert.ok(status, "the selector has a status line");
+  // A retry moves focus to the status region of the line: focus is on the live region itself, a status node (#220).
+  const region = find((element) => element.getAttribute("role") === "status");
+  assert.ok(region && status.contains(region), "the status line has a status region");
   assert.equal(status.textContent, "Unable to load programs: Could not reach the server. Check your connection and retry. Retry loading programs");
   // A failed load alone does not move focus. The person keeps it on the University select.
   assert.ok(document.activeElement === document.getElementById("roadmap-university"), `focus stays on the University select, not on ${focused()}`);
 
   await press("Retry loading programs");
   assert.equal(status.textContent, "Loading programs…");
-  assert.ok(document.activeElement === status, `focus moves to the status line, not to ${focused()}`);
+  assert.ok(document.activeElement === region, `focus moves to the status line, not to ${focused()}`);
 
   await settle("fail");
   const error = find((element) => element.getAttribute("class") === "roadmap-selector-error");
   assert.equal(error?.textContent, `Still unable to load programs: ${UNREACHABLE} ${LATER} Retry loading programs`);
   // The error is not a focus target: a span with tabindex is a generic with a name, and the live region already reads it (#220).
   assert.equal(error?.getAttribute("tabindex"), null, "the error text takes no focus");
-  assert.ok(document.activeElement === status, `focus stays on the status line, not on ${focused()}`);
+  assert.ok(document.activeElement === region, `focus stays on the status line, not on ${focused()}`);
 
   await press("Retry loading programs");
   await settle("answer");
@@ -197,14 +206,17 @@ test("after Retry loading roadmap, focus moves to the status line while the road
   await settle("answer");
   await choose("roadmap-program", "computer-science-mscs-sea-8b0d00dbda");
   await settle("fail");
-  const status = find((element) => element.getAttribute("role") === "status");
+  const status = find((element) => element.getAttribute("class") === "roadmap-selector-status");
   assert.ok(status, "the selector has a status line");
+  // A retry moves focus to the status region of the line: focus is on the live region itself, a status node (#220).
+  const region = find((element) => element.getAttribute("role") === "status");
+  assert.ok(region && status.contains(region), "the status line has a status region");
   assert.equal(status.textContent, "Unable to load roadmap: Could not reach the server. Check your connection and retry. Retry loading roadmap");
   assert.ok(document.activeElement === document.getElementById("roadmap-program"), `focus stays on the Program select, not on ${focused()}`);
 
   await press("Retry loading roadmap");
   assert.equal(status.textContent, "Loading roadmap…");
-  assert.ok(document.activeElement === status, `focus moves to the status line, not to ${focused()}`);
+  assert.ok(document.activeElement === region, `focus moves to the status line, not to ${focused()}`);
 
   await settle("fail");
   const error = find((element) => element.getAttribute("class") === "roadmap-selector-error");
@@ -212,7 +224,7 @@ test("after Retry loading roadmap, focus moves to the status line while the road
   assert.equal(error?.textContent, `Still unable to load roadmap: ${UNREACHABLE} ${LATER} Retry loading roadmap`);
   // The error is not a focus target: a span with tabindex is a generic with a name, and the live region already reads it (#220).
   assert.equal(error?.getAttribute("tabindex"), null, "the error text takes no focus");
-  assert.ok(document.activeElement === status, `focus stays on the status line, not on ${focused()}`);
+  assert.ok(document.activeElement === region, `focus stays on the status line, not on ${focused()}`);
 
   await press("Retry loading roadmap");
   await settle("answer");
@@ -229,7 +241,7 @@ test("only a retry that fails again says \"Still unable\": a new choice is a new
   await settle("answer");
   await choose("roadmap-program", "computer-science-mscs-sea-8b0d00dbda");
   await settle("fail");
-  const status = find((element) => element.getAttribute("role") === "status");
+  const status = find((element) => element.getAttribute("class") === "roadmap-selector-status");
   assert.ok(status, "the selector has a status line");
   await press("Retry loading roadmap");
   await settle("fail");
@@ -240,10 +252,10 @@ test("only a retry that fails again says \"Still unable\": a new choice is a new
   await settle("fail");
   assert.equal(status.textContent, `Unable to load roadmap: ${UNREACHABLE} Retry loading roadmap`);
 
-  // The person goes back and chooses the university again instead of a retry.
   await press("Retry loading roadmap");
   await settle("fail");
   assert.equal(status.textContent, `Still unable to load roadmap: ${UNREACHABLE} ${LATER} Retry loading roadmap`);
+  // The person goes back and chooses the university again instead of a retry.
   await press("Back to the current program");
   await choose("roadmap-university", "northeastern");
   await settle("fail");
@@ -255,7 +267,7 @@ test("a network failure gives a plain message, not the browser text, and a serve
   const { rootDir, root, logged, find, settle, press, choose } = await selectorPage(t);
   // fetch rejects with a TypeError ("Failed to fetch") when the request does not reach the server.
   await settle("fail");
-  const status = find((element) => element.getAttribute("role") === "status");
+  const status = find((element) => element.getAttribute("class") === "roadmap-selector-status");
   assert.ok(status, "the selector has a status line");
   assert.equal(status.textContent, "Unable to load universities: Could not reach the server. Check your connection and retry. Retry loading universities");
 
@@ -274,7 +286,7 @@ test("an answer that is not JSON, such as an HTML error page, gives a plain mess
   const { root, find, settle, press } = await selectorPage(t);
   // response.json() throws a SyntaxError with parser text, such as `Unexpected token '<', "<!DOCTYPE "... is not valid JSON`.
   await settle("error page");
-  const status = find((element) => element.getAttribute("role") === "status");
+  const status = find((element) => element.getAttribute("class") === "roadmap-selector-status");
   assert.ok(status, "the selector has a status line");
   // A Retry button is next to the text, so the text does not say "Retry later" (#224 U1).
   assert.equal(status.textContent, "Unable to load universities: The server sent an answer that could not be read. Wait a minute, then retry. Retry loading universities");
@@ -288,7 +300,7 @@ test("a 200 answer with body null gives the unreadable-answer text, not the netw
   const { root, logged, find, settle, press, choose } = await selectorPage(t);
   // The code reads a field of the answer, so a null answer throws a TypeError. fetch itself did not fail.
   await settle("null");
-  const status = find((element) => element.getAttribute("role") === "status");
+  const status = find((element) => element.getAttribute("class") === "roadmap-selector-status");
   assert.ok(status, "the selector has a status line");
   assert.equal(status.textContent, `Unable to load universities: ${UNREADABLE} Retry loading universities`);
 
@@ -306,7 +318,7 @@ test("a retry that gets a 200 answer with body null again says \"Still unable\" 
   await settle("null");
   await press("Retry loading universities");
   await settle("null");
-  const status = find((element) => element.getAttribute("role") === "status");
+  const status = find((element) => element.getAttribute("class") === "roadmap-selector-status");
   assert.equal(status?.textContent, `Still unable to load universities: ${UNREADABLE} ${LATER} Retry loading universities`);
   await act(async () => root.unmount());
 });
@@ -317,7 +329,7 @@ test("a retry of the university list that lands with a lost program list says \"
   await rm(path.join(rootDir, PROGRAMS));
   await press("Retry loading universities");
   await settle("answer");
-  const status = find((element) => element.getAttribute("role") === "status");
+  const status = find((element) => element.getAttribute("class") === "roadmap-selector-status");
   assert.equal(status?.textContent, "Unable to load programs for Northeastern: The program list (programs.json) is missing. Retry loading programs");
   await act(async () => root.unmount());
 });
@@ -352,7 +364,7 @@ test("a 200 roadmap answer with body null gives the unreadable-answer text, not 
   await choose("roadmap-program", "computer-science-mscs-sea-8b0d00dbda");
   // The selector gives the whole answer to the map, so a null answer throws nothing by itself.
   await settle("null");
-  const status = find((element) => element.getAttribute("role") === "status");
+  const status = find((element) => element.getAttribute("class") === "roadmap-selector-status");
   assert.ok(status, "the selector has a status line");
   assert.equal(status.textContent, `Unable to load roadmap: ${UNREADABLE} Retry loading roadmap`);
   assert.deepEqual(logged.map((args) => args.map(String).join(" ")), [], "nothing is logged as an error");
@@ -362,7 +374,7 @@ test("a 200 roadmap answer with body null gives the unreadable-answer text, not 
 test("a connection that drops while the answer downloads gives the network text, not the unreadable-answer text (review 2026-12-16 0131, F1)", async (t) => {
   const { root, logged, find, settle, press, choose } = await selectorPage(t);
   await settle("dropped body");
-  const status = find((element) => element.getAttribute("role") === "status");
+  const status = find((element) => element.getAttribute("class") === "roadmap-selector-status");
   assert.ok(status, "the selector has a status line");
   assert.equal(status.textContent, `Unable to load universities: ${UNREACHABLE} Retry loading universities`);
 
@@ -384,7 +396,7 @@ test("a connection that drops while the answer downloads gives the network text,
 test("a 200 answer {} gives the unreadable-answer text, and the map does not get it (review 2026-12-16 0131, F2)", async (t) => {
   const { root, logged, find, settle, press, choose, roadmaps } = await selectorPage(t);
   await settle("empty object");
-  const status = find((element) => element.getAttribute("role") === "status");
+  const status = find((element) => element.getAttribute("class") === "roadmap-selector-status");
   assert.ok(status, "the selector has a status line");
   assert.equal(status.textContent, `Unable to load universities: ${UNREADABLE} Retry loading universities`);
 
@@ -413,7 +425,7 @@ test("an error of the map is not a load error: it does not get the unreadable-an
   await settle("answer");
   await choose("roadmap-program", "computer-science-mscs-sea-8b0d00dbda");
   await settle("answer");
-  const status = find((element) => element.getAttribute("role") === "status");
+  const status = find((element) => element.getAttribute("class") === "roadmap-selector-status");
   assert.ok(status, "the selector has a status line");
   // The answer of the server was good, so the status line does not blame it.
   assert.equal(status.textContent, "Showing the selected roadmap.");
@@ -428,7 +440,7 @@ test("after Retry loading programs for a lost program list, the status says prog
   const programs = await readFile(programsFile, "utf8");
   await rm(programsFile);
   await settle("answer");
-  const status = find((element) => element.getAttribute("role") === "status");
+  const status = find((element) => element.getAttribute("class") === "roadmap-selector-status");
   assert.ok(status, "the selector has a status line");
 
   await press("Retry loading programs");
@@ -454,7 +466,7 @@ test("after Back to the current program, focus moves to the University select, a
   await settle("answer");
   await choose("roadmap-program", "computer-science-mscs-sea-8b0d00dbda");
   await settle("answer");
-  const status = find((element) => element.getAttribute("role") === "status");
+  const status = find((element) => element.getAttribute("class") === "roadmap-selector-status");
   assert.ok(status, "the selector has a status line");
   assert.equal(status.textContent, "Showing the selected roadmap.");
   const university = document.getElementById("roadmap-university");
@@ -476,13 +488,69 @@ test("after Back to the current program, focus moves to the University select, a
 });
 
 test("a click on the status line text during a load does not move focus when the load ends: only a retry does (review 2026-12-14 0131, N2)", async (t) => {
-  const { document, root, find, settle, focused } = await selectorPage(t);
-  const status = find((element) => element.getAttribute("role") === "status");
-  assert.ok(status, "the selector has a status line");
-  assert.equal(status.textContent, "Loading universities…");
-  // tabindex -1 lets a mouse click focus the status line. No retry ran, so the person keeps focus there.
-  status.focus();
+  const { document, root, find, settle, choose, focused } = await selectorPage(t);
   await settle("answer");
-  assert.ok(document.activeElement === status, `focus stays on the status line, not on ${focused()}`);
+  // The choice of the person moves the text into the status region, so a click on the text can focus the region.
+  await choose("roadmap-university", "northeastern");
+  const status = find((element) => element.getAttribute("class") === "roadmap-selector-status");
+  assert.ok(status, "the selector has a status line");
+  assert.equal(status.textContent, "Loading programs…");
+  const region = find((element) => element.getAttribute("role") === "status");
+  assert.ok(region && status.contains(region), "the status line has a status region");
+  // tabindex -1 lets a mouse click focus the status region. No retry ran, so the person keeps focus there.
+  region.focus();
+  await settle("answer");
+  assert.ok(document.activeElement === region, `focus stays on the status line, not on ${focused()}`);
+  await act(async () => root.unmount());
+});
+
+test("the status line has a status region that is empty at mount, so the load does not speak, and the region speaks a change that the person causes (#255)", async (t) => {
+  const { document, root, find, settle, choose } = await selectorPage(t);
+  const line = find((element) => element.getAttribute("class") === "roadmap-selector-status");
+  assert.ok(line, "the selector has a status line");
+  assert.equal(line.textContent, "Loading universities…", "the status line shows the load");
+  // A live region has the status role or an aria-live value. Some screen readers read a region that mounts with text (#233).
+  const live = () => [...document.elements()].filter((element) => line.contains(element) && (element.getAttribute("role") === "status" || (element.getAttribute("aria-live") ?? "off") !== "off"));
+  const [region, ...more] = live();
+  assert.ok(region && more.length === 0, "the status line has one live region");
+  assert.equal(region.textContent, "", "the region is in the page, empty: the load at mount does not speak");
+
+  await settle("answer");
+  assert.equal(line.textContent, "Select a university to browse its ready programs.", "the list lands");
+  assert.equal(region.textContent, "", "the region stays silent: the person did not cause the change");
+
+  await choose("roadmap-university", "northeastern");
+  assert.ok(live()[0] === region && live().length === 1, "the region stays in the page");
+  assert.equal(region.textContent, "Loading programs…", "the region says the change that the person caused, so a screen reader hears it");
+  assert.equal(line.textContent, "Loading programs…", "the status line shows the text once");
+  await settle("answer");
+  assert.equal(region.textContent, "5 ready programs. Other programs are still being crawled.", "the region says the result of the load");
+  await act(async () => root.unmount());
+});
+
+test("a load error at page load speaks with no user event: an error is news, not a quiet status (#255, user advocate review M1)", async (t) => {
+  const { root, find, settle } = await selectorPage(t);
+  const line = find((element) => element.getAttribute("class") === "roadmap-selector-status");
+  const region = find((element) => element.getAttribute("role") === "status");
+  assert.ok(line && region && line.contains(region), "the status line has a status region");
+  assert.equal(line.textContent, "Loading universities…", "the status line shows the load");
+  assert.equal(region.textContent, "", "the load at mount does not speak");
+
+  // On base, the error was a change in the region, so a screen reader heard it. The person did nothing, but must know that the load failed.
+  await settle("fail");
+  assert.equal(region.textContent, `Unable to load universities: ${UNREACHABLE} Retry loading universities`, "the region says the error");
+  assert.equal(line.textContent, region.textContent, "the status line shows the text once");
+  await act(async () => root.unmount());
+});
+
+test("a list that lands at page load with a lost program list speaks the error with no user event too (#186, #255, user advocate review M1)", async (t) => {
+  const { rootDir, root, find, settle } = await selectorPage(t);
+  await rm(path.join(rootDir, PROGRAMS));
+  await settle("answer");
+  const line = find((element) => element.getAttribute("class") === "roadmap-selector-status");
+  const region = find((element) => element.getAttribute("role") === "status");
+  assert.ok(line && region && line.contains(region), "the status line has a status region");
+  assert.equal(region.textContent, "Unable to load programs for Northeastern: The program list (programs.json) is missing. Retry loading programs", "the region says the error");
+  assert.equal(line.textContent, region.textContent, "the status line shows the text once");
   await act(async () => root.unmount());
 });
