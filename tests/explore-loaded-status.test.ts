@@ -37,13 +37,9 @@ const MESSAGE = "Course map loaded.";
 const LOADING_SAID = "Reading the official catalog and the plan saved in this browser.";
 // A live region has the status role or an aria-live value. The zoom readout had aria-live and no role, so it spoke "100%" when the map landed (#233).
 const regions = () => [...document.elements()].filter((element) => element.getAttribute("role") === "status" || (element.getAttribute("aria-live") ?? "off") !== "off");
-// A closed disclosure hides its content from a screen reader. The roadmap selector is one, and it says "Loading universities…" there.
-const hidden = (element: FakeElement) => {
-  for (let node = element.parentNode; node; node = node.parentNode) if (node.nodeName === "DETAILS" && !(node as FakeElement).hasAttribute("open")) return true;
-  return false;
-};
 // A status region with text speaks. An empty one stays silent until its text changes (#140).
-const speaking = () => regions().filter((element) => element.textContent !== "" && !hidden(element));
+// The roadmap selector shows "Loading universities…" while the map lands. Its status region stays empty, so it is silent (#255).
+const speaking = () => regions().filter((element) => element.textContent !== "");
 const loadedRegion = () => regions().find((element) => element.getAttribute("class") === "sr-only");
 const mapShows = () => document.body.textContent.includes("Unlocks after this course");
 const loadingBox = () => [...document.elements()].find((element) => element.getAttribute("class") === "empty-state loading-state");

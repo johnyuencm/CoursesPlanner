@@ -13,6 +13,7 @@ import {
   sortPrograms,
   universityStatusText,
 } from "@/lib/roadmaps";
+import { QuietStatus } from "./ui";
 
 type RoadmapListResponse = { universities: UniversityRoadmapSummary[] };
 type PendingRequest = { token: number; controller: AbortController };
@@ -190,8 +191,9 @@ export function RoadmapSelectorView({
           </label>
         )}
       </div>
-      <div ref={statusLine} tabIndex={-1} className="roadmap-selector-status" role="status" aria-live="polite">
-        {loading ? <span>{`Loading ${listNoun}…`}</span>
+      {/* The status line is the focus target of a retry. Its status region is in the page, empty, so the load at mount does not speak (#255). */}
+      <div ref={statusLine} tabIndex={-1} className="roadmap-selector-status">
+        <QuietStatus text={loading ? <span>{`Loading ${listNoun}…`}</span>
           : error ? <span ref={errorText} className="roadmap-selector-error">{`${unable(listLoad)} to load ${listNoun}: ${error}${later(listLoad)}`} <button type="button" className="text-button" onClick={retry(listLoad, onRetryUniversities)}>{`Retry loading ${listNoun}`}</button></span>
           : !universityId && listErrors.length ? <span ref={errorText} className="roadmap-selector-error">{listErrors.map((entry) => `${unable("list programs")} to load programs for ${entry.university}: ${entry.status.reason}`).join(" ") + later("list programs")} <button type="button" className="text-button" onClick={retry("list programs", onRetryUniversities)}>Retry loading programs</button></span>
           : !universityId ? <span className="muted">Select a university to browse its ready programs.</span>
@@ -201,7 +203,7 @@ export function RoadmapSelectorView({
           : roadmapLoading ? <span>Loading roadmap…</span>
           : roadmapError ? <span ref={errorText} className="roadmap-selector-error">{unable("roadmap")} to load roadmap: {roadmapError}{later("roadmap")} <button type="button" className="text-button" onClick={retry("roadmap", onRetryRoadmap)}>Retry loading roadmap</button></span>
           : programId ? <span>Showing the selected roadmap.</span>
-          : <span className="muted">{readyCount} ready program{readyCount === 1 ? "" : "s"}. Other programs are still being crawled.</span>}
+          : <span className="muted">{readyCount} ready program{readyCount === 1 ? "" : "s"}. Other programs are still being crawled.</span>} />
       </div>
     </details>
   );

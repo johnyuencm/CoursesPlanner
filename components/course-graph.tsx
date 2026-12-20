@@ -68,7 +68,7 @@ import { CatalogState } from "./catalog-state";
 import { ExploreHeading } from "./explore-heading";
 import { TargetPathCard, SetAsTargetButton, WhyBlockedCard, CriticalPathCard } from "./target-path";
 import { RequirementTree } from "./requirement-tree";
-import { creditLabel } from "./ui";
+import { QuietStatus, creditLabel } from "./ui";
 import { GraphCanvas } from "./graph-canvas";
 
 const pathways = pathwayConfig as Pathway[];
@@ -128,29 +128,6 @@ function BandLabelNode({ data }: NodeProps<BandNode>) {
 }
 
 const nodeTypes = { course: CourseNode, band: BandLabelNode };
-
-/** Some screen readers read a status region that mounts with text, so the map summary spoke with "Course map loaded." (#218).
- *  The first text is plain. From its first change, the text is in a status region that was in the page, empty, so each change speaks.
- *  A Find result keeps focus in the find field, so the summary region is what names the selected course.
- *  The map changes the text in its own effects just after it lands (career target, issue 74 first course). Until the user acts, the text stays plain (review 2026-12-15 0131).
- *  The zoom readout, the find status and the full screen status use the same rule (#233). */
-function QuietStatus({ text, className, id }: { text: string; className: string; id?: string }) {
-  const [first, setFirst] = useState(text);
-  const [userActed, setUserActed] = useState(false);
-  const [changed, setChanged] = useState(false);
-  // Capture on the document runs before React's own listeners, so the change that the event causes already speaks.
-  // shortcut: a window capture keydown listener runs before this one, so its change as the first user event is silent; listen on window when a window shortcut changes a region (review 233 L1).
-  useEffect(() => {
-    if (userActed) return;
-    const acted = () => setUserActed(true);
-    const types = ["pointerdown", "keydown", "click", "input", "change"];
-    for (const type of types) document.addEventListener(type, acted, true);
-    return () => { for (const type of types) document.removeEventListener(type, acted, true); };
-  }, [userActed]);
-  if (!userActed && text !== first) setFirst(text);
-  if (userActed && !changed && text !== first) setChanged(true);
-  return <span className={className} id={id}>{changed ? null : text}<span role="status">{changed ? text : null}</span></span>;
-}
 
 export function nodeRequirementCopy(course: { requirementType: string; description: string; unlocks: string[]; prerequisites: Parameters<typeof expressionLabel>[0]; corequisites: Parameters<typeof expressionLabel>[0] } | undefined, kind: "prerequisites" | "corequisites") {
   if (!course) return "Unknown";

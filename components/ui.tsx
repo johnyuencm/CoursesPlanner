@@ -1,6 +1,6 @@
 "use client";
 
-import { createContext, useContext, useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import { createContext, isValidElement, useContext, useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { ArrowUpRight, LoaderCircle, X } from "lucide-react";
 import type { Course } from "@/lib/types";
 import { useRoutes } from "./app-provider";
@@ -121,6 +121,38 @@ export function LoadingState() {
     <noscript><p>The course map needs JavaScript. Turn on JavaScript, or use the <a className="text-link" href={routes.courses}>course index</a>.</p></noscript>
     <p className="sr-only" role="status">{slow && LOADING_DETAIL}</p>
   </div>;
+}
+
+/** The words in a node, so QuietStatus sees when its text changes.
+ *  shortcut: it reads only the children of elements, so words that a component renders by itself are not seen; give QuietStatus plain elements. */
+const wordsOf = (node: ReactNode): string =>
+  typeof node === "string" || typeof node === "number" ? String(node)
+    : Array.isArray(node) ? node.map(wordsOf).join("")
+    : isValidElement<{ children?: ReactNode }>(node) ? wordsOf(node.props.children) : "";
+
+/** Some screen readers read a status region that mounts with text, so the map summary spoke with "Course map loaded." (#218).
+ *  The first text is plain. From its first change, the text is in a status region that was in the page, empty, so each change speaks.
+ *  A Find result keeps focus in the find field, so the summary region is what names the selected course.
+ *  The map changes the text in its own effects just after it lands (career target, issue 74 first course). Until the user acts, the text stays plain (review 2026-12-15 0131).
+ *  The zoom readout, the find status and the full screen status use the same rule (#233).
+ *  So does the status line of the roadmap selector: it mounted with "Loading universities…" (#255). Its text has elements, such as a Retry button. */
+export function QuietStatus({ text, className }: { text: ReactNode; className?: string }) {
+  const words = wordsOf(text);
+  const [first, setFirst] = useState(words);
+  const [userActed, setUserActed] = useState(false);
+  const [changed, setChanged] = useState(false);
+  // Capture on the document runs before React's own listeners, so the change that the event causes already speaks.
+  // shortcut: a window capture keydown listener runs before this one, so its change as the first user event is silent; listen on window when a window shortcut changes a region (review 233 L1).
+  useEffect(() => {
+    if (userActed) return;
+    const acted = () => setUserActed(true);
+    const types = ["pointerdown", "keydown", "click", "input", "change"];
+    for (const type of types) document.addEventListener(type, acted, true);
+    return () => { for (const type of types) document.removeEventListener(type, acted, true); };
+  }, [userActed]);
+  if (!userActed && words !== first) setFirst(words);
+  if (userActed && !changed && words !== first) setChanged(true);
+  return <span className={className}>{changed ? null : text}<span role="status">{changed ? text : null}</span></span>;
 }
 
 export function EmptyState({ icon, title, children, action, role }: { icon?: ReactNode; title: string; children: ReactNode; action?: ReactNode; role?: "alert" }) {
