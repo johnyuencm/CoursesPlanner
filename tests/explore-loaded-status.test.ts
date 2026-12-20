@@ -397,17 +397,10 @@ test("the zoom readout shows the zoom when the map lands, does not speak, and sp
   assert.equal(readout.textContent, "125%", "the readout shows the new zoom once");
 });
 
-test("the find status is in the page, empty, before a search, and speaks the result of the search that the user types (#233)", async (t) => {
-  await showMap(t, "test/explore-loaded-status/find-status");
-  const status = document.getElementById("graph-find-status");
-  assert.ok(status, "the find status is in the page before a search, so its first result is a change");
-  const [region, ...more] = liveIn(status);
-  assert.ok(region && more.length === 0, "the find status has one live region");
-  assert.equal(status.textContent, "", "the find status is empty before a search");
-
+/** The find field, with focus, and a function that types a value in it. */
+const findField = async () => {
   const input = document.getElementById("graph-find");
   assert.ok(input, "the map offers Find");
-  assert.equal(input.getAttribute("aria-describedby"), "graph-find-status", "the find field names the find status as its description");
   // React's DOM code loads before the fake DOM, so it reads a text field as in a browser without the input event:
   // from focusin it watches the field (with attachEvent, which the fake DOM does not have), and it reads the value on keyup.
   Object.assign(input, { attachEvent() {}, detachEvent() {} });
@@ -417,16 +410,72 @@ test("the find status is in the page, empty, before a search, and speaks the res
     input.dispatch("input");
     input.dispatch("keyup");
   });
+  return { input, type };
+};
+/** The count on the screen. A screen reader does not read it. It reads the region of the find status (#255). */
+const shownCount = (status: FakeElement) => [...status.elements()].find((element) => element.getAttribute("aria-hidden") === "true")?.textContent;
+/** The find status speaks a result when the typing stops for this time (#255). */
+const FIND_SETTLES = 500;
+
+test("the find status is in the page, empty, before a search, and speaks the result of the search that the user types (#233)", async (t) => {
+  const tick = useClock(t);
+  await showMap(t, "test/explore-loaded-status/find-status");
+  const status = document.getElementById("graph-find-status");
+  assert.ok(status, "the find status is in the page before a search, so its first result is a change");
+  const [region, ...more] = liveIn(status);
+  assert.ok(region && more.length === 0, "the find status has one live region");
+  assert.equal(status.textContent, "", "the find status is empty before a search");
+
+  const { input, type } = await findField();
+  assert.equal(input.getAttribute("aria-describedby"), "graph-find-status", "the find field names the find status as its description");
   // No course has "zzz" in its code or title.
   await type("zzz");
+  await tick(FIND_SETTLES);
   assert.ok(liveIn(status)[0] === region, "the region stays in the page");
-  assert.equal(region.textContent, "No matches", "the region says the result, so a screen reader hears it");
-  assert.equal(status.textContent, "No matches", "the find status shows the result once");
+  assert.equal(region.textContent, `No match in ${catalog.courses.length} courses`, "the region says the result, so a screen reader hears it");
+  assert.equal(shownCount(status), "No matches", "the screen shows the result");
+  assert.equal((region.parentNode as FakeElement).getAttribute("class"), "sr-only", "the region is off the screen, so the screen shows the result once");
 
   // The user clears the search. The status stays in the page, empty, for the next search.
   await type("");
   assert.ok(document.getElementById("graph-find-status") === status && liveIn(status)[0] === region, "the find status and its region stay in the page");
   assert.equal(status.textContent, "", "the find status is empty again");
+  await act(async () => input.dispatch("focusout"));
+});
+
+test("the find status speaks the result once the typing stops, not a count for each key, and a search with no match says so (#255)", async (t) => {
+  const tick = useClock(t);
+  await showMap(t, "test/explore-loaded-status/find-burst");
+  const status = document.getElementById("graph-find-status");
+  assert.ok(status, "the map shows the find status");
+  const [region] = liveIn(status);
+  assert.ok(region, "the find status has a live region");
+  const { input, type } = await findField();
+
+  // A fast burst: a key each 100 ms. The count on the screen follows each key. The region stays silent.
+  const shown: (string | undefined)[] = [];
+  for (const value of ["c", "cs", "cs5"]) {
+    await type(value);
+    assert.equal(region.textContent, "", `after "${value}", the region is silent: the user still types`);
+    shown.push(shownCount(status));
+    await tick(100);
+  }
+  assert.equal(new Set(shown).size, 3, `the screen shows a new count for each key: ${shown.join(", ")}`);
+  // "0 of N" on the screen means N matches and no current match. Spoken, "0" can sound like no result.
+  const count = /^0 of (\d+)$/.exec(shown[2] ?? "")?.[1];
+  assert.ok(count, `the screen shows the matches with no current match: ${shown[2]}`);
+  // The loop moved the clock 100 ms after the last key.
+  await tick(FIND_SETTLES - 100 - 1);
+  assert.equal(region.textContent, "", "1 ms before the typing settles, the region is still silent");
+  await tick(1);
+  assert.equal(region.textContent, `${count} matches`, "when the typing stops, the region says the result once, as a number of matches");
+
+  // No course has "zzz" in its code or title.
+  await type("zzz");
+  assert.equal(shownCount(status), "No matches", "the screen shows the result at once");
+  assert.equal(region.textContent, `${count} matches`, "the region does not speak at once");
+  await tick(FIND_SETTLES);
+  assert.equal(region.textContent, `No match in ${catalog.courses.length} courses`, "a search with no match says so, not a count of 0");
   await act(async () => input.dispatch("focusout"));
 });
 

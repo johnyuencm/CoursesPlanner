@@ -442,8 +442,9 @@ textarea { resize: vertical; }
 .graph-search-wrap { position: relative; flex: 1; min-width: 220px; }
 .graph-find-field { padding-right: 0.375rem; }
 .graph-find-count { flex: 0 0 auto; color: var(--muted); font-size: var(--fs-xs); white-space: nowrap; }
-/* Before a search, the find status is in the page with an empty status region (#233). The margin cancels its gap, so the field looks the same. */
-.graph-find-count:has(> [role="status"]:empty) { margin-left: -0.5rem; }
+/* Before a search, the find status is in the page with an empty status region (#233). The margin cancels its gap, so the field looks the same.
+   The count on the screen is the aria-hidden part. The status region is off the screen, and it speaks when the typing stops (#255). */
+.graph-find-count:has(> [aria-hidden="true"]:empty) { margin-left: -0.5rem; }
 .graph-find-kbd { flex: 0 0 auto; font: inherit; font-size: var(--fs-2xs); padding: 0.125rem 0.375rem; border: 1px solid var(--line); border-radius: var(--radius-sm); background: var(--surface-soft); color: var(--muted); }
 .graph-find-nav { display: flex; gap: 0.125rem; }
 .graph-find-nav button { width: 28px; height: 28px; display: grid; place-items: center; border: 0; border-radius: 999px; background: transparent; color: var(--ink-soft); cursor: pointer; }

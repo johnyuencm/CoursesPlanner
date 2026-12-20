@@ -103,6 +103,8 @@ type GraphNode = Node<GraphData, "course">;
 type BandNode = Node<BandData, "band">;
 type FlowNode = GraphNode | BandNode;
 const GRAPH_ZOOM_STEP = 0.25;
+/** The find status speaks a result when the typing stops for this time, not a count for each key (#255). */
+const FIND_SETTLE_MS = 500;
 const tableRowId = (code: string) => `graph-row-${code.replaceAll(" ", "-")}`;
 
 function CourseNode({ data }: NodeProps<GraphNode>) {
@@ -505,6 +507,17 @@ function GraphWorkspace({ roadmap, requestedFocus = null }: { roadmap: ProgramRo
     if (findIndex < 0) return;
     document.getElementById(`graph-find-hit-${findIndex}`)?.scrollIntoView({ block: "nearest" });
   }, [findIndex]);
+  // "0 of 141" on the screen means 141 matches and no current match. Spoken, "0" can sound like no result, so the spoken text names the matches (#255).
+  const findSaid = !search.trim() ? "" : !matches.length ? `No match in ${courses.length} courses`
+    : findIndex < 0 ? `${matches.length} match${matches.length === 1 ? "" : "es"}` : `${findIndex + 1} of ${matches.length}`;
+  const [settledFind, setSettledFind] = useState("");
+  // A cleared search clears the spoken text at once, so the next search also speaks only when its typing stops.
+  if (!findSaid && settledFind) setSettledFind("");
+  useEffect(() => {
+    if (!findSaid) return;
+    const timer = window.setTimeout(() => setSettledFind(findSaid), FIND_SETTLE_MS);
+    return () => window.clearTimeout(timer);
+  }, [findSaid]);
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
       const intent = mapFind.intent(event, searchRef.current);
@@ -822,8 +835,12 @@ function GraphWorkspace({ roadmap, requestedFocus = null }: { roadmap: ProgramRo
                   }
                 }}
               />
-              {/* The find status is in the page, empty, before a search, so the first result of a search is a change, and it speaks (#233). */}
-              <QuietStatus id="graph-find-status" className="graph-find-count" text={findStatus} />
+              {/* The find status is in the page, empty, before a search, so the first result of a search is a change, and it speaks (#233).
+                  The count on the screen follows each key. A screen reader reads only the spoken text, which settles when the typing stops (#255). */}
+              <span id="graph-find-status" className="graph-find-count">
+                <span aria-hidden="true">{findStatus}</span>
+                <QuietStatus className="sr-only" text={settledFind} />
+              </span>
               {search.trim() ? null : <kbd className="graph-find-kbd" aria-hidden="true">Ctrl+F</kbd>}
               <div className="graph-find-nav">
                 <button type="button" aria-label="Previous match" disabled={!matches.length} onClick={() => cycle(-1)}><ChevronUp size={14} /></button>
