@@ -1,11 +1,14 @@
 ---
-reviewed_head_sha: 644798a9c5c4ce795959aff33c57e3f4ae566325
+reviewed_head_sha: 4814fe23d23594e71694684bb55cbf106f526588
 ---
 # Issue 255 verification (implementer run)
 
-The implementer ran these checks in the worktree `.worktrees/255` at `644798a` (branch `claude/255-quiet-find-count`, base `1462b09`). This record is not the independent verification or review.
+The implementer ran these checks in the worktree `.worktrees/255` (branch `claude/255-quiet-find-count`, base `1462b09`). This record is not the independent verification or review.
 
-Commits:
+- First round: at `644798a`.
+- Fix round: at `4814fe2`, after the tech lead and project manager review (PASS-WITH-NITS, `docs/reviews/2026-12-20-issue255-tech_lead-project_manager.md`). It fixes the review findings L1 and L2. See "Fix round: review L1 and L2".
+
+Commits, first round:
 
 - `58fdc0d` fix(explore): speak the find result once the typing stops (#255)
 - `c6ee855` fix(roadmaps): keep the selector status silent at mount (#255)
@@ -13,8 +16,17 @@ Commits:
 - `33c572d` docs(explore): say exactly when the find status speaks (#255)
 - `7b471f9` test(live): add the #255 live proof for the find status and the selector status
 - `644798a` test(live): let the #236 proof find the status region in the status line (#255)
+- `dc8c098` docs(reviews): add the #255 implementer verification record
 
-Changed files: `components/course-graph.tsx`, `components/ui.tsx`, `components/roadmap-selector.tsx`, `app/globals.css`, `tests/explore-loaded-status.test.ts`, `tests/roadmap-retry-focus.test.ts`, `docs/reviews/2026-12-20-issue255-live-proof.cjs` (new), `docs/reviews/2026-12-16-issue236-live-proof.cjs` and this record.
+Review: `261c570` docs(reviews): add the #255 tech lead and project manager review.
+
+Commits, fix round:
+
+- `851e3d0` fix(find): speak a new position at once; only typing waits (#255)
+- `5c550e7` docs(ui): name the remount limit of the quiet status move (#255)
+- `4814fe2` test(live): check that Enter speaks the new position at once (#255)
+
+Changed files: `components/course-graph.tsx`, `components/ui.tsx`, `components/roadmap-selector.tsx`, `app/globals.css`, `tests/explore-loaded-status.test.ts`, `tests/roadmap-retry-focus.test.ts`, `tests/fake-dom.ts` (fix round), `docs/reviews/2026-12-20-issue255-live-proof.cjs` (new), `docs/reviews/2026-12-16-issue236-live-proof.cjs`, the review record and this record.
 
 ## The problem
 
@@ -57,9 +69,15 @@ The spoken text (`findSaid`) is a new text:
 | matches, no current match | "0 of 31" | "31 matches" ("1 match" for one match) |
 | a current match | "1 of 31" | "1 of 31" |
 
-`settledFind` gets the spoken text when the spoken text stays the same for 500 ms (`FIND_SETTLE_MS`). Each change of the spoken text starts the 500 ms again. A key that does not change the spoken text does not start it again. A cleared search clears `settledFind` at once. Thus the next search also speaks only when its typing stops.
+The spoken text follows a settled search (fix round, review L1):
 
-The QuietStatus region gets `settledFind`. So the region is in the page, empty, before a search (#233). It speaks only a settled result.
+- The search settles when its text stays the same for 500 ms (`FIND_SETTLE_MS`). Each change of the search text starts the 500 ms again. `settledSearch` holds the settled search.
+- While the search is not settled, `settledFind` keeps its last text. So the region does not speak.
+- While the search is settled, `settledFind` gets each new spoken text at once. Enter, Shift+Enter, the arrow keys in the field and the find buttons change only the position. So the new position speaks at once.
+- Enter, the arrow keys and the find buttons also settle the search at once (`cycle` sets `settledSearch`). So Enter right after a key speaks at once.
+- A cleared search settles at once. The region is empty again, and the next search speaks when its typing stops.
+
+The QuietStatus region gets `settledFind`. So the region is in the page, empty, before a search (#233). It speaks only the result of a settled search.
 
 ```mermaid
 sequenceDiagram
@@ -68,13 +86,15 @@ sequenceDiagram
   participant T as 500 ms timer
   participant R as Status region (sr-only)
   P->>S: types c: 0 of 141
-  S->>T: spoken text 141 matches: start
+  S->>T: search c: start
   P->>S: types s, 100 ms later: 0 of 106
-  S->>T: spoken text 106 matches: start again
+  S->>T: search cs: start again
   P->>S: types 5, 100 ms later: 0 of 31
-  S->>T: spoken text 31 matches: start again
+  S->>T: search cs5: start again
   T->>R: no change for 500 ms: 31 matches
   Note over R: The region speaks one time.
+  P->>S: Enter: 1 of 31
+  S->>R: the same search: 1 of 31, at once
 ```
 
 The id `graph-find-status` stays on the wrapper. The find field keeps `aria-describedby="graph-find-status"`. The browser does not use the `aria-hidden` part in the description. So the description of the find field is the spoken text. The live proof reads the description from the Chromium accessibility tree.
@@ -107,6 +127,25 @@ The first fix (`c6ee855`) kept the focus target on the line, with no role. The #
 
 - `docs/reviews/2026-12-20-issue255-live-proof.cjs` is new. See "Browser checks".
 - `docs/reviews/2026-12-16-issue236-live-proof.cjs` compared the focused element with the literal `"DIV.roadmap-selector-status"`. On the #255 head, focus is on the status region in the line, so 4 checks failed. The check now finds the live region of the status line in both structures. It gives 32 PASS, 0 FAIL on base and on head.
+- Fix round (`4814fe2`): the #255 live proof also presses Enter. See "Fix round: review L1 and L2".
+
+## Fix round: review L1 and L2
+
+The review record is `docs/reviews/2026-12-20-issue255-tech_lead-project_manager.md`. It found no High and no Medium finding.
+
+**L1 (Low). The 500 ms settle also delayed the position after Enter, Shift+Enter and the find buttons.** The review probe heard "1 of 106" 600 ms after Enter. Three presses 300 ms apart spoke only the last position.
+
+- `851e3d0` keys the settle on the search text, not on the spoken text (see "U1" above). The settled search is React state, because a render must not read a ref.
+- A change of the position alone now speaks at once. Typing still waits for the settle. The burst test and the #233 test pass with no change.
+- New test: "Enter and the find buttons speak the new position at once: only typing waits for the settle (#255)". See "Tests".
+- The #255 live proof (`4814fe2`) measures the time from each Enter to the speech. See "Browser checks".
+
+**L2 (Low). The text of the selector line remounts when it moves into the region.** When the first change moves the text from the line into the region, React mounts new nodes. Focus on the old Retry button would go to `body`. No path does this now: a retry moves focus to the region before the text changes.
+
+- The nodes cannot stay at the same tree position with a small, safe change. The plain text must be outside the region until the first change (#255). The region must be the retry focus target (#220). Thus the text must move to a new parent.
+- `5c550e7` adds a `shortcut:` comment at the move in `useQuietStatus` (`components/ui.tsx`). It names the limit, and when to fix it.
+
+**L3 (Low).** The stale #156 live proof is now issue CP#278. This round does not change it.
 
 ## Tests
 
@@ -116,6 +155,10 @@ The first fix (`c6ee855`) kept the focus target on the line, with no role. The #
 - New helpers: `findField()` (the find field and a `type` function), `shownCount()` (the count on the screen) and `FIND_SETTLES = 500`.
 - The #233 find test now waits 500 ms after "zzz". Then the region says `No match in ${catalog.courses.length} courses`, and the screen shows "No matches". The parent of the region has the class `sr-only`.
 - New #255 find test: a burst of "c", "cs" and "cs5", with 100 ms between the keys. After each key, the region is empty, and the screen shows a new count. 1 ms before the 500 ms end, the region is still empty. At 500 ms, it says "31 matches" (the number comes from the screen). Then the test types "zzz". The screen shows "No matches" at once, and the region still says "31 matches". After 500 ms, the region says "No match in 142 courses".
+- New Enter test (fix round, L1): the test types "cs5" and waits 500 ms. The region says "31 matches". Enter: the region says "1 of 31" at once, and the screen shows the same. A second Enter: "2 of 31". The Next match button: "3 of 31". Then the test types "cs". The region keeps "3 of 31". Enter at once: the region says the new position ("1 of" a number) at once, the same as the screen. 500 ms later, the region has not changed.
+- The fake DOM has no `scrollIntoView` and no `requestAnimationFrame`. A new position calls both, so the Enter test stubs them.
+- `tests/fake-dom.ts`: `dispatch(type, fields)` puts the fields on the event, for example `{ key: "Enter" }`.
+- `findField()` gives the find field a value tracker. React's DOM code reads a text field on keydown and on keyup. In a browser, React tracks the value, so a key that keeps the value is not a change. The fake DOM has no value that React can track. Without the tracker, each keydown was a change, and the change set the position back to "no current match". The tracker keeps the value of the last change, as React's tracker does.
 
 `tests/roadmap-retry-focus.test.ts` renders the real `RoadmapSelector`.
 
@@ -141,28 +184,52 @@ The first fix (`c6ee855`) kept the focus target on the line, with no role. The #
 
 `7b471f9` gave the same typecheck, test and build results. `644798a` changes only the #236 proof script. After each build, the run deleted `dist`, `.vinext`, `.next` and `.wrangler`.
 
+Fix round:
+
+| Step | Command | Exit | Result |
+|---|---|---|---|
+| L1 red: the Enter test, `components/course-graph.tsx` of `261c570` | `npx tsx --test tests/explore-loaded-status.test.ts` | 1 | 13 tests, 12 pass, 1 fail. Enter test: "Enter speaks the new position at once, with no wait", expected `'1 of 31'`, actual `'31 matches'`. A debug run of the same code: after Enter, the screen shows "1 of 31" at once. The region says "1 of 31" only 500 ms later. |
+| L1 green at `851e3d0` | `npx tsx --test tests/explore-loaded-status.test.ts` | 0 | 13 tests, 13 pass |
+| `851e3d0` | `npm run typecheck`, `npm test` | 0, 0 | no error; 468 tests, 468 pass, 0 fail (`duration_ms` 16474) |
+| head `4814fe2` | `npm run typecheck` | 0 | no error |
+| head `4814fe2` | `npm test` | 0 | 468 tests, 468 pass, 0 fail, 0 cancelled, 0 skipped, 0 todo (`duration_ms` 16587) |
+| code of `5c550e7` | `npm run build` | 0 | "Build complete." The same five warnings as base: 3 `INEFFECTIVE_DYNAMIC_IMPORT` and 2 `MODULE_LEVEL_DIRECTIVE`. |
+
+`4814fe2` changes only the #255 proof script, so the build of `5c550e7` is the build of the head code.
+
+Two earlier runs of the Enter test failed for other causes:
+
+- The first red run stopped with `ReferenceError: requestAnimationFrame is not defined`. The fake DOM had no `requestAnimationFrame`.
+- The first run with the fix also failed. Enter did not move the position in the fake DOM, and the screen stayed at "0 of 31". The cause was the missing value tracker.
+
+The red step in the table is with the stubs and the tracker.
+
 ### Base versus head
 
 | Run | Tests | Pass | Fail |
 |---|---|---|---|
 | base `1462b09`: `npm test` | 465 | 465 | 0 |
 | head `644798a`: `npm test` | 467 | 467 | 0 |
+| head `4814fe2`: `npm test` | 468 | 468 | 0 |
 
-The two new tests are the #255 find test in `tests/explore-loaded-status.test.ts` and the #255 selector test in `tests/roadmap-retry-focus.test.ts`.
+The three new tests are the #255 find test and the Enter test in `tests/explore-loaded-status.test.ts`, and the #255 selector test in `tests/roadmap-retry-focus.test.ts`.
 
 ## Mutation check
 
-Each code mutant changes one file at `644798a`. A script ran the test file, then restored the file with `git checkout`. `git status` was clean after the runs. The same five mutants gave the same results at `83bddc4`.
+Each code mutant changes one file at `4814fe2` (fix round). A script ran the test file, then restored the file with `git checkout`. `git status` was clean after the runs. In the first round, M1 to M5 ran at `644798a` and at `83bddc4`. The Enter test did not exist then. Apart from the Enter test, the failing tests were the same.
 
 | Mutant | Test file | Exit | Result | Failing tests and message |
 |---|---|---|---|---|
-| M1: the region gets `findSaid` at once, with no settle (`components/course-graph.tsx`) | `tests/explore-loaded-status.test.ts` | 1 | 12 tests, 11 pass, 1 fail | #255 find test, after "c": expected `''`, actual `'141 matches'` |
-| M2: a search with no match says "No matches" (`components/course-graph.tsx`) | `tests/explore-loaded-status.test.ts` | 1 | 12 tests, 10 pass, 2 fail | #233 and #255 find tests: expected `'No match in 142 courses'`, actual `'No matches'` |
+| M1: the region gets `findSaid` at once, with no settle (`components/course-graph.tsx`) | `tests/explore-loaded-status.test.ts` | 1 | 13 tests, 11 pass, 2 fail | #255 find test, after "c": expected `''`, actual `'141 matches'`. Enter test, "a key does not speak at once": expected `'3 of 31'`, actual `'106 matches'`. |
+| M2: a search with no match says "No matches" (`components/course-graph.tsx`) | `tests/explore-loaded-status.test.ts` | 1 | 13 tests, 11 pass, 2 fail | #233 and #255 find tests: expected `'No match in 142 courses'`, actual `'No matches'` |
 | M3: the base `components/roadmap-selector.tsx`, a line that is a live region with text at mount | `tests/roadmap-retry-focus.test.ts` | 1 | 19 tests, 18 pass, 1 fail | #255 selector test: expected `''`, actual `'Loading universities…'` |
 | M4: `wordsOf` does not read the children of elements (`components/ui.tsx`) | `tests/roadmap-retry-focus.test.ts` | 1 | 19 tests, 18 pass, 1 fail | #255 selector test: expected `'Loading programs…'`, actual `''` |
 | M5: the retry focus target is the line, not its status region, as in `c6ee855` (`components/roadmap-selector.tsx`) | `tests/roadmap-retry-focus.test.ts` | 1 | 19 tests, 14 pass, 5 fail | the four retry focus tests and N2, for example `focus moves to the status line, not to DIV "Loading universities…"` |
+| M6 (L1): the settle keys on the spoken text, so a new position also waits, as before the fix round (`components/course-graph.tsx`) | `tests/explore-loaded-status.test.ts` | 1 | 13 tests, 12 pass, 1 fail | Enter test, "Enter speaks the new position at once, with no wait": expected `'1 of 31'`, actual `'31 matches'` |
+| M7 (L1): Enter and the find buttons do not settle the search (`components/course-graph.tsx`) | `tests/explore-loaded-status.test.ts` | 1 | 13 tests, 12 pass, 1 fail | Enter test, "Enter right after a key speaks the new position at once": actual `'3 of 31'` |
+| M8 (L1): a cleared search does not settle at once (`components/course-graph.tsx`) | `tests/explore-loaded-status.test.ts` | 1 | 13 tests, 12 pass, 1 fail | #233 find test, "the find status is empty again": expected `''`, actual `'No match in 142 courses'` |
 
-M3 also fails 6 of 12 tests in `tests/explore-loaded-status.test.ts` (the "page guard" step).
+In the first round, M3 also failed 6 of 12 tests in `tests/explore-loaded-status.test.ts` (the "page guard" step). The fix round ran M3 on `tests/roadmap-retry-focus.test.ts` only.
 
 The exact edits:
 
@@ -171,6 +238,9 @@ The exact edits:
 - M3 replaces the file with `git show 1462b09:components/roadmap-selector.tsx`.
 - M4 replaces `isValidElement<{ children?: ReactNode }>(node) ? wordsOf(node.props.children) : "";` with `"";`.
 - M5 replaces `<div className="roadmap-selector-status">{plain}<div ref={ref} tabIndex={-1} role="status">{spoken}</div></div>` with `<div ref={ref} tabIndex={-1} className="roadmap-selector-status">{plain}<div role="status">{spoken}</div></div>`.
+- M6 replaces, in the timer effect, `setSettledSearch(search)` with `setSettledSearch(findSaid)` and the dependency `[search]` with `[findSaid]`. In the next rule, it replaces `search === settledSearch` with `findSaid === settledSearch`.
+- M7 removes `setSettledSearch(search);` from `cycle`.
+- M8 removes the line `if (!findSaid && settledSearch !== search) setSettledSearch(search);`.
 
 The fake DOM has no layout, so the live proof checks the CSS rule.
 
@@ -179,6 +249,25 @@ The fake DOM has no layout, so the live proof checks the CSS rule.
 | C1: the base selector `.graph-find-count:has(> [role="status"]:empty)` | build, then the #255 live proof | 1 | 38 PASS, 2 FAIL: "before a search, the find input is as wide as with no find status". The input is 318.55 px, not 326.55 px, at 1280 px. It is 190 px, not 198 px, at 390 px. The margin is `0px`. |
 
 ## Browser checks (Chromium, Playwright, production runtime)
+
+### Fix round
+
+The run used port 3255 for the server and 9255 for the inspector. It built the head code, ran the proofs, and stopped the server by its task id. Then it built `components/course-graph.tsx` of `261c570` with the other head files, and ran the #255 proof again. The other source files of that build differ from `261c570` in one comment line only, in `components/ui.tsx`.
+
+| Script | Code before L1 (`261c570`) | Head `4814fe2` |
+|---|---|---|
+| `docs/reviews/2026-12-20-issue255-live-proof.cjs`, with the L1 checks of `4814fe2` | exit 1: 42 PASS, 6 FAIL. At each width, three Enter presses 300 ms apart spoke no position in 900 ms. Enter right after a key spoke "1 of 106" 535 ms (1280 px) and 534 ms (390 px) after the Enter. | exit 0: 48 PASS, 0 FAIL |
+| `docs/reviews/2026-12-13-issue220-live-proof.cjs` | not run | exit 0: 130 PASS, 0 FAIL |
+| `docs/reviews/2026-12-16-issue236-live-proof.cjs` | not run | exit 0: 32 PASS, 0 FAIL |
+| `docs/reviews/2026-12-16-issue233-ua-probe.cjs` | not run | Only the Enter step differs from the first-round head log. See the probe table below. |
+
+The #255 live proof on head adds these checks at each width (24 checks for each width):
+
+- Three Enter presses, 300 ms apart, after the settled "cs5" search: the region says "1 of 31", "2 of 31" and "3 of 31". The time from each Enter to its speech is 41, 36 and 35 ms at 1280 px, and 56, 66 and 32 ms at 390 px.
+- Enter right after the keys "cs": the region speaks one time, "1 of 106", the same as the screen. This is 35 ms (1280 px) and 29 ms (390 px) after the Enter. The timer of the last key does not speak again.
+- The burst still speaks one time, "31 matches", 511 ms (1280 px) and 516 ms (390 px) after the last key.
+
+### First round
 
 Each run used `npm run build`, then `WRANGLER_SEND_METRICS=false npx wrangler dev --config dist/server/wrangler.json --port <port> --ip 127.0.0.1 --inspector-port <port>`. For base, the run checked out the four base source files, built them, then restored the head files. The run stopped each server by its task id. Each proof opens `/northeastern/computer-science-mscs-sea-8b0d00dbda/explore` at 1280 px and 390 px.
 
@@ -193,7 +282,7 @@ Each run used `npm run build`, then `WRANGLER_SEND_METRICS=false npx wrangler de
 
 "Head" is the build of the `644798a` code, except where the table names `83bddc4`. The code of `83bddc4` and `644798a` differs only in one comment line.
 
-The #255 live proof on head, at each width (20 checks):
+The #255 live proof on head, at each width (20 checks in the first round):
 
 - Landing: no live region gets text. The status line has no live role. It has one status region, and the region is empty.
 - Before a search, the find input is as wide as with the find status hidden: 326.55 px at 1280 px and 198 px at 390 px. The margin is `-8px`.
@@ -211,12 +300,12 @@ The #233 speech probe gives the same log at 1280 px and at 390 px:
 | landing | selector status: mount "Loading universities…", then "Select a university to browse its ready programs." | none |
 | Zoom in, Zoom out, 100%, Fit | the zoom readout | the same as base |
 | type "c", "s", "5" | "0 of 141", "0 of 106", "0 of 31" | none. The screen shows the same counts as base. |
-| Enter (next match) | "1 of 31", and the map summary "8 courses. 10 relationships. Selected CS 5004, 8 in focus." | the map summary only. The probe starts the next step before 500 ms, so "1 of 31" does not settle. |
+| Enter (next match) | "1 of 31", and the map summary "8 courses. 10 relationships. Selected CS 5004, 8 in focus." | First round: the map summary only. The probe starts the next step before 500 ms, so "1 of 31" did not settle. Fix round: "1 of 31" and the map summary, as on base. |
 | type "zzzz" | "No matches" | "No match in 142 courses" |
 | clear search | none | none |
 | Full screen (blocked), two times | the full screen status | the same as base |
 
-The head log is the same on the `83bddc4` build and on the `644798a` build. In each step, the heading height and the page `scrollWidth` are the same on base and head. The heading is 233 px high at 1280 px and 437 px at 390 px, or 261 px and 481 px with the full screen message.
+The head log is the same on the `83bddc4` build and on the `644798a` build. On the fix round build, only the Enter step differs. In each step, the heading height and the page `scrollWidth` are the same on base and head, also on the fix round build. The heading is 233 px high at 1280 px and 437 px at 390 px, or 261 px and 481 px with the full screen message.
 
 ## What this run did not check
 
@@ -224,11 +313,15 @@ The head log is the same on the `83bddc4` build and on the `644798a` build. In e
 - No Firefox or Safari run. The proofs use Chromium only.
 - What a screen reader says for a live region in a closed `<details>` (see "The problem").
 - Browsers without `:has()` do not apply the margin rule. In these browsers, the find input is 8 px narrower before a search. Base has the same limit.
-- The 500 ms settle also applies to Enter, Shift+Enter and the find buttons. The spoken position, for example "2 of 31", comes 500 ms after the last press. The map summary still speaks the selected course at once.
+- A click on a result in the list does not settle the search. Within 500 ms after a key, its position waits for the settle. After the settle, it speaks at once.
+- Each press of Enter or of an arrow key in the find field speaks its position at once. A held arrow key thus speaks a position for each key repeat. On base, each press also spoke at once.
+- The L2 limit has no test. No current path moves focus out of the old Retry button (see the review record).
+- The Enter test gives the find field a value tracker with the internal React field name `_valueTracker`. If React changes this name, a keydown is a change again, and the Enter test fails. It cannot pass in error.
+- The fix round did not run the #224 and #156 proofs, or a base build. Their first-round results are above.
 - `wordsOf` reads only the children of elements. A `shortcut:` comment in `components/ui.tsx` names this limit. A status text with a component that renders its own words does not show a change. The selector text has only plain elements now.
 - Any user event in the page sets the user-event flag of the selector status, as for the map statuses (PR #240). After that, a change that the person did not cause also speaks. An example: the person types in the find field before the university list lands.
 - The #224 proof did not run on base.
 
 ## Not changed
 
-- `docs/reviews/2026-12-13-issue156-live-focus.cjs` gives the same 10 FAIL lines on base and on head. It expects the focus targets and the texts from before #220. The #236 records say that it is out of date since #220, and that the #220 proof replaces it. This ticket does not change it.
+- `docs/reviews/2026-12-13-issue156-live-focus.cjs` gives the same 10 FAIL lines on base and on head. It expects the focus targets and the texts from before #220. The #236 records say that it is out of date since #220, and that the #220 proof replaces it. This ticket does not change it. Review L3 made it issue CP#278.
