@@ -159,6 +159,7 @@ export function useQuietStatus(text: ReactNode): [plain: ReactNode, spoken: Reac
   }, [userActed]);
   if (!userActed && words !== first) setFirst(words);
   if (userActed && !changed && words !== first) setChanged(true);
+  // shortcut: the move into the region mounts new nodes, so focus on the old Retry button would go to body. No path does that now (a retry focuses the region first); keep the nodes in place when a change keeps the button (review 255 L2).
   return changed ? [null, text] : [text, null];
 }
 
