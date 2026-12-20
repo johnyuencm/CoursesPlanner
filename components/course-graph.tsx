@@ -103,7 +103,7 @@ type GraphNode = Node<GraphData, "course">;
 type BandNode = Node<BandData, "band">;
 type FlowNode = GraphNode | BandNode;
 const GRAPH_ZOOM_STEP = 0.25;
-/** The find status speaks a result when the typing stops for this time, not a count for each key (#255). */
+/** The find status speaks a result only when it stays the same for this time, so a burst of keys does not speak a count for each key (#255). */
 const FIND_SETTLE_MS = 500;
 const tableRowId = (code: string) => `graph-row-${code.replaceAll(" ", "-")}`;
 
