@@ -139,3 +139,32 @@ test("after Clear target, a screen reader hears that the course is no longer the
   // The press removes Clear target from the page, so no focused control says what changed.
   assert.deepEqual(said(), ["CS 5010 is no longer your target."], "after the press, the toast says that CS 5010 is no longer the target");
 });
+
+test("the My Target field sets the target with no toast, because the field shows the code (#247 review L2)", async (t) => {
+  const catalog = await readProgramCatalog(DEFAULT_CATALOG_KEY);
+  const course = catalog.courses.find((item) => item.code === "CS 5010");
+  assert.ok(course, "the packaged catalog has CS 5010");
+  // The field finds the course in the catalog. The card shows if CS 5010 is the target.
+  const { document, button, said } = await mountShell(t, "test/target-field-silent", createElement(CourseCard, { course }), catalog);
+  const field = [...document.elements()].find((element) => element.nodeName === "INPUT" && element.parentNode?.nodeName === "LABEL" && element.parentNode.textContent.trim() === "My Target");
+  assert.ok(field, "the top bar has the My Target field");
+  // As in the find test (#233): React watches a field from focusin and reads its value on keyup.
+  // A browser input with no type attribute has type "text". The fake DOM has no type property.
+  Object.assign(field, { type: "text", attachEvent() {}, detachEvent() {} });
+  await act(async () => field.dispatch("focusin"));
+  // The student types the code one key at a time. The field sets the target when the text is the full code.
+  for (let end = 1; end <= "CS 5010".length; end += 1) {
+    await act(async () => {
+      Object.assign(field, { value: "CS 5010".slice(0, end) });
+      field.dispatch("input");
+      field.dispatch("keyup");
+    });
+  }
+  assert.ok(button("Current target"), "the full code sets CS 5010 as the target");
+  assert.deepEqual(said(), [], "typing does not speak: the field shows the code, and a screen reader says each key");
+  // Enter and blur set the same target again. A toast here would speak a second time.
+  await act(async () => field.dispatch("keydown", { key: "Enter" }));
+  await act(async () => field.dispatch("focusout"));
+  assert.ok(button("Current target"), "CS 5010 stays the target");
+  assert.deepEqual(said(), [], "Enter and blur do not speak");
+});
