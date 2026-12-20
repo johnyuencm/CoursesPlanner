@@ -92,7 +92,8 @@ export type NoticeOptions = {
   /** Keep a live Undo: this message goes in front of the message of that Undo, and Undo still reverses only its own change (#247). */
   keepUndo?: boolean;
 };
-export type Notice = NoticeOptions & { id: number; message: string; planVersion?: number };
+/** `undoMessage`: after a keepUndo message, the message of the change that Undo reverses. */
+export type Notice = NoticeOptions & { id: number; message: string; planVersion?: number; undoMessage?: string };
 const WARNING: NoticeOptions = { tone: "warning" };
 let noticeId = 0;
 
@@ -207,7 +208,9 @@ export function useAppContextValue(catalogKey: string = DEFAULT_CATALOG_KEY): Ap
     const kept = shown.current;
     if (message && options.keepUndo && kept?.action) {
       // The kept id, Undo and plan version stay, so a later plan change still withdraws the Undo. Focus stays where it is.
-      setNotice({ ...kept, message: `${message} ${kept.message}`, focusAction: false });
+      // A second keepUndo message replaces the first one: only the Undo message stays under it.
+      const undoMessage = kept.undoMessage ?? kept.message;
+      setNotice({ ...kept, message: `${message} ${undoMessage}`, undoMessage, focusAction: false });
       return kept.id;
     }
     // The plan change of the action itself has not rendered yet: it becomes version + 1.

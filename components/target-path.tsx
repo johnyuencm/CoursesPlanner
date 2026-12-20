@@ -306,7 +306,7 @@ export function TargetPathCard({ compact = false }: { compact?: boolean }) {
         onSelectCode={openCourse}
         onApply={() => addPrerequisiteChain(courseTargetCode)}
         applyEnabled={hydrated}
-        extraHeading={<button type="button" className="text-button" onClick={() => { setCourseTargetCode(null); announce(`${courseTargetCode} is no longer your target.`); }}>Clear target</button>}
+        extraHeading={<button type="button" className="text-button" onClick={() => { setCourseTargetCode(null); announce(`${courseTargetCode} is no longer your target.`, { keepUndo: true }); }}>Clear target</button>}
         extraFooter={<Link className="text-link" href={routes.targetPath}>Open in Plan</Link>}
       />
       {delayCopy ? <p className="delay-impact-copy">{delayCopy}</p> : null}
