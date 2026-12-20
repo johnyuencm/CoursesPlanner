@@ -24,7 +24,7 @@ flowchart LR
 ## Merge note
 
 - This PR already holds `origin/master` `7522629`. `tests/fake-dom.ts` equals the #283 version, so no conflict with master.
-- `git merge-tree --write-tree` against open PRs #157, #167, #171, #176, #193, #263 and #264: no conflict (checked before the master merge).
+- `git merge-tree --write-tree` against every open PR (#157, #167, #171, #176, #193) at the final head: no conflict.
 - johnyc-infra#100: no conflict with `main` and open PRs #93, #94, #55, #48, #43, #37 (after `git fetch --deepen=300`; the shallow clone first gave false "unrelated histories" results).
 - Do not merge before you read the reviews. The merge routine owns merges.
 
