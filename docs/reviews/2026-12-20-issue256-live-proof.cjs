@@ -16,7 +16,7 @@
 //   - at 1380 and 1600 px with no filter, the filter row has 1 line. This guards ".filter-bottom-row > .switch-row { flex: 1 1 0; }".
 // Part 2: each width from 320 to 1920 px, with a mouse. It checks the same fit, and that the scrollbar has the width of the setup.
 // Part 3: 320 px, with a mouse and no filter. It adds an Area option that is longer than any real area name, then checks the same fit.
-//   This guards the 620 px rule ".sort-select select { max-width: 100%; }": a select is never wider than its filter.
+//   This guards the 620 px rules ".explorer-toolbar { container-type: inline-size; }" and ".sort-select select { max-width: 100cqi; }": a select is never wider than the toolbar.
 // /courses redirects (308) to the program page below.
 // Playwright is not in package.json. The cloud image has it preinstalled. Elsewhere: npm install -g playwright, then NODE_PATH="$(npm root -g)".
 // If npm root -g does not hold playwright (some cloud images), set NODE_PATH to the folder that does, for example /opt/node22/lib/node_modules.
