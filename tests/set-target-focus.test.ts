@@ -1,17 +1,47 @@
 // After "Set as target" on a course card, a keyboard user keeps focus on the card (#243). React's client renderer runs the real provider and the card.
+// A screen reader also hears the new target, and Current target says where to change it (#247). Those tests run the program shell too.
 import { strict as assert } from "node:assert";
 import { readFileSync } from "node:fs";
 import path from "node:path";
-import test from "node:test";
-import { act, createElement } from "react";
+import test, { type TestContext } from "node:test";
+import { act, createElement, type ReactNode } from "react";
 import { createRoot } from "react-dom/client";
 import { AppRouterContext } from "next/dist/shared/lib/app-router-context.shared-runtime";
 
 import { AppProvider } from "../components/app-provider";
+import { AppShell } from "../components/app-shell";
 import { CourseCard } from "../components/course-card";
 import { DEFAULT_CATALOG_KEY } from "../lib/catalog-key";
 import { readProgramCatalog } from "../lib/program-catalog";
 import { createFakeDom } from "./fake-dom";
+
+/**
+ * Mounts `children` in the program shell, as the program layout does: the shell has the My Target field and the toast.
+ * fetch is the system boundary. The catalog request stays open, so each test uses its own catalog key (the provider keeps one catalog per key).
+ */
+async function mountShell(t: TestContext, catalogKey: string, children: ReactNode) {
+  const { document, window } = createFakeDom();
+  const globals = globalThis as Record<string, unknown>;
+  const saved = { window: globals.window, self: globals.self, document: globals.document, fetch: globals.fetch, IS_REACT_ACT_ENVIRONMENT: globals.IS_REACT_ACT_ENVIRONMENT };
+  Object.assign(globals, { window, self: globalThis, document, IS_REACT_ACT_ENVIRONMENT: true, fetch: () => new Promise(() => {}) });
+  const root = createRoot(document.body.appendChild(document.createElement("div")) as unknown as Element);
+  t.after(async () => {
+    await act(async () => root.unmount());
+    Object.assign(globals, saved);
+  });
+  const shell = createElement(AppShell, { university: "Northeastern University", program: "Computer Science, MSCS", shortName: "MSCS", children });
+  await act(async () => root.render(createElement(AppRouterContext.Provider, { value: {} as never }, createElement(AppProvider, { catalogKey, children: shell }))));
+  const button = (label: string) => [...document.elements()].find((element) => element.nodeName === "BUTTON" && element.textContent.trim() === label);
+  // The text of each status region that has text. The toast is a polite status region: a screen reader says its text when it changes.
+  const said = () => [...document.elements()].filter((element) => element.getAttribute("role") === "status" && element.textContent !== "").map((element) => element.textContent);
+  return { document, button, said };
+}
+
+const cs5010 = async () => {
+  const course = (await readProgramCatalog(DEFAULT_CATALOG_KEY)).courses.find((item) => item.code === "CS 5010");
+  assert.ok(course, "the packaged catalog has CS 5010");
+  return course;
+};
 
 test("after Set as target on a course card, focus stays on the same control, which now says Current target and cannot be pressed (#243)", async (t) => {
   const catalog = await readProgramCatalog(DEFAULT_CATALOG_KEY);
@@ -63,4 +93,14 @@ test("Current target shows no press or hover effect, also on a keyboard press (r
   for (const state of [":hover", ":active"]) assert.ok(selectors.includes(`.target-button[aria-disabled="true"]${state}`), `the rule covers ${state}`);
   assert.match(rule, /transform: none;/, "no press scale");
   assert.match(rule, /opacity: 1;/, "no hover fade from .button:hover");
+});
+
+test("after Set as target, a screen reader hears that the course is now the target (#247)", async (t) => {
+  const { button, said } = await mountShell(t, "test/set-target-announce", createElement(CourseCard, { course: await cs5010() }));
+  const control = button("Set as target");
+  assert.ok(control, "the card footer offers Set as target");
+  assert.deepEqual(said(), [], "before the press, no status region speaks");
+  await act(async () => control.click());
+  // The name of the focused button changes too, but some screen readers do not say a name change.
+  assert.deepEqual(said(), ["CS 5010 is your target."], "after the press, the toast says the new target");
 });
