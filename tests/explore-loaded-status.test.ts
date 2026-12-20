@@ -400,6 +400,10 @@ const findField = async () => {
   // React's DOM code loads before the fake DOM, so it reads a text field as in a browser without the input event:
   // from focusin it watches the field (with attachEvent, which the fake DOM does not have), and it reads the value on keyup.
   Object.assign(input, { attachEvent() {}, detachEvent() {} });
+  // It reads the value on keydown too. In a browser, React tracks the value, so a key that keeps the value, such as Enter, is not a change.
+  // The fake DOM has no value that React can track. This tracker keeps the value of the last change, as React's does (#255).
+  let changed = String((input as unknown as { value?: unknown }).value ?? "");
+  Object.assign(input, { _valueTracker: { getValue: () => changed, setValue: (value: string) => { changed = value; }, stopTracking() {} } });
   await act(async () => input.dispatch("focusin"));
   const type = (value: string) => act(async () => {
     Object.assign(input, { value });
@@ -472,6 +476,50 @@ test("the find status speaks the result once the typing stops, not a count for e
   assert.equal(region.textContent, `${count} matches`, "the region does not speak at once");
   await tick(FIND_SETTLES);
   assert.equal(region.textContent, `No match in ${catalog.courses.length} courses`, "a search with no match says so, not a count of 0");
+  await act(async () => input.dispatch("focusout"));
+});
+
+test("Enter and the find buttons speak the new position at once: only typing waits for the settle (#255)", async (t) => {
+  // A new position scrolls its match into view and, on the next frame, focuses the find field. This test does not check either.
+  const element = FakeElement.prototype as unknown as { scrollIntoView?: () => void };
+  element.scrollIntoView = () => {};
+  globals.requestAnimationFrame = () => 0;
+  t.after(() => {
+    delete element.scrollIntoView;
+    delete globals.requestAnimationFrame;
+  });
+  const tick = useClock(t);
+  await showMap(t, "test/explore-loaded-status/find-enter");
+  const status = document.getElementById("graph-find-status");
+  assert.ok(status, "the map shows the find status");
+  const [region] = liveIn(status);
+  assert.ok(region, "the find status has a live region");
+  const { input, type } = await findField();
+  const press = (key: string) => act(async () => input.dispatch("keydown", { key }));
+
+  await type("cs5");
+  await tick(FIND_SETTLES);
+  const count = /^(\d+) matches$/.exec(region.textContent)?.[1];
+  assert.ok(count, `when the typing stops, the region says the result: ${region.textContent}`);
+  await press("Enter");
+  assert.equal(region.textContent, `1 of ${count}`, "Enter speaks the new position at once, with no wait");
+  assert.equal(shownCount(status), `1 of ${count}`, "the screen shows the same position");
+  await press("Enter");
+  assert.equal(region.textContent, `2 of ${count}`, "each Enter speaks its position at once");
+  const next = [...document.elements()].find((element) => element.getAttribute("aria-label") === "Next match");
+  assert.ok(next, "the find field has a Next match button");
+  await act(async () => next.click());
+  assert.equal(region.textContent, `3 of ${count}`, "the Next match button speaks the new position at once");
+
+  // Enter right after a key: the user stops typing, so the position speaks at once.
+  await type("cs");
+  assert.equal(region.textContent, `3 of ${count}`, "a key does not speak at once");
+  await press("Enter");
+  const position = region.textContent;
+  assert.match(position, /^1 of \d+$/, "Enter right after a key speaks the new position at once");
+  assert.equal(shownCount(status), position, "the screen shows the same position");
+  await tick(FIND_SETTLES);
+  assert.equal(region.textContent, position, "the timer of the last key does not change the spoken position later");
   await act(async () => input.dispatch("focusout"));
 });
 

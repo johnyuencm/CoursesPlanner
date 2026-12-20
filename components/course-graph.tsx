@@ -487,14 +487,16 @@ function GraphWorkspace({ roadmap, requestedFocus = null }: { roadmap: ProgramRo
   // "0 of 141" on the screen means 141 matches and no current match. Spoken, "0" can sound like no result, so the spoken text names the matches (#255).
   const findSaid = !search.trim() ? "" : !matches.length ? `No match in ${courses.length} courses`
     : findIndex < 0 ? `${matches.length} match${matches.length === 1 ? "" : "es"}` : `${findIndex + 1} of ${matches.length}`;
-  const [settledFind, setSettledFind] = useState("");
-  // A cleared search clears the spoken text at once, so the next search also speaks only when its typing stops.
-  if (!findSaid && settledFind) setSettledFind("");
+  // The search settles when its text stays the same for FIND_SETTLE_MS. The spoken text follows only a settled search, so a burst of keys speaks once.
+  // Enter and the find buttons change only the position, so it speaks at once. A cleared search settles at once, so the next search speaks when its typing stops (#255).
+  const [settledSearch, setSettledSearch] = useState("");
+  if (!findSaid && settledSearch !== search) setSettledSearch(search);
   useEffect(() => {
-    if (!findSaid) return;
-    const timer = window.setTimeout(() => setSettledFind(findSaid), FIND_SETTLE_MS);
+    const timer = window.setTimeout(() => setSettledSearch(search), FIND_SETTLE_MS);
     return () => window.clearTimeout(timer);
-  }, [findSaid]);
+  }, [search]);
+  const [settledFind, setSettledFind] = useState("");
+  if (search === settledSearch && findSaid !== settledFind) setSettledFind(findSaid);
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
       const intent = mapFind.intent(event, searchRef.current);
@@ -657,6 +659,8 @@ function GraphWorkspace({ roadmap, requestedFocus = null }: { roadmap: ProgramRo
     if (!matches.length) return;
     const next = mapFind.cycleIndex(findIndex, matches.length, step);
     setFindIndex(next);
+    // Enter or a find button ends the typing: the search settles now, so the new position speaks at once (#255).
+    setSettledSearch(search);
     const course = matches[next];
     if (course) locate(course.code, true);
   };
