@@ -11,19 +11,23 @@ import { AppRouterContext } from "next/dist/shared/lib/app-router-context.shared
 import { AppProvider } from "../components/app-provider";
 import { AppShell } from "../components/app-shell";
 import { CourseCard } from "../components/course-card";
+import { TargetPathCard } from "../components/target-path";
 import { DEFAULT_CATALOG_KEY } from "../lib/catalog-key";
 import { readProgramCatalog } from "../lib/program-catalog";
+import type { Catalog } from "../lib/types";
 import { createFakeDom } from "./fake-dom";
 
 /**
  * Mounts `children` in the program shell, as the program layout does: the shell has the My Target field and the toast.
- * fetch is the system boundary. The catalog request stays open, so each test uses its own catalog key (the provider keeps one catalog per key).
+ * fetch is the system boundary. With `catalog`, the catalog request answers with it. Without, it stays open.
+ * Each test uses its own catalog key: the provider keeps one catalog per key.
  */
-async function mountShell(t: TestContext, catalogKey: string, children: ReactNode) {
+async function mountShell(t: TestContext, catalogKey: string, children: ReactNode, catalog?: Catalog) {
   const { document, window } = createFakeDom();
   const globals = globalThis as Record<string, unknown>;
   const saved = { window: globals.window, self: globals.self, document: globals.document, fetch: globals.fetch, IS_REACT_ACT_ENVIRONMENT: globals.IS_REACT_ACT_ENVIRONMENT };
-  Object.assign(globals, { window, self: globalThis, document, IS_REACT_ACT_ENVIRONMENT: true, fetch: () => new Promise(() => {}) });
+  const response = { ok: true, headers: { get: () => null }, json: async () => catalog };
+  Object.assign(globals, { window, self: globalThis, document, IS_REACT_ACT_ENVIRONMENT: true, fetch: () => (catalog ? Promise.resolve(response) : new Promise(() => {})) });
   const root = createRoot(document.body.appendChild(document.createElement("div")) as unknown as Element);
   t.after(async () => {
     await act(async () => root.unmount());
@@ -31,7 +35,9 @@ async function mountShell(t: TestContext, catalogKey: string, children: ReactNod
   });
   const shell = createElement(AppShell, { university: "Northeastern University", program: "Computer Science, MSCS", shortName: "MSCS", children });
   await act(async () => root.render(createElement(AppRouterContext.Provider, { value: {} as never }, createElement(AppProvider, { catalogKey, children: shell }))));
-  const button = (label: string) => [...document.elements()].find((element) => element.nodeName === "BUTTON" && element.textContent.trim() === label);
+  // The provider reads the answer over a few promise steps. A timer runs after all of them.
+  if (catalog) await act(async () => new Promise((resolve) => setTimeout(resolve, 0)));
+  const button =(label: string) => [...document.elements()].find((element) => element.nodeName === "BUTTON" && element.textContent.trim() === label);
   // The text of each status region that has text. The toast is a polite status region: a screen reader says its text when it changes.
   const said = () => [...document.elements()].filter((element) => element.getAttribute("role") === "status" && element.textContent !== "").map((element) => element.textContent);
   return { document, button, said };
@@ -116,4 +122,20 @@ test("Current target tells a screen reader where to change the target (#247)", a
   assert.equal(hints.map((hint) => hint?.textContent).join(" "), "Change it in My Target at the top.", "the description of Current target points to the My Target field");
   // Hidden text is still a description, but it is not page text: a screen reader does not read it a second time, and the page does not change.
   assert.ok(hints.every((hint) => hint?.hasAttribute("hidden")), "the hint is hidden page text");
+});
+
+test("after Clear target, a screen reader hears that the course is no longer the target (#247)", async (t) => {
+  const catalog = await readProgramCatalog(DEFAULT_CATALOG_KEY);
+  const course = catalog.courses.find((item) => item.code === "CS 5010");
+  assert.ok(course, "the packaged catalog has CS 5010");
+  // The path card has Clear target, on Plan and on Explore. It needs the catalog.
+  const { button, said } = await mountShell(t, "test/clear-target-announce", [createElement(CourseCard, { key: "card", course }), createElement(TargetPathCard, { key: "path" })], catalog);
+  const set = button("Set as target");
+  assert.ok(set, "the card footer offers Set as target");
+  await act(async () => set.click());
+  const clear = button("Clear target");
+  assert.ok(clear, "with a target, the path card offers Clear target");
+  await act(async () => clear.click());
+  // The press removes Clear target from the page, so no focused control says what changed.
+  assert.deepEqual(said(), ["CS 5010 is no longer your target."], "after the press, the toast says that CS 5010 is no longer the target");
 });
