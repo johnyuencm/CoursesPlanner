@@ -15,6 +15,8 @@
 //   - the page does not scroll sideways;
 //   - at 1380 and 1600 px with no filter, the filter row has 1 line. This guards ".filter-bottom-row > .switch-row { flex: 1 1 0; }".
 // Part 2: each width from 320 to 1920 px, with a mouse. It checks the same fit, and that the scrollbar has the width of the setup.
+// Part 3: 320 px, with a mouse and no filter. It adds an Area option that is longer than any real area name, then checks the same fit.
+//   This guards the 620 px rule ".sort-select select { max-width: 100%; }": a select is never wider than its filter.
 // /courses redirects (308) to the program page below.
 // Playwright is not in package.json. The cloud image has it preinstalled. Elsewhere: npm install -g playwright, then NODE_PATH="$(npm root -g)".
 // If npm root -g does not hold playwright (some cloud images), set NODE_PATH to the folder that does, for example /opt/node22/lib/node_modules.
@@ -43,6 +45,8 @@ const SETUPS = [
   { name: "DejaVu Sans, 17 px scrollbar", scrollbar: 17, font: "DejaVu Sans" },
 ];
 const ISSUE_SETUP = SETUPS[2];
+// Wider than .page-main at 320 px in each setup (296 px). The widest real area name gives a 279 px select with DejaVu Sans.
+const LONG_OPTION = "Long area name ".repeat(8).trim();
 // "No prereqs" keeps 67 of the 96 courses, so the page stays taller than the window and the scrollbar stays.
 const FILTER = "No prereqs";
 const results = [];
@@ -166,6 +170,21 @@ async function sweep(browser, setup, filter) {
   }
 }
 
+// Part 3: an Area option that is longer than any real area name, at 320 px. The toolbar must still fit.
+async function longOption(browser, setup) {
+  const label = `/courses at 320 px, mouse, ${setup.name}, no filter, an Area option of ${LONG_OPTION.length} characters`;
+  const opened = await open(browser, setup, false, false);
+  if (!opened) { results.push(`SKIP ${label}: ${setup.font} is not installed`); return; }
+  try {
+    await opened.page.locator('select[aria-label="Breadth area"]').evaluate((select, text) => select.add(new Option(text)), LONG_OPTION);
+    await resize(opened.page, 320);
+    const state = await measure(opened.page);
+    check(`${label}: the toolbar and the course grid fit inside .page-main`, state.past <= 0.5, fitText(state));
+  } finally {
+    await opened.context.close();
+  }
+}
+
 (async () => {
   for (const setup of SETUPS) {
     // Headless Chromium hides scrollbars with a default flag. Without it, ::-webkit-scrollbar sets a classic scrollbar of a known width.
@@ -178,6 +197,7 @@ async function sweep(browser, setup, filter) {
         }
         await sweep(browser, setup, filter).catch((error) => check(`/courses sweep, ${setup.name}, ${filter ? "1 filter on" : "no filter"}: the check runs`, false, error.message.split("\n")[0]));
       }
+      await longOption(browser, setup).catch((error) => check(`/courses at 320 px with a long Area option, ${setup.name}: the check runs`, false, error.message.split("\n")[0]));
     } finally {
       await browser.close();
     }
