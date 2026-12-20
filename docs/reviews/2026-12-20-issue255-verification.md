@@ -1,5 +1,5 @@
 ---
-reviewed_head_sha: 4814fe23d23594e71694684bb55cbf106f526588
+reviewed_head_sha: 01385b2cbf8dd3c31b39930d57a6f49bc3c7d899
 ---
 # Issue 255 verification (implementer run)
 
@@ -7,6 +7,7 @@ The implementer ran these checks in the worktree `.worktrees/255` (branch `claud
 
 - First round: at `644798a`.
 - Fix round: at `4814fe2`, after the tech lead and project manager review (PASS-WITH-NITS, `docs/reviews/2026-12-20-issue255-tech_lead-project_manager.md`). It fixes the review findings L1 and L2. See "Fix round: review L1 and L2".
+- Second fix round: at `01385b2`, after the user advocate review (PASS-WITH-NITS, `docs/reviews/2026-12-20-issue255-user_advocate.md`). It fixes the review finding M1. See "Second fix round: user advocate M1".
 
 Commits, first round:
 
@@ -25,8 +26,16 @@ Commits, fix round:
 - `851e3d0` fix(find): speak a new position at once; only typing waits (#255)
 - `5c550e7` docs(ui): name the remount limit of the quiet status move (#255)
 - `4814fe2` test(live): check that Enter speaks the new position at once (#255)
+- `d96bc4e` docs(reviews): record the #255 fix round for review L1 and L2
 
-Changed files: `components/course-graph.tsx`, `components/ui.tsx`, `components/roadmap-selector.tsx`, `app/globals.css`, `tests/explore-loaded-status.test.ts`, `tests/roadmap-retry-focus.test.ts`, `tests/fake-dom.ts` (fix round), `docs/reviews/2026-12-20-issue255-live-proof.cjs` (new), `docs/reviews/2026-12-16-issue236-live-proof.cjs`, the review record and this record.
+Review: `7933eeb` docs(reviews): record the #255 user advocate review.
+
+Commits, second fix round:
+
+- `e09ff84` fix(roadmaps): speak a load error at page load (#255, UA review M1)
+- `01385b2` test(live): check that a list error at page load speaks (#255, UA review M1)
+
+Changed files: `components/course-graph.tsx`, `components/ui.tsx`, `components/roadmap-selector.tsx`, `app/globals.css`, `tests/explore-loaded-status.test.ts`, `tests/roadmap-retry-focus.test.ts`, `tests/fake-dom.ts` (fix round), `docs/reviews/2026-12-20-issue255-live-proof.cjs` (new), `docs/reviews/2026-12-16-issue236-live-proof.cjs`, the two review records and this record.
 
 ## The problem
 
@@ -108,6 +117,7 @@ CSS: on base, the rule `.graph-find-count:has(> [role="status"]:empty)` gives th
 - The hook compares the words of the text (`wordsOf`), not the text value. The selector text is elements, for example a span with a Retry button. A new element with the same words is not a change.
 - `StatusLine` is new in `components/roadmap-selector.tsx`. The status line (`div.roadmap-selector-status`) shows the plain text. It has no live role now. A `div` with `role="status"` and `tabIndex={-1}` in the line holds the spoken text.
 - A retry moves focus to that status region (the `statusLine` ref). #220 put focus on the live region itself. Chrome gives the focused status node an empty name, so only the live region reads the text.
+- An error text goes into the status region with no user event (second fix round, `e09ff84`). See "Second fix round: user advocate M1".
 
 ```mermaid
 flowchart LR
@@ -115,9 +125,9 @@ flowchart LR
     B1["div.roadmap-selector-status, role=status, aria-live=polite, tabindex=-1, retry focus target"] --> B2["the text, also at mount"]
   end
   subgraph Head
-    H1["div.roadmap-selector-status, no live role"] --> H2["plain text: at mount, and each change before a user event"]
+    H1["div.roadmap-selector-status, no live role"] --> H2["plain text: at mount, and each change before a user event, except an error"]
     H1 --> H3["div role=status tabindex=-1, retry focus target"]
-    H3 --> H4["spoken text: from the first change after a user event"]
+    H3 --> H4["spoken text: from the first change after a user event, or from the first error"]
   end
 ```
 
@@ -128,6 +138,7 @@ The first fix (`c6ee855`) kept the focus target on the line, with no role. The #
 - `docs/reviews/2026-12-20-issue255-live-proof.cjs` is new. See "Browser checks".
 - `docs/reviews/2026-12-16-issue236-live-proof.cjs` compared the focused element with the literal `"DIV.roadmap-selector-status"`. On the #255 head, focus is on the status region in the line, so 4 checks failed. The check now finds the live region of the status line in both structures. It gives 32 PASS, 0 FAIL on base and on head.
 - Fix round (`4814fe2`): the #255 live proof also presses Enter. See "Fix round: review L1 and L2".
+- Second fix round (`01385b2`): the #255 live proof also loads Explore with the first university list request cut off. See "Second fix round: user advocate M1".
 
 ## Fix round: review L1 and L2
 
@@ -146,6 +157,60 @@ The review record is `docs/reviews/2026-12-20-issue255-tech_lead-project_manager
 - `5c550e7` adds a `shortcut:` comment at the move in `useQuietStatus` (`components/ui.tsx`). It names the limit, and when to fix it.
 
 **L3 (Low).** The stale #156 live proof is now issue CP#278. This round does not change it.
+
+## Second fix round: user advocate M1
+
+The review record is `docs/reviews/2026-12-20-issue255-user_advocate.md`. It found no High finding and one Medium finding (M1). Its L1, L2 and L3 are now issue CP#279. This round does not change them.
+
+**M1 (Medium). A university list error at page load was silent.** The panel showed "Unable to load universities: … Retry loading universities", but no live region got text. On base, the error was a change in the status region, so it spoke.
+
+- Cause: `useQuietStatus` kept each text plain until the person acted. A load error at page load comes with no user event.
+- `e09ff84` gives `useQuietStatus` a second argument, `failed`. With `failed`, a change goes into the status region also before the person acts.
+- `StatusLine` sets `failed` when its text is the error span (`span.roadmap-selector-error`). Each error text of the line, and only an error text, has this class. So the rule covers all four errors: the university list, a lost program list, the programs and the roadmap.
+- "Loading universities…" at mount stays plain and silent (#255). A retry still moves focus to the status region (#220).
+- The error moves into the region before React commits it. So in this flow, the Retry button is never outside the region, and the L2 limit does not apply.
+- Size: `components/ui.tsx` and `components/roadmap-selector.tsx`, 10 lines added and 6 removed. Five of the added lines are comments.
+
+New tests in `tests/roadmap-retry-focus.test.ts`, with no user event:
+
+- "a load error at page load speaks with no user event: an error is news, not a quiet status". At mount, the line shows "Loading universities…", and the region is empty. The first list request fails. Then the region says `Unable to load universities: Could not reach the server. Check your connection and retry. Retry loading universities`, and the line shows the text once.
+- "a list that lands at page load with a lost program list speaks the error with no user event too". The region says `Unable to load programs for Northeastern: The program list (programs.json) is missing. Retry loading programs`.
+
+| Step | Command | Exit | Result |
+|---|---|---|---|
+| M1 red at `7933eeb` | `npx tsx --test tests/roadmap-retry-focus.test.ts` | 1 | 21 tests, 19 pass, 2 fail. Both new tests: expected the error text, actual `''`. |
+| M1 green at `e09ff84` | `npx tsx --test tests/roadmap-retry-focus.test.ts` | 0 | 21 tests, 21 pass |
+| head `01385b2` | `npm run typecheck` | 0 | no error |
+| head `01385b2` | `npm test` | 0 | 470 tests, 470 pass, 0 fail (`duration_ms` 14231) |
+| head `01385b2` | `npm run build` | 0 | "Build complete." The same five warnings as base. |
+
+Mutants at `e09ff84`. Each changes one line. The run restored the file with `git checkout`, and `git status` was clean after.
+
+| Mutant | Exit | Result | Failing tests and message |
+|---|---|---|---|
+| M9: an error waits for a user event, as before this round (`components/ui.tsx`: the condition `userActed \|\| failed` back to `userActed`) | 1 | 21 tests, 19 pass, 2 fail | both new tests: expected the error text, actual `''` |
+| M10: each text counts as an error (`components/roadmap-selector.tsx`: `const failed = true;`) | 1 | 21 tests, 20 pass, 1 fail | #255 selector test, "the region stays silent: the person did not cause the change": expected `''`, actual `'Select a university to browse its ready programs.'` |
+
+Production runtime (port 3255, inspector 9255). The run stopped each server by its task id. The second build used `components/ui.tsx` and `components/roadmap-selector.tsx` of `7933eeb` with the head files.
+
+| Script | Code of `7933eeb` | Head `01385b2` |
+|---|---|---|
+| `docs/reviews/2026-12-20-issue255-live-proof.cjs` | exit 1: 52 PASS, 4 FAIL. At each width, the selector region got no text. So "the selector region says the error once" and "the status line shows the text once" failed. | exit 0: 56 PASS, 0 FAIL |
+| `docs/reviews/2026-12-13-issue220-live-proof.cjs` | not run | exit 0: 130 PASS, 0 FAIL |
+| `docs/reviews/2026-12-16-issue236-live-proof.cjs` | not run | exit 0: 32 PASS, 0 FAIL |
+
+The #255 live proof adds four checks at each width (28 checks for each width). It cuts off the first university list request, as on a lost connection. Then it checks that:
+
+- the selector region says the error once, with no user event: "Unable to load universities: Could not reach the server. Check your connection and retry. Retry loading universities";
+- "Loading universities…" at mount does not speak;
+- the status line shows the text once;
+- the page has no errors.
+
+Not checked in this round:
+
+- A lost program list in the published data now speaks at each Explore landing. Base did the same. The data has no lost program list now, so the landing checks of the #255 proof pass.
+- The panel opens in an effect after the error shows. So the region gets the error while the `<details>` can still be closed. Base has the same order. A real screen reader was not used (see "What this run did not check").
+- The #224 and #156 proofs, the #233 probe and a base build did not run.
 
 ## Tests
 
@@ -211,8 +276,9 @@ The red step in the table is with the stubs and the tracker.
 | base `1462b09`: `npm test` | 465 | 465 | 0 |
 | head `644798a`: `npm test` | 467 | 467 | 0 |
 | head `4814fe2`: `npm test` | 468 | 468 | 0 |
+| head `01385b2`: `npm test` | 470 | 470 | 0 |
 
-The three new tests are the #255 find test and the Enter test in `tests/explore-loaded-status.test.ts`, and the #255 selector test in `tests/roadmap-retry-focus.test.ts`.
+The five new tests are the #255 find test and the Enter test in `tests/explore-loaded-status.test.ts`, and the #255 selector test and the two load error tests in `tests/roadmap-retry-focus.test.ts`.
 
 ## Mutation check
 
