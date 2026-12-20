@@ -1,7 +1,7 @@
 import path from "node:path";
 
 // Cloudflare Workers has no project filesystem. The build (lib/snapshot-manifest.ts)
-// validates each published snapshot and copies it to dist/client/_snapshots/<repo path>.
+// validates each published snapshot and copies it to <client build>/_snapshots/<repo path>.
 // The Worker reads those files through the ASSETS binding. Node (dev, tests, CLI,
 // prerender) has no binding, so a missing disk file stays missing there.
 export const SNAPSHOT_ASSET_DIR = "_snapshots";

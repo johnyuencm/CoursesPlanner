@@ -35,5 +35,6 @@
 - 2026-12-16 | fix | [[work-lite-2026-12-16-236-roadmap-retry-text]] | A retry that fails again says "Still unable" and gives a next step (#236, PR #259).
 - 2026-12-16 | fix | [[work-lite-2026-12-16-246-card-footer-rows]] | The /courses grid has 2 columns up to 1379 px, so card footers keep 2 rows (#246).
 - 2026-12-17 | fix | [[work-lite-2026-12-17-253-proof-slow-map]] | #253 proof holds the map code 600 ms; fast-load case per width; 30 PASS / 0 FAIL.
+- 2026-12-17 | fix | [[work-lite-2026-12-17-268-269-dependabot-fixes]] | Lockfile peer range for #263 (#268, PR #271); cloudflare.config.ts for vite-plugin 2.0.3 (#269).
 - 2026-12-20 | fix | [[work-lite-2026-12-20-255-quiet-find-count]] | Find count speaks after 500 ms of no typing; Enter speaks at once; load errors still speak (#255).
 - 2026-12-20 | fix | [[work-lite-2026-12-20-256-explorer-toolbar-fit]] | /courses filter row wraps; toolbar and grid stay inside .page-main at 320–1920 px (#256, PR #282).
