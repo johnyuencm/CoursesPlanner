@@ -11,23 +11,27 @@ import { AppRouterContext } from "next/dist/shared/lib/app-router-context.shared
 import { AppProvider } from "../components/app-provider";
 import { AppShell } from "../components/app-shell";
 import { CourseCard } from "../components/course-card";
+import PlannerBoard from "../components/planner-board";
 import { TargetPathCard } from "../components/target-path";
 import { DEFAULT_CATALOG_KEY } from "../lib/catalog-key";
+import { savePlan } from "../lib/plan";
 import { readProgramCatalog } from "../lib/program-catalog";
-import type { Catalog } from "../lib/types";
+import type { Catalog, StudentPlan } from "../lib/types";
 import { createFakeDom } from "./fake-dom";
 
 /**
  * Mounts `children` in the program shell, as the program layout does: the shell has the My Target field and the toast.
  * fetch is the system boundary. With `catalog`, the catalog request answers with it. Without, it stays open.
  * Each test uses its own catalog key: the provider keeps one catalog per key.
+ * With `plan`, browser storage holds that plan before the shell mounts, as after an earlier visit.
  */
-async function mountShell(t: TestContext, catalogKey: string, children: ReactNode, catalog?: Catalog) {
+async function mountShell(t: TestContext, catalogKey: string, children: ReactNode, catalog?: Catalog, plan?: StudentPlan) {
   const { document, window } = createFakeDom();
   const globals = globalThis as Record<string, unknown>;
   const saved = { window: globals.window, self: globals.self, document: globals.document, fetch: globals.fetch, IS_REACT_ACT_ENVIRONMENT: globals.IS_REACT_ACT_ENVIRONMENT };
   const response = { ok: true, headers: { get: () => null }, json: async () => catalog };
   Object.assign(globals, { window, self: globalThis, document, IS_REACT_ACT_ENVIRONMENT: true, fetch: () => (catalog ? Promise.resolve(response) : new Promise(() => {})) });
+  if (plan) savePlan(window.localStorage, plan, catalogKey);
   const root = createRoot(document.body.appendChild(document.createElement("div")) as unknown as Element);
   t.after(async () => {
     await act(async () => root.unmount());
@@ -40,7 +44,14 @@ async function mountShell(t: TestContext, catalogKey: string, children: ReactNod
   const button =(label: string) => [...document.elements()].find((element) => element.nodeName === "BUTTON" && element.textContent.trim() === label);
   // The text of each status region that has text. The toast is a polite status region: a screen reader says its text when it changes.
   const said = () => [...document.elements()].filter((element) => element.getAttribute("role") === "status" && element.textContent !== "").map((element) => element.textContent);
-  return { document, button, said };
+  const labelled = (label: string) => [...document.elements()].find((element) => element.getAttribute("aria-label") === label);
+  // The message of the toast, and its Undo button when it has one.
+  const toast = () => {
+    const region = [...document.elements()].find((element) => element.getAttribute("class") === "announcement");
+    const parts = region ? [...region.elements()] : [];
+    return { message: parts.find((element) => element.nodeName === "SPAN")?.textContent ?? "", undo: parts.find((element) => element.nodeName === "BUTTON" && element.textContent === "Undo") };
+  };
+  return { document, button, said, labelled, toast };
 }
 
 const cs5010 = async () => {
@@ -48,6 +59,28 @@ const cs5010 = async () => {
   assert.ok(course, "the packaged catalog has CS 5010");
   return course;
 };
+
+const MARKED = "CS 5010 marked completed. Removed from planned semesters to avoid double counting.";
+
+/**
+ * The planner board and the CS 5010 card in the shell, with CS 5010 planned in Fall 2026.
+ * The student marks CS 5010 completed on the board. That takes it out of Fall 2026, and the toast offers Undo.
+ * A stored plan loads only for a known catalog key. So these tests share the default key: they all answer with the same catalog.
+ */
+async function markCompleted(t: TestContext) {
+  const catalog = await readProgramCatalog(DEFAULT_CATALOG_KEY);
+  const course = catalog.courses.find((item) => item.code === "CS 5010");
+  assert.ok(course, "the packaged catalog has CS 5010");
+  const plan: StudentPlan = { version: 1, completedCourses: [], waivedCourses: [], completedCredits: {}, semesters: [{ id: "fall", name: "Fall 2026", type: "academic", courses: [{ code: "CS 5010" }] }] };
+  const shell = await mountShell(t, DEFAULT_CATALOG_KEY, [createElement(PlannerBoard, { key: "board" }), createElement(CourseCard, { key: "card", course })], catalog, plan);
+  const complete = shell.labelled("Mark CS 5010 completed");
+  assert.ok(complete && shell.labelled("Remove CS 5010 from Fall 2026"), "the board shows CS 5010 in Fall 2026");
+  await act(async () => complete.click());
+  assert.equal(shell.toast().message, MARKED, "the toast says what Mark completed did");
+  assert.ok(shell.toast().undo, "the toast offers Undo");
+  assert.equal(shell.labelled("Remove CS 5010 from Fall 2026"), undefined, "CS 5010 is no longer in Fall 2026");
+  return shell;
+}
 
 test("after Set as target on a course card, focus stays on the same control, which now says Current target and cannot be pressed (#243)", async (t) => {
   const catalog = await readProgramCatalog(DEFAULT_CATALOG_KEY);
@@ -167,4 +200,18 @@ test("the My Target field sets the target with no toast, because the field shows
   await act(async () => field.dispatch("focusout"));
   assert.ok(button("Current target"), "CS 5010 stays the target");
   assert.deepEqual(said(), [], "Enter and blur do not speak");
+});
+
+test("after Mark completed, Set as target keeps the Undo, and Undo puts the course back in its semester (#247 user advocate M1)", async (t) => {
+  const { button, labelled, toast } = await markCompleted(t);
+  const set = button("Set as target");
+  assert.ok(set, "the card offers Set as target");
+  await act(async () => set.click());
+  // Only Undo puts the course back in its semester: Clear completion does not. So the target toast must not remove Undo.
+  assert.equal(toast().message, `CS 5010 is your target. ${MARKED}`, "the toast says the new target first, then the change that Undo reverses");
+  const undo = toast().undo;
+  assert.ok(undo, "the toast still offers Undo");
+  await act(async () => undo.click());
+  assert.ok(labelled("Remove CS 5010 from Fall 2026"), "Undo puts CS 5010 back in Fall 2026");
+  assert.equal(toast().message, "CS 5010 is back to its earlier status.", "the toast says what Undo did");
 });
