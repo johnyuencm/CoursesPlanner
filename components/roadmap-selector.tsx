@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode, type Ref } from "react";
+import { isValidElement, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode, type Ref } from "react";
 import { BookOpen, RotateCcw } from "lucide-react";
 import type { DiscoveredProgram, ProgramDirectoryResponse, ProgramRoadmap } from "@/lib/types";
 import type { UniversityRoadmapSummary } from "@/lib/source-types";
@@ -69,9 +69,12 @@ export type RoadmapSelectorViewProps = {
 };
 
 /** The status line shows the text. Its status region is the focus target of a retry, so focus is on the live region itself (#220).
- *  The region is in the page, empty, so the load at mount does not speak. From the first change that the person causes, the text is in the region (#255). */
+ *  The region is in the page, empty, so the load at mount does not speak. From the first change that the person causes, the text is in the region (#255).
+ *  An error also goes into the region with no user event, as on base: the person must know that a load failed (user advocate review M1). */
 function StatusLine({ text, ref }: { text: ReactNode; ref: Ref<HTMLDivElement> }) {
-  const [plain, spoken] = useQuietStatus(text);
+  // Each error text of the line, and only an error text, is a span with this class.
+  const failed = isValidElement<{ className?: string }>(text) && text.props.className === "roadmap-selector-error";
+  const [plain, spoken] = useQuietStatus(text, failed);
   return <div className="roadmap-selector-status">{plain}<div ref={ref} tabIndex={-1} role="status">{spoken}</div></div>;
 }
 

@@ -142,8 +142,9 @@ export function QuietStatus({ text, className }: { text: ReactNode; className?: 
 }
 
 /** The rule of QuietStatus, for a status with its own markup: [plain, spoken]. Show plain as text, and put spoken in a status region that is always in the page.
- *  The roadmap selector uses it, because its status region is also the focus target of a retry (#220). */
-export function useQuietStatus(text: ReactNode): [plain: ReactNode, spoken: ReactNode] {
+ *  The roadmap selector uses it, because its status region is also the focus target of a retry (#220).
+ *  With `failed`, a change speaks also before the user acts: an error is news, not a quiet status (#255, user advocate review M1). */
+export function useQuietStatus(text: ReactNode, failed = false): [plain: ReactNode, spoken: ReactNode] {
   const words = wordsOf(text);
   const [first, setFirst] = useState(words);
   const [userActed, setUserActed] = useState(false);
@@ -158,7 +159,7 @@ export function useQuietStatus(text: ReactNode): [plain: ReactNode, spoken: Reac
     return () => { for (const type of types) document.removeEventListener(type, acted, true); };
   }, [userActed]);
   if (!userActed && words !== first) setFirst(words);
-  if (userActed && !changed && words !== first) setChanged(true);
+  if ((userActed || failed) && !changed && words !== first) setChanged(true);
   // shortcut: the move into the region mounts new nodes, so focus on the old Retry button would go to body. No path does that now (a retry focuses the region first); keep the nodes in place when a change keeps the button (review 255 L2).
   return changed ? [null, text] : [text, null];
 }

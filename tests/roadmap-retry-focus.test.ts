@@ -527,3 +527,30 @@ test("the status line has a status region that is empty at mount, so the load do
   assert.equal(region.textContent, "5 ready programs. Other programs are still being crawled.", "the region says the result of the load");
   await act(async () => root.unmount());
 });
+
+test("a load error at page load speaks with no user event: an error is news, not a quiet status (#255, user advocate review M1)", async (t) => {
+  const { root, find, settle } = await selectorPage(t);
+  const line = find((element) => element.getAttribute("class") === "roadmap-selector-status");
+  const region = find((element) => element.getAttribute("role") === "status");
+  assert.ok(line && region && line.contains(region), "the status line has a status region");
+  assert.equal(line.textContent, "Loading universities…", "the status line shows the load");
+  assert.equal(region.textContent, "", "the load at mount does not speak");
+
+  // On base, the error was a change in the region, so a screen reader heard it. The person did nothing, but must know that the load failed.
+  await settle("fail");
+  assert.equal(region.textContent, `Unable to load universities: ${UNREACHABLE} Retry loading universities`, "the region says the error");
+  assert.equal(line.textContent, region.textContent, "the status line shows the text once");
+  await act(async () => root.unmount());
+});
+
+test("a list that lands at page load with a lost program list speaks the error with no user event too (#186, #255, user advocate review M1)", async (t) => {
+  const { rootDir, root, find, settle } = await selectorPage(t);
+  await rm(path.join(rootDir, PROGRAMS));
+  await settle("answer");
+  const line = find((element) => element.getAttribute("class") === "roadmap-selector-status");
+  const region = find((element) => element.getAttribute("role") === "status");
+  assert.ok(line && region && line.contains(region), "the status line has a status region");
+  assert.equal(region.textContent, "Unable to load programs for Northeastern: The program list (programs.json) is missing. Retry loading programs", "the region says the error");
+  assert.equal(line.textContent, region.textContent, "the status line shows the text once");
+  await act(async () => root.unmount());
+});
