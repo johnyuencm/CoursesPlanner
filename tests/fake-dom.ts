@@ -83,11 +83,11 @@ export class FakeElement extends FakeNode {
   }
   click() { this.dispatch("click"); }
   /** Like a browser: capture listeners from the top down, then bubble listeners from this element up.
-   *  A test sends "change" after it sets the value of a select (#156). `init` adds event fields, such as the key of a keydown (#247). */
-  dispatch(type: string, init: object = {}) {
+   *  A test sends "change" after it sets the value of a select (#156). `fields` go on the event, such as the key of a keydown (#255). */
+  dispatch(type: string, fields: object = {}) {
     const path: FakeNode[] = [];
     for (let node: FakeNode | null = this; node; node = node.parentNode) path.push(node);
-    const event = { type, target: this, timeStamp: Date.now(), defaultPrevented: false, preventDefault() { event.defaultPrevented = true; }, stopPropagation() {}, ...init };
+    const event = { type, target: this, timeStamp: Date.now(), defaultPrevented: false, preventDefault() { event.defaultPrevented = true; }, stopPropagation() {}, ...fields };
     for (const node of [...path].reverse()) for (const listener of node.listeners.get(`${type}:true`) ?? []) listener(event);
     for (const node of path) for (const listener of node.listeners.get(`${type}:false`) ?? []) listener(event);
   }
