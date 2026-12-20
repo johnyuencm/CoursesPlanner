@@ -68,7 +68,7 @@ import { CatalogState } from "./catalog-state";
 import { ExploreHeading } from "./explore-heading";
 import { TargetPathCard, SetAsTargetButton, WhyBlockedCard, CriticalPathCard } from "./target-path";
 import { RequirementTree } from "./requirement-tree";
-import { creditLabel } from "./ui";
+import { QuietStatus, creditLabel } from "./ui";
 import { GraphCanvas } from "./graph-canvas";
 
 const pathways = pathwayConfig as Pathway[];
@@ -103,6 +103,8 @@ type GraphNode = Node<GraphData, "course">;
 type BandNode = Node<BandData, "band">;
 type FlowNode = GraphNode | BandNode;
 const GRAPH_ZOOM_STEP = 0.25;
+/** The find status speaks a result only when it stays the same for this time, so a burst of keys does not speak a count for each key (#255). */
+const FIND_SETTLE_MS = 500;
 const tableRowId = (code: string) => `graph-row-${code.replaceAll(" ", "-")}`;
 
 function CourseNode({ data }: NodeProps<GraphNode>) {
@@ -126,29 +128,6 @@ function BandLabelNode({ data }: NodeProps<BandNode>) {
 }
 
 const nodeTypes = { course: CourseNode, band: BandLabelNode };
-
-/** Some screen readers read a status region that mounts with text, so the map summary spoke with "Course map loaded." (#218).
- *  The first text is plain. From its first change, the text is in a status region that was in the page, empty, so each change speaks.
- *  A Find result keeps focus in the find field, so the summary region is what names the selected course.
- *  The map changes the text in its own effects just after it lands (career target, issue 74 first course). Until the user acts, the text stays plain (review 2026-12-15 0131).
- *  The zoom readout, the find status and the full screen status use the same rule (#233). */
-function QuietStatus({ text, className, id }: { text: string; className: string; id?: string }) {
-  const [first, setFirst] = useState(text);
-  const [userActed, setUserActed] = useState(false);
-  const [changed, setChanged] = useState(false);
-  // Capture on the document runs before React's own listeners, so the change that the event causes already speaks.
-  // shortcut: a window capture keydown listener runs before this one, so its change as the first user event is silent; listen on window when a window shortcut changes a region (review 233 L1).
-  useEffect(() => {
-    if (userActed) return;
-    const acted = () => setUserActed(true);
-    const types = ["pointerdown", "keydown", "click", "input", "change"];
-    for (const type of types) document.addEventListener(type, acted, true);
-    return () => { for (const type of types) document.removeEventListener(type, acted, true); };
-  }, [userActed]);
-  if (!userActed && text !== first) setFirst(text);
-  if (userActed && !changed && text !== first) setChanged(true);
-  return <span className={className} id={id}>{changed ? null : text}<span role="status">{changed ? text : null}</span></span>;
-}
 
 export function nodeRequirementCopy(course: { requirementType: string; description: string; unlocks: string[]; prerequisites: Parameters<typeof expressionLabel>[0]; corequisites: Parameters<typeof expressionLabel>[0] } | undefined, kind: "prerequisites" | "corequisites") {
   if (!course) return "Unknown";
@@ -505,6 +484,19 @@ function GraphWorkspace({ roadmap, requestedFocus = null }: { roadmap: ProgramRo
     if (findIndex < 0) return;
     document.getElementById(`graph-find-hit-${findIndex}`)?.scrollIntoView({ block: "nearest" });
   }, [findIndex]);
+  // "0 of 141" on the screen means 141 matches and no current match. Spoken, "0" can sound like no result, so the spoken text names the matches (#255).
+  const findSaid = !search.trim() ? "" : !matches.length ? `No match in ${courses.length} courses`
+    : findIndex < 0 ? `${matches.length} match${matches.length === 1 ? "" : "es"}` : `${findIndex + 1} of ${matches.length}`;
+  // The search settles when its text stays the same for FIND_SETTLE_MS. The spoken text follows only a settled search, so a burst of keys speaks once.
+  // Enter and the find buttons change only the position, so it speaks at once. A cleared search settles at once, so the next search speaks when its typing stops (#255).
+  const [settledSearch, setSettledSearch] = useState("");
+  if (!findSaid && settledSearch !== search) setSettledSearch(search);
+  useEffect(() => {
+    const timer = window.setTimeout(() => setSettledSearch(search), FIND_SETTLE_MS);
+    return () => window.clearTimeout(timer);
+  }, [search]);
+  const [settledFind, setSettledFind] = useState("");
+  if (search === settledSearch && findSaid !== settledFind) setSettledFind(findSaid);
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
       const intent = mapFind.intent(event, searchRef.current);
@@ -667,6 +659,8 @@ function GraphWorkspace({ roadmap, requestedFocus = null }: { roadmap: ProgramRo
     if (!matches.length) return;
     const next = mapFind.cycleIndex(findIndex, matches.length, step);
     setFindIndex(next);
+    // Enter or a find button ends the typing: the search settles now, so the new position speaks at once (#255).
+    setSettledSearch(search);
     const course = matches[next];
     if (course) locate(course.code, true);
   };
@@ -822,8 +816,12 @@ function GraphWorkspace({ roadmap, requestedFocus = null }: { roadmap: ProgramRo
                   }
                 }}
               />
-              {/* The find status is in the page, empty, before a search, so the first result of a search is a change, and it speaks (#233). */}
-              <QuietStatus id="graph-find-status" className="graph-find-count" text={findStatus} />
+              {/* The find status is in the page, empty, before a search, so the first result of a search is a change, and it speaks (#233).
+                  The count on the screen follows each key. A screen reader reads only the spoken text, which settles when the typing stops (#255). */}
+              <span id="graph-find-status" className="graph-find-count">
+                <span aria-hidden="true">{findStatus}</span>
+                <QuietStatus className="sr-only" text={settledFind} />
+              </span>
               {search.trim() ? null : <kbd className="graph-find-kbd" aria-hidden="true">Ctrl+F</kbd>}
               <div className="graph-find-nav">
                 <button type="button" aria-label="Previous match" disabled={!matches.length} onClick={() => cycle(-1)}><ChevronUp size={14} /></button>
