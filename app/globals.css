@@ -915,6 +915,10 @@ textarea { resize: vertical; }
   .explorer-search-row { align-items: flex-start; flex-direction: column; }
   /* At 320 px, the Area text and its select are wider than .page-main on one line, so the text goes above the select (#256). */
   .sort-select { flex-wrap: wrap; }
+  /* A select is never wider than the toolbar, so a long option cannot make the toolbar wider than .page-main (#256).
+     max-width: 100% does not do this: the label grows to the select. The container makes 100cqi the toolbar width. */
+  .explorer-toolbar { container-type: inline-size; }
+  .sort-select select { max-width: 100cqi; }
   .filter-label { display: none; }
   .workspace-footer { flex-direction: column; }
   .modal { width: calc(100% - 0.8rem); }
