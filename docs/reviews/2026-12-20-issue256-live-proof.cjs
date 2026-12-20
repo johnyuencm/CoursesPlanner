@@ -7,7 +7,8 @@
 // It uses 3 setups, each with no filter and with one filter on ("No prereqs", so "Clear filters (1)" shows):
 //   - "page font": the font of the page, with no scrollbar. Headless Chromium hides scrollbars.
 //   - "page font, 17 px scrollbar": a classic scrollbar takes layout width, but the media query width includes it.
-//   - "DejaVu Sans, 17 px scrollbar": the widest local font measured in #246. If the font is not installed, the setup is a SKIP line.
+//   - "DejaVu Sans, 17 px scrollbar": the widest local font measured in #246. This setup has the #256 case.
+//     If the font is not installed, the setup is a SKIP line, the proof prints a WARNING line and it exits 3.
 // Part 1: 1181, 1380, 1600 and 390 px, with a mouse and with touch (pointer: coarse). At each width it checks:
 //   - the toolbar, each element in the toolbar and the course grid end inside .page-main. The detail gives the widths, the toolbar height
 //     and the lines of the filter row;
@@ -22,7 +23,8 @@
 //   2. npx wrangler dev --config dist/server/wrangler.json --port 3256 --ip 127.0.0.1 --inspector-port 9256   (leave it running)
 //   3. node docs/reviews/2026-12-20-issue256-live-proof.cjs http://127.0.0.1:3256
 //   4. Stop wrangler dev by its process id. Then rm -rf dist .vinext .wrangler .next: the next build fails with ENOTEMPTY otherwise.
-// Exit 0: every check passes (SKIP lines included). Exit 1: a check failed. Exit 2: the script could not run.
+// Exit 0: every check passes. Exit 1: a check failed. Exit 2: the script could not run.
+// Exit 3: no check failed, but DejaVu Sans is not installed, so the run did not check the #256 case.
 const { chromium } = require("playwright");
 
 const [base] = process.argv.slice(2);
@@ -40,6 +42,7 @@ const SETUPS = [
   { name: "page font, 17 px scrollbar", scrollbar: 17, font: "" },
   { name: "DejaVu Sans, 17 px scrollbar", scrollbar: 17, font: "DejaVu Sans" },
 ];
+const ISSUE_SETUP = SETUPS[2];
 // "No prereqs" keeps 67 of the 96 courses, so the page stays taller than the window and the scrollbar stays.
 const FILTER = "No prereqs";
 const results = [];
@@ -183,5 +186,8 @@ async function sweep(browser, setup, filter) {
   const failed = results.filter((line) => line.startsWith("FAIL")).length;
   const skipped = results.filter((line) => line.startsWith("SKIP")).length;
   console.log(`${results.length - failed - skipped} PASS, ${failed} FAIL, ${skipped} SKIP`);
-  process.exit(failed ? 1 : 0);
+  // The #256 case is only in the DejaVu Sans setup. A run without it did not check the issue, so it must not look green.
+  const issueSkipped = results.some((line) => line.startsWith("SKIP") && line.includes(ISSUE_SETUP.name));
+  if (issueSkipped) console.log(`WARNING: the setup "${ISSUE_SETUP.name}" was skipped, so this run did not check the #256 case. Install DejaVu Sans (fonts-dejavu-core) and run the proof again.`);
+  process.exit(failed ? 1 : issueSkipped ? 3 : 0);
 })().catch((error) => { console.error(error); process.exit(2); });
