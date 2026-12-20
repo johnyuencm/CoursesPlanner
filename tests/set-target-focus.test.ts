@@ -215,3 +215,19 @@ test("after Mark completed, Set as target keeps the Undo, and Undo puts the cour
   assert.ok(labelled("Remove CS 5010 from Fall 2026"), "Undo puts CS 5010 back in Fall 2026");
   assert.equal(toast().message, "CS 5010 is back to its earlier status.", "the toast says what Undo did");
 });
+
+test("after Mark completed and Set as target, Clear target keeps the Undo too, and the toast does not stack target sentences (#247 user advocate M1)", async (t) => {
+  const { button, labelled, toast } = await markCompleted(t);
+  const set = button("Set as target");
+  assert.ok(set, "the card offers Set as target");
+  await act(async () => set.click());
+  const clear = button("Clear target");
+  assert.ok(clear, "with a target, the path card on the board offers Clear target");
+  await act(async () => clear.click());
+  // The target sentence before it is out of date: only the newest one goes in front of the Undo message.
+  assert.equal(toast().message, `CS 5010 is no longer your target. ${MARKED}`, "the toast says the target change, then the change that Undo reverses");
+  const undo = toast().undo;
+  assert.ok(undo, "the toast still offers Undo");
+  await act(async () => undo.click());
+  assert.ok(labelled("Remove CS 5010 from Fall 2026"), "Undo puts CS 5010 back in Fall 2026");
+});
