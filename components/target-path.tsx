@@ -13,6 +13,9 @@ import { useApp, useRoutes } from "./app-provider";
 
 const pathways = pathwayConfig as Pathway[];
 
+// The hint of each Current target button (#247). The My Target field holds it, outside the card footers, so each footer keeps only its controls (#243 live proof).
+const TARGET_HINT_ID = "course-target-hint";
+
 const roleLabel = (role: ChainInsertPreview["nodes"][number]["role"]) =>
   role === "target" ? "Target" : role === "completed" ? "Completed" : role === "waived" ? "Waived" : role === "planned" ? "Planned" : "Remaining";
 
@@ -63,6 +66,8 @@ export function CourseTargetControl() {
           <option key={course.code} value={course.code} label={`${course.code}: ${course.title}`} />
         ))}
       </datalist>
+      {/* Hidden: a screen reader reads it only as the description of a Current target button, not as page text. */}
+      <span id={TARGET_HINT_ID} hidden>Change it in My Target at the top.</span>
       <Link href={courseTargetCode ? routes.explore : routes.paths}>{courseTargetCode ? "Path" : "Paths"}</Link>
     </div>
   );
@@ -348,11 +353,13 @@ export function SetAsTargetButton({ code, compact = false }: { code: string; com
   const current = courseTargetCode === code;
   // One button in both states, so keyboard focus stays on it after the press (#243).
   // aria-disabled, not disabled: a disabled button loses focus. A screen reader hears "Current target, unavailable".
+  // "Unavailable" alone can sound like "not offered", so the description says where to change the target (#247).
   return (
     <button
       type="button"
       className={`target-button ${compact ? "text-button" : "button button-secondary button-small"}`}
       aria-disabled={current || undefined}
+      aria-describedby={current ? TARGET_HINT_ID : undefined}
       onClick={current ? undefined : () => { setCourseTargetCode(code); announce(`${code} is your target.`); }}
     >
       <Target size={14} />
