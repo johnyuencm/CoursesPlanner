@@ -11,7 +11,8 @@
 // Part 1: 1181, 1380, 1600 and 390 px, with a mouse and with touch (pointer: coarse). At each width it checks:
 //   - the toolbar, each element in the toolbar and the course grid end inside .page-main. The detail gives the widths, the toolbar height
 //     and the lines of the filter row;
-//   - the page does not scroll sideways.
+//   - the page does not scroll sideways;
+//   - at 1380 and 1600 px with no filter, the filter row has 1 line. This guards ".filter-bottom-row > .switch-row { flex: 1 1 0; }".
 // Part 2: each width from 320 to 1920 px, with a mouse. It checks the same fit, and that the scrollbar has the width of the setup.
 // /courses redirects (308) to the program page below.
 // Playwright is not in package.json. The cloud image has it preinstalled. Elsewhere: npm install -g playwright, then NODE_PATH="$(npm root -g)".
@@ -31,6 +32,8 @@ if (!base) {
 }
 const COURSES = "/northeastern/computer-science-mscs-sea-8b0d00dbda/courses";
 const WIDTHS = [1181, 1380, 1600, 390];
+// With no filter, the filter row has 1 line at these widths (the filters, then the sort control).
+const ONE_LINE_WIDTHS = [1380, 1600];
 const SWEEP = { from: 320, to: 1920 };
 const SETUPS = [
   { name: "page font", scrollbar: 0, font: "" },
@@ -131,6 +134,8 @@ async function fixedWidths(browser, setup, filter, touch) {
       const state = await measure(opened.page);
       check(`${label(width)}: the toolbar and the course grid fit inside .page-main`, state.past <= 0.5, fitText(state));
       check(`${label(width)}: no horizontal scroll`, state.overflow <= 0, `${state.overflow} px`);
+      // The sort control fits next to the widest filter here. Without ".filter-bottom-row > .switch-row { flex: 1 1 0; }", it goes to a second line.
+      if (!filter && ONE_LINE_WIDTHS.includes(width)) check(`${label(width)}: the filter row has 1 line`, state.lines === 1, fitText(state));
     }
   } finally {
     await opened.context.close();
