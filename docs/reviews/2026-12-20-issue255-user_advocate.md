@@ -1,5 +1,5 @@
 ---
-reviewed_head_sha: d96bc4ef380e421b95d7999cfec46e73bc0e3c09
+reviewed_head_shas: [d96bc4ef380e421b95d7999cfec46e73bc0e3c09, 2f71fde7b84f3437ce388f322d47234d45501d20]
 ---
 
 # Issue 255 review: user advocate (last seat)
@@ -140,3 +140,23 @@ Yes. U1: a fast burst no longer speaks "0 of 141", "0 of 106". It speaks once, a
 - The seat stopped its wrangler processes by process id (ports 3275 and 9275). `curl` on port 3275 then failed (000).
 - The seat deleted `dist`, `.vinext`, `.wrangler` and `.next` in the review copy.
 - No product file changed.
+
+## Re-check at 2f71fde
+
+- Head: `2f71fde7b84f3437ce388f322d47234d45501d20`. The fix for M1 is in `e09ff84`.
+- Change: `useQuietStatus(text, failed)` at `components/ui.tsx:147`. `StatusLine` at `components/roadmap-selector.tsx:74-78` sets `failed` for a `.roadmap-selector-error` span. An error then goes into the region with no user event.
+- Runtime: production build, `wrangler dev` on ports 3275 and 9275, Playwright at 1280 px and 390 px. The first `/api/roadmaps` request is cut off (`route.abort()`).
+
+| Check | 1280 px | 390 px |
+|---|---|---|
+| The error is spoken once | PASS: "Unable to load universities: Could not reach the server. Check your connection and retry. Retry loading universities" | PASS, same text |
+| Focus does not move by itself | PASS: no `focusin` event, focus stays on `BODY` | PASS |
+| Retry works | PASS: Enter on Retry speaks "Loading universities…" and then "Select a university to browse its ready programs.". Focus goes to the University select. | PASS |
+| "Loading universities…" at mount is not spoken | PASS. A normal load with the list held for 1500 ms also speaks nothing. | PASS |
+
+- `docs/reviews/2026-12-20-issue255-live-proof.cjs`: **56 PASS, 0 FAIL**. The find field checks give the same results as at d96bc4e: one count per burst, the position at once after Enter, "No match in 142 courses", and no page errors.
+- The diff from d96bc4e does not change `components/course-graph.tsx`. I found no new problem on the find field.
+- M1 is closed. L1, L2 and L3 stay open, and they are optional follow-ups.
+- The seat stopped its wrangler processes by process id and deleted `dist`, `.vinext`, `.wrangler` and `.next`.
+
+**Final verdict: PASS-WITH-NITS.** There is no High or Medium finding. Only the Low findings L1, L2 and L3 stay open.
