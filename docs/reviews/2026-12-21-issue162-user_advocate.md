@@ -1,5 +1,6 @@
 ---
-reviewed_head_sha: 576639455b53bb98ac47c30ab6b3d0d56f01a941
+reviewed_head_sha: 33309f89380b307d6bb5d34805614b0e1a41d1c5
+prior_reviewed_head_sha: 576639455b53bb98ac47c30ab6b3d0d56f01a941
 ---
 
 # Issue #162: user advocate review
@@ -148,3 +149,41 @@ I did not run a real screen reader (NVDA, VoiceOver). Roles and focus come from 
 - A real screen reader. Live-region speech of the merged text is inferred, not heard.
 - Leaving the page while a refresh runs.
 - Browsers other than Chromium.
+
+## Re-check at 33309f8
+
+Head `33309f89380b307d6bb5d34805614b0e1a41d1c5`. Fix diff: `git diff b907cfd 33309f8` (`components/app-provider.tsx`, `components/app-shell.tsx`, `app/globals.css`).
+Runtime: fresh build in a new seat copy, `vite preview` on port 8881, Chromium. The text above is the review at 5766394, kept as it was.
+
+### Verdict at 33309f8
+
+**PASS.** M1 and L1 are fixed and verified live. L2 stays as an accepted low nit (cosmetic, only during the load). It does not block.
+
+| Finding | Verdict | Evidence |
+|---|---|---|
+| M1 merged failure looks like success | **Fixed** | See below. 6 runs: 1280 and 390, with focus on nothing, Undo, or Dismiss. |
+| L1 Overview moves 41 px at 390 when scrolled during load | **Fixed** | 557 -> 557 (0 px) at 390x844. Also 0 px at 1280x800 and 768x1024. |
+| L2 empty gap when scrolled during load | Open, accepted (low) | Not changed in this round. No new evidence needed. |
+| Escape on toast, Dismiss focus to `<body>` | Older, not in #162 | Not changed. |
+
+### M1 evidence (Plan page, refresh fails 1500 ms late, a term removed during the refresh)
+
+- Class `toast toast-warning`, triangle icon (`lucide-triangle-alert`), region `alert`. `status` region empty (alert 1, status 0).
+- Text: "The catalog did not refresh. The last loaded catalog is still in use. Use Refresh catalog in the Local plan menu to try again. Fall 2026 removed. Course history is unchanged."
+- Action stays "Undo". No Try again.
+- Aria snapshot (1280 and 390): `alert: text "The catalog did not refresh. …", button "Undo", button "Dismiss notification"`.
+- Focus on Undo before the failure: focus stays on `BUTTON Undo` after the move to the alert region. Enter on it restores the term.
+- Focus on Dismiss before the failure: focus stays on `BUTTON Dismiss notification`.
+- Focus elsewhere (`<body>`): focus does not move into the toast. That is correct, it does not steal focus.
+- After Undo (all 6 runs): term restored (1 match), toast "Fall 2026 is back." green in `status`, focus `BUTTON Dismiss notification`.
+- Screenshot: `docs/reviews/2026-12-21-issue162-ua-recheck-merged-failure-undo-390.png`.
+
+### Regression checks
+
+- Lone failure, Courses, 390: `toast toast-warning`, `alert`, action "Try again", focus `BUTTON Try again`. No retry sentence added (good: the button is there).
+- Success during Undo, Plan, 1280: plain `toast`, check icon, `status`, text "Catalog cache rebuilt. … Fall 2026 removed. …", Undo kept.
+- Implementer live proof on this build: `NODE_PATH="$(npm root -g)" node docs/reviews/2026-12-21-issue162-live-proof.cjs http://127.0.0.1:8881` gives 96 PASS, 0 FAIL. This includes Overview CLS at 5 sizes with `overflow-anchor: none`.
+
+### Usability note (no finding)
+
+The merged toast is long: 4 sentences at 390 px. It is still readable and not covered. The failure leads, the Undo context ends it, and Undo is one press away.
