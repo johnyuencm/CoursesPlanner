@@ -206,8 +206,13 @@ export function useAppContextValue(catalogKey: string = DEFAULT_CATALOG_KEY): Ap
   // A refresh can end while another toast shows, such as an Undo, which has no timer. Its toast waits until that toast goes (#162).
   const [refreshOutcome, setRefreshOutcome] = useState<{ message: string; options?: NoticeOptions; focused: Element | null } | null>(null);
   const refreshNotice = useRef(0); // The id of the last refresh toast. The next refresh toast replaces it.
+  const refreshing = useRef(false); // Try again stays on screen while its refresh runs. A press then sends nothing.
 
   const fetchCatalog = useCallback(async (refresh: boolean): Promise<void> => {
+    if (refresh) {
+      if (refreshing.current) return;
+      refreshing.current = true;
+    }
     setCatalogBusy(true);
     setCatalogError(null);
     // A refresh can take seconds. Its failure toast takes focus only if focus is still where it was now (#162).
@@ -235,7 +240,10 @@ export function useAppContextValue(catalogKey: string = DEFAULT_CATALOG_KEY): Ap
           action: { label: "Try again", run: () => void fetchCatalog(true) },
         } });
       }
-    } finally { setCatalogBusy(false); }
+    } finally {
+      if (refresh) refreshing.current = false;
+      setCatalogBusy(false);
+    }
   }, [catalogKey]);
 
   useEffect(() => { void fetchCatalog(false); }, [fetchCatalog]);
