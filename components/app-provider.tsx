@@ -220,8 +220,6 @@ export function useAppContextValue(catalogKey: string = DEFAULT_CATALOG_KEY): Ap
   const [courseTargetCode, setCourseTargetCodeState] = useState<string | null>(null);
   // Graph/plan selection is independent of course-level My Target (`courseTargetCode`).
   const [workspaceSelection, setWorkspaceSelectionState] = useState<WorkspaceSelection>(DEFAULT_WORKSPACE_SELECTION);
-  // A refresh can end while another toast shows, such as an Undo, which has no timer. Its toast waits until that toast goes (#162).
-  const [refreshOutcome, setRefreshOutcome] = useState<{ message: string; options?: NoticeOptions; focused: Element | null } | null>(null);
   const refreshNotice = useRef(0); // The id of the last refresh toast. The next refresh toast replaces it.
   const refreshing = useRef(false); // Try again stays on screen while its refresh runs. A press then sends nothing.
 
@@ -234,6 +232,13 @@ export function useAppContextValue(catalogKey: string = DEFAULT_CATALOG_KEY): Ap
     setCatalogError(null);
     // A refresh can take seconds. Its failure toast takes focus only if focus is still where it was now (#162).
     const focused = typeof document === "undefined" ? null : document.activeElement;
+    // A refresh can end while an Undo toast shows. Undo toasts have no timer, so keepUndo (#286) keeps that Undo (#162).
+    // The last refresh toast is replaced, not kept: its Try again is not an Undo.
+    const outcome = (message: string, options: NoticeOptions = {}) => {
+      const shownId = shown.current?.id;
+      const id = announce(message, { ...options, keepUndo: shownId !== refreshNotice.current, focusAction: Boolean(options.action) && focused !== null && document.activeElement === focused });
+      if (id !== shownId) refreshNotice.current = id; // A kept Undo keeps its own id. That toast is not a refresh toast.
+    };
     try {
       if (refresh) sessionCatalog = null;
       const { catalog: nextCatalog, refreshStatus, refreshAvailable: canRefresh } = await requestCatalog(refresh, catalogKey);
@@ -242,9 +247,9 @@ export function useAppContextValue(catalogKey: string = DEFAULT_CATALOG_KEY): Ap
       setCatalog(nextCatalog);
       // The toast is fixed to the viewport. A banner in the page flow went under the sticky top bar when the page was scrolled (#162).
       if (refresh) {
-        setRefreshOutcome({ focused, message: refreshStatus === "cooldown"
+        outcome(refreshStatus === "cooldown"
           ? "Refresh cooldown active. The current validated catalog remains loaded."
-          : "Catalog cache rebuilt. Any stale-source fallbacks remain listed in catalog warnings." });
+          : "Catalog cache rebuilt. Any stale-source fallbacks remain listed in catalog warnings.");
       }
     } catch (error) {
       // The raw error is for developers. The failure card and the toast show plain words (#145, #149).
@@ -252,24 +257,19 @@ export function useAppContextValue(catalogKey: string = DEFAULT_CATALOG_KEY): Ap
       setCatalogError(error instanceof Error ? error.message : "Unable to reach the catalog. Try again.");
       // Without a catalog, the page shows the failure in place (CatalogState). A failed refresh keeps the last catalog.
       if (refresh) {
-        setRefreshOutcome({ focused, message: "The catalog did not refresh. The last loaded catalog is still in use.", options: {
+        // Kept under an Undo, the failure has no Try again. Refresh catalog in the plan menu sends the refresh again.
+        outcome("The catalog did not refresh. The last loaded catalog is still in use.", {
           tone: "warning",
           action: { label: "Try again", run: () => void fetchCatalog(true) },
-        } });
+        });
       }
     } finally {
       if (refresh) refreshing.current = false;
       setCatalogBusy(false);
     }
-  }, [catalogKey]);
+  }, [announce, catalogKey]);
 
   useEffect(() => { void fetchCatalog(false); }, [fetchCatalog]);
-  useEffect(() => {
-    if (!refreshOutcome || (notice && notice.id !== refreshNotice.current)) return;
-    const { message, options, focused } = refreshOutcome;
-    setRefreshOutcome(null);
-    refreshNotice.current = announce(message, { ...options, focusAction: Boolean(options?.action) && focused !== null && document.activeElement === focused });
-  }, [announce, notice, refreshOutcome]);
   useEffect(() => {
     const key = catalogKey;
     try {
