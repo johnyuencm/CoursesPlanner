@@ -45,7 +45,6 @@ interface AppContextValue {
   catalog: Catalog | null;
   catalogBusy: boolean;
   catalogError: string | null;
-  catalogMessage: string | null;
   refreshAvailable: boolean;
   refreshCatalog: () => Promise<void>;
   /** Load the catalog again after a failed load (no cache rebuild). */
@@ -181,7 +180,6 @@ export function useAppContextValue(catalogKey: string = DEFAULT_CATALOG_KEY): Ap
   const [catalog, setCatalog] = useState<Catalog | null>(null);
   const [catalogBusy, setCatalogBusy] = useState(true);
   const [catalogError, setCatalogError] = useState<string | null>(null);
-  const [catalogMessage, setCatalogMessage] = useState<string | null>(null);
   const [refreshAvailable, setRefreshAvailable] = useState(false); // false until the server says so: no "Loading…" button in first paint
   const [plan, setPlan] = useState<StudentPlan>(() => emptyPlan());
   const [hydrated, setHydrated] = useState(false);
@@ -206,27 +204,37 @@ export function useAppContextValue(catalogKey: string = DEFAULT_CATALOG_KEY): Ap
   // Graph/plan selection is independent of course-level My Target (`courseTargetCode`).
   const [workspaceSelection, setWorkspaceSelectionState] = useState<WorkspaceSelection>(DEFAULT_WORKSPACE_SELECTION);
 
-  const fetchCatalog = useCallback(async (refresh: boolean) => {
+  const fetchCatalog = useCallback(async (refresh: boolean): Promise<void> => {
     setCatalogBusy(true);
     setCatalogError(null);
-    setCatalogMessage(null);
+    // A refresh can take seconds. Its failure toast takes focus only if focus is still where it was now (#162).
+    const focused = typeof document === "undefined" ? null : document.activeElement;
     try {
       if (refresh) sessionCatalog = null;
       const { catalog: nextCatalog, refreshStatus, refreshAvailable: canRefresh } = await requestCatalog(refresh, catalogKey);
       sessionRefreshAvailable = canRefresh;
       setRefreshAvailable(canRefresh);
       setCatalog(nextCatalog);
+      // The toast is fixed to the viewport. A banner in the page flow went under the sticky top bar when the page was scrolled (#162).
       if (refresh) {
-        setCatalogMessage(refreshStatus === "cooldown"
+        announce(refreshStatus === "cooldown"
           ? "Refresh cooldown active. The current validated catalog remains loaded."
           : "Catalog cache rebuilt. Any stale-source fallbacks remain listed in catalog warnings.");
       }
     } catch (error) {
-      // The raw error is for developers. The failure card shows plain words (#145).
+      // The raw error is for developers. The failure card and the toast show plain words (#145, #149).
       console.error("The catalog did not load.", error);
       setCatalogError(error instanceof Error ? error.message : "Unable to reach the catalog. Try again.");
+      // Without a catalog, the page shows the failure in place (CatalogState). A failed refresh keeps the last catalog.
+      if (refresh) {
+        announce("The catalog did not refresh. The last loaded catalog is still in use.", {
+          tone: "warning",
+          action: { label: "Try again", run: () => void fetchCatalog(true) },
+          focusAction: focused !== null && document.activeElement === focused,
+        });
+      }
     } finally { setCatalogBusy(false); }
-  }, [catalogKey]);
+  }, [announce, catalogKey]);
 
   useEffect(() => { void fetchCatalog(false); }, [fetchCatalog]);
   useEffect(() => {
@@ -530,13 +538,13 @@ export function useAppContextValue(catalogKey: string = DEFAULT_CATALOG_KEY): Ap
   const stale = notice?.action && notice.planVersion !== undefined && planVersion.current.version > notice.planVersion;
   const liveNotice = useMemo(() => stale && notice ? { ...notice, action: undefined, focusAction: false } : notice, [notice, stale]);
   const contextValue = useMemo<AppContextValue>(() => ({
-    catalogKey, catalog, catalogBusy, catalogError, catalogMessage, refreshAvailable, refreshCatalog, reloadCatalog, plan, setPlan, progress,
+    catalogKey, catalog, catalogBusy, catalogError, refreshAvailable, refreshCatalog, reloadCatalog, plan, setPlan, progress,
     hydrated, persistence, storageError, retrySave: save, resetPlan, exportPlanBackup, restorePlanBackup, detailCode,
     openCourse, picker, openPicker, closePicker, setCourseStatus, addCourse, addCourses, careerTargetId,
     setCareerTargetId, courseTargetCode, setCourseTargetCode, addTargetChain, addPrerequisiteChain,
     workspaceSelection, setWorkspaceSelection, notice: liveNotice, announce,
   }), [
-    catalogKey, catalog, catalogBusy, catalogError, catalogMessage, refreshAvailable, refreshCatalog, reloadCatalog, plan, progress, hydrated,
+    catalogKey, catalog, catalogBusy, catalogError, refreshAvailable, refreshCatalog, reloadCatalog, plan, progress, hydrated,
     persistence, storageError, save, resetPlan, exportPlanBackup, restorePlanBackup, detailCode, openCourse, picker,
     openPicker, closePicker, setCourseStatus, addCourse, addCourses, careerTargetId, setCareerTargetId,
     courseTargetCode, setCourseTargetCode, addTargetChain, addPrerequisiteChain, workspaceSelection,

@@ -106,7 +106,8 @@ test("after a refresh fails, a warning toast says so in plain words and offers T
   const toast = html.match(/<div class="toast toast-warning">(?:(?!<\/div>)[^])*<\/div>/)?.[0] ?? "";
   assert.match(toast, /<span>The catalog did not refresh\. The last loaded catalog is still in use\.<\/span>/, "the warning toast says what failed in plain words");
   assert.match(toast, /<button type="button" class="toast-action">Try again<\/button>/, "the toast offers Try again");
-  assert.ok(!html.includes("global-banner"), "no banner in the page flow");
+  // The node test has no localStorage, so the storage banner shows. The refresh outcome shows once only: in the toast, not in a banner.
+  assert.equal(html.split("The catalog did not refresh.").length, 2, "no banner in the page flow says it again");
   assert.ok(!html.includes("Unexpected token"), "the raw error stays out of the page");
   assert.ok(logged.some((args) => args.some((arg) => arg instanceof SyntaxError && arg.message.startsWith("Unexpected token '<'"))), "the raw error goes to the console");
 
@@ -148,8 +149,8 @@ test("after a refresh works, a toast says so and the page shows no banner (#162)
     await act(async () => app!.refreshCatalog());
     assert.deepEqual([app!.notice?.message, app!.notice?.tone, app!.notice?.action], [message, undefined, undefined], "a plain toast with no action, so it hides after 6 s");
     const html = shellHtml(app!);
-    assert.ok(html.includes(`<span>${message}</span>`), "the toast shows the message");
-    assert.ok(!html.includes("global-banner"), "no banner in the page flow");
+    assert.ok(html.includes(`<div class="toast"><svg`) && html.includes(`<span>${message}</span>`), "the toast shows the message");
+    assert.equal(html.split(message).length, 2, "no banner in the page flow says it again");
   }
   await act(async () => root.unmount());
 });
