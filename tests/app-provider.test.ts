@@ -2,14 +2,14 @@ import { strict as assert } from "node:assert";
 import { act, createElement, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { renderToStaticMarkup } from "react-dom/server";
-import test from "node:test";
+import test, { type TestContext } from "node:test";
 import { AppRouterContext } from "next/dist/shared/lib/app-router-context.shared-runtime";
 
-import { AppContext, useAppContextValue } from "../components/app-provider";
+import { AppContext, AppProvider, useApp, useAppContextValue } from "../components/app-provider";
 import { AppShell } from "../components/app-shell";
 import { DEFAULT_CATALOG_KEY } from "../lib/catalog-key";
 import { readProgramCatalog } from "../lib/program-catalog";
-import { createFakeDom } from "./fake-dom";
+import { createFakeDom, type FakeElement } from "./fake-dom";
 
 test("the shared AppContext value keeps its identity across a render that changes nothing (CR8)", () => {
   const values: ReturnType<typeof useAppContextValue>[] = [];
@@ -292,4 +292,54 @@ test("Try again sends nothing while its refresh runs, so presses do not stack re
   await act(async () => app!.notice!.action!.run());
   assert.equal(refreshes, 3, "after that refresh ends, Try again sends a refresh again");
   await act(async () => root.unmount());
+});
+
+/** The real provider and shell, rendered by React's client renderer on the fake DOM. Each refresh stays open until `failRefresh`. */
+async function shellPage(t: TestContext, key: string) {
+  const catalog = await readProgramCatalog(DEFAULT_CATALOG_KEY);
+  t.mock.method(console, "error", () => {});
+  const { document, window } = createFakeDom();
+  const globals = globalThis as Record<string, unknown>;
+  const saved = { window: globals.window, self: globals.self, document: globals.document, fetch: globals.fetch, IS_REACT_ACT_ENVIRONMENT: globals.IS_REACT_ACT_ENVIRONMENT };
+  let fail = () => {};
+  const fetch = (_url: string, init: RequestInit) => init.method === "POST"
+    ? new Promise<Response>((resolve) => { fail = () => resolve(new Response("<html>Service Unavailable</html>", { status: 503 })); })
+    : Promise.resolve(Response.json(catalog));
+  // `self`: the Link that Node loads waits for requestIdleCallback, and its polyfill calls self.setTimeout.
+  Object.assign(globals, { window, self: globalThis, document, IS_REACT_ACT_ENVIRONMENT: true, fetch });
+  const root = createRoot(document.body.appendChild(document.createElement("div")) as unknown as Element);
+  // Unmount first, then give the globals back: React reads the window while it unmounts.
+  t.after(async () => {
+    await act(async () => root.unmount());
+    Object.assign(globals, saved);
+  });
+  let app: ReturnType<typeof useApp> | undefined;
+  function Probe() {
+    app = useApp();
+    return null;
+  }
+  const shell = createElement(AppShell, { university: "Northeastern University", program: "Computer Science, MSCS", shortName: "MSCS", children: createElement(Probe) });
+  // The shell calls useRouter(), which needs a mounted app router. Nothing here navigates.
+  await act(async () => root.render(createElement(AppRouterContext.Provider, { value: {} as never }, createElement(AppProvider, { catalogKey: key, children: shell }))));
+  return {
+    catalog,
+    document,
+    app: () => app!,
+    button: (label: string) => [...document.elements()].find((element) => element.nodeName === "BUTTON" && element.textContent === label),
+    /** A short name for an assert message. Compare nodes with ===: a failed assert prints its values, and a node holds the whole tree. */
+    name: (element: FakeElement) => `${element.nodeName} "${element.getAttribute("aria-label") ?? element.textContent.trim()}"`,
+    failRefresh: () => act(async () => fail()),
+  };
+}
+
+test("Refresh catalog moves focus to the plan menu button, so focus does not drop to <body> while the button is disabled (#162)", async (t) => {
+  const { document, button, name } = await shellPage(t, "test/refresh-menu-focus");
+  const refresh = button("Refresh catalog");
+  const summary = document.querySelector("details summary");
+  assert.ok(refresh && summary, "the plan menu has Refresh catalog");
+  refresh.focus(); // A keyboard user opens the menu and presses Enter on Refresh catalog. On a button, Enter is a click.
+  await act(async () => refresh.click());
+  // A browser drops focus from a disabled button to <body>. The fake DOM does not, so the button keeps focus if nothing moves it.
+  assert.ok(refresh.hasAttribute("disabled"), "the button is disabled while the refresh runs");
+  assert.ok(document.activeElement === summary, `focus is on the plan menu button, not on ${name(document.activeElement)}`);
 });
