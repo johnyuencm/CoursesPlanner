@@ -24,8 +24,9 @@
 //   - focus is on Try again. 2 presses of Try again while its refresh runs send 1 more refresh, not 2 (TL L1);
 //   - after the second failure, focus is on the new Try again (PM L2).
 //   One more run at 390 px: a refresh that works shows a plain toast in the window, in the role="status" region.
-//   One run on Plan at 1280 px: the refresh fails while an Undo toast shows. The Undo toast stays, because it has no timer
-//   and it is the only way back. The failure toast shows when the Undo toast goes (TL M1).
+//   One run on Plan at 1280 px: the refresh fails while an Undo toast shows. The toast keeps its Undo, because the Undo has
+//   no timer and it is the only way back. keepUndo (#286) puts the failure message in front of the Undo message (TL M1).
+//   Then Undo still puts the removed term back.
 // Part 4: with JavaScript off, at 1280 and 390 px. The catalog never loads, so nothing moves.
 //   - Overview, Courses and Paths show no loading box, and their page text starts in the first screen.
 //   - Explore shows its loading box with the line that says the course map needs JavaScript (#238).
@@ -255,13 +256,17 @@ async function refreshKeepsUndo(browser, size) {
     await remove.scrollIntoViewIfNeeded();
     const term = (await remove.getAttribute("aria-label")).replace(/^Remove /, "");
     await press(tab, remove, false);
-    await sleep(2500);
+    await sleep(300);
     const undo = await toastState(tab, ".toast");
-    check(`${label}: the refresh failed, and the Undo toast stays`, state.refreshes === 1 && Boolean(undo.text?.startsWith(`${term} removed`)) && undo.action === "Undo", `refreshes ${state.refreshes}, toast "${undo.text}", action ${undo.action}`);
-    await press(tab, tab.locator('.toast button[aria-label="Dismiss notification"]'), false);
-    const shown = await tab.locator(".toast.toast-warning").waitFor({ timeout: 2000 }).then(() => true, () => false);
-    const failed = await toastState(tab, ".toast.toast-warning");
-    check(`${label}: when the Undo toast goes, the failure toast shows with Try again`, shown && failed.text === FAILED && failed.action === "Try again", `toast "${failed.text}", action ${failed.action}`);
+    check(`${label}: before the refresh ends, the Undo toast shows`, state.refreshes === 1 && Boolean(undo.text?.startsWith(`${term} removed`)) && undo.action === "Undo", `refreshes ${state.refreshes}, toast "${undo.text}", action ${undo.action}`);
+    await sleep(2200); // The refresh fails 1500 ms after the press.
+    const kept = await toastState(tab, ".toast");
+    check(`${label}: the failure message goes in front of the Undo message, and the toast keeps its Undo`, kept.text === `${FAILED} ${undo.text}` && kept.action === "Undo", `toast "${kept.text}", action ${kept.action}`);
+    await press(tab, tab.locator(".toast .toast-action"), false);
+    await sleep(300);
+    const back = await toastState(tab, ".toast");
+    const restored = await tab.locator(`.semester-remove[aria-label="Remove ${term}"]`).count();
+    check(`${label}: Undo puts the term back`, restored === 1 && back.text === `${term} is back.`, `${restored} term named ${term}, toast "${back.text}"`);
   } finally {
     await context.close();
   }
