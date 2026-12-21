@@ -160,8 +160,20 @@ function Toast({ notice, dismiss, overlay }: { notice: Notice | null; dismiss: (
     if (!hasAction && actionHadFocus.current) dismissRef.current?.focus();
     actionHadFocus.current = false;
   }, [hasAction]);
-  const sync = () => setPaused(inside.current.hover || inside.current.focus);
+  // A kept toast can change its tone, and then it moves to the other live region as new buttons (#162).
+  // Read focus during render, as above, and give it to the same button in the other region.
   const warning = notice?.tone === "warning";
+  const shownTone = useRef({ id: notice?.id, warning });
+  const movedFocus = useRef<"action" | "dismiss" | null>(null);
+  if (shownTone.current.id === notice?.id && shownTone.current.warning !== warning && typeof document !== "undefined") {
+    movedFocus.current = document.activeElement === actionRef.current ? "action" : document.activeElement === dismissRef.current ? "dismiss" : null;
+  }
+  shownTone.current = { id: notice?.id, warning };
+  useEffect(() => {
+    (movedFocus.current === "action" ? actionRef : movedFocus.current === "dismiss" ? dismissRef : null)?.current?.focus();
+    movedFocus.current = null;
+  }, [warning]);
+  const sync = () => setPaused(inside.current.hover || inside.current.focus);
   const body = notice && <div key={notice.id} className={warning ? "toast toast-warning" : "toast"}>
     {warning ? <TriangleAlert size={16} aria-hidden="true" /> : <Check size={16} aria-hidden="true" />}
     <span>{notice.message}</span>

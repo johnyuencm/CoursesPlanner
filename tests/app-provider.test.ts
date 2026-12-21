@@ -324,9 +324,9 @@ async function shellPage(t: TestContext, key: string) {
   const { document, window } = createFakeDom();
   const globals = globalThis as Record<string, unknown>;
   const saved = { window: globals.window, self: globals.self, document: globals.document, fetch: globals.fetch, IS_REACT_ACT_ENVIRONMENT: globals.IS_REACT_ACT_ENVIRONMENT };
-  let fail = () => {};
+  let endRefresh: (response: Response) => void = () => {};
   const fetch = (_url: string, init: RequestInit) => init.method === "POST"
-    ? new Promise<Response>((resolve) => { fail = () => resolve(new Response("<html>Service Unavailable</html>", { status: 503 })); })
+    ? new Promise<Response>((resolve) => { endRefresh = resolve; })
     : Promise.resolve(Response.json(catalog));
   // `self`: the Link that Node loads waits for requestIdleCallback, and its polyfill calls self.setTimeout.
   Object.assign(globals, { window, self: globalThis, document, IS_REACT_ACT_ENVIRONMENT: true, fetch });
@@ -351,7 +351,8 @@ async function shellPage(t: TestContext, key: string) {
     button: (label: string) => [...document.elements()].find((element) => element.nodeName === "BUTTON" && element.textContent === label),
     /** A short name for an assert message. Compare nodes with ===: a failed assert prints its values, and a node holds the whole tree. */
     name: (element: FakeElement) => `${element.nodeName} "${element.getAttribute("aria-label") ?? element.textContent.trim()}"`,
-    failRefresh: () => act(async () => fail()),
+    failRefresh: () => act(async () => endRefresh(new Response("<html>Service Unavailable</html>", { status: 503 }))),
+    workRefresh: () => act(async () => endRefresh(Response.json(catalog))),
   };
 }
 
@@ -400,7 +401,7 @@ test("after Try again fails again, focus is on the new Try again; a toast that c
 });
 
 test("a refresh failure kept under an Undo is a warning in the alert region, names the way to try again, and keeps focus on Undo (#162)", async (t) => {
-  const { catalog, document, app, button, name, failRefresh } = await shellPage(t, "test/refresh-undo-warning");
+  const { catalog, document, app, button, name, failRefresh, workRefresh } = await shellPage(t, "test/refresh-undo-warning");
   const roleOf = (element: FakeElement) => {
     let node = element.parentNode as FakeElement | null;
     while (node && !node.getAttribute?.("role")) node = node.parentNode as FakeElement | null;
@@ -422,7 +423,16 @@ test("a refresh failure kept under an Undo is a warning in the alert region, nam
   assert.equal(toast.querySelector("span")?.textContent, `The catalog did not refresh. The last loaded catalog is still in use. Use Refresh catalog in the Local plan menu to try again. ${code} marked completed. Removed from planned semesters to avoid double counting.`);
   // The toast went to the other region as new buttons. Focus goes with it, not to <body>.
   assert.ok(document.activeElement === kept, `focus is on the Undo button, not on ${name(document.activeElement)}`);
-  await act(async () => kept.click());
+
+  // The next refresh works. Its message replaces the failure, and the toast goes back to the style and region of the Undo toast.
+  await act(async () => { void app().refreshCatalog(); });
+  await workRefresh();
+  await settle(() => !app().catalogBusy);
+  const back = button("Undo");
+  assert.ok(back && back !== kept, "the toast keeps its Undo, in the other region");
+  assert.deepEqual([(back.parentNode as FakeElement).getAttribute("class"), roleOf(back)], ["toast", "status"]);
+  assert.ok(document.activeElement === back, `focus is on the Undo button again, not on ${name(document.activeElement)}`);
+  await act(async () => back.click());
   assert.ok(!app().plan.completedCourses.includes(code), "Undo still reverses the plan change");
   assert.equal(app().notice?.message, `${code} is back to its earlier status.`);
 });
