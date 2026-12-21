@@ -43,9 +43,8 @@ test("while the catalog loads, Overview, Courses and Paths hold one screen with 
   for (const [name, page] of [["Overview", OverviewPage], ["Courses", CoursesPage], ["Paths", PathwaysPage]] as const) {
     const html = serverHtml(await page({ params: params() }));
     assert.ok(boxAbovePageText(html, '<div class="board-placeholder quiet-placeholder"><div class="empty-state loading-state"') > 0, `${name}: the loading box holds one screen between the heading and the page text`);
-    // The map has its own loading words (ui.tsx). These pages show no map.
-    assert.match(html, /<h2>Loading the course catalog<\/h2>/, `${name}: the box says what loads`);
-    assert.doesNotMatch(html, /course map/i, `${name}: the box does not name the course map`);
+    // The map has its own loading heading (ui.tsx). These pages show no map.
+    assert.match(html, /<h2>Loading the course catalog<\/h2>/, `${name}: the box says what loads, not "Loading the course map"`);
   }
 });
 

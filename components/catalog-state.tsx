@@ -5,13 +5,25 @@ import { useApp } from "./app-provider";
 import { EmptyState, LoadingState } from "./ui";
 
 /**
- * `quiet`: render nothing while the catalog loads. Use it only when the server-rendered content below is enough until the catalog loads.
- * Do not use it when this view is the main tool of the page (the map, the planner board): that page shows the loading state (#140).
+ * One screen that holds the place of a view while it loads. The page text below then starts below the fold.
+ * A view that is taller than one screen when it lands keeps that text below the fold, so the text does not move in view (#144, #162).
  */
-export function CatalogState({ quiet = false }: { quiet?: boolean }) {
+export function LoadingPlaceholder() {
+  return <div className="board-placeholder"><LoadingState /></div>;
+}
+
+/**
+ * `quiet`: the server-rendered page text below this view is enough until the catalog loads, also with no JS.
+ * While the catalog loads, the view holds one screen with a loading box that says nothing to a screen reader. With no JS, the box does not show (globals.css).
+ * Before, a quiet view showed nothing, and it pushed the page text down when it landed (#162).
+ * Do not use `quiet` when this view is the main tool of the page (the map, the planner board): that page says the loading state (#140).
+ * `placeholder`: while the catalog loads, hold one screen for this view (LoadingPlaceholder). The planner board holds its own place.
+ */
+export function CatalogState({ quiet = false, placeholder = false }: { quiet?: boolean; placeholder?: boolean }) {
   const { catalogBusy, reloadCatalog } = useApp();
-  if (catalogBusy && quiet) return null;
-  if (catalogBusy) return <LoadingState />;
+  // The map has its own loading heading. These pages show no map.
+  if (catalogBusy && quiet) return <div className="board-placeholder quiet-placeholder"><LoadingState title="Loading the course catalog" /></div>;
+  if (catalogBusy) return placeholder ? <LoadingPlaceholder /> : <LoadingState />;
   const retry = () => {
     // Try again goes away while the catalog loads again. Focus moves to the page heading, because the heading stays (#145).
     // Every page that shows this card keeps its `main h1` while the catalog is missing (#149, tests/catalog-retry-focus.test.ts).

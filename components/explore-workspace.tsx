@@ -5,11 +5,12 @@ import dynamic from "next/dynamic";
 import type { ProgramRoadmap } from "@/lib/types";
 import { ExploreHeading } from "@/components/explore-heading";
 import { RoadmapSelector } from "@/components/roadmap-selector";
-import { LoadingState, SlowLoadContext, useSlowLoad } from "@/components/ui";
+import { LoadingPlaceholder } from "@/components/catalog-state";
+import { SlowLoadContext, useSlowLoad } from "@/components/ui";
 
 // The fallback is what the map shows while the catalog loads, so nothing moves when the map code lands before the catalog (#149).
 // The map reads ?focus= itself. This view does not read the URL, so its heading and the fallback are in the server HTML (#162).
-const CourseGraph = dynamic(() => import("@/components/course-graph").then((graph) => graph.FocusedCourseGraph), { ssr: false, loading: () => <><ExploreHeading /><LoadingState /></> });
+const CourseGraph = dynamic(() => import("@/components/course-graph").then((graph) => graph.FocusedCourseGraph), { ssr: false, loading: () => <><ExploreHeading /><LoadingPlaceholder /></> });
 
 export function ExploreWorkspace() {
   const [roadmap, setRoadmap] = useState<ProgramRoadmap | null>(null);

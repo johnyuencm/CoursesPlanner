@@ -709,7 +709,7 @@ function GraphWorkspace({ roadmap, requestedFocus = null }: { roadmap: ProgramRo
     }
   };
   // The heading is the first child in both returns, so React keeps its h1 (and focus) when the catalog lands (#149).
-  if (!catalog) return <><ExploreHeading /><CatalogState /></>;
+  if (!catalog) return <><ExploreHeading /><CatalogState placeholder /></>;
   const selected = courseMap.get(selectedCode);
   const relationshipTarget = selectedRelationship ? courseMap.get(selectedRelationship.target) : undefined;
   const badge = selected ? requirementBadge(selected.requirementType) : requirementBadge("external");
