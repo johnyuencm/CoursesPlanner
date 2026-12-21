@@ -2,6 +2,8 @@
 
 Newest record first. The date is the date in the file name.
 
+- [[work-lite-2026-12-20-infra-85-youtube-sheet-form]] — [johnyc-infra YouTube sheets: one header form and one title per line, enforced by a test (johnyc-infra#85).](work-lite-2026-12-20-infra-85-youtube-sheet-form.md)
+- [[work-lite-2026-12-20-247-target-hint-announce]] — [Current target says where to change it; Set and Clear target speak; the target toast keeps a live Undo (#247).](work-lite-2026-12-20-247-target-hint-announce.md)
 - [[work-lite-2026-12-20-256-explorer-toolbar-fit]] — [Explorer toolbar and grid stay inside .page-main: the filter row wraps (#256).](work-lite-2026-12-20-256-explorer-toolbar-fit.md)
 - [[work-lite-2026-12-20-255-quiet-find-count]] — [Find count speaks once typing stops; selector status silent at mount, errors still speak (#255).](work-lite-2026-12-20-255-quiet-find-count.md)
 - [[work-lite-2026-12-17-268-269-dependabot-fixes]] — [Dependabot #263 and #264 build: one lockfile peer range, and cloudflare.config.ts for the Vite plugin 2 (#268, #269).](work-lite-2026-12-17-268-269-dependabot-fixes.md)

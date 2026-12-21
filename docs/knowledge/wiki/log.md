@@ -38,3 +38,5 @@
 - 2026-12-17 | fix | [[work-lite-2026-12-17-268-269-dependabot-fixes]] | Lockfile peer range for #263 (#268, PR #271); cloudflare.config.ts for vite-plugin 2.0.3 (#269).
 - 2026-12-20 | fix | [[work-lite-2026-12-20-255-quiet-find-count]] | Find count speaks after 500 ms of no typing; Enter speaks at once; load errors still speak (#255).
 - 2026-12-20 | fix | [[work-lite-2026-12-20-256-explorer-toolbar-fit]] | /courses filter row wraps; toolbar and grid stay inside .page-main at 320–1920 px (#256, PR #282).
+- 2026-12-20 | fix | [[work-lite-2026-12-20-247-target-hint-announce]] | Current target hint; Set and Clear target speak; target toast keeps a live Undo (#247).
+- 2026-12-20 | fix | [[work-lite-2026-12-20-infra-85-youtube-sheet-form]] | johnyc-infra YouTube sheets: one header form, one title per line, test-enforced (johnyc-infra#85, PR #100).
