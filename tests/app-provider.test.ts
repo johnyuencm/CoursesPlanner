@@ -343,3 +343,30 @@ test("Refresh catalog moves focus to the plan menu button, so focus does not dro
   assert.ok(refresh.hasAttribute("disabled"), "the button is disabled while the refresh runs");
   assert.ok(document.activeElement === summary, `focus is on the plan menu button, not on ${name(document.activeElement)}`);
 });
+
+test("after Try again fails again, focus is on the new Try again; a toast that comes while its refresh runs does not take focus (#162)", async (t) => {
+  const { catalog, document, app, button, name, failRefresh } = await shellPage(t, "test/refresh-retry-focus");
+  const refresh = button("Refresh catalog")!;
+  refresh.focus();
+  await act(async () => refresh.click());
+  await failRefresh();
+  await settle(() => Boolean(button("Try again")));
+  const tryAgain = button("Try again");
+  assert.ok(tryAgain && document.activeElement === tryAgain, `after the first failure, focus is on Try again, not on ${name(document.activeElement)}`);
+
+  // Try again fails again. A keyboard user must be able to press Try again at once, so Dismiss must not take focus (PM L2).
+  await act(async () => tryAgain.click());
+  await failRefresh();
+  await settle(() => Boolean(button("Try again")) && button("Try again") !== tryAgain);
+  const again = button("Try again");
+  assert.ok(again && again !== tryAgain, "a new toast replaced the first one");
+  assert.ok(document.activeElement === again, `after the second failure, focus is on the new Try again, not on ${name(document.activeElement)}`);
+
+  // The user presses Try again and goes on with other work while the refresh runs. The next toast must leave focus there.
+  await act(async () => again.click());
+  const search = document.querySelector("form input")!;
+  search.focus();
+  await act(async () => app().setCourseStatus(catalog.courses[0].code, "completed"));
+  assert.equal(app().notice?.action?.label, "Undo", "the plan change shows its Undo toast");
+  assert.ok(document.activeElement === search, `focus stays in the search box, not on ${name(document.activeElement)}`);
+});
