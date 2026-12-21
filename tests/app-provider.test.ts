@@ -106,6 +106,9 @@ test("after a refresh fails, a warning toast says so in plain words and offers T
   const toast = html.match(/<div class="toast toast-warning">(?:(?!<\/div>)[^])*<\/div>/)?.[0] ?? "";
   assert.match(toast, /<span>The catalog did not refresh\. The last loaded catalog is still in use\.<\/span>/, "the warning toast says what failed in plain words");
   assert.match(toast, /<button type="button" class="toast-action">Try again<\/button>/, "the toast offers Try again");
+  // A failure is an alert, as the banner was (role="alert"). A toast that only confirms stays polite (TL L2, PM L1).
+  // Both live regions are in the page with no toast too: a region must exist before its text changes, or screen readers can miss it.
+  assert.ok(html.includes('<div class="announcement"><div role="status" aria-live="polite"></div><div role="alert"><div class="toast toast-warning">'), "the warning toast is in the alert region, and the status region is empty");
   // The node test has no localStorage, so the storage banner shows. The refresh outcome shows once only: in the toast, not in a banner.
   assert.equal(html.split("The catalog did not refresh.").length, 2, "no banner in the page flow says it again");
   assert.ok(!html.includes("Unexpected token"), "the raw error stays out of the page");
@@ -150,6 +153,7 @@ test("after a refresh works, a toast says so and the page shows no banner (#162)
     assert.deepEqual([app!.notice?.message, app!.notice?.tone, app!.notice?.action], [message, undefined, undefined], "a plain toast with no action, so it hides after 6 s");
     const html = shellHtml(app!);
     assert.ok(html.includes(`<div class="toast"><svg`) && html.includes(`<span>${message}</span>`), "the toast shows the message");
+    assert.ok(html.includes('<div class="announcement"><div role="status" aria-live="polite"><div class="toast">') && html.includes('<div role="alert"></div>'), "the toast is in the polite status region, and the alert region is empty");
     assert.equal(html.split(message).length, 2, "no banner in the page flow says it again");
   }
   await act(async () => root.unmount());
