@@ -820,7 +820,8 @@ function GraphWorkspace({ roadmap, requestedFocus = null }: { roadmap: ProgramRo
                   The count on the screen follows each key. A screen reader reads only the spoken text, which settles when the typing stops (#255). */}
               <span id="graph-find-status" className="graph-find-count">
                 <span aria-hidden="true">{findStatus}</span>
-                <QuietStatus className="sr-only" text={settledFind} />
+                {/* The key gives each settled search a new node, so a result with the same words as the last search still speaks (review 2026-12-21 0131 F1). */}
+                <QuietStatus className="sr-only" text={<span key={settledSearch}>{settledFind}</span>} />
               </span>
               {search.trim() ? null : <kbd className="graph-find-kbd" aria-hidden="true">Ctrl+F</kbd>}
               <div className="graph-find-nav">
