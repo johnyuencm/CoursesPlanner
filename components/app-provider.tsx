@@ -203,6 +203,9 @@ export function useAppContextValue(catalogKey: string = DEFAULT_CATALOG_KEY): Ap
   const [courseTargetCode, setCourseTargetCodeState] = useState<string | null>(null);
   // Graph/plan selection is independent of course-level My Target (`courseTargetCode`).
   const [workspaceSelection, setWorkspaceSelectionState] = useState<WorkspaceSelection>(DEFAULT_WORKSPACE_SELECTION);
+  // A refresh can end while another toast shows, such as an Undo, which has no timer. Its toast waits until that toast goes (#162).
+  const [refreshOutcome, setRefreshOutcome] = useState<{ message: string; options?: NoticeOptions; focused: Element | null } | null>(null);
+  const refreshNotice = useRef(0); // The id of the last refresh toast. The next refresh toast replaces it.
 
   const fetchCatalog = useCallback(async (refresh: boolean): Promise<void> => {
     setCatalogBusy(true);
@@ -217,9 +220,9 @@ export function useAppContextValue(catalogKey: string = DEFAULT_CATALOG_KEY): Ap
       setCatalog(nextCatalog);
       // The toast is fixed to the viewport. A banner in the page flow went under the sticky top bar when the page was scrolled (#162).
       if (refresh) {
-        announce(refreshStatus === "cooldown"
+        setRefreshOutcome({ focused, message: refreshStatus === "cooldown"
           ? "Refresh cooldown active. The current validated catalog remains loaded."
-          : "Catalog cache rebuilt. Any stale-source fallbacks remain listed in catalog warnings.");
+          : "Catalog cache rebuilt. Any stale-source fallbacks remain listed in catalog warnings." });
       }
     } catch (error) {
       // The raw error is for developers. The failure card and the toast show plain words (#145, #149).
@@ -227,16 +230,21 @@ export function useAppContextValue(catalogKey: string = DEFAULT_CATALOG_KEY): Ap
       setCatalogError(error instanceof Error ? error.message : "Unable to reach the catalog. Try again.");
       // Without a catalog, the page shows the failure in place (CatalogState). A failed refresh keeps the last catalog.
       if (refresh) {
-        announce("The catalog did not refresh. The last loaded catalog is still in use.", {
+        setRefreshOutcome({ focused, message: "The catalog did not refresh. The last loaded catalog is still in use.", options: {
           tone: "warning",
           action: { label: "Try again", run: () => void fetchCatalog(true) },
-          focusAction: focused !== null && document.activeElement === focused,
-        });
+        } });
       }
     } finally { setCatalogBusy(false); }
-  }, [announce, catalogKey]);
+  }, [catalogKey]);
 
   useEffect(() => { void fetchCatalog(false); }, [fetchCatalog]);
+  useEffect(() => {
+    if (!refreshOutcome || (notice && notice.id !== refreshNotice.current)) return;
+    const { message, options, focused } = refreshOutcome;
+    setRefreshOutcome(null);
+    refreshNotice.current = announce(message, { ...options, focusAction: Boolean(options?.action) && focused !== null && document.activeElement === focused });
+  }, [announce, notice, refreshOutcome]);
   useEffect(() => {
     const key = catalogKey;
     try {
