@@ -5,18 +5,24 @@
 //   2. The Explore page had no h1 in the server HTML: <Suspense fallback={null}> around the workspace rendered nothing there.
 //   3. Courses, Explore and Paths moved while they loaded (CLS up to 0.58 on the base). The text below the workspace
 //      (.static-page.course-index) moved down when the loaded content replaced a 220 px loading box, or nothing.
-// Part 1: the server HTML of Courses, Explore, Paths and Plan has an h1. On Explore, the h1 is "Explore the course map".
-// Part 2: the CLS of Courses, Explore, Paths and Plan at 1280x800 (mouse) and 390x844 (touch), in 3 load modes:
+//      Overview has the same cause (CLS 0.13 at 1280 px and 0.56 at 390 px on the base), so the proof measures it too.
+// Part 1: the server HTML of Overview, Courses, Explore, Paths and Plan has an h1. On Explore, the h1 is "Explore the course map".
+// Part 2: the CLS of Overview, Courses, Explore, Paths and Plan at 1280x800 (mouse) and 390x844 (touch), in 3 load modes:
 //   - "as served": no delay;
 //   - "catalog 2.5 s late": /api/catalog answers 2500 ms late, so the loading box shows for 2.5 s;
 //   - "scripts 1.5 s late": each script chunk comes 1500 ms late, so the server HTML shows before hydration and before the map code.
 //   Each run waits until the page is still, then adds the layout-shift entries. PASS: the page loaded and its CLS is 0.1 or less.
+//   Not checked here: Overview at 768x1024 measured CLS 0.109 with a late catalog. Its loaded view is shorter than one screen
+//   there, so the page text moves up into view when it lands. The other pages measured 0 at 1440x900, 1920x1080, 768x1024 and 360x640.
 // Part 3: Refresh catalog on Courses, scrolled down 1500 px, at 1280 and 390 px, with a mouse and with the keyboard.
 //   The refresh fails (503 with an HTML body, 800 ms late). It checks:
 //   - while the refresh runs, focus is on the plan menu button, not on <body>;
 //   - the warning toast shows in the window, nothing covers its center, and the page did not scroll;
 //   - focus is on Try again, Try again sends a second refresh, and focus stays in the toast after the second failure.
 //   One more run at 390 px: a refresh that works shows a plain toast in the window.
+// Part 4: with JavaScript off, at 1280 and 390 px. The catalog never loads, so nothing moves.
+//   - Overview, Courses and Paths show no loading box, and their page text starts in the first screen.
+//   - Explore shows its loading box with the line that says the course map needs JavaScript (#238).
 // The mouse runs use page.mouse.click at the center of the control. A locator click can scroll the page itself:
 // when it waits for the menu animation, a retry calls scrollIntoView({ block: "start" }) on the button. A real mouse does not scroll.
 // The catalog GET is changed to say refreshAvailable: true, so the menu shows "Refresh catalog". The preview server says false.
@@ -36,12 +42,15 @@ if (!base) {
 }
 const PROGRAM = "/northeastern/computer-science-mscs-sea-8b0d00dbda";
 // `loaded`: an element that shows only after the catalog has loaded, so a run that never loaded cannot pass.
+// `quiet`: the page text below the view works with no JS (CatalogState quiet).
 const PAGES = [
-  { name: "Courses", path: `${PROGRAM}/courses`, loaded: ".page-with-rail" },
+  { name: "Overview", path: PROGRAM, loaded: ".status-card-row", quiet: true },
+  { name: "Courses", path: `${PROGRAM}/courses`, loaded: ".page-with-rail", quiet: true },
   { name: "Explore", path: `${PROGRAM}/explore`, loaded: ".graph-layout", h1: "Explore the course map" },
-  { name: "Paths", path: `${PROGRAM}/pathways`, loaded: ".pathway-layout" },
+  { name: "Paths", path: `${PROGRAM}/pathways`, loaded: ".pathway-layout", quiet: true },
   { name: "Plan", path: `${PROGRAM}/planner`, loaded: ".planner-layout" },
 ];
+const COURSES = PAGES[1];
 const SIZES = [
   { width: 1280, height: 800, touch: false },
   { width: 390, height: 844, touch: true },
@@ -114,8 +123,8 @@ async function refreshPage(browser, size, outcome) {
       ? route.fulfill({ status: 503, contentType: "text/html", body: "<html>Service Unavailable</html>" })
       : route.fulfill({ json: state.catalog });
   });
-  await tab.goto(base + PAGES[0].path);
-  await tab.locator(PAGES[0].loaded).waitFor();
+  await tab.goto(base + COURSES.path);
+  await tab.locator(COURSES.loaded).waitFor();
   await tab.evaluate((top) => window.scrollTo({ top, behavior: "instant" }), SCROLL);
   return { context, tab, state };
 }
@@ -208,6 +217,26 @@ async function refreshWorks(browser, size) {
   }
 }
 
+// Part 4: one page load with JavaScript off. The fade-in of the loading box needs no script, so wait until it ends.
+async function noScript(browser, page, size) {
+  const label = `${page.name} at ${size.width} px with no JS`;
+  const context = await browser.newContext({ viewport: { width: size.width, height: size.height }, javaScriptEnabled: false });
+  try {
+    const tab = await context.newPage();
+    await tab.goto(base + page.path, { waitUntil: "load" });
+    await sleep(1000);
+    const state = await tab.evaluate(() => {
+      const box = document.querySelector(".loading-state");
+      const text = document.querySelector(".static-page.course-index")?.getBoundingClientRect();
+      return { box: Boolean(box?.getClientRects().length), line: box?.innerText.includes("The course map needs JavaScript.") ?? false, text: text ? Math.round(text.top) : null, height: innerHeight };
+    });
+    if (page.quiet) check(`${label}: no loading box, and the page text starts in the first screen`, !state.box && state.text !== null && state.text < state.height, `loading box ${state.box ? "shown" : "hidden"}, page text at y ${state.text} of ${state.height}`);
+    else check(`${label}: the loading box says that the course map needs JavaScript`, state.box && state.line, `loading box ${state.box ? "shown" : "hidden"}, line ${state.line ? "shown" : "missing"}`);
+  } finally {
+    await context.close();
+  }
+}
+
 (async () => {
   await serverHtml().catch((error) => check("Server HTML: the check runs", false, error.message.split("\n")[0]));
   const browser = await chromium.launch();
@@ -226,6 +255,11 @@ async function refreshWorks(browser, size) {
       }
     }
     await refreshWorks(browser, SIZES[1]).catch((error) => check("Refresh works at 390 px: the check runs", false, error.message.split("\n")[0]));
+    for (const page of PAGES.filter((each) => each.quiet || each.name === "Explore")) {
+      for (const size of SIZES) {
+        await noScript(browser, page, size).catch((error) => check(`${page.name} at ${size.width} px with no JS: the check runs`, false, error.message.split("\n")[0]));
+      }
+    }
   } finally {
     await browser.close();
   }
