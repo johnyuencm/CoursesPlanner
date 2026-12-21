@@ -26,7 +26,8 @@
 //   One more run at 390 px: a refresh that works shows a plain toast in the window, in the role="status" region.
 //   One run on Plan at 1280 px: the refresh fails while an Undo toast shows. The toast keeps its Undo, because the Undo has
 //   no timer and it is the only way back. keepUndo (#286) puts the failure message in front of the Undo message (TL M1).
-//   Then Undo still puts the removed term back.
+//   The kept toast has no Try again, so its text names Refresh catalog. It has the warning style and icon, and it is in
+//   the alert region, as a plain failure toast is (UA M1). Focus stays on Undo. Then Undo still puts the removed term back.
 // Part 4: with JavaScript off, at 1280 and 390 px. The catalog never loads, so nothing moves.
 //   - Overview, Courses and Paths show no loading box, and their page text starts in the first screen.
 //   - Explore shows its loading box with the line that says the course map needs JavaScript (#238).
@@ -79,6 +80,7 @@ const MODES = [
 const CLS_LIMIT = 0.1;
 const SCROLL = 1500;
 const FAILED = "The catalog did not refresh. The last loaded catalog is still in use.";
+const RETRY = "Use Refresh catalog in the Local plan menu to try again.";
 const results = [];
 const check = (name, ok, detail = "") => { results.push(`${ok ? "PASS" : "FAIL"} ${name}${detail ? ` (${detail})` : ""}`); };
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
@@ -165,11 +167,14 @@ const toastState = (tab, selector) => tab.evaluate((toastSelector) => {
   return {
     text: toast?.querySelector("span")?.textContent ?? null,
     action: toast?.querySelector(".toast-action")?.textContent ?? null,
+    className: toast?.className ?? null,
+    icon: toast?.querySelector("svg")?.getAttribute("class") ?? null,
     region: toast?.parentElement?.getAttribute("role") ?? null,
     inWindow: Boolean(box) && box.top >= 0 && box.left >= 0 && box.bottom <= innerHeight && box.right <= innerWidth,
     box: box ? `${Math.round(box.top)}..${Math.round(box.bottom)} of ${innerHeight}` : "none",
     uncovered: Boolean(hit && toast.contains(hit)),
     scrollY: Math.round(scrollY),
+    focusInToast: Boolean(toast?.contains(active)),
     focus: `${active.tagName}${active.getAttribute("aria-label") ? ` "${active.getAttribute("aria-label")}"` : active.textContent ? ` "${active.textContent.trim().slice(0, 30)}"` : ""}`,
     banners: [...document.querySelectorAll(".global-banner")].map((banner) => banner.textContent.trim()),
   };
@@ -258,10 +263,13 @@ async function refreshKeepsUndo(browser, size) {
     await press(tab, remove, false);
     await sleep(300);
     const undo = await toastState(tab, ".toast");
-    check(`${label}: before the refresh ends, the Undo toast shows`, state.refreshes === 1 && Boolean(undo.text?.startsWith(`${term} removed`)) && undo.action === "Undo", `refreshes ${state.refreshes}, toast "${undo.text}", action ${undo.action}`);
+    check(`${label}: before the refresh ends, the Undo toast shows, plain, in the status region`, state.refreshes === 1 && Boolean(undo.text?.startsWith(`${term} removed`)) && undo.action === "Undo" && undo.className === "toast" && undo.region === "status", `refreshes ${state.refreshes}, toast "${undo.text}", action ${undo.action}, class "${undo.className}", region ${undo.region}`);
+    await tab.locator(".toast .toast-action").focus(); // A keyboard user is on Undo when the failure comes.
     await sleep(2200); // The refresh fails 1500 ms after the press.
     const kept = await toastState(tab, ".toast");
-    check(`${label}: the failure message goes in front of the Undo message, and the toast keeps its Undo`, kept.text === `${FAILED} ${undo.text}` && kept.action === "Undo", `toast "${kept.text}", action ${kept.action}`);
+    check(`${label}: the failure message and the way to try again go in front of the Undo message, and the toast keeps its Undo`, kept.text === `${FAILED} ${RETRY} ${undo.text}` && kept.action === "Undo", `toast "${kept.text}", action ${kept.action}`);
+    check(`${label}: the kept toast has the warning style and icon, in the alert region`, kept.className === "toast toast-warning" && /triangle/.test(kept.icon ?? "") && kept.region === "alert", `class "${kept.className}", icon "${kept.icon}", region ${kept.region}`);
+    check(`${label}: focus stays on Undo when the toast moves to the alert region`, kept.focus === 'BUTTON "Undo"' && kept.focusInToast, `focus ${kept.focus}, in the toast ${kept.focusInToast}`);
     await press(tab, tab.locator(".toast .toast-action"), false);
     await sleep(300);
     const back = await toastState(tab, ".toast");
