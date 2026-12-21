@@ -91,8 +91,8 @@ export type NoticeOptions = {
   /** Keep a live Undo: this message goes in front of the message of that Undo, and Undo still reverses only its own change (#247). */
   keepUndo?: boolean;
 };
-/** `undoMessage`: after a keepUndo message, the message of the change that Undo reverses. */
-export type Notice = NoticeOptions & { id: number; message: string; planVersion?: number; undoMessage?: string };
+/** `undoMessage`, `undoTone`: after a keepUndo message, the message and the tone of the toast of the change that Undo reverses. */
+export type Notice = NoticeOptions & { id: number; message: string; planVersion?: number; undoMessage?: string; undoTone?: NoticeOptions["tone"] };
 const WARNING: NoticeOptions = { tone: "warning" };
 let noticeId = 0;
 
@@ -208,7 +208,9 @@ export function useAppContextValue(catalogKey: string = DEFAULT_CATALOG_KEY): Ap
       // The kept id, Undo and plan version stay, so a later plan change still withdraws the Undo. Focus stays where it is.
       // A second keepUndo message replaces the first one: only the Undo message stays under it.
       const undoMessage = kept.undoMessage ?? kept.message;
-      setNotice({ ...kept, message: `${message} ${undoMessage}`, undoMessage, focusAction: false });
+      const undoTone = kept.undoMessage === undefined ? kept.tone : kept.undoTone;
+      // A warning leads the text, so the toast takes its style, icon and alert region. Other messages keep the tone of the Undo toast (#162).
+      setNotice({ ...kept, message: `${message} ${undoMessage}`, undoMessage, undoTone, tone: options.tone === "warning" ? "warning" : undoTone, focusAction: false });
       return kept.id;
     }
     // The plan change of the action itself has not rendered yet: it becomes version + 1.
@@ -236,7 +238,10 @@ export function useAppContextValue(catalogKey: string = DEFAULT_CATALOG_KEY): Ap
     // The last refresh toast is replaced, not kept: its Try again is not an Undo.
     const outcome = (message: string, options: NoticeOptions = {}) => {
       const shownId = shown.current?.id;
-      const id = announce(message, { ...options, keepUndo: shownId !== refreshNotice.current, focusAction: Boolean(options.action) && focused !== null && document.activeElement === focused });
+      const keepUndo = shownId !== refreshNotice.current;
+      // Kept under an Undo, the failure loses its Try again, so its text names the other way to try again (#162).
+      const text = options.action && keepUndo && shown.current?.action ? `${message} Use Refresh catalog in the Local plan menu to try again.` : message;
+      const id = announce(text, { ...options, keepUndo, focusAction: Boolean(options.action) && focused !== null && document.activeElement === focused });
       if (id !== shownId) refreshNotice.current = id; // A kept Undo keeps its own id. That toast is not a refresh toast.
     };
     try {
@@ -257,7 +262,6 @@ export function useAppContextValue(catalogKey: string = DEFAULT_CATALOG_KEY): Ap
       setCatalogError(error instanceof Error ? error.message : "Unable to reach the catalog. Try again.");
       // Without a catalog, the page shows the failure in place (CatalogState). A failed refresh keeps the last catalog.
       if (refresh) {
-        // Kept under an Undo, the failure has no Try again. Refresh catalog in the plan menu sends the refresh again.
         outcome("The catalog did not refresh. The last loaded catalog is still in use.", {
           tone: "warning",
           action: { label: "Try again", run: () => void fetchCatalog(true) },
