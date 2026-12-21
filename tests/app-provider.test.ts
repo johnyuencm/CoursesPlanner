@@ -248,3 +248,44 @@ test("a refresh that ends while an Undo toast shows leaves the Undo; the refresh
   assert.deepEqual([app!.notice?.message, app!.notice?.tone, app!.notice?.action?.label], ["The catalog did not refresh. The last loaded catalog is still in use.", "warning", "Try again"], "then the failure toast shows, with Try again");
   await act(async () => root.unmount());
 });
+
+test("Try again sends nothing while its refresh runs, so presses do not stack refresh requests (#162)", async (t) => {
+  // fetch is the system boundary: each refresh stays open until the test fails it.
+  const catalog = await readProgramCatalog(DEFAULT_CATALOG_KEY);
+  t.mock.method(console, "error", () => {});
+  const events = { addEventListener() {}, removeEventListener() {} };
+  const globals = globalThis as Record<string, unknown>;
+  const saved = { window: globals.window, fetch: globals.fetch, IS_REACT_ACT_ENVIRONMENT: globals.IS_REACT_ACT_ENVIRONMENT };
+  let refreshes = 0;
+  let failRefresh = () => {};
+  const fetch = (_url: string, init: RequestInit) => {
+    if (init.method !== "POST") return Promise.resolve(Response.json(catalog));
+    refreshes += 1;
+    return new Promise<Response>((resolve) => { failRefresh = () => resolve(new Response("<html>Service Unavailable</html>", { status: 503 })); });
+  };
+  Object.assign(globals, { window: events, IS_REACT_ACT_ENVIRONMENT: true, fetch });
+  t.after(() => Object.assign(globals, saved));
+  // shortcut: a stub DOM root, enough for a root that renders null; use a DOM library when a test needs real nodes.
+  const container = { nodeType: 1, tagName: "DIV", ...events, ownerDocument: { ...events, defaultView: { HTMLIFrameElement: class {} } } };
+  let app: ReturnType<typeof useAppContextValue> | undefined;
+  function Probe() {
+    app = useAppContextValue("test/refresh-once");
+    return null;
+  }
+  const root = createRoot(container as unknown as Element);
+  await act(async () => root.render(createElement(Probe)));
+  await act(async () => { void app!.refreshCatalog(); });
+  await act(async () => failRefresh());
+  await settle(() => app!.notice?.action?.label === "Try again" && !app!.catalogBusy);
+
+  // The toast keeps Try again on screen while its refresh runs. More presses must not send more requests.
+  const tryAgain = app!.notice!.action!;
+  await act(async () => { tryAgain.run(); tryAgain.run(); });
+  await act(async () => tryAgain.run());
+  assert.equal(refreshes, 2, "only the first press sends a refresh");
+  await act(async () => failRefresh());
+  await settle(() => !app!.catalogBusy);
+  await act(async () => app!.notice!.action!.run());
+  assert.equal(refreshes, 3, "after that refresh ends, Try again sends a refresh again");
+  await act(async () => root.unmount());
+});
