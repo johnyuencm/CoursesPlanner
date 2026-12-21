@@ -62,8 +62,9 @@ test("the placeholder is one screen tall, but not on Overview, and with no JS a 
   assert.match(css, /\.overview-stack > \.quiet-placeholder \{ min-height: [\d.]+rem; \}\n@media \(max-width: 1180px\) \{ \.overview-stack > \.quiet-placeholder \{ min-height: [\d.]+rem; \} \}\n@media \(max-width: 620px\) \{ \.overview-stack > \.quiet-placeholder \{ min-height: [\d.]+rem; \} \}/, "Overview: the box has the height of the loaded Overview at 4, 3 or 2, and 1 card columns, not one screen");
   // The loaded Overview is 718 to 974 px tall from 620 to 320 px wide, so one box height cannot fit each width. A user who scrolls
   // during the load saw the page text move up to 174 px. The browser anchors the scroll on the stack, which stays, so the stack
-  // must not be an anchor while the box shows. Then the browser anchors on the page text and keeps it in place (#162 review, UA L1).
-  assert.match(css, /\.overview-stack:has\(> \.quiet-placeholder\) \{ overflow-anchor: none; \}/, "Overview: while the box shows, the scroll anchors on the page text, not on the stack");
+  // must not be an anchor. Then the browser anchors on the page text and keeps it in place (#162 review, UA L1).
+  // The rule must hold after the load too: the browser picks the anchor at the first layout after the catalog lands, with no box.
+  assert.match(css, /\.overview-stack \{ overflow-anchor: none; \}/, "Overview: the scroll anchors on the page text, not on the stack");
   // With no JS the catalog never loads, so nothing moves. Overview, Courses and Paths work with no JS: their page text is plain HTML.
   assert.match(css, /@media \(scripting: none\) \{ \.quiet-placeholder \{ display: none; \} \}/, "with no JS, the quiet loading box does not show");
 });

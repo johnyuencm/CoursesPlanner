@@ -603,6 +603,10 @@ textarea { resize: vertical; }
 .overview-stack > .quiet-placeholder { min-height: 21rem; }
 @media (max-width: 1180px) { .overview-stack > .quiet-placeholder { min-height: 28.5rem; } }
 @media (max-width: 620px) { .overview-stack > .quiet-placeholder { min-height: 50rem; } }
+/* One box height cannot fit each width, so a user who scrolled during the load saw the page text move when the catalog landed. */
+/* The stack stays in the page, so the browser kept the stack in place. With the stack not an anchor, it keeps the page text in place (#162). */
+/* Not only while the box shows: the browser picks its anchor at the first layout after the catalog lands, when the box is gone. */
+.overview-stack { overflow-anchor: none; }
 .planner-layout { display: grid; grid-template-columns: minmax(0, 1fr) var(--rail); gap: 1rem; align-items: start; }
 .planner-main { min-width: 0; }
 .planner-actions { display: flex; justify-content: space-between; gap: 0.75rem; align-items: center; margin-bottom: 0.75rem; }
