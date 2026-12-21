@@ -370,3 +370,17 @@ test("after Try again fails again, focus is on the new Try again; a toast that c
   assert.equal(app().notice?.action?.label, "Undo", "the plan change shows its Undo toast");
   assert.ok(document.activeElement === search, `focus stays in the search box, not on ${name(document.activeElement)}`);
 });
+
+test("after Undo, focus goes to Dismiss on the toast that confirms it, not to <body>", async (t) => {
+  const { catalog, document, app, button, name } = await shellPage(t, "test/undo-focus");
+  const code = catalog.courses[0].code;
+  await act(async () => app().setCourseStatus(code, "completed"));
+  const undo = button("Undo");
+  assert.ok(undo, "the plan change shows its Undo toast");
+  undo.focus();
+  await act(async () => undo.click());
+  assert.equal(app().notice?.message, `${code} is back to its earlier status.`);
+  // The new toast has no Undo, so the pressed button is gone and focus would drop to <body>.
+  const dismiss = [...document.elements()].find((element) => element.getAttribute("aria-label") === "Dismiss notification");
+  assert.ok(dismiss && document.activeElement === dismiss, `focus is on Dismiss, not on ${name(document.activeElement)}`);
+});

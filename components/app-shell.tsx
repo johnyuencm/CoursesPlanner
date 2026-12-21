@@ -147,7 +147,8 @@ function Toast({ notice, dismiss, overlay }: { notice: Notice | null; dismiss: (
   }, [notice, paused, dismiss]);
   useEffect(() => {
     // After Undo, the next toast confirms it; keep keyboard focus on that toast instead of losing it to <body>.
-    if (focusNext.current && notice) dismissRef.current?.focus();
+    // Only if focus is lost: a new Try again takes focus itself, and the user can be on other work while Try again runs (#162).
+    if (focusNext.current && notice && document.activeElement === document.body) dismissRef.current?.focus();
     focusNext.current = false;
   }, [notice]);
   // When an Undo is withdrawn (a later plan change) while it has focus, keep focus in the toast.
