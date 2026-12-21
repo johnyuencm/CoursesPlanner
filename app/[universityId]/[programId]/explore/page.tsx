@@ -1,4 +1,3 @@
-import { Suspense } from "react";
 import Link from "next/link";
 import { ExploreWorkspace } from "@/components/explore-workspace";
 import { UnlockLeaders } from "@/components/program-summary";
@@ -8,8 +7,8 @@ export default async function ExplorePage({ params }: { params: Promise<ProgramP
   const { catalog, routes } = await readProgram(params);
   const links = catalog.courses.reduce((sum, course) => sum + course.unlocks.length, 0);
   return <>
-    {/* The graph reads ?focus= in the browser, so it renders after load. The text below is in the first paint. */}
-    <Suspense fallback={null}><ExploreWorkspace /></Suspense>
+    {/* Only the map code reads ?focus=, in the browser. So the heading, the loading box and the text below are in the server HTML (#162). */}
+    <ExploreWorkspace />
     <div className="static-page course-index">
       <section aria-labelledby="explore-intro-title">
         <h2 id="explore-intro-title">About the course map</h2>

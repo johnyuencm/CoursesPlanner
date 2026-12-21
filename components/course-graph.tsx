@@ -2,6 +2,7 @@
 
 import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 import { Handle, MarkerType, Position, type Edge, type Node, type NodeProps } from "@xyflow/react";
 import { ArrowLeft, ArrowRight, CalendarPlus, ChevronDown, ChevronUp, Crosshair, Info, List, Maximize2, Minimize2, Network, Plus, RotateCcw, Search, X, ZoomIn, ZoomOut } from "lucide-react";
 import pathwayConfig from "@/config/pathways.json";
@@ -46,6 +47,8 @@ import {
 } from "@/lib/graph";
 import type { Course, Pathway, ProgramRoadmap, StudentPlan } from "@/lib/types";
 import { consumeExploreFocus } from "@/lib/catalog-view";
+import { catalogCodeGrammar } from "@/lib/course-code";
+import { parseExploreFocus } from "@/lib/routes";
 import { isPlaceholderCourse } from "@/lib/course-pages";
 import { expressionLabel, getEligibility } from "@/lib/validation";
 import { addableLineCourses } from "@/lib/plan";
@@ -1023,4 +1026,15 @@ export default function CourseGraph({
   useEffect(() => { if (catalog) onLanded?.(); }, [catalog, onLanded]);
   const graphKey = roadmap ? `${roadmap.universityId}:${roadmap.programId}` : "default";
   return <GraphWorkspace key={graphKey} roadmap={roadmap} requestedFocus={requestedFocus} />;
+}
+
+/**
+ * The map with the course of `?focus=` selected. The Explore page loads it with `ssr: false`, so only the browser reads the URL.
+ * A component that reads the URL during the prerender renders in the browser only, so the server HTML had no Explore heading (#162).
+ */
+export function FocusedCourseGraph(props: Omit<Parameters<typeof CourseGraph>[0], "requestedFocus">) {
+  const params = useSearchParams();
+  const { catalog } = useApp();
+  // The URL focus applies to the app catalog only (course-graph ignores it while a roadmap is open).
+  return <CourseGraph {...props} requestedFocus={parseExploreFocus(params.get("focus"), catalogCodeGrammar(catalog))} />;
 }
