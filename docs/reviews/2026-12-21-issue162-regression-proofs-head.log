@@ -1,6 +1,45 @@
-# #162 head: the live proofs of #243, #255 and #247 on the same app code as the #162 head proof (44ac5b4), 2026-12-21.
+# #162 head: the live proofs of #149, #243, #255 and #247 on the same build as the #162 head proof (5c7fc83), 2026-12-21.
 # Runtime: npm run build, then vite preview (workerd) on http://127.0.0.1:8861. Browser: Chromium from Playwright.
 # #247 came into this branch with #286 (merge 30832cb). Its keepUndo is what the refresh toast now uses.
+# #149: its refresh check followed the banner that #162 removed. 61b6e5a changed that check to the warning toast.
+# The #149 script prints no total line, so its total is in its heading only.
+
+## docs/reviews/2026-12-02-issue149-browser-proof.cjs: 34 PASS, 0 FAIL
+# Command: NODE_PATH="$(npm root -g)" node docs/reviews/2026-12-02-issue149-browser-proof.cjs http://127.0.0.1:8861 <screenshot dir>
+PASS /courses at 1280 px: no raw error in the page
+PASS /courses at 1280 px: after Try again, focus is on the heading while the catalog loads (H1[tabindex=-1] "Courses")
+PASS /courses at 1280 px: after the retry fails, focus stays on the heading (H1[tabindex=-1] "Courses")
+PASS /courses at 1280 px: Tab from the heading reaches Try again (BUTTON[tabindex=null] "Try again")
+PASS /courses at 1280 px: after the retry loads the catalog, focus stays on the heading (H1[tabindex=-1] "Courses")
+PASS /explore at 1280 px: no raw error in the page
+PASS /explore at 1280 px: after Try again, focus is on the heading while the catalog loads (H1[tabindex=-1] "Explore the course map")
+PASS /explore at 1280 px: after the retry fails, focus stays on the heading (H1[tabindex=-1] "Explore the course map")
+PASS /explore at 1280 px: Tab from the heading reaches Try again (BUTTON[tabindex=null] "Try again")
+PASS /explore at 1280 px: after the retry loads the catalog, focus stays on the heading (H1[tabindex=-1] "Explore the course map")
+PASS /planner at 1280 px: no raw error in the page
+PASS /planner at 1280 px: after Try again, focus is on the heading while the catalog loads (H1[tabindex=-1] "Build your plan")
+PASS /planner at 1280 px: after the retry fails, focus stays on the heading (H1[tabindex=-1] "Build your plan")
+PASS /planner at 1280 px: Tab from the heading reaches Try again (BUTTON[tabindex=null] "Try again")
+PASS /planner at 1280 px: after the retry loads the catalog, focus stays on the heading (H1[tabindex=-1] "Build your plan")
+PASS /courses at 390 px: no raw error in the page
+PASS /courses at 390 px: after Try again, focus is on the heading while the catalog loads (H1[tabindex=-1] "Courses")
+PASS /courses at 390 px: after the retry fails, focus stays on the heading (H1[tabindex=-1] "Courses")
+PASS /courses at 390 px: Tab from the heading reaches Try again (BUTTON[tabindex=null] "Try again")
+PASS /courses at 390 px: after the retry loads the catalog, focus stays on the heading (H1[tabindex=-1] "Courses")
+PASS /explore at 390 px: no raw error in the page
+PASS /explore at 390 px: after Try again, focus is on the heading while the catalog loads (H1[tabindex=-1] "Explore the course map")
+PASS /explore at 390 px: after the retry fails, focus stays on the heading (H1[tabindex=-1] "Explore the course map")
+PASS /explore at 390 px: Tab from the heading reaches Try again (BUTTON[tabindex=null] "Try again")
+PASS /explore at 390 px: after the retry loads the catalog, focus stays on the heading (H1[tabindex=-1] "Explore the course map")
+PASS /planner at 390 px: no raw error in the page
+PASS /planner at 390 px: after Try again, focus is on the heading while the catalog loads (H1[tabindex=-1] "Build your plan")
+PASS /planner at 390 px: after the retry fails, focus stays on the heading (H1[tabindex=-1] "Build your plan")
+PASS /planner at 390 px: Tab from the heading reaches Try again (BUTTON[tabindex=null] "Try again")
+PASS /planner at 390 px: after the retry loads the catalog, focus stays on the heading (H1[tabindex=-1] "Build your plan")
+PASS refresh failure: the toast shows plain words (The catalog did not refresh. The last loaded catalog is still in use.)
+PASS refresh failure: the toast is in the alert region (region alert)
+PASS refresh failure: the last catalog stays
+PASS refresh failure: the raw error goes to the console (Failed to load resource: the server responded with a status of 503 (Service Unavailable) | The catalog did not load. SyntaxError: Unexpected token '<', "<html>S)
 
 ## docs/reviews/2026-12-15-issue243-live-proof.cjs: 345 PASS, 0 FAIL
 # Command: NODE_PATH="$(npm root -g)" node docs/reviews/2026-12-15-issue243-live-proof.cjs http://127.0.0.1:8861
@@ -362,12 +401,12 @@ PASS 1280 px: before a search, the find input is as wide as with no find status 
 PASS 1280 px: just after the burst, the screen shows the count (0 of 31)
 PASS 1280 px: just after the burst, the find region is silent
 PASS 1280 px: the burst speaks once, the number of matches ("31 matches")
-PASS 1280 px: it speaks when the typing stops for 500 ms (522 ms after the last key)
+PASS 1280 px: it speaks when the typing stops for 500 ms (511 ms after the last key)
 PASS 1280 px: the find field description is the spoken text (31 matches)
 PASS 1280 px: three Enter presses speak three positions ("1 of 31", "2 of 31", "3 of 31")
-PASS 1280 px: each position speaks at once after its Enter (43 ms, 39 ms, 42 ms)
+PASS 1280 px: each position speaks at once after its Enter (40 ms, 32 ms, 27 ms)
 PASS 1280 px: Enter right after a key speaks the new position once ("1 of 106")
-PASS 1280 px: it speaks at once after that Enter (34 ms)
+PASS 1280 px: it speaks at once after that Enter (28 ms)
 PASS 1280 px: no match, the screen shows "No matches" at once (No matches)
 PASS 1280 px: no match, the region speaks once and says no match ("No match in 142 courses")
 PASS 1280 px: no match, the find field description has no count from the screen (No match in 142 courses)
@@ -390,12 +429,12 @@ PASS 390 px: before a search, the find input is as wide as with no find status (
 PASS 390 px: just after the burst, the screen shows the count (0 of 31)
 PASS 390 px: just after the burst, the find region is silent
 PASS 390 px: the burst speaks once, the number of matches ("31 matches")
-PASS 390 px: it speaks when the typing stops for 500 ms (515 ms after the last key)
+PASS 390 px: it speaks when the typing stops for 500 ms (511 ms after the last key)
 PASS 390 px: the find field description is the spoken text (31 matches)
 PASS 390 px: three Enter presses speak three positions ("1 of 31", "2 of 31", "3 of 31")
-PASS 390 px: each position speaks at once after its Enter (44 ms, 39 ms, 27 ms)
+PASS 390 px: each position speaks at once after its Enter (38 ms, 35 ms, 36 ms)
 PASS 390 px: Enter right after a key speaks the new position once ("1 of 106")
-PASS 390 px: it speaks at once after that Enter (34 ms)
+PASS 390 px: it speaks at once after that Enter (32 ms)
 PASS 390 px: no match, the screen shows "No matches" at once (No matches)
 PASS 390 px: no match, the region speaks once and says no match ("No match in 142 courses")
 PASS 390 px: no match, the find field description has no count from the screen (No match in 142 courses)

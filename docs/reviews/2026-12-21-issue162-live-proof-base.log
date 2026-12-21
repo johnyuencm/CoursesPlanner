@@ -1,9 +1,12 @@
-# #162 live proof, base: origin/master 34d6a6e (the master tip with #286, before #162), with the proof script of tree 0c0079c, 2026-12-21.
+# #162 live proof, base: origin/master 34d6a6e (the master tip with #286, before #162), with the proof script of 5c7fc83, 2026-12-21.
 # Runtime: npm run build in a worktree at 34d6a6e, then vite preview (workerd) on http://127.0.0.1:8862. Browser: Chromium from Playwright.
 # Command: NODE_PATH="$(npm root -g)" node docs/reviews/2026-12-21-issue162-live-proof.cjs http://127.0.0.1:8862
-# Result: exit 1, 29 PASS, 52 FAIL, 237 s. The FAIL lines show the faults that #162 fixes.
+# Result: exit 1, 30 PASS, 58 FAIL, 265 s. The FAIL lines show the faults that #162 fixes.
 # Overview at 1920x1080 passes here: its base CLS (0.0622) is the limit. The Overview CLS is the same as on 7522629.
-# On Plan, "the Undo toast shows" and "Undo puts the term back" pass here: the base shows the failure in a banner, not in the toast.
+# On Plan, 3 checks pass here: the Undo toast shows, focus stays on Undo, and Undo puts the term back.
+# The base shows the refresh failure in a banner, so the Undo toast does not change.
+# Part 5: the base has no loading box. The page text starts in the first screen, so the wheel does not scroll the page,
+# and the page text moves down by the height of the loaded Overview.
 PASS Overview: the server HTML has an h1 (h1 "Overview")
 PASS Courses: the server HTML has an h1 (h1 "Courses")
 FAIL Explore: the server HTML has an h1 "Explore the course map" (no h1)
@@ -43,9 +46,9 @@ PASS Paths at 390x844, as served: CLS 0.1 or less (CLS 0.0000)
 FAIL Paths at 390x844, catalog 2.5 s late: CLS 0.1 or less (CLS 0.5582; 0.5582 div.static-page.course-index y 342->0)
 FAIL Paths at 390x844, scripts 1.5 s late: CLS 0.1 or less (CLS 0.5582; 0.5582 div.static-page.course-index y 342->0)
 PASS Plan at 1280x800, as served: CLS 0.1 or less (CLS 0.0151; 0.0151 div.heading-actions y 123->86)
-PASS Plan at 1280x800, catalog 2.5 s late: CLS 0.1 or less (CLS 0.0273; 0.0001 div.heading-actions y 123->123; 0.0272 div.heading-actions y 122->85, div y 84->101)
-PASS Plan at 1280x800, scripts 1.5 s late: CLS 0.1 or less (CLS 0.0273; 0.0001 div.heading-actions y 122->122; 0.0272 div.heading-actions y 122->85, div y 84->101)
-PASS Plan at 390x844, as served: CLS 0.1 or less (CLS 0.0037; 0.0037 span.save-status.saved y 281->281)
+PASS Plan at 1280x800, catalog 2.5 s late: CLS 0.1 or less (CLS 0.0272; 0.0272 div.heading-actions y 122->85, div y 84->101)
+PASS Plan at 1280x800, scripts 1.5 s late: CLS 0.1 or less (CLS 0.0314; 0.0314 div.heading-actions y 122->85, div y 84->101)
+PASS Plan at 390x844, as served: CLS 0.1 or less (CLS 0.0030; 0.0030 span.save-status.saved y 281->281)
 PASS Plan at 390x844, catalog 2.5 s late: CLS 0.1 or less (CLS 0.0040; 0.0040 span.save-status.saved y 280->280)
 PASS Plan at 390x844, scripts 1.5 s late: CLS 0.1 or less (CLS 0.0040; 0.0040 span.save-status.saved y 280->280)
 FAIL Refresh fails on scrolled Courses at 1280 px, mouse: while it runs, focus is on the plan menu button (focus BODY)
@@ -74,8 +77,10 @@ FAIL Refresh fails on scrolled Courses at 390 px, keyboard: the toast is in the 
 FAIL Refresh fails on scrolled Courses at 390 px, keyboard: focus is on Try again (focus BODY "Skip to contentCourse MapNorth")
 FAIL Refresh works on scrolled Courses at 390 px, mouse: a plain toast says the catalog refreshed, in the window (toast "null" none, scrollY 1559; banners ["Catalog cache rebuilt. Any stale-source fallbacks remain listed in catalog warnings."])
 FAIL Refresh works on scrolled Courses at 390 px, mouse: the toast is in the polite status region (region null)
-PASS Refresh fails on Plan at 1280 px while an Undo toast shows, mouse: before the refresh ends, the Undo toast shows (refreshes 1, toast "Fall 2026 removed. Course history is unchanged.", action Undo)
-FAIL Refresh fails on Plan at 1280 px while an Undo toast shows, mouse: the failure message goes in front of the Undo message, and the toast keeps its Undo (toast "Fall 2026 removed. Course history is unchanged.", action Undo)
+PASS Refresh fails on Plan at 1280 px while an Undo toast shows, mouse: before the refresh ends, the Undo toast shows, plain, in the status region (refreshes 1, toast "Fall 2026 removed. Course history is unchanged.", action Undo, class "toast", region status)
+FAIL Refresh fails on Plan at 1280 px while an Undo toast shows, mouse: the failure message and the way to try again go in front of the Undo message, and the toast keeps its Undo (toast "Fall 2026 removed. Course history is unchanged.", action Undo)
+FAIL Refresh fails on Plan at 1280 px while an Undo toast shows, mouse: the kept toast has the warning style and icon, in the alert region (class "toast", icon "lucide lucide-check", region status)
+PASS Refresh fails on Plan at 1280 px while an Undo toast shows, mouse: focus stays on Undo when the toast moves to the alert region (focus BUTTON "Undo", in the toast true)
 PASS Refresh fails on Plan at 1280 px while an Undo toast shows, mouse: Undo puts the term back (1 term named Fall 2026, toast "Fall 2026 is back.")
 PASS Overview at 1280 px with no JS: no loading box, and the page text starts in the first screen (loading box hidden, page text at y 213 of 800)
 PASS Overview at 390 px with no JS: no loading box, and the page text starts in the first screen (loading box hidden, page text at y 341 of 844)
@@ -85,4 +90,9 @@ FAIL Explore at 1280 px with no JS: the loading box says that the course map nee
 FAIL Explore at 390 px with no JS: the loading box says that the course map needs JavaScript (loading box hidden, line missing)
 PASS Paths at 1280 px with no JS: no loading box, and the page text starts in the first screen (loading box hidden, page text at y 193 of 800)
 PASS Paths at 390 px with no JS: no loading box, and the page text starts in the first screen (loading box hidden, page text at y 342 of 844)
-29 PASS, 52 FAIL
+FAIL Overview at 1280x800, scrolled during a slow load: the page text stays in place when the catalog lands (page text at y 213 -> 562, scrollY 0 -> 0)
+FAIL Overview at 390x844, scrolled during a slow load: the page text stays in place when the catalog lands (page text at y 341 -> 1198, scrollY 0 -> 0)
+FAIL Overview at 768x1024, scrolled during a slow load: the page text stays in place when the catalog lands (page text at y 320 -> 807, scrollY 0 -> 0)
+FAIL Overview at 600x900, scrolled during a slow load: the page text stays in place when the catalog lands (page text at y 320 -> 1054, scrollY 0 -> 0)
+FAIL Overview at 320x568, scrolled during a slow load: the page text stays in place when the catalog lands (page text at y 284 -> 1274, scrollY 73 -> 73)
+30 PASS, 58 FAIL

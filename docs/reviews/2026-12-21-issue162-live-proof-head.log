@@ -1,8 +1,7 @@
-# #162 live proof, head: tree 0c0079c on branch claude/162-refresh-banner-cls, 2026-12-21.
-# The build ran at 44ac5b4. 0c0079c changes only comments in the proof script, so the app code is the same.
+# #162 live proof, head: branch claude/162-refresh-banner-cls, 2026-12-21. The build ran at 5c7fc83.
 # Runtime: npm run build, then vite preview (workerd) on http://127.0.0.1:8861. Browser: Chromium from Playwright.
 # Command: NODE_PATH="$(npm root -g)" node docs/reviews/2026-12-21-issue162-live-proof.cjs http://127.0.0.1:8861
-# Result: exit 0, 89 PASS, 0 FAIL, 224 s.
+# Result: exit 0, 96 PASS, 0 FAIL, 251 s.
 PASS Overview: the server HTML has an h1 (h1 "Overview")
 PASS Courses: the server HTML has an h1 (h1 "Courses")
 PASS Explore: the server HTML has an h1 "Explore the course map" (h1 "Explore the course map")
@@ -44,7 +43,7 @@ PASS Paths at 390x844, scripts 1.5 s late: CLS 0.1 or less (CLS 0.0000)
 PASS Plan at 1280x800, as served: CLS 0.1 or less (CLS 0.0151; 0.0151 div.heading-actions y 123->86)
 PASS Plan at 1280x800, catalog 2.5 s late: CLS 0.1 or less (CLS 0.0272; 0.0272 div.heading-actions y 122->85, div y 84->101)
 PASS Plan at 1280x800, scripts 1.5 s late: CLS 0.1 or less (CLS 0.0273; 0.0001 div.heading-actions y 122->122; 0.0272 div.heading-actions y 122->85, div y 84->101)
-PASS Plan at 390x844, as served: CLS 0.1 or less (CLS 0.0037; 0.0037 span.save-status.saved y 281->281)
+PASS Plan at 390x844, as served: CLS 0.1 or less (CLS 0.0029; 0.0029 span.save-status.saved y 281->281)
 PASS Plan at 390x844, catalog 2.5 s late: CLS 0.1 or less (CLS 0.0040; 0.0040 span.save-status.saved y 280->280)
 PASS Plan at 390x844, scripts 1.5 s late: CLS 0.1 or less (CLS 0.0040; 0.0040 span.save-status.saved y 280->280)
 PASS Refresh fails on scrolled Courses at 1280 px, mouse: while it runs, focus is on the plan menu button (focus SUMMARY "Local plan menu")
@@ -81,8 +80,10 @@ PASS Refresh fails on scrolled Courses at 390 px, keyboard: 2 presses of Try aga
 PASS Refresh fails on scrolled Courses at 390 px, keyboard: after the second failure, focus is on the new Try again (focus BUTTON "Try again")
 PASS Refresh works on scrolled Courses at 390 px, mouse: a plain toast says the catalog refreshed, in the window (toast "Catalog cache rebuilt. Any stale-source fallbacks remain listed in catalog warnings." 693..768 of 844, scrollY 1500; banners [])
 PASS Refresh works on scrolled Courses at 390 px, mouse: the toast is in the polite status region (region status)
-PASS Refresh fails on Plan at 1280 px while an Undo toast shows, mouse: before the refresh ends, the Undo toast shows (refreshes 1, toast "Fall 2026 removed. Course history is unchanged.", action Undo)
-PASS Refresh fails on Plan at 1280 px while an Undo toast shows, mouse: the failure message goes in front of the Undo message, and the toast keeps its Undo (toast "The catalog did not refresh. The last loaded catalog is still in use. Fall 2026 removed. Course history is unchanged.", action Undo)
+PASS Refresh fails on Plan at 1280 px while an Undo toast shows, mouse: before the refresh ends, the Undo toast shows, plain, in the status region (refreshes 1, toast "Fall 2026 removed. Course history is unchanged.", action Undo, class "toast", region status)
+PASS Refresh fails on Plan at 1280 px while an Undo toast shows, mouse: the failure message and the way to try again go in front of the Undo message, and the toast keeps its Undo (toast "The catalog did not refresh. The last loaded catalog is still in use. Use Refresh catalog in the Local plan menu to try again. Fall 2026 removed. Course history is unchanged.", action Undo)
+PASS Refresh fails on Plan at 1280 px while an Undo toast shows, mouse: the kept toast has the warning style and icon, in the alert region (class "toast toast-warning", icon "lucide lucide-triangle-exclamation-point lucide-alert-triangle lucide-triangle-alert", region alert)
+PASS Refresh fails on Plan at 1280 px while an Undo toast shows, mouse: focus stays on Undo when the toast moves to the alert region (focus BUTTON "Undo", in the toast true)
 PASS Refresh fails on Plan at 1280 px while an Undo toast shows, mouse: Undo puts the term back (1 term named Fall 2026, toast "Fall 2026 is back.")
 PASS Overview at 1280 px with no JS: no loading box, and the page text starts in the first screen (loading box hidden, page text at y 213 of 800)
 PASS Overview at 390 px with no JS: no loading box, and the page text starts in the first screen (loading box hidden, page text at y 341 of 844)
@@ -92,4 +93,9 @@ PASS Explore at 1280 px with no JS: the loading box says that the course map nee
 PASS Explore at 390 px with no JS: the loading box says that the course map needs JavaScript (loading box shown, line shown)
 PASS Paths at 1280 px with no JS: no loading box, and the page text starts in the first screen (loading box hidden, page text at y 193 of 800)
 PASS Paths at 390 px with no JS: no loading box, and the page text starts in the first screen (loading box hidden, page text at y 342 of 844)
-89 PASS, 0 FAIL
+PASS Overview at 1280x800, scrolled during a slow load: the page text stays in place when the catalog lands (page text at y 400 -> 400, scrollY 165 -> 162)
+PASS Overview at 390x844, scrolled during a slow load: the page text stays in place when the catalog lands (page text at y 422 -> 422, scrollY 735 -> 776)
+PASS Overview at 768x1024, scrolled during a slow load: the page text stays in place when the catalog lands (page text at y 512 -> 512, scrollY 280 -> 295)
+PASS Overview at 600x900, scrolled during a slow load: the page text stays in place when the catalog lands (page text at y 450 -> 450, scrollY 686 -> 604)
+PASS Overview at 320x568, scrolled during a slow load: the page text stays in place when the catalog lands (page text at y 284 -> 284, scrollY 889 -> 1063)
+96 PASS, 0 FAIL
