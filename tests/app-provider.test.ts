@@ -204,7 +204,7 @@ test("a failed refresh moves focus to Try again only when focus stayed where it 
   assert.equal(app!.notice?.focusAction, false, "focus moved, so the toast leaves it where it is");
 });
 
-test("a refresh that ends while an Undo toast shows leaves the Undo; the refresh toast shows when the Undo goes (#162)", async (t) => {
+test("a refresh that ends while an Undo toast shows keeps the Undo: keepUndo puts the refresh message in front of the Undo message (#162)", async (t) => {
   // fetch is the system boundary: each refresh stays open until the test ends it, so the plan can change while it runs.
   const catalog = await readProgramCatalog(DEFAULT_CATALOG_KEY);
   t.mock.method(console, "error", () => {});
@@ -227,29 +227,50 @@ test("a refresh that ends while an Undo toast shows leaves the Undo; the refresh
   const root = createRoot(container as unknown as Element);
   await act(async () => root.render(createElement(Probe)));
   const [first, second] = catalog.courses;
+  const works = "Catalog cache rebuilt. Any stale-source fallbacks remain listed in catalog warnings.";
+  const fails = "The catalog did not refresh. The last loaded catalog is still in use.";
+  const failure = () => new Response("<html>Service Unavailable</html>", { status: 503 });
+  const shown = () => [app!.notice?.id, app!.notice?.message, app!.notice?.action?.label];
 
   // An Undo toast has no timer. If the refresh toast replaced it, the plan change could not be undone (TL M1).
+  // keepUndo (#286) keeps the Undo toast, its id and its message, and puts the refresh message in front.
   await act(async () => { void app!.refreshCatalog(); });
   await act(async () => app!.setCourseStatus(first.code, "completed"));
-  const undo = app!.notice;
-  assert.equal(undo?.action?.label, "Undo");
+  const undo = app!.notice!;
+  assert.equal(undo.action?.label, "Undo");
   await act(async () => endRefresh(Response.json(catalog)));
   await settle(() => !app!.catalogBusy);
-  assert.deepEqual([app!.notice?.id, app!.notice?.action?.label], [undo!.id, "Undo"], "after the refresh works, the Undo toast stays");
-  await act(async () => app!.announce("")); // The user dismisses the Undo toast.
-  assert.equal(app!.notice?.message, "Catalog cache rebuilt. Any stale-source fallbacks remain listed in catalog warnings.", "then the refresh toast shows");
+  assert.deepEqual(shown(), [undo.id, `${works} ${undo.message}`, "Undo"], "after the refresh works, the Undo stays under its message");
+  await act(async () => app!.notice!.action!.run());
+  assert.equal(app!.notice?.message, `${first.code} is back to its earlier status.`);
+  assert.ok(!app!.plan.completedCourses.includes(first.code), "Undo still reverses the plan change");
 
+  // A failure keeps the Undo too. That toast has no Try again: Refresh catalog in the plan menu sends the refresh again.
   await act(async () => { void app!.refreshCatalog(); });
   await act(async () => app!.setCourseStatus(second.code, "waived"));
-  const undoWaiver = app!.notice;
-  await act(async () => endRefresh(new Response("<html>Service Unavailable</html>", { status: 503 })));
+  const undoWaiver = app!.notice!;
+  await act(async () => endRefresh(failure()));
   await settle(() => !app!.catalogBusy);
-  assert.deepEqual([app!.notice?.id, app!.notice?.action?.label], [undoWaiver!.id, "Undo"], "after the refresh fails, the Undo toast stays");
-  // Undo still works. Its own toast says so first; that toast hides after 6 s, here the test dismisses it.
+  assert.deepEqual(shown(), [undoWaiver.id, `${fails} ${undoWaiver.message}`, "Undo"], "after the refresh fails, the Undo stays under its message");
+  await act(async () => { void app!.refreshCatalog(); });
+  await act(async () => endRefresh(Response.json(catalog)));
+  await settle(() => !app!.catalogBusy);
+  assert.deepEqual(shown(), [undoWaiver.id, `${works} ${undoWaiver.message}`, "Undo"], "the next refresh message replaces the last one, and the Undo stays");
   await act(async () => app!.notice!.action!.run());
-  assert.equal(app!.notice?.message, `${second.code} is back to its earlier status.`);
+  assert.ok(!app!.plan.waivedCourses.includes(second.code), "Undo still reverses the plan change");
+
+  // A refresh toast is not an Undo. The next refresh toast replaces it: its text and its Try again do not stay.
   await act(async () => app!.announce(""));
-  assert.deepEqual([app!.notice?.message, app!.notice?.tone, app!.notice?.action?.label], ["The catalog did not refresh. The last loaded catalog is still in use.", "warning", "Try again"], "then the failure toast shows, with Try again");
+  await act(async () => { void app!.refreshCatalog(); });
+  await act(async () => endRefresh(failure()));
+  await settle(() => !app!.catalogBusy);
+  const failed = app!.notice!;
+  assert.deepEqual([failed.message, failed.tone, failed.action?.label], [fails, "warning", "Try again"]);
+  await act(async () => failed.action!.run());
+  await act(async () => endRefresh(Response.json(catalog)));
+  await settle(() => !app!.catalogBusy);
+  assert.deepEqual([app!.notice?.message, app!.notice?.tone, app!.notice?.action], [works, undefined, undefined], "after Try again works, a plain toast replaces the failure toast");
+  assert.notEqual(app!.notice?.id, failed.id);
   await act(async () => root.unmount());
 });
 
@@ -369,6 +390,11 @@ test("after Try again fails again, focus is on the new Try again; a toast that c
   await act(async () => app().setCourseStatus(catalog.courses[0].code, "completed"));
   assert.equal(app().notice?.action?.label, "Undo", "the plan change shows its Undo toast");
   assert.ok(document.activeElement === search, `focus stays in the search box, not on ${name(document.activeElement)}`);
+  // The refresh fails while the Undo toast shows. The toast keeps its Undo, and focus stays in the search box (TL M1).
+  await failRefresh();
+  await settle(() => !app().catalogBusy);
+  assert.ok(button("Undo") && !button("Try again"), "the toast keeps its Undo");
+  assert.ok(document.activeElement === search, `after the refresh fails, focus stays in the search box, not on ${name(document.activeElement)}`);
 });
 
 test("after Undo, focus goes to Dismiss on the toast that confirms it, not to <body>", async (t) => {
