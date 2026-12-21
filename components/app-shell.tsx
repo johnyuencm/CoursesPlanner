@@ -94,7 +94,8 @@ export function AppShell({ university, program, shortName, children }: { univers
           <details className="profile-menu" ref={menuRef} onKeyDown={(event) => { if (event.key === "Escape" && menuRef.current?.open) { menuRef.current.open = false; menuRef.current.querySelector("summary")?.focus(); } }} onClick={(event) => { if ((event.target as HTMLElement).closest(".profile-dropdown a, .profile-dropdown button:not([data-keep-open])") && menuRef.current) menuRef.current.open = false; }}>
             <summary aria-label="Local plan menu"><span className="avatar">LP</span><span>Local plan<small>This device</small></span></summary>
             <div className="profile-dropdown">
-              {app.refreshAvailable && <button type="button" disabled={app.catalogBusy} onClick={() => void app.refreshCatalog()}><RefreshCw size={14} className={app.catalogBusy ? "spin" : ""} />{app.catalogBusy ? "Loading…" : "Refresh catalog"}</button>}
+              {/* The menu closes around this button, so focus goes back to the menu button first, not to <body> (#162). */}
+              {app.refreshAvailable && <button type="button" disabled={app.catalogBusy} onClick={() => { menuRef.current?.querySelector("summary")?.focus(); void app.refreshCatalog(); }}><RefreshCw size={14} className={app.catalogBusy ? "spin" : ""} />{app.catalogBusy ? "Loading…" : "Refresh catalog"}</button>}
               <Link href="/">Change college or program</Link>
               <ConfirmButton className="" confirmLabel="Reset the plan" onConfirm={app.resetPlan}>Reset local plan</ConfirmButton>
               {app.catalog && <OfficialLink href={app.catalog.requirements.officialUrl} sources={app.catalog.sources}>Official catalog</OfficialLink>}
