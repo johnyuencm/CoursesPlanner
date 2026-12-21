@@ -1,8 +1,9 @@
-# #162 live proof, base: origin/master 7522629 (before #162), with the proof script of tree ca3741b, 2026-12-21.
-# Runtime: npm run build in a worktree at 7522629, then vite preview (workerd) on http://127.0.0.1:8862. Browser: Chromium from Playwright.
+# #162 live proof, base: origin/master 34d6a6e (the master tip with #286, before #162), with the proof script of tree 0c0079c, 2026-12-21.
+# Runtime: npm run build in a worktree at 34d6a6e, then vite preview (workerd) on http://127.0.0.1:8862. Browser: Chromium from Playwright.
 # Command: NODE_PATH="$(npm root -g)" node docs/reviews/2026-12-21-issue162-live-proof.cjs http://127.0.0.1:8862
-# Result: exit 1, 28 PASS, 52 FAIL, 239 s. The FAIL lines show the faults that #162 fixes.
-# Overview at 1920x1080 passes here: its base CLS (0.0622) is the limit. "The Undo toast stays" passes here because the base shows a banner, not a toast.
+# Result: exit 1, 29 PASS, 52 FAIL, 237 s. The FAIL lines show the faults that #162 fixes.
+# Overview at 1920x1080 passes here: its base CLS (0.0622) is the limit. The Overview CLS is the same as on 7522629.
+# On Plan, "the Undo toast shows" and "Undo puts the term back" pass here: the base shows the failure in a banner, not in the toast.
 PASS Overview: the server HTML has an h1 (h1 "Overview")
 PASS Courses: the server HTML has an h1 (h1 "Courses")
 FAIL Explore: the server HTML has an h1 "Explore the course map" (no h1)
@@ -44,9 +45,9 @@ FAIL Paths at 390x844, scripts 1.5 s late: CLS 0.1 or less (CLS 0.5582; 0.5582 d
 PASS Plan at 1280x800, as served: CLS 0.1 or less (CLS 0.0151; 0.0151 div.heading-actions y 123->86)
 PASS Plan at 1280x800, catalog 2.5 s late: CLS 0.1 or less (CLS 0.0273; 0.0001 div.heading-actions y 123->123; 0.0272 div.heading-actions y 122->85, div y 84->101)
 PASS Plan at 1280x800, scripts 1.5 s late: CLS 0.1 or less (CLS 0.0273; 0.0001 div.heading-actions y 122->122; 0.0272 div.heading-actions y 122->85, div y 84->101)
-PASS Plan at 390x844, as served: CLS 0.1 or less (CLS 0.0029; 0.0029 span.save-status.saved y 281->281)
+PASS Plan at 390x844, as served: CLS 0.1 or less (CLS 0.0037; 0.0037 span.save-status.saved y 281->281)
 PASS Plan at 390x844, catalog 2.5 s late: CLS 0.1 or less (CLS 0.0040; 0.0040 span.save-status.saved y 280->280)
-PASS Plan at 390x844, scripts 1.5 s late: CLS 0.1 or less (CLS 0.0030; 0.0030 span.save-status.saved y 280->280)
+PASS Plan at 390x844, scripts 1.5 s late: CLS 0.1 or less (CLS 0.0040; 0.0040 span.save-status.saved y 280->280)
 FAIL Refresh fails on scrolled Courses at 1280 px, mouse: while it runs, focus is on the plan menu button (focus BODY)
 FAIL Refresh fails on scrolled Courses at 1280 px, mouse: a warning toast says the refresh failed (toast "null"; banners ["The catalog did not refresh. The last loaded catalog is still in use."])
 FAIL Refresh fails on scrolled Courses at 1280 px, mouse: the toast is in the window and nothing covers it (toast none, center covered)
@@ -73,8 +74,9 @@ FAIL Refresh fails on scrolled Courses at 390 px, keyboard: the toast is in the 
 FAIL Refresh fails on scrolled Courses at 390 px, keyboard: focus is on Try again (focus BODY "Skip to contentCourse MapNorth")
 FAIL Refresh works on scrolled Courses at 390 px, mouse: a plain toast says the catalog refreshed, in the window (toast "null" none, scrollY 1559; banners ["Catalog cache rebuilt. Any stale-source fallbacks remain listed in catalog warnings."])
 FAIL Refresh works on scrolled Courses at 390 px, mouse: the toast is in the polite status region (region null)
-PASS Refresh fails on Plan at 1280 px while an Undo toast shows, mouse: the refresh failed, and the Undo toast stays (refreshes 1, toast "Fall 2026 removed. Course history is unchanged.", action Undo)
-FAIL Refresh fails on Plan at 1280 px while an Undo toast shows, mouse: when the Undo toast goes, the failure toast shows with Try again (toast "null", action null)
+PASS Refresh fails on Plan at 1280 px while an Undo toast shows, mouse: before the refresh ends, the Undo toast shows (refreshes 1, toast "Fall 2026 removed. Course history is unchanged.", action Undo)
+FAIL Refresh fails on Plan at 1280 px while an Undo toast shows, mouse: the failure message goes in front of the Undo message, and the toast keeps its Undo (toast "Fall 2026 removed. Course history is unchanged.", action Undo)
+PASS Refresh fails on Plan at 1280 px while an Undo toast shows, mouse: Undo puts the term back (1 term named Fall 2026, toast "Fall 2026 is back.")
 PASS Overview at 1280 px with no JS: no loading box, and the page text starts in the first screen (loading box hidden, page text at y 213 of 800)
 PASS Overview at 390 px with no JS: no loading box, and the page text starts in the first screen (loading box hidden, page text at y 341 of 844)
 PASS Courses at 1280 px with no JS: no loading box, and the page text starts in the first screen (loading box hidden, page text at y 193 of 800)
@@ -83,4 +85,4 @@ FAIL Explore at 1280 px with no JS: the loading box says that the course map nee
 FAIL Explore at 390 px with no JS: the loading box says that the course map needs JavaScript (loading box hidden, line missing)
 PASS Paths at 1280 px with no JS: no loading box, and the page text starts in the first screen (loading box hidden, page text at y 193 of 800)
 PASS Paths at 390 px with no JS: no loading box, and the page text starts in the first screen (loading box hidden, page text at y 342 of 844)
-28 PASS, 52 FAIL
+29 PASS, 52 FAIL
