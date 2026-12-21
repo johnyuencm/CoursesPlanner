@@ -597,6 +597,12 @@ textarea { resize: vertical; }
 .board-placeholder > .empty-state, .board-failed > .empty-state { min-height: 15rem; margin-bottom: 0.75rem; }
 /* A quiet view has page text below it that works with no JS. With no JS the catalog never loads, so show that text at once (#162). */
 @media (scripting: none) { .quiet-placeholder { display: none; } }
+/* The loaded Overview is shorter than one screen. A box of one screen moved the page text up into view at tall windows (#162). */
+/* So the box takes the height of the loaded Overview, less the 1rem grid gap, at 4, 3 or 2, and 1 card columns. */
+/* shortcut: the heights fit the default plan text; measure Overview again (#162 live proof) when its cards or copy change. */
+.overview-stack > .quiet-placeholder { min-height: 21rem; }
+@media (max-width: 1180px) { .overview-stack > .quiet-placeholder { min-height: 28.5rem; } }
+@media (max-width: 620px) { .overview-stack > .quiet-placeholder { min-height: 50rem; } }
 .planner-layout { display: grid; grid-template-columns: minmax(0, 1fr) var(--rail); gap: 1rem; align-items: start; }
 .planner-main { min-width: 0; }
 .planner-actions { display: flex; justify-content: space-between; gap: 0.75rem; align-items: center; margin-bottom: 0.75rem; }

@@ -15,6 +15,7 @@ export function LoadingPlaceholder() {
 /**
  * `quiet`: the server-rendered page text below this view is enough until the catalog loads, also with no JS.
  * While the catalog loads, the view holds one screen with a loading box that says nothing to a screen reader. With no JS, the box does not show (globals.css).
+ * On Overview, the box has the height of the loaded view, because that view is shorter than one screen (globals.css).
  * Before, a quiet view showed nothing, and it pushed the page text down when it landed (#162).
  * Do not use `quiet` when this view is the main tool of the page (the map, the planner board): that page says the loading state (#140).
  * `placeholder`: while the catalog loads, hold one screen for this view (LoadingPlaceholder). The planner board holds its own place.
