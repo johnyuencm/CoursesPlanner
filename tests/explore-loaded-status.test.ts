@@ -479,6 +479,30 @@ test("the find status speaks the result once the typing stops, not a count for e
   await act(async () => input.dispatch("focusout"));
 });
 
+test("a new search that settles on the same words as the last one still speaks (review 2026-12-21 0131 F1)", async (t) => {
+  const tick = useClock(t);
+  await showMap(t, "test/explore-loaded-status/find-same-words");
+  const status = document.getElementById("graph-find-status");
+  assert.ok(status, "the map shows the find status");
+  const [region] = liveIn(status);
+  assert.ok(region, "the find status has a live region");
+  const { input, type } = await findField();
+
+  // No course has "zzz" or "qqq" in its code or title, so both searches have the same result words.
+  await type("zzz");
+  await tick(FIND_SETTLES);
+  const said = region.textContent;
+  assert.equal(said, `No match in ${catalog.courses.length} courses`, "the first search speaks its result");
+  const before = region.firstChild;
+  await type("qqq");
+  await tick(FIND_SETTLES);
+  assert.equal(region.textContent, said, "the second search has the same result words");
+  assert.ok(liveIn(status)[0] === region, "the region stays in the page");
+  // A live region speaks a node that is added to it. Same words in the same node are no change, so a screen reader hears nothing.
+  assert.ok(region.firstChild && region.firstChild !== before, "the region gets new words for the new search, so a screen reader hears its result");
+  await act(async () => input.dispatch("focusout"));
+});
+
 test("Enter and the find buttons speak the new position at once: only typing waits for the settle (#255)", async (t) => {
   // A new position scrolls its match into view and, on the next frame, focuses the find field. This test does not check either.
   const element = FakeElement.prototype as unknown as { scrollIntoView?: () => void };
