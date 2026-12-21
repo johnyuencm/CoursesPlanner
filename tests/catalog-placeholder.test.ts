@@ -37,12 +37,12 @@ function boxAbovePageText(html: string, box: string): number {
   return at > html.indexOf("<h1>") && at < pageText ? at : -1;
 }
 
-test("while the catalog loads, Overview, Courses and Paths hold one screen with a loading box, above the page text (#162)", async () => {
+test("while the catalog loads, Overview, Courses and Paths hold the place of the view with a loading box, above the page text (#162)", async () => {
   // These views lay out only when the catalog lands. Before, they showed nothing until then, so they pushed the page text down:
   // CLS up to 0.56 at 390 px on the production runtime with a late catalog (docs/reviews/2026-12-21-issue162-live-proof.cjs).
   for (const [name, page] of [["Overview", OverviewPage], ["Courses", CoursesPage], ["Paths", PathwaysPage]] as const) {
     const html = serverHtml(await page({ params: params() }));
-    assert.ok(boxAbovePageText(html, '<div class="board-placeholder quiet-placeholder"><div class="empty-state loading-state"') > 0, `${name}: the loading box holds one screen between the heading and the page text`);
+    assert.ok(boxAbovePageText(html, '<div class="board-placeholder quiet-placeholder"><div class="empty-state loading-state"') > 0, `${name}: the loading box holds the place of the view between the heading and the page text`);
     // The map has its own loading heading (ui.tsx). These pages show no map.
     assert.match(html, /<h2>Loading the course catalog<\/h2>/, `${name}: the box says what loads, not "Loading the course map"`);
   }
@@ -54,9 +54,12 @@ test("while the catalog or the map code loads, Explore holds one screen with its
   assert.ok(boxAbovePageText(html, '<div class="board-placeholder"><div class="empty-state loading-state"') > 0, "the loading box holds one screen between the heading and the page text");
 });
 
-test("the placeholder is one screen tall, and with no JS a page with static text shows that text at once (#162)", () => {
+test("the placeholder is one screen tall, but not on Overview, and with no JS a page with static text shows that text at once (#162)", () => {
   const css = readFileSync(path.join(process.cwd(), "app", "globals.css"), "utf8");
   assert.match(css, /\.board-placeholder \{ min-height: 100vh; \}/, "the placeholder is one screen tall");
+  // The loaded Overview is shorter than one screen. With a box of one screen, the page text moved up into view when it landed:
+  // CLS 0.30 at 1280x1440, against 0.13 on the base (#162 review, TL M2). The live proof measures each size against the base.
+  assert.match(css, /\.overview-stack > \.quiet-placeholder \{ min-height: [\d.]+rem; \}\n@media \(max-width: 1180px\) \{ \.overview-stack > \.quiet-placeholder \{ min-height: [\d.]+rem; \} \}\n@media \(max-width: 620px\) \{ \.overview-stack > \.quiet-placeholder \{ min-height: [\d.]+rem; \} \}/, "Overview: the box has the height of the loaded Overview at 4, 3 or 2, and 1 card columns, not one screen");
   // With no JS the catalog never loads, so nothing moves. Overview, Courses and Paths work with no JS: their page text is plain HTML.
   assert.match(css, /@media \(scripting: none\) \{ \.quiet-placeholder \{ display: none; \} \}/, "with no JS, the quiet loading box does not show");
 });
