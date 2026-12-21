@@ -9,6 +9,7 @@ import { AppContext, useAppContextValue } from "../components/app-provider";
 import { AppShell } from "../components/app-shell";
 import { DEFAULT_CATALOG_KEY } from "../lib/catalog-key";
 import { readProgramCatalog } from "../lib/program-catalog";
+import { createFakeDom } from "./fake-dom";
 
 test("the shared AppContext value keeps its identity across a render that changes nothing (CR8)", () => {
   const values: ReturnType<typeof useAppContextValue>[] = [];
@@ -60,17 +61,31 @@ test("a catalog load stays busy, not failed, until its request fails; then it st
   await act(async () => root.unmount());
 });
 
-test("after a refresh fails, the banner says so in plain words, the last catalog stays, and the raw error goes to the console (#149)", async (t) => {
-  // fetch is the system boundary: the first load gets a catalog, and the refresh gets a 503 with an HTML body.
+/** The page as the shell renders it with `app`. The shell calls useRouter(), which needs a mounted app router. */
+function shellHtml(app: ReturnType<typeof useAppContextValue>): string {
+  const shell = createElement(AppShell, { university: "Northeastern University", program: "Computer Science, MSCS", shortName: "MSCS", children: null });
+  return renderToStaticMarkup(createElement(AppRouterContext.Provider, { value: {} as never }, createElement(AppContext.Provider, { value: app }, shell)));
+}
+
+/** Waits one macrotask at a time, at most 100 times, until `done()`. React flushes its work after each wait. */
+async function settle(done: () => boolean) {
+  for (let wait = 0; wait < 100 && !done(); wait++) await act(() => new Promise<void>((resolve) => setImmediate(resolve)));
+}
+
+test("after a refresh fails, a warning toast says so in plain words and offers Try again; the last catalog stays, and the raw error goes to the console (#149, #162)", async (t) => {
+  // fetch is the system boundary: the first load gets a catalog, and each refresh gets a 503 with an HTML body.
   const catalog = await readProgramCatalog(DEFAULT_CATALOG_KEY);
   const logged: unknown[][] = [];
   t.mock.method(console, "error", (...args: unknown[]) => { logged.push(args); });
   const events = { addEventListener() {}, removeEventListener() {} };
   const globals = globalThis as Record<string, unknown>;
   const saved = { window: globals.window, fetch: globals.fetch, IS_REACT_ACT_ENVIRONMENT: globals.IS_REACT_ACT_ENVIRONMENT };
-  const fetch = async (_url: string, init: RequestInit) => init.method === "POST"
-    ? new Response("<html>Service Unavailable</html>", { status: 503 })
-    : Response.json(catalog);
+  let refreshes = 0;
+  const fetch = async (_url: string, init: RequestInit) => {
+    if (init.method !== "POST") return Response.json(catalog);
+    refreshes += 1;
+    return new Response("<html>Service Unavailable</html>", { status: 503 });
+  };
   Object.assign(globals, { window: events, IS_REACT_ACT_ENVIRONMENT: true, fetch });
   t.after(() => Object.assign(globals, saved));
   // shortcut: a stub DOM root, enough for a root that renders null; use a DOM library when a test needs real nodes.
@@ -86,12 +101,100 @@ test("after a refresh fails, the banner says so in plain words, the last catalog
   await act(async () => app!.refreshCatalog());
   assert.ok(app.catalog && app.catalogError && !app.catalogBusy, "after the refresh fails, the last catalog stays, with the error");
 
-  // The page as the shell renders it with this state. The shell calls useRouter(), which needs a mounted app router.
-  const shell = createElement(AppShell, { university: "Northeastern University", program: "Computer Science, MSCS", shortName: "MSCS", children: null });
-  const html = renderToStaticMarkup(createElement(AppRouterContext.Provider, { value: {} as never }, createElement(AppContext.Provider, { value: app }, shell)));
-  const banner = html.match(/<div class="global-banner warning" role="alert">(?:(?!<\/div>)[^])*<\/div>/)?.[0];
-  assert.match(banner ?? "", /<span>The catalog did not refresh\. The last loaded catalog is still in use\.<\/span>/, "the alert banner says what failed in plain words");
+  // The toast is fixed to the viewport, so it is in view at any scroll position. A banner in the page flow went under the sticky top bar (#162).
+  const html = shellHtml(app);
+  const toast = html.match(/<div class="toast toast-warning">(?:(?!<\/div>)[^])*<\/div>/)?.[0] ?? "";
+  assert.match(toast, /<span>The catalog did not refresh\. The last loaded catalog is still in use\.<\/span>/, "the warning toast says what failed in plain words");
+  assert.match(toast, /<button type="button" class="toast-action">Try again<\/button>/, "the toast offers Try again");
+  assert.ok(!html.includes("global-banner"), "no banner in the page flow");
   assert.ok(!html.includes("Unexpected token"), "the raw error stays out of the page");
   assert.ok(logged.some((args) => args.some((arg) => arg instanceof SyntaxError && arg.message.startsWith("Unexpected token '<'"))), "the raw error goes to the console");
+
+  // Try again sends the refresh again. It fails again, so a new warning toast with Try again replaces the first one.
+  const first = app.notice;
+  await act(async () => app!.notice?.action?.run());
+  await settle(() => app!.notice !== first && !app!.catalogBusy);
+  assert.equal(refreshes, 2, "Try again sends a second refresh");
+  assert.ok(app.notice && app.notice !== first, "a new toast replaces the first one");
+  assert.deepEqual([app.notice.message, app.notice.tone, app.notice.action?.label], ["The catalog did not refresh. The last loaded catalog is still in use.", "warning", "Try again"]);
   await act(async () => root.unmount());
+});
+
+test("after a refresh works, a toast says so and the page shows no banner (#162)", async (t) => {
+  // fetch is the system boundary: the first refresh rebuilds the cache, and the second one meets the server cooldown.
+  const catalog = await readProgramCatalog(DEFAULT_CATALOG_KEY);
+  const events = { addEventListener() {}, removeEventListener() {} };
+  const globals = globalThis as Record<string, unknown>;
+  const saved = { window: globals.window, fetch: globals.fetch, IS_REACT_ACT_ENVIRONMENT: globals.IS_REACT_ACT_ENVIRONMENT };
+  let refreshes = 0;
+  const fetch = async (_url: string, init: RequestInit) => init.method === "POST" && ++refreshes > 1
+    ? Response.json(catalog, { headers: { "x-catalog-refresh": "cooldown" } })
+    : Response.json(catalog);
+  Object.assign(globals, { window: events, IS_REACT_ACT_ENVIRONMENT: true, fetch });
+  t.after(() => Object.assign(globals, saved));
+  // shortcut: a stub DOM root, enough for a root that renders null; use a DOM library when a test needs real nodes.
+  const container = { nodeType: 1, tagName: "DIV", ...events, ownerDocument: { ...events, defaultView: { HTMLIFrameElement: class {} } } };
+  let app: ReturnType<typeof useAppContextValue> | undefined;
+  function Probe() {
+    app = useAppContextValue("test/refresh-works");
+    return null;
+  }
+  const root = createRoot(container as unknown as Element);
+  await act(async () => root.render(createElement(Probe)));
+  for (const message of [
+    "Catalog cache rebuilt. Any stale-source fallbacks remain listed in catalog warnings.",
+    "Refresh cooldown active. The current validated catalog remains loaded.",
+  ]) {
+    await act(async () => app!.refreshCatalog());
+    assert.deepEqual([app!.notice?.message, app!.notice?.tone, app!.notice?.action], [message, undefined, undefined], "a plain toast with no action, so it hides after 6 s");
+    const html = shellHtml(app!);
+    assert.ok(html.includes(`<span>${message}</span>`), "the toast shows the message");
+    assert.ok(!html.includes("global-banner"), "no banner in the page flow");
+  }
+  await act(async () => root.unmount());
+});
+
+test("a failed refresh moves focus to Try again only when focus stayed where it was when the refresh started (#162)", async (t) => {
+  // fetch is the system boundary: each refresh stays open until the test fails it. The fake DOM gives document.activeElement.
+  const catalog = await readProgramCatalog(DEFAULT_CATALOG_KEY);
+  t.mock.method(console, "error", () => {});
+  const { document, window } = createFakeDom();
+  const globals = globalThis as Record<string, unknown>;
+  const saved = { window: globals.window, document: globals.document, fetch: globals.fetch, IS_REACT_ACT_ENVIRONMENT: globals.IS_REACT_ACT_ENVIRONMENT };
+  let failRefresh = () => {};
+  const fetch = (_url: string, init: RequestInit) => init.method === "POST"
+    ? new Promise<Response>((resolve) => { failRefresh = () => resolve(new Response("<html>Service Unavailable</html>", { status: 503 })); })
+    : Promise.resolve(Response.json(catalog));
+  Object.assign(globals, { window, document, IS_REACT_ACT_ENVIRONMENT: true, fetch });
+  const root = createRoot(document.body.appendChild(document.createElement("div")) as unknown as Element);
+  // Unmount first, then give the globals back: React reads the window while it unmounts.
+  t.after(async () => {
+    await act(async () => root.unmount());
+    Object.assign(globals, saved);
+  });
+  let app: ReturnType<typeof useAppContextValue> | undefined;
+  function Probe() {
+    app = useAppContextValue("test/refresh-focus");
+    return null;
+  }
+  await act(async () => root.render(createElement(Probe)));
+  const menu = document.body.appendChild(document.createElement("button"));
+  const search = document.body.appendChild(document.createElement("button"));
+
+  // Focus stays on the menu button while the refresh runs, so Try again takes focus: a keyboard user can press it at once.
+  menu.focus();
+  await act(async () => { void app!.refreshCatalog(); });
+  await act(async () => failRefresh());
+  await settle(() => Boolean(app!.notice) && !app!.catalogBusy);
+  assert.equal(app!.notice?.action?.label, "Try again");
+  assert.equal(app!.notice?.focusAction, true, "focus did not move, so the toast takes it");
+
+  // The user moves on while the refresh runs. The toast must not take focus away from that work.
+  const first = app!.notice;
+  await act(async () => { void app!.refreshCatalog(); });
+  search.focus();
+  await act(async () => failRefresh());
+  await settle(() => app!.notice !== first && !app!.catalogBusy);
+  assert.equal(app!.notice?.action?.label, "Try again");
+  assert.equal(app!.notice?.focusAction, false, "focus moved, so the toast leaves it where it is");
 });
