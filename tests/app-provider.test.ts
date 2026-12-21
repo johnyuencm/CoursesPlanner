@@ -199,3 +199,52 @@ test("a failed refresh moves focus to Try again only when focus stayed where it 
   assert.equal(app!.notice?.action?.label, "Try again");
   assert.equal(app!.notice?.focusAction, false, "focus moved, so the toast leaves it where it is");
 });
+
+test("a refresh that ends while an Undo toast shows leaves the Undo; the refresh toast shows when the Undo goes (#162)", async (t) => {
+  // fetch is the system boundary: each refresh stays open until the test ends it, so the plan can change while it runs.
+  const catalog = await readProgramCatalog(DEFAULT_CATALOG_KEY);
+  t.mock.method(console, "error", () => {});
+  const events = { addEventListener() {}, removeEventListener() {} };
+  const globals = globalThis as Record<string, unknown>;
+  const saved = { window: globals.window, fetch: globals.fetch, IS_REACT_ACT_ENVIRONMENT: globals.IS_REACT_ACT_ENVIRONMENT };
+  let endRefresh: (response: Response) => void = () => {};
+  const fetch = (_url: string, init: RequestInit) => init.method === "POST"
+    ? new Promise<Response>((resolve) => { endRefresh = resolve; })
+    : Promise.resolve(Response.json(catalog));
+  Object.assign(globals, { window: events, IS_REACT_ACT_ENVIRONMENT: true, fetch });
+  t.after(() => Object.assign(globals, saved));
+  // shortcut: a stub DOM root, enough for a root that renders null; use a DOM library when a test needs real nodes.
+  const container = { nodeType: 1, tagName: "DIV", ...events, ownerDocument: { ...events, defaultView: { HTMLIFrameElement: class {} } } };
+  let app: ReturnType<typeof useAppContextValue> | undefined;
+  function Probe() {
+    app = useAppContextValue("test/refresh-keeps-undo");
+    return null;
+  }
+  const root = createRoot(container as unknown as Element);
+  await act(async () => root.render(createElement(Probe)));
+  const [first, second] = catalog.courses;
+
+  // An Undo toast has no timer. If the refresh toast replaced it, the plan change could not be undone (TL M1).
+  await act(async () => { void app!.refreshCatalog(); });
+  await act(async () => app!.setCourseStatus(first.code, "completed"));
+  const undo = app!.notice;
+  assert.equal(undo?.action?.label, "Undo");
+  await act(async () => endRefresh(Response.json(catalog)));
+  await settle(() => !app!.catalogBusy);
+  assert.deepEqual([app!.notice?.id, app!.notice?.action?.label], [undo!.id, "Undo"], "after the refresh works, the Undo toast stays");
+  await act(async () => app!.announce("")); // The user dismisses the Undo toast.
+  assert.equal(app!.notice?.message, "Catalog cache rebuilt. Any stale-source fallbacks remain listed in catalog warnings.", "then the refresh toast shows");
+
+  await act(async () => { void app!.refreshCatalog(); });
+  await act(async () => app!.setCourseStatus(second.code, "waived"));
+  const undoWaiver = app!.notice;
+  await act(async () => endRefresh(new Response("<html>Service Unavailable</html>", { status: 503 })));
+  await settle(() => !app!.catalogBusy);
+  assert.deepEqual([app!.notice?.id, app!.notice?.action?.label], [undoWaiver!.id, "Undo"], "after the refresh fails, the Undo toast stays");
+  // Undo still works. Its own toast says so first; that toast hides after 6 s, here the test dismisses it.
+  await act(async () => app!.notice!.action!.run());
+  assert.equal(app!.notice?.message, `${second.code} is back to its earlier status.`);
+  await act(async () => app!.announce(""));
+  assert.deepEqual([app!.notice?.message, app!.notice?.tone, app!.notice?.action?.label], ["The catalog did not refresh. The last loaded catalog is still in use.", "warning", "Try again"], "then the failure toast shows, with Try again");
+  await act(async () => root.unmount());
+});
