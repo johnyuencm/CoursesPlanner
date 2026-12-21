@@ -31,6 +31,10 @@
 // Part 4: with JavaScript off, at 1280 and 390 px. The catalog never loads, so nothing moves.
 //   - Overview, Courses and Paths show no loading box, and their page text starts in the first screen.
 //   - Explore shows its loading box with the line that says the course map needs JavaScript (#238).
+// Part 5: Overview with the catalog 4 s late. During the load, the user scrolls with the wheel until the page text is in the
+//   middle of the window. The loaded Overview has a different height from the loading box at most widths: 718 to 974 px from
+//   620 to 320 px wide, against a box of 800 px. So the browser must keep the page text in place when the catalog lands (UA L1).
+//   PASS: the page text moves 1 px or less in the window.
 // The mouse runs use page.mouse.click at the center of the control. A locator click can scroll the page itself:
 // when it waits for the menu animation, a retry calls scrollIntoView({ block: "start" }) on the button. A real mouse does not scroll.
 // The catalog GET is changed to say refreshAvailable: true, so the menu shows "Refresh catalog". The preview server says false.
@@ -280,6 +284,30 @@ async function refreshKeepsUndo(browser, size) {
   }
 }
 
+// Part 5: one page load. The user scrolls during the load, and the page text must not move when the catalog lands.
+async function scrollDuringLoad(browser, size) {
+  const label = `Overview at ${size.width}x${size.height}, scrolled during a slow load`;
+  const context = await browser.newContext({ viewport: { width: size.width, height: size.height } });
+  try {
+    const tab = await context.newPage();
+    await tab.route("**/api/catalog**", async (route) => { await sleep(4000); await route.continue(); });
+    await tab.goto(base + PROGRAM, { waitUntil: "load" });
+    await sleep(800);
+    const textTop = () => tab.evaluate(() => ({ top: Math.round(document.querySelector(".static-page.course-index").getBoundingClientRect().top), box: Boolean(document.querySelector(".quiet-placeholder")), y: Math.round(scrollY) }));
+    const start = await textTop();
+    await tab.mouse.move(size.width / 2, size.height / 2);
+    await tab.mouse.wheel(0, start.top - Math.round(size.height / 2));
+    await sleep(800);
+    const before = await textTop();
+    await tab.locator(".status-card-row").waitFor({ timeout: 10000 });
+    await sleep(1000);
+    const after = await textTop();
+    check(`${label}: the page text stays in place when the catalog lands`, before.box && !after.box && Math.abs(after.top - before.top) <= 1, `page text at y ${before.top} -> ${after.top}, scrollY ${before.y} -> ${after.y}`);
+  } finally {
+    await context.close();
+  }
+}
+
 // Part 4: one page load with JavaScript off. The fade-in of the loading box needs no script, so wait until it ends.
 async function noScript(browser, page, size) {
   const label = `${page.name} at ${size.width} px with no JS`;
@@ -323,6 +351,9 @@ async function noScript(browser, page, size) {
       for (const size of SIZES) {
         await noScript(browser, page, size).catch((error) => check(`${page.name} at ${size.width} px with no JS: the check runs`, false, error.message.split("\n")[0]));
       }
+    }
+    for (const size of [...SIZES, { width: 768, height: 1024 }, { width: 600, height: 900 }, { width: 320, height: 568 }]) {
+      await scrollDuringLoad(browser, size).catch((error) => check(`Overview at ${size.width}x${size.height}, scrolled during a slow load: the check runs`, false, error.message.split("\n")[0]));
     }
   } finally {
     await browser.close();
