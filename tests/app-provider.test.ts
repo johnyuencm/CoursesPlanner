@@ -229,8 +229,9 @@ test("a refresh that ends while an Undo toast shows keeps the Undo: keepUndo put
   const [first, second] = catalog.courses;
   const works = "Catalog cache rebuilt. Any stale-source fallbacks remain listed in catalog warnings.";
   const fails = "The catalog did not refresh. The last loaded catalog is still in use.";
+  const retry = "Use Refresh catalog in the Local plan menu to try again.";
   const failure = () => new Response("<html>Service Unavailable</html>", { status: 503 });
-  const shown = () => [app!.notice?.id, app!.notice?.message, app!.notice?.action?.label];
+  const shown = () => [app!.notice?.id, app!.notice?.message, app!.notice?.action?.label, app!.notice?.tone];
 
   // An Undo toast has no timer. If the refresh toast replaced it, the plan change could not be undone (TL M1).
   // keepUndo (#286) keeps the Undo toast, its id and its message, and puts the refresh message in front.
@@ -240,22 +241,23 @@ test("a refresh that ends while an Undo toast shows keeps the Undo: keepUndo put
   assert.equal(undo.action?.label, "Undo");
   await act(async () => endRefresh(Response.json(catalog)));
   await settle(() => !app!.catalogBusy);
-  assert.deepEqual(shown(), [undo.id, `${works} ${undo.message}`, "Undo"], "after the refresh works, the Undo stays under its message");
+  assert.deepEqual(shown(), [undo.id, `${works} ${undo.message}`, "Undo", undefined], "after the refresh works, the Undo stays under its message");
   await act(async () => app!.notice!.action!.run());
   assert.equal(app!.notice?.message, `${first.code} is back to its earlier status.`);
   assert.ok(!app!.plan.completedCourses.includes(first.code), "Undo still reverses the plan change");
 
-  // A failure keeps the Undo too. That toast has no Try again: Refresh catalog in the plan menu sends the refresh again.
+  // A failure keeps the Undo too. That toast has no Try again, so its text names the other way to try again (UA M1).
+  // The failure leads the text, so the toast takes the warning tone. The next message gives back the tone of the Undo toast.
   await act(async () => { void app!.refreshCatalog(); });
   await act(async () => app!.setCourseStatus(second.code, "waived"));
   const undoWaiver = app!.notice!;
   await act(async () => endRefresh(failure()));
   await settle(() => !app!.catalogBusy);
-  assert.deepEqual(shown(), [undoWaiver.id, `${fails} ${undoWaiver.message}`, "Undo"], "after the refresh fails, the Undo stays under its message");
+  assert.deepEqual(shown(), [undoWaiver.id, `${fails} ${retry} ${undoWaiver.message}`, "Undo", "warning"], "after the refresh fails, the Undo stays under its message");
   await act(async () => { void app!.refreshCatalog(); });
   await act(async () => endRefresh(Response.json(catalog)));
   await settle(() => !app!.catalogBusy);
-  assert.deepEqual(shown(), [undoWaiver.id, `${works} ${undoWaiver.message}`, "Undo"], "the next refresh message replaces the last one, and the Undo stays");
+  assert.deepEqual(shown(), [undoWaiver.id, `${works} ${undoWaiver.message}`, "Undo", undoWaiver.tone], "the next refresh message replaces the last one, and the Undo stays");
   await act(async () => app!.notice!.action!.run());
   assert.ok(!app!.plan.waivedCourses.includes(second.code), "Undo still reverses the plan change");
 
@@ -395,6 +397,34 @@ test("after Try again fails again, focus is on the new Try again; a toast that c
   await settle(() => !app().catalogBusy);
   assert.ok(button("Undo") && !button("Try again"), "the toast keeps its Undo");
   assert.ok(document.activeElement === search, `after the refresh fails, focus stays in the search box, not on ${name(document.activeElement)}`);
+});
+
+test("a refresh failure kept under an Undo is a warning in the alert region, names the way to try again, and keeps focus on Undo (#162)", async (t) => {
+  const { catalog, document, app, button, name, failRefresh } = await shellPage(t, "test/refresh-undo-warning");
+  const roleOf = (element: FakeElement) => {
+    let node = element.parentNode as FakeElement | null;
+    while (node && !node.getAttribute?.("role")) node = node.parentNode as FakeElement | null;
+    return node?.getAttribute("role");
+  };
+  const code = catalog.courses[0].code;
+  await act(async () => { void app().refreshCatalog(); });
+  await act(async () => app().setCourseStatus(code, "completed"));
+  const undo = button("Undo");
+  assert.ok(undo && roleOf(undo) === "status", "the Undo toast is in the polite region");
+  undo.focus(); // A keyboard user moves to Undo while the refresh runs.
+  await failRefresh();
+  await settle(() => !app().catalogBusy);
+  // The failure leads the text, so the toast has the warning style, icon and region, as a plain failure toast has (UA M1).
+  const kept = button("Undo");
+  assert.ok(kept, "the toast keeps its Undo");
+  const toast = kept.parentNode as FakeElement;
+  assert.deepEqual([toast.getAttribute("class"), roleOf(kept)], ["toast toast-warning", "alert"]);
+  assert.equal(toast.querySelector("span")?.textContent, `The catalog did not refresh. The last loaded catalog is still in use. Use Refresh catalog in the Local plan menu to try again. ${code} marked completed. Removed from planned semesters to avoid double counting.`);
+  // The toast went to the other region as new buttons. Focus goes with it, not to <body>.
+  assert.ok(document.activeElement === kept, `focus is on the Undo button, not on ${name(document.activeElement)}`);
+  await act(async () => kept.click());
+  assert.ok(!app().plan.completedCourses.includes(code), "Undo still reverses the plan change");
+  assert.equal(app().notice?.message, `${code} is back to its earlier status.`);
 });
 
 test("after Undo, focus goes to Dismiss on the toast that confirms it, not to <body>", async (t) => {
