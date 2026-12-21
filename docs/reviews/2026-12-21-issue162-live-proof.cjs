@@ -1,0 +1,236 @@
+// Live proof for #162 on the production runtime (vite preview with workerd).
+// #162 has 3 parts:
+//   1. A failed "Refresh catalog" showed a banner in the page flow. On a scrolled page, the banner was above the window or under
+//      the sticky top bar. The banner gave no retry, and focus went to <body> because the menu closed around the focused button.
+//   2. The Explore page had no h1 in the server HTML: <Suspense fallback={null}> around the workspace rendered nothing there.
+//   3. Courses, Explore and Paths moved while they loaded (CLS up to 0.58 on the base). The text below the workspace
+//      (.static-page.course-index) moved down when the loaded content replaced a 220 px loading box, or nothing.
+// Part 1: the server HTML of Courses, Explore, Paths and Plan has an h1. On Explore, the h1 is "Explore the course map".
+// Part 2: the CLS of Courses, Explore, Paths and Plan at 1280x800 (mouse) and 390x844 (touch), in 3 load modes:
+//   - "as served": no delay;
+//   - "catalog 2.5 s late": /api/catalog answers 2500 ms late, so the loading box shows for 2.5 s;
+//   - "scripts 1.5 s late": each script chunk comes 1500 ms late, so the server HTML shows before hydration and before the map code.
+//   Each run waits until the page is still, then adds the layout-shift entries. PASS: the page loaded and its CLS is 0.1 or less.
+// Part 3: Refresh catalog on Courses, scrolled down 1500 px, at 1280 and 390 px, with a mouse and with the keyboard.
+//   The refresh fails (503 with an HTML body, 800 ms late). It checks:
+//   - while the refresh runs, focus is on the plan menu button, not on <body>;
+//   - the warning toast shows in the window, nothing covers its center, and the page did not scroll;
+//   - focus is on Try again, Try again sends a second refresh, and focus stays in the toast after the second failure.
+//   One more run at 390 px: a refresh that works shows a plain toast in the window.
+// The mouse runs use page.mouse.click at the center of the control. A locator click can scroll the page itself:
+// when it waits for the menu animation, a retry calls scrollIntoView({ block: "start" }) on the button. A real mouse does not scroll.
+// The catalog GET is changed to say refreshAvailable: true, so the menu shows "Refresh catalog". The preview server says false.
+// Playwright is not in package.json. The cloud image has it preinstalled. Elsewhere: npm install -g playwright, then NODE_PATH="$(npm root -g)".
+// Run from the repository root:
+//   1. npm run build
+//   2. setsid npx vite preview --port 8861 --host 127.0.0.1   (leave it running)
+//   3. NODE_PATH="$(npm root -g)" node docs/reviews/2026-12-21-issue162-live-proof.cjs http://127.0.0.1:8861
+//   4. Stop the preview with kill -- -<its process group id>. Then rm -rf dist .vinext .wrangler .next.
+// Exit 0: every check passes. Exit 1: a check failed. Exit 2: the script could not run.
+const { chromium } = require("playwright");
+
+const [base] = process.argv.slice(2);
+if (!base) {
+  console.error("Usage: node docs/reviews/2026-12-21-issue162-live-proof.cjs <base URL, such as http://127.0.0.1:8861>");
+  process.exit(2);
+}
+const PROGRAM = "/northeastern/computer-science-mscs-sea-8b0d00dbda";
+// `loaded`: an element that shows only after the catalog has loaded, so a run that never loaded cannot pass.
+const PAGES = [
+  { name: "Courses", path: `${PROGRAM}/courses`, loaded: ".page-with-rail" },
+  { name: "Explore", path: `${PROGRAM}/explore`, loaded: ".graph-layout", h1: "Explore the course map" },
+  { name: "Paths", path: `${PROGRAM}/pathways`, loaded: ".pathway-layout" },
+  { name: "Plan", path: `${PROGRAM}/planner`, loaded: ".planner-layout" },
+];
+const SIZES = [
+  { width: 1280, height: 800, touch: false },
+  { width: 390, height: 844, touch: true },
+];
+const MODES = [
+  { name: "as served", catalog: 0, scripts: 0 },
+  { name: "catalog 2.5 s late", catalog: 2500, scripts: 0 },
+  { name: "scripts 1.5 s late", catalog: 0, scripts: 1500 },
+];
+const CLS_LIMIT = 0.1;
+const SCROLL = 1500;
+const FAILED = "The catalog did not refresh. The last loaded catalog is still in use.";
+const results = [];
+const check = (name, ok, detail = "") => { results.push(`${ok ? "PASS" : "FAIL"} ${name}${detail ? ` (${detail})` : ""}`); };
+const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+// Part 1: the HTML that the server sends, before any script runs.
+async function serverHtml() {
+  for (const page of PAGES) {
+    const html = await (await fetch(base + page.path)).text();
+    const h1 = html.match(/<h1[^>]*>([^<]*)<\/h1>/)?.[1];
+    check(`${page.name}: the server HTML has an h1${page.h1 ? ` "${page.h1}"` : ""}`, Boolean(h1) && (!page.h1 || h1 === page.h1), h1 ? `h1 "${h1}"` : "no h1");
+  }
+}
+
+// Part 2: one page load. The observer starts before the page, and inputs do not count (there are none).
+async function cls(browser, page, size, mode) {
+  const context = await browser.newContext({ viewport: { width: size.width, height: size.height }, hasTouch: size.touch, isMobile: false });
+  try {
+    const tab = await context.newPage();
+    if (mode.catalog) await tab.route("**/api/catalog**", async (route) => { await sleep(mode.catalog); await route.continue(); });
+    if (mode.scripts) await tab.route("**/_next/static/chunks/**", async (route) => { await sleep(mode.scripts); await route.continue(); });
+    await tab.addInitScript(() => {
+      window.__cls = 0;
+      window.__shifts = [];
+      const name = (node) => !node || node.nodeType !== 1 ? String(node?.nodeName) : node.tagName.toLowerCase() + (typeof node.className === "string" && node.className ? `.${node.className.trim().split(/\s+/).join(".")}` : "");
+      new PerformanceObserver((list) => {
+        for (const entry of list.getEntries()) {
+          if (entry.hadRecentInput) continue;
+          window.__cls += entry.value;
+          window.__shifts.push(`${entry.value.toFixed(4)} ${entry.sources.map((source) => `${name(source.node)} y ${Math.round(source.previousRect.y)}->${Math.round(source.currentRect.y)}`).join(", ")}`);
+        }
+      }).observe({ type: "layout-shift", buffered: true });
+    });
+    await tab.goto(base + page.path, { waitUntil: "load" });
+    await sleep(mode.catalog + 2 * mode.scripts + 2500);
+    const result = await tab.evaluate((selector) => ({ cls: window.__cls, shifts: window.__shifts, loaded: Boolean(document.querySelector(selector)) }), page.loaded);
+    const detail = `CLS ${result.cls.toFixed(4)}${result.loaded ? "" : ", the catalog did not load"}${result.shifts.length ? `; ${result.shifts.slice(0, 3).join("; ")}` : ""}`;
+    check(`${page.name} at ${size.width} px, ${mode.name}: CLS ${CLS_LIMIT} or less`, result.loaded && result.cls <= CLS_LIMIT, detail);
+  } finally {
+    await context.close();
+  }
+}
+
+// Part 3: Courses with a catalog that can refresh. `outcome` is "fails" or "works".
+async function refreshPage(browser, size, outcome) {
+  const context = await browser.newContext({ viewport: { width: size.width, height: size.height }, hasTouch: size.touch, isMobile: false });
+  const tab = await context.newPage();
+  const state = { refreshes: 0, catalog: null };
+  await tab.route("**/api/catalog?key=**", async (route) => {
+    const response = await route.fetch();
+    state.catalog = { ...(await response.json()), refreshAvailable: true };
+    return route.fulfill({ response, json: state.catalog });
+  });
+  await tab.route("**/api/catalog", async (route) => {
+    if (route.request().method() !== "POST") return route.continue();
+    state.refreshes += 1;
+    await sleep(800);
+    return outcome === "fails"
+      ? route.fulfill({ status: 503, contentType: "text/html", body: "<html>Service Unavailable</html>" })
+      : route.fulfill({ json: state.catalog });
+  });
+  await tab.goto(base + PAGES[0].path);
+  await tab.locator(PAGES[0].loaded).waitFor();
+  await tab.evaluate((top) => window.scrollTo({ top, behavior: "instant" }), SCROLL);
+  return { context, tab, state };
+}
+
+const center = async (locator) => {
+  const box = await locator.boundingBox();
+  if (!box) throw new Error("the control has no box");
+  return { x: box.x + box.width / 2, y: box.y + box.height / 2 };
+};
+const press = async (tab, locator, keyboard) => {
+  if (keyboard) return tab.keyboard.press("Enter");
+  const point = await center(locator);
+  await tab.mouse.click(point.x, point.y);
+};
+// The toast box, what is at its center, the scroll position and the focused element.
+const toastState = (tab, selector) => tab.evaluate((toastSelector) => {
+  const toast = document.querySelector(toastSelector);
+  const box = toast?.getBoundingClientRect();
+  const hit = box && document.elementFromPoint(box.left + box.width / 2, box.top + box.height / 2);
+  const active = document.activeElement;
+  return {
+    text: toast?.querySelector("span")?.textContent ?? null,
+    inWindow: Boolean(box) && box.top >= 0 && box.left >= 0 && box.bottom <= innerHeight && box.right <= innerWidth,
+    box: box ? `${Math.round(box.top)}..${Math.round(box.bottom)} of ${innerHeight}` : "none",
+    uncovered: Boolean(hit && toast.contains(hit)),
+    scrollY: Math.round(scrollY),
+    focus: `${active.tagName}${active.getAttribute("aria-label") ? ` "${active.getAttribute("aria-label")}"` : active.textContent ? ` "${active.textContent.trim().slice(0, 30)}"` : ""}`,
+    focusInToast: Boolean(toast?.closest(".announcement")?.contains(active)),
+    banners: [...document.querySelectorAll(".global-banner")].map((banner) => banner.textContent.trim()),
+  };
+}, selector);
+
+async function refreshFails(browser, size, keyboard) {
+  const label = `Refresh fails on scrolled Courses at ${size.width} px, ${keyboard ? "keyboard" : "mouse"}`;
+  const { context, tab, state } = await refreshPage(browser, size, "fails");
+  try {
+    const menu = tab.locator('summary[aria-label="Local plan menu"]');
+    const refresh = tab.getByRole("button", { name: "Refresh catalog" });
+    if (keyboard) {
+      await menu.focus();
+      await tab.keyboard.press("Enter");
+      await tab.keyboard.press("Tab");
+      const focused = await tab.evaluate(() => document.activeElement.textContent.trim());
+      if (focused !== "Refresh catalog") throw new Error(`Tab from the open menu focused "${focused}", not Refresh catalog`);
+    } else {
+      await press(tab, menu, false);
+      await refresh.waitFor();
+      await sleep(400); // The menu animation (menu-in) ends.
+    }
+    await press(tab, refresh, keyboard);
+    await sleep(300);
+    const busy = await tab.evaluate(() => ({ tag: document.activeElement.tagName, label: document.activeElement.getAttribute("aria-label") }));
+    check(`${label}: while it runs, focus is on the plan menu button`, busy.tag === "SUMMARY" && busy.label === "Local plan menu", `focus ${busy.tag}${busy.label ? ` "${busy.label}"` : ""}`);
+
+    const warning = ".toast.toast-warning";
+    const shown = await tab.locator(warning).waitFor({ timeout: 5000 }).then(() => true, () => false);
+    const first = await toastState(tab, warning);
+    check(`${label}: a warning toast says the refresh failed`, shown && first.text === FAILED, `toast "${first.text}"; banners ${JSON.stringify(first.banners)}`);
+    check(`${label}: the toast is in the window and nothing covers it`, first.inWindow && first.uncovered, `toast ${first.box}, center ${first.uncovered ? "uncovered" : "covered"}`);
+    check(`${label}: the page did not scroll`, first.scrollY === SCROLL, `scrollY ${first.scrollY}`);
+    check(`${label}: focus is on Try again`, first.focus === 'BUTTON "Try again"', `focus ${first.focus}`);
+    if (!shown) return;
+
+    await press(tab, tab.locator(`${warning} .toast-action`), keyboard);
+    await sleep(1500); // The second refresh answers 800 ms late.
+    const second = await toastState(tab, warning);
+    check(`${label}: Try again sends a second refresh, and its failure shows in the window`, state.refreshes === 2 && second.text === FAILED && second.inWindow, `refreshes ${state.refreshes}, toast ${second.box}`);
+    check(`${label}: after the second failure, focus stays in the toast`, second.focusInToast, `focus ${second.focus}`);
+  } finally {
+    await context.close();
+  }
+}
+
+async function refreshWorks(browser, size) {
+  const label = `Refresh works on scrolled Courses at ${size.width} px, mouse`;
+  const { context, tab } = await refreshPage(browser, size, "works");
+  try {
+    const menu = tab.locator('summary[aria-label="Local plan menu"]');
+    const refresh = tab.getByRole("button", { name: "Refresh catalog" });
+    await press(tab, menu, false);
+    await refresh.waitFor();
+    await sleep(400);
+    await press(tab, refresh, false);
+    const plain = ".toast:not(.toast-warning)";
+    const shown = await tab.locator(plain).waitFor({ timeout: 5000 }).then(() => true, () => false);
+    const toast = await toastState(tab, plain);
+    check(`${label}: a plain toast says the catalog refreshed, in the window`, shown && /^Catalog cache rebuilt\./.test(toast.text ?? "") && toast.inWindow && toast.uncovered && toast.scrollY === SCROLL, `toast "${toast.text}" ${toast.box}, scrollY ${toast.scrollY}; banners ${JSON.stringify(toast.banners)}`);
+  } finally {
+    await context.close();
+  }
+}
+
+(async () => {
+  await serverHtml().catch((error) => check("Server HTML: the check runs", false, error.message.split("\n")[0]));
+  const browser = await chromium.launch();
+  try {
+    for (const page of PAGES) {
+      for (const size of SIZES) {
+        for (const mode of MODES) {
+          // A run that cannot finish is a FAIL line, not the end of the proof.
+          await cls(browser, page, size, mode).catch((error) => check(`${page.name} at ${size.width} px, ${mode.name}: the check runs`, false, error.message.split("\n")[0]));
+        }
+      }
+    }
+    for (const size of SIZES) {
+      for (const keyboard of [false, true]) {
+        await refreshFails(browser, size, keyboard).catch((error) => check(`Refresh fails at ${size.width} px, ${keyboard ? "keyboard" : "mouse"}: the check runs`, false, error.message.split("\n")[0]));
+      }
+    }
+    await refreshWorks(browser, SIZES[1]).catch((error) => check("Refresh works at 390 px: the check runs", false, error.message.split("\n")[0]));
+  } finally {
+    await browser.close();
+  }
+  console.log(results.join("\n"));
+  const failed = results.filter((line) => line.startsWith("FAIL")).length;
+  console.log(`${results.length - failed} PASS, ${failed} FAIL`);
+  process.exit(failed ? 1 : 0);
+})().catch((error) => { console.error(error); process.exit(2); });
