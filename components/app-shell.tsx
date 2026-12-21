@@ -161,16 +161,19 @@ function Toast({ notice, dismiss, overlay }: { notice: Notice | null; dismiss: (
   }, [hasAction]);
   const sync = () => setPaused(inside.current.hover || inside.current.focus);
   const warning = notice?.tone === "warning";
-  // The region renders with no notice too. A live region must exist before its text changes, or screen readers can miss the toast.
-  const toast = <div ref={rootRef} className="announcement" role="status" aria-live="polite"
+  const body = notice && <div key={notice.id} className={warning ? "toast toast-warning" : "toast"}>
+    {warning ? <TriangleAlert size={16} aria-hidden="true" /> : <Check size={16} aria-hidden="true" />}
+    <span>{notice.message}</span>
+    {notice.action && <button ref={actionRef} type="button" className="toast-action" onClick={() => { focusNext.current = true; notice.action?.run(); }}>{notice.action.label}</button>}
+    <button ref={dismissRef} type="button" className="icon-button" aria-label="Dismiss notification" onClick={dismiss}><X size={15} /></button>
+  </div>;
+  // Both regions render with no notice too. A live region must exist before its text changes, or screen readers can miss the toast.
+  // A warning says that something did not work, so it is an alert, as the removed refresh banner was (#162). Other toasts are polite.
+  const toast = <div ref={rootRef} className="announcement"
     onMouseEnter={() => { inside.current.hover = true; sync(); }} onMouseLeave={() => { inside.current.hover = false; sync(); }}
     onFocus={() => { inside.current.focus = true; sync(); }} onBlur={() => { inside.current.focus = false; sync(); }}>
-    {notice && <div key={notice.id} className={warning ? "toast toast-warning" : "toast"}>
-      {warning ? <TriangleAlert size={16} aria-hidden="true" /> : <Check size={16} aria-hidden="true" />}
-      <span>{notice.message}</span>
-      {notice.action && <button ref={actionRef} type="button" className="toast-action" onClick={() => { focusNext.current = true; notice.action?.run(); }}>{notice.action.label}</button>}
-      <button ref={dismissRef} type="button" className="icon-button" aria-label="Dismiss notification" onClick={dismiss}><X size={15} /></button>
-    </div>}
+    <div role="status" aria-live="polite">{!warning && body}</div>
+    <div role="alert">{warning && body}</div>
   </div>;
   return host?.isConnected ? createPortal(toast, host) : toast;
 }
