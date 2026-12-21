@@ -13,8 +13,8 @@
 //   - "scripts 1.5 s late": each script chunk comes 1500 ms late, so the server HTML shows before hydration and before the map code.
 //   Each run waits until the page is still, then adds the layout-shift entries. PASS: the page loaded and its CLS is 0.1 or less.
 //   Overview also runs at 1280x1440, 1920x1080 and 768x1024. With a late catalog or late scripts, its CLS must also be no more
-//   than on the base (7522629), as this script measured there (OVERVIEW_SIZES). The #162 review found that a loading box
-//   of one screen height made Overview worse than the base at tall windows (TL M2).
+//   than on the base, as this script measured there (OVERVIEW_SIZES). 7522629 and 34d6a6e (with #286) gave the same CLS.
+//   The #162 review found that a loading box of one screen height made Overview worse than the base at tall windows (TL M2).
 //   The other pages measured 0 at 1440x900, 1920x1080, 768x1024 and 360x640.
 // Part 3: Refresh catalog on Courses, scrolled down 1500 px, at 1280 and 390 px, with a mouse and with the keyboard.
 //   The refresh fails (503 with an HTML body, 800 ms late). It checks:
