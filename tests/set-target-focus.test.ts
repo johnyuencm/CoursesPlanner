@@ -351,24 +351,25 @@ test("Enter still saves a new semester name, and that plan change withdraws the 
   assert.ok(!toast().undo, "the Undo is withdrawn");
 });
 
-for (const action of ["Mark CS 5010 completed", "Mark CS 5010 waived", "Remove CS 5010 from Fall 2026"]) {
-  test(`a keyboard press on "${action}" moves focus to Add course of the term, not to the body (#304)`, async (t) => {
+// CS 5010 is in the second term, so a fix that focuses the first Add course on the page fails (#304 review TLPM307-1).
+for (const action of ["Mark CS 5010 completed", "Mark CS 5010 waived", "Remove CS 5010 from Spring 2027"]) {
+  test(`a keyboard press on "${action}" moves focus to Add course of the same term, not to the body (#304)`, async (t) => {
     const catalog = await readProgramCatalog(DEFAULT_CATALOG_KEY);
-    const plan: StudentPlan = { version: 1, completedCourses: [], waivedCourses: [], completedCredits: {}, semesters: [{ id: "fall", name: "Fall 2026", type: "academic", courses: [{ code: "CS 5010" }] }] };
+    const plan: StudentPlan = { version: 1, completedCourses: [], waivedCourses: [], completedCredits: {}, semesters: [{ id: "fall", name: "Fall 2026", type: "academic", courses: [] }, { id: "spring", name: "Spring 2027", type: "academic", courses: [{ code: "CS 5010" }] }] };
     const { document, labelled } = await mountShell(t, DEFAULT_CATALOG_KEY, createElement(PlannerBoard), catalog, plan);
     const control = labelled(action);
     assert.ok(control, `the board offers ${action}`);
     control.focus(); // A keyboard user tabs to the control and presses Enter. On a button, Enter is a click.
     await act(async () => control.click());
-    assert.ok(!labelled("Remove CS 5010 from Fall 2026"), "CS 5010 is no longer in Fall 2026");
-    const addCourse = labelled("Fall 2026")?.querySelector(".add-term-course");
-    assert.ok(addCourse, "Fall 2026 offers Add course");
+    assert.ok(!labelled("Remove CS 5010 from Spring 2027"), "CS 5010 is no longer in Spring 2027");
+    const addCourse = labelled("Spring 2027")?.querySelector(".add-term-course");
+    assert.ok(addCourse && addCourse !== labelled("Fall 2026")?.querySelector(".add-term-course"), "Spring 2027 offers its own Add course");
     // Compare nodes with ===: a failed assert prints its values, and a node holds the whole tree.
-    assert.ok(document.activeElement === addCourse, `focus goes to Add course of Fall 2026, not to ${document.activeElement.nodeName}`);
+    assert.ok(document.activeElement === addCourse, `focus goes to Add course of Spring 2027, not to ${document.activeElement.nodeName} "${document.activeElement.textContent.trim()}"`);
   });
 }
 
-test("a press on Mark completed that does not focus the button, as a Safari click, leaves focus where it was (#304)", async (t) => {
+test("a press on Mark completed when the pressed button does not have focus leaves focus where it was (#304)", async (t) => {
   const catalog = await readProgramCatalog(DEFAULT_CATALOG_KEY);
   const plan: StudentPlan = { version: 1, completedCourses: [], waivedCourses: [], completedCredits: {}, semesters: [{ id: "fall", name: "Fall 2026", type: "academic", courses: [{ code: "CS 5010" }] }] };
   const { document, labelled } = await mountShell(t, DEFAULT_CATALOG_KEY, createElement(PlannerBoard), catalog, plan);
