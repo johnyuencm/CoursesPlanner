@@ -432,7 +432,7 @@ textarea { resize: vertical; }
 .picker-result strong { font-size: var(--fs-xs); color: var(--red-dark); }
 .picker-result span span { font-size: var(--fs-xs); }
 .picker-selection { padding-top: 0.75rem; border-top: 1px solid var(--line); }
-.announcement { position: fixed; z-index: 120; right: 1.2rem; bottom: 1.2rem; max-width: min(430px, calc(100vw - 2.4rem)); display: flex; align-items: center; gap: 0.5rem; }
+.announcement { position: fixed; z-index: 120; right: 1.2rem; bottom: 1.2rem; max-width: min(430px, calc(100vw - 2.4rem)); display: flex; align-items: center; }
 .toast { display: flex; align-items: center; gap: 0.5rem; padding: 0.5rem 0.5rem 0.5rem 0.75rem; border: 1px solid var(--green-line); border-radius: var(--radius); background: var(--green-soft); color: var(--green-ink); box-shadow: var(--shadow-raised); animation: toast-in var(--dur) var(--ease-out); }
 .toast > svg { flex: 0 0 auto; }
 .toast > span { flex: 1; font-size: var(--fs-sm); }
@@ -595,6 +595,18 @@ textarea { resize: vertical; }
 /* The failure card replaces the loading state at the same height, so the backup panel below it does not move (#145). */
 /* shortcut: 15rem holds the card while its title and sentence fit on one line each (360 px and wider); raise it if the copy grows. */
 .board-placeholder > .empty-state, .board-failed > .empty-state { min-height: 15rem; margin-bottom: 0.75rem; }
+/* A quiet view has page text below it that works with no JS. With no JS the catalog never loads, so show that text at once (#162). */
+@media (scripting: none) { .quiet-placeholder { display: none; } }
+/* The loaded Overview is shorter than one screen. A box of one screen moved the page text up into view at tall windows (#162). */
+/* So the box takes the height of the loaded Overview, less the 1rem grid gap, at 4, 3 or 2, and 1 card columns. */
+/* shortcut: the heights fit the default plan text; measure Overview again (#162 live proof) when its cards or copy change. */
+.overview-stack > .quiet-placeholder { min-height: 21rem; }
+@media (max-width: 1180px) { .overview-stack > .quiet-placeholder { min-height: 28.5rem; } }
+@media (max-width: 620px) { .overview-stack > .quiet-placeholder { min-height: 50rem; } }
+/* One box height cannot fit each width, so a user who scrolled during the load saw the page text move when the catalog landed. */
+/* The stack stays in the page, so the browser kept the stack in place. With the stack not an anchor, it keeps the page text in place (#162). */
+/* Not only while the box shows: the browser picks its anchor at the first layout after the catalog lands, when the box is gone. */
+.overview-stack { overflow-anchor: none; }
 .planner-layout { display: grid; grid-template-columns: minmax(0, 1fr) var(--rail); gap: 1rem; align-items: start; }
 .planner-main { min-width: 0; }
 .planner-actions { display: flex; justify-content: space-between; gap: 0.75rem; align-items: center; margin-bottom: 0.75rem; }

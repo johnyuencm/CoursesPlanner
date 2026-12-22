@@ -45,7 +45,6 @@ interface AppContextValue {
   catalog: Catalog | null;
   catalogBusy: boolean;
   catalogError: string | null;
-  catalogMessage: string | null;
   refreshAvailable: boolean;
   refreshCatalog: () => Promise<void>;
   /** Load the catalog again after a failed load (no cache rebuild). */
@@ -92,8 +91,8 @@ export type NoticeOptions = {
   /** Keep a live Undo: this message goes in front of the message of that Undo, and Undo still reverses only its own change (#247). */
   keepUndo?: boolean;
 };
-/** `undoMessage`: after a keepUndo message, the message of the change that Undo reverses. */
-export type Notice = NoticeOptions & { id: number; message: string; planVersion?: number; undoMessage?: string };
+/** `undoMessage`, `undoTone`: after a keepUndo message, the message and the tone of the toast of the change that Undo reverses. */
+export type Notice = NoticeOptions & { id: number; message: string; planVersion?: number; undoMessage?: string; undoTone?: NoticeOptions["tone"] };
 const WARNING: NoticeOptions = { tone: "warning" };
 let noticeId = 0;
 
@@ -184,7 +183,6 @@ export function useAppContextValue(catalogKey: string = DEFAULT_CATALOG_KEY): Ap
   const [catalog, setCatalog] = useState<Catalog | null>(null);
   const [catalogBusy, setCatalogBusy] = useState(true);
   const [catalogError, setCatalogError] = useState<string | null>(null);
-  const [catalogMessage, setCatalogMessage] = useState<string | null>(null);
   const [refreshAvailable, setRefreshAvailable] = useState(false); // false until the server says so: no "Loading…" button in first paint
   const [plan, setPlan] = useState<StudentPlan>(() => emptyPlan());
   const [hydrated, setHydrated] = useState(false);
@@ -210,7 +208,9 @@ export function useAppContextValue(catalogKey: string = DEFAULT_CATALOG_KEY): Ap
       // The kept id, Undo and plan version stay, so a later plan change still withdraws the Undo. Focus stays where it is.
       // A second keepUndo message replaces the first one: only the Undo message stays under it.
       const undoMessage = kept.undoMessage ?? kept.message;
-      setNotice({ ...kept, message: `${message} ${undoMessage}`, undoMessage, focusAction: false });
+      const undoTone = kept.undoMessage === undefined ? kept.tone : kept.undoTone;
+      // A warning leads the text, so the toast takes its style, icon and alert region. Other messages keep the tone of the Undo toast (#162).
+      setNotice({ ...kept, message: `${message} ${undoMessage}`, undoMessage, undoTone, tone: options.tone === "warning" ? "warning" : undoTone, focusAction: false });
       return kept.id;
     }
     // The plan change of the action itself has not rendered yet: it becomes version + 1.
@@ -222,28 +222,56 @@ export function useAppContextValue(catalogKey: string = DEFAULT_CATALOG_KEY): Ap
   const [courseTargetCode, setCourseTargetCodeState] = useState<string | null>(null);
   // Graph/plan selection is independent of course-level My Target (`courseTargetCode`).
   const [workspaceSelection, setWorkspaceSelectionState] = useState<WorkspaceSelection>(DEFAULT_WORKSPACE_SELECTION);
+  const refreshNotice = useRef(0); // The id of the last refresh toast. The next refresh toast replaces it.
+  const refreshing = useRef(false); // Try again stays on screen while its refresh runs. A press then sends nothing.
 
-  const fetchCatalog = useCallback(async (refresh: boolean) => {
+  const fetchCatalog = useCallback(async (refresh: boolean): Promise<void> => {
+    if (refresh) {
+      if (refreshing.current) return;
+      refreshing.current = true;
+    }
     setCatalogBusy(true);
     setCatalogError(null);
-    setCatalogMessage(null);
+    // A refresh can take seconds. Its failure toast takes focus only if focus is still where it was now (#162).
+    const focused = typeof document === "undefined" ? null : document.activeElement;
+    // A refresh can end while an Undo toast shows. Undo toasts have no timer, so keepUndo (#286) keeps that Undo (#162).
+    // The last refresh toast is replaced, not kept: its Try again is not an Undo.
+    const outcome = (message: string, options: NoticeOptions = {}) => {
+      const shownId = shown.current?.id;
+      const keepUndo = shownId !== refreshNotice.current;
+      // Kept under an Undo, the failure loses its Try again, so its text names the other way to try again (#162).
+      const text = options.action && keepUndo && shown.current?.action ? `${message} Use Refresh catalog in the Local plan menu to try again.` : message;
+      const id = announce(text, { ...options, keepUndo, focusAction: Boolean(options.action) && focused !== null && document.activeElement === focused });
+      if (id !== shownId) refreshNotice.current = id; // A kept Undo keeps its own id. That toast is not a refresh toast.
+    };
     try {
       if (refresh) sessionCatalog = null;
       const { catalog: nextCatalog, refreshStatus, refreshAvailable: canRefresh } = await requestCatalog(refresh, catalogKey);
       sessionRefreshAvailable = canRefresh;
       setRefreshAvailable(canRefresh);
       setCatalog(nextCatalog);
+      // The toast is fixed to the viewport. A banner in the page flow went under the sticky top bar when the page was scrolled (#162).
       if (refresh) {
-        setCatalogMessage(refreshStatus === "cooldown"
+        outcome(refreshStatus === "cooldown"
           ? "Refresh cooldown active. The current validated catalog remains loaded."
           : "Catalog cache rebuilt. Any stale-source fallbacks remain listed in catalog warnings.");
       }
     } catch (error) {
-      // The raw error is for developers. The failure card shows plain words (#145).
+      // The raw error is for developers. The failure card and the toast show plain words (#145, #149).
       console.error("The catalog did not load.", error);
       setCatalogError(error instanceof Error ? error.message : "Unable to reach the catalog. Try again.");
-    } finally { setCatalogBusy(false); }
-  }, [catalogKey]);
+      // Without a catalog, the page shows the failure in place (CatalogState). A failed refresh keeps the last catalog.
+      if (refresh) {
+        outcome("The catalog did not refresh. The last loaded catalog is still in use.", {
+          tone: "warning",
+          action: { label: "Try again", run: () => void fetchCatalog(true) },
+        });
+      }
+    } finally {
+      if (refresh) refreshing.current = false;
+      setCatalogBusy(false);
+    }
+  }, [announce, catalogKey]);
 
   useEffect(() => { void fetchCatalog(false); }, [fetchCatalog]);
   useEffect(() => {
@@ -544,13 +572,13 @@ export function useAppContextValue(catalogKey: string = DEFAULT_CATALOG_KEY): Ap
   }, []);
   const closePicker = useCallback(() => setPicker(null), []);
   const contextValue = useMemo<AppContextValue>(() => ({
-    catalogKey, catalog, catalogBusy, catalogError, catalogMessage, refreshAvailable, refreshCatalog, reloadCatalog, plan, setPlan, progress,
+    catalogKey, catalog, catalogBusy, catalogError, refreshAvailable, refreshCatalog, reloadCatalog, plan, setPlan, progress,
     hydrated, persistence, storageError, retrySave: save, resetPlan, exportPlanBackup, restorePlanBackup, detailCode,
     openCourse, picker, openPicker, closePicker, setCourseStatus, addCourse, addCourses, careerTargetId,
     setCareerTargetId, courseTargetCode, setCourseTargetCode, addTargetChain, addPrerequisiteChain,
     workspaceSelection, setWorkspaceSelection, notice: liveNotice, announce,
   }), [
-    catalogKey, catalog, catalogBusy, catalogError, catalogMessage, refreshAvailable, refreshCatalog, reloadCatalog, plan, progress, hydrated,
+    catalogKey, catalog, catalogBusy, catalogError, refreshAvailable, refreshCatalog, reloadCatalog, plan, progress, hydrated,
     persistence, storageError, save, resetPlan, exportPlanBackup, restorePlanBackup, detailCode, openCourse, picker,
     openPicker, closePicker, setCourseStatus, addCourse, addCourses, careerTargetId, setCareerTargetId,
     courseTargetCode, setCourseTargetCode, addTargetChain, addPrerequisiteChain, workspaceSelection,

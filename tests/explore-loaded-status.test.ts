@@ -21,7 +21,7 @@ register(`data:text/javascript,${encodeURIComponent(`export async function resol
   const resolved = await next(specifier, context);
   if (resolved.url.endsWith("/components/graph-canvas.tsx")) return { url: "data:text/javascript,export function GraphCanvas() { return null; }", format: "module" };
   if (!resolved.url.endsWith("/components/course-graph.tsx") || !context.parentURL?.endsWith("/components/explore-workspace.tsx")) return resolved;
-  return { url: "data:text/javascript," + encodeURIComponent("await globalThis.mapCode; export { default } from " + JSON.stringify(resolved.url) + ";"), format: "module" };
+  return { url: "data:text/javascript," + encodeURIComponent("await globalThis.mapCode; export { default, FocusedCourseGraph } from " + JSON.stringify(resolved.url) + ";"), format: "module" };
 }`)}`);
 let landMapCode: () => void = () => {};
 const globals = globalThis as Record<string, unknown>;

@@ -2,6 +2,9 @@
 
 Newest record first. The date is the date in the file name.
 
+- [[work-lite-2026-12-21-simplefp-206-next-floor]] — [SImpleFP next floor check covers every @next/* entry and eslint-config-next, with one fix command (SImpleFP#206).](work-lite-2026-12-21-simplefp-206-next-floor.md)
+- [[work-lite-2026-12-21-162-refresh-toast-cls]] — [Catalog refresh result as a toast that keeps Undo; load CLS near 0 on every page (#162).](work-lite-2026-12-21-162-refresh-toast-cls.md)
+- [[work-lite-2026-12-21-tbpro-666-next-16-5-3]] — [TravelBuddy-Pro next 16.5.3 for the December 2026 security release (TravelBuddy-Pro#666).](work-lite-2026-12-21-tbpro-666-next-16-5-3.md)
 - [[work-lite-2026-12-20-infra-85-youtube-sheet-form]] — [johnyc-infra YouTube sheets: one header form and one title per line, enforced by a test (johnyc-infra#85).](work-lite-2026-12-20-infra-85-youtube-sheet-form.md)
 - [[work-lite-2026-12-20-247-target-hint-announce]] — [Current target says where to change it; Set and Clear target speak; the target toast keeps a live Undo (#247).](work-lite-2026-12-20-247-target-hint-announce.md)
 - [[work-lite-2026-12-20-256-explorer-toolbar-fit]] — [Explorer toolbar and grid stay inside .page-main: the filter row wraps (#256).](work-lite-2026-12-20-256-explorer-toolbar-fit.md)

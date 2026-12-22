@@ -40,3 +40,6 @@
 - 2026-12-20 | fix | [[work-lite-2026-12-20-256-explorer-toolbar-fit]] | /courses filter row wraps; toolbar and grid stay inside .page-main at 320–1920 px (#256, PR #282).
 - 2026-12-20 | fix | [[work-lite-2026-12-20-247-target-hint-announce]] | Current target hint; Set and Clear target speak; target toast keeps a live Undo (#247).
 - 2026-12-20 | fix | [[work-lite-2026-12-20-infra-85-youtube-sheet-form]] | johnyc-infra YouTube sheets: one header form, one title per line, test-enforced (johnyc-infra#85, PR #100).
+- 2026-12-21 | fix | [[work-lite-2026-12-21-tbpro-666-next-16-5-3]] | TravelBuddy-Pro next 16.5.3, happy-dom stopgap (TravelBuddy-Pro#666, PR #669).
+- 2026-12-21 | fix | [[work-lite-2026-12-21-162-refresh-toast-cls]] | Refresh result toast keeps Undo; load CLS near 0 (#162).
+- 2026-12-21 | fix | [[work-lite-2026-12-21-simplefp-206-next-floor]] | SImpleFP floor check covers @next/* and eslint-config-next (SImpleFP#206, PR #212).

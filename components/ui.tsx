@@ -91,7 +91,8 @@ export const SlowLoadContext = createContext<Omit<SlowLoad, "fade"> & Partial<Pi
 const LOADING_TITLE = "Loading the course map";
 const LOADING_DETAIL = "Reading the official catalog and the plan saved in this browser.";
 
-export function LoadingState() {
+/** `title`: the heading of the box. The default names the course map, for the map and the planner board. */
+export function LoadingState({ title = LOADING_TITLE }: { title?: string }) {
   const { slow, setShown, fade } = useContext(SlowLoadContext);
   const routes = useRoutes();
   const box = useRef<HTMLDivElement>(null);
@@ -115,7 +116,7 @@ export function LoadingState() {
   // The status region is in the page, empty and silent, before its text comes, so a screen reader hears the text (#140).
   return <div ref={box} className="empty-state loading-state" style={{ animationDelay: `${LOADING_DELAY}ms` }}>
     <LoaderCircle className="spin" size={28} aria-hidden="true" />
-    <h2>{LOADING_TITLE}</h2>
+    <h2>{title}</h2>
     <p aria-hidden={said}>{LOADING_DETAIL}</p>
     {/* With no JS the catalog never loads. This line tells why. The course index is plain HTML, so it works with no JS (#238). */}
     <noscript><p>The course map needs JavaScript. Turn on JavaScript, or use the <a className="text-link" href={routes.courses}>course index</a>.</p></noscript>

@@ -94,7 +94,8 @@ export function AppShell({ university, program, shortName, children }: { univers
           <details className="profile-menu" ref={menuRef} onKeyDown={(event) => { if (event.key === "Escape" && menuRef.current?.open) { menuRef.current.open = false; menuRef.current.querySelector("summary")?.focus(); } }} onClick={(event) => { if ((event.target as HTMLElement).closest(".profile-dropdown a, .profile-dropdown button:not([data-keep-open])") && menuRef.current) menuRef.current.open = false; }}>
             <summary aria-label="Local plan menu"><span className="avatar">LP</span><span>Local plan<small>This device</small></span></summary>
             <div className="profile-dropdown">
-              {app.refreshAvailable && <button type="button" disabled={app.catalogBusy} onClick={() => void app.refreshCatalog()}><RefreshCw size={14} className={app.catalogBusy ? "spin" : ""} />{app.catalogBusy ? "Loading…" : "Refresh catalog"}</button>}
+              {/* The menu closes around this button, so focus goes back to the menu button first, not to <body> (#162). */}
+              {app.refreshAvailable && <button type="button" disabled={app.catalogBusy} onClick={() => { menuRef.current?.querySelector("summary")?.focus(); void app.refreshCatalog(); }}><RefreshCw size={14} className={app.catalogBusy ? "spin" : ""} />{app.catalogBusy ? "Loading…" : "Refresh catalog"}</button>}
               <Link href="/">Change college or program</Link>
               <ConfirmButton className="" confirmLabel="Reset the plan" onConfirm={app.resetPlan}>Reset local plan</ConfirmButton>
               {app.catalog && <OfficialLink href={app.catalog.requirements.officialUrl} sources={app.catalog.sources}>Official catalog</OfficialLink>}
@@ -103,9 +104,6 @@ export function AppShell({ university, program, shortName, children }: { univers
           </details>
         </div>
       </header>
-      {/* Without a catalog, the page shows the load error in place (CatalogState). The banner covers a failed refresh only. */}
-      {/* Plain words only: the provider sends the raw error to the console (#145, #149). */}
-      {((app.catalogError && app.catalog) || app.catalogMessage) && <div className={`global-banner ${app.catalogError ? "warning" : "success"}`} role={app.catalogError ? "alert" : "status"}>{app.catalogError ? <TriangleAlert size={16} aria-hidden="true" /> : <Check size={16} aria-hidden="true" />}<span>{app.catalogError ? "The catalog did not refresh. The last loaded catalog is still in use." : app.catalogMessage}</span></div>}
       {app.storageError && <div className="global-banner warning" role="alert"><TriangleAlert size={17} /><span><strong>Changes are not being saved.</strong> {app.storageError} {app.persistence === "blocked" ? "The saved data is kept as it is. Reset the plan to replace it and turn saving back on. You can undo the reset." : "Your current work remains in this tab. Retry saving before closing it."}</span>{app.persistence === "blocked" ? <ConfirmButton className="text-button" confirmLabel="Replace the saved data" onConfirm={app.resetPlan}>Reset saved plan</ConfirmButton> : <button className="text-button" onClick={app.retrySave}>Retry save</button>}</div>}
       <main id="main-content" className="main-content"><div key={pathname} className="route-view">{children}</div></main>
       <footer className="workspace-footer"><span><CircleHelp size={14} /> Understand what every course unlocks. A planning companion, not an official degree audit.</span><span>Saved only on this device.</span></footer>
@@ -149,7 +147,8 @@ function Toast({ notice, dismiss, overlay }: { notice: Notice | null; dismiss: (
   }, [notice, paused, dismiss]);
   useEffect(() => {
     // After Undo, the next toast confirms it; keep keyboard focus on that toast instead of losing it to <body>.
-    if (focusNext.current && notice) dismissRef.current?.focus();
+    // Only if focus is lost: a new Try again takes focus itself, and the user can be on other work while Try again runs (#162).
+    if (focusNext.current && notice && document.activeElement === document.body) dismissRef.current?.focus();
     focusNext.current = false;
   }, [notice]);
   // When an Undo is withdrawn (a later plan change) while it has focus, keep focus in the toast.
@@ -161,18 +160,33 @@ function Toast({ notice, dismiss, overlay }: { notice: Notice | null; dismiss: (
     if (!hasAction && actionHadFocus.current) dismissRef.current?.focus();
     actionHadFocus.current = false;
   }, [hasAction]);
-  const sync = () => setPaused(inside.current.hover || inside.current.focus);
+  // A kept toast can change its tone, and then it moves to the other live region as new buttons (#162).
+  // Read focus during render, as above, and give it to the same button in the other region.
   const warning = notice?.tone === "warning";
-  // The region renders with no notice too. A live region must exist before its text changes, or screen readers can miss the toast.
-  const toast = <div ref={rootRef} className="announcement" role="status" aria-live="polite"
+  const shownTone = useRef({ id: notice?.id, warning });
+  const movedFocus = useRef<"action" | "dismiss" | null>(null);
+  if (shownTone.current.id === notice?.id && shownTone.current.warning !== warning && typeof document !== "undefined") {
+    movedFocus.current = document.activeElement === actionRef.current ? "action" : document.activeElement === dismissRef.current ? "dismiss" : null;
+  }
+  shownTone.current = { id: notice?.id, warning };
+  useEffect(() => {
+    (movedFocus.current === "action" ? actionRef : movedFocus.current === "dismiss" ? dismissRef : null)?.current?.focus();
+    movedFocus.current = null;
+  }, [warning]);
+  const sync = () => setPaused(inside.current.hover || inside.current.focus);
+  const body = notice && <div key={notice.id} className={warning ? "toast toast-warning" : "toast"}>
+    {warning ? <TriangleAlert size={16} aria-hidden="true" /> : <Check size={16} aria-hidden="true" />}
+    <span>{notice.message}</span>
+    {notice.action && <button ref={actionRef} type="button" className="toast-action" onClick={() => { focusNext.current = true; notice.action?.run(); }}>{notice.action.label}</button>}
+    <button ref={dismissRef} type="button" className="icon-button" aria-label="Dismiss notification" onClick={dismiss}><X size={15} /></button>
+  </div>;
+  // Both regions render with no notice too. A live region must exist before its text changes, or screen readers can miss the toast.
+  // A warning says that something did not work, so it is an alert, as the removed refresh banner was (#162). Other toasts are polite.
+  const toast = <div ref={rootRef} className="announcement"
     onMouseEnter={() => { inside.current.hover = true; sync(); }} onMouseLeave={() => { inside.current.hover = false; sync(); }}
     onFocus={() => { inside.current.focus = true; sync(); }} onBlur={() => { inside.current.focus = false; sync(); }}>
-    {notice && <div key={notice.id} className={warning ? "toast toast-warning" : "toast"}>
-      {warning ? <TriangleAlert size={16} aria-hidden="true" /> : <Check size={16} aria-hidden="true" />}
-      <span>{notice.message}</span>
-      {notice.action && <button ref={actionRef} type="button" className="toast-action" onClick={() => { focusNext.current = true; notice.action?.run(); }}>{notice.action.label}</button>}
-      <button ref={dismissRef} type="button" className="icon-button" aria-label="Dismiss notification" onClick={dismiss}><X size={15} /></button>
-    </div>}
+    <div role="status" aria-live="polite">{!warning && body}</div>
+    <div role="alert">{warning && body}</div>
   </div>;
   return host?.isConnected ? createPortal(toast, host) : toast;
 }

@@ -3,10 +3,34 @@
 // use a DOM library (such as jsdom) when a test needs layout or scroll, for example the map canvas (React Flow).
 
 const HTML_NS = "http://www.w3.org/1999/xhtml";
-const FOCUSABLE = new Set(["A", "BUTTON", "INPUT", "SELECT", "TEXTAREA"]);
+const FOCUSABLE = new Set(["A", "BUTTON", "INPUT", "SELECT", "SUMMARY", "TEXTAREA"]);
 type Listener = (event: object) => void;
 type ListenerOptions = boolean | { capture?: boolean };
 const listenerKey = (type: string, options?: ListenerOptions) => `${type}:${typeof options === "object" ? Boolean(options.capture) : Boolean(options)}`;
+type Match = (element: FakeElement) => boolean;
+
+/** A compound selector: an optional tag name, then `.class`, `[attribute]` and `:not([attribute])` parts, such as `button:not([data-keep-open])`. */
+const COMPOUND = /^([a-z][\w-]*)?((?:\.[\w-]+|\[[\w-]+\]|:not\(\[[\w-]+\]\))*)$/i;
+const PART = /\.([\w-]+)|\[([\w-]+)\]|:not\(\[([\w-]+)\]\)/g;
+function compoundMatch(selector: string): Match {
+  const parsed = COMPOUND.exec(selector);
+  // A selector that the fake DOM reads wrongly could pass a test by mistake, so it stops the test.
+  if (!parsed) throw new Error(`The fake DOM cannot read the selector "${selector}". Add what it needs to tests/fake-dom.ts.`);
+  const tag = parsed[1]?.toUpperCase();
+  const parts = [...parsed[2].matchAll(PART)];
+  return (element) => (!tag || element.nodeName === tag) && parts.every(([, className, attribute, absent]) =>
+    className ? (element.getAttribute("class") ?? "").split(/\s+/).includes(className)
+      : attribute ? element.hasAttribute(attribute)
+        : !element.hasAttribute(absent));
+}
+/** Selectors as a browser reads them, for the parts that the components use: compound selectors joined by spaces (descendant) and commas (any one). */
+function selectorMatch(selectors: string): Match {
+  const lists = selectors.split(",").map((selector) => selector.trim().split(/\s+/).map(compoundMatch));
+  // The last compound matches the element. Each compound before it matches an ancestor, in order.
+  const under = (node: FakeNode | null, list: Match[], index: number): boolean =>
+    index < 0 || (node instanceof FakeElement && under(node.parentNode, list, list[index](node) ? index - 1 : index));
+  return (element) => lists.some((list) => list.at(-1)!(element) && under(element.parentNode, list, list.length - 2));
+}
 
 class FakeNode {
   parentNode: FakeNode | null = null;
@@ -53,6 +77,12 @@ class FakeNode {
       yield* child.elements();
     }
   }
+  /** The first element below this node that matches `selectors`, such as "main h1" (see selectorMatch). */
+  querySelector(selectors: string): FakeElement | null {
+    const match = selectorMatch(selectors);
+    for (const element of this.elements()) if (match(element)) return element;
+    return null;
+  }
 }
 
 class FakeText extends FakeNode {
@@ -80,6 +110,12 @@ export class FakeElement extends FakeNode {
    *  Stricter than a browser, which also focuses tabindex 0: a test fails if code puts a heading in the Tab order (#145). */
   focus() {
     if (FOCUSABLE.has(this.nodeName) ? !this.hasAttribute("disabled") : this.getAttribute("tabindex") === "-1") this.ownerDocument!.focused = this;
+  }
+  /** This element, or the nearest element above it, that matches `selectors` (see selectorMatch). The plan menu closes with it (#162). */
+  closest(selectors: string): FakeElement | null {
+    const match = selectorMatch(selectors);
+    for (let node: FakeNode | null = this; node instanceof FakeElement; node = node.parentNode) if (match(node)) return node;
+    return null;
   }
   click() { this.dispatch("click"); }
   /** Like a browser: capture listeners from the top down, then bubble listeners from this element up.
@@ -110,13 +146,6 @@ export class FakeDocument extends FakeNode {
   createTextNode(text: string) { return new FakeText(text, this); }
   getElementById(id: string): FakeElement | null {
     for (const element of this.elements()) if (element.getAttribute("id") === id) return element;
-    return null;
-  }
-  /** Tag names joined by spaces only (descendant selectors), such as "main h1". */
-  querySelector(selector: string): FakeElement | null {
-    const tags = selector.toUpperCase().split(" ");
-    const under = (node: FakeNode | null, index: number): boolean => index < 0 || (node !== null && under(node.parentNode, node.nodeName === tags[index] ? index - 1 : index));
-    for (const element of this.elements()) if (element.nodeName === tags.at(-1) && under(element.parentNode, tags.length - 2)) return element;
     return null;
   }
 }

@@ -174,8 +174,11 @@ function Explorer() {
 
 /** `program` comes from the snapshot (server page). The heading is outside Suspense, so it is in the first paint and stays while the catalog loads or fails (#149). */
 export function CoursesExplorer({ program }: { program: string }) {
+  const { catalog } = useApp();
   return <>
     <PageHeading title="Courses" description={`Official ${program} courses, ranked by what they require and what they unlock. Search a code, then open the dependency graph for that course.`} />
-    <Suspense fallback={null}><Explorer /></Suspense>
+    {/* The explorer reads the URL query, which the prerender does not have, so there it shows the Suspense fallback. */}
+    {/* The placeholder is outside the boundary, so it is in the server HTML and holds the place from the first paint (#162). */}
+    {catalog ? <Suspense fallback={null}><Explorer /></Suspense> : <CatalogState quiet />}
   </>;
 }
