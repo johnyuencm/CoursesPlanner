@@ -1,5 +1,6 @@
 // After "Set as target" on a course card, a keyboard user keeps focus on the card (#243). React's client renderer runs the real provider and the card.
 // A screen reader also hears the new target, and Current target says where to change it (#247). Those tests run the program shell too.
+// A keyboard user who tabs through an unchanged semester name keeps the Undo of Mark completed (#285).
 import { strict as assert } from "node:assert";
 import { readFileSync } from "node:fs";
 import path from "node:path";
@@ -253,4 +254,57 @@ test("a later plan change still withdraws the kept Undo, and the next target mes
   assert.ok(clear, "the path card on the board offers Clear target");
   await act(async () => clear.click());
   assert.equal(toast().message, "CS 5010 is no longer your target.", "the toast says only the target change");
+});
+
+test("tabbing through an unchanged semester name keeps the Undo of Mark completed, and Undo still works (#285)", async (t) => {
+  const { labelled, toast } = await markCompleted(t);
+  const name = labelled("Semester name");
+  assert.ok(name, "the board shows the name field of Fall 2026");
+  // On /planner, Shift+Tab from Mark completed back to Clear target goes through this field. No key changes the name.
+  await act(async () => name.dispatch("focusin"));
+  await act(async () => name.dispatch("focusout"));
+  assert.equal(toast().message, MARKED, "the toast message stays");
+  // Check with a boolean: a failed assert prints its values, and a node holds the whole tree.
+  const undo = toast().undo;
+  assert.ok(undo, "the toast still offers Undo");
+  await act(async () => undo.click());
+  assert.ok(labelled("Remove CS 5010 from Fall 2026"), "Undo puts CS 5010 back in Fall 2026");
+});
+
+test("a new semester name renames the term, and that plan change withdraws the Undo (#285)", async (t) => {
+  const { labelled, toast } = await markCompleted(t);
+  const name = labelled("Semester name");
+  assert.ok(name, "the board shows the name field of Fall 2026");
+  // As in the My Target test: React watches a field from focusin and reads its value on keyup.
+  Object.assign(name, { type: "text", attachEvent() {}, detachEvent() {} });
+  await act(async () => name.dispatch("focusin"));
+  await act(async () => {
+    Object.assign(name, { value: "Spring 2027" });
+    name.dispatch("keyup");
+  });
+  await act(async () => name.dispatch("focusout"));
+  assert.ok(labelled("Spring 2027"), "the term has the new name");
+  // Undo puts back the whole plan from before Mark completed. Now it would also undo the new name.
+  assert.ok(!toast().undo, "the Undo is withdrawn");
+  assert.equal(toast().message, MARKED, "the message stays");
+});
+
+test("a semester name with only added spaces, or a blank one, keeps the old name and the Undo (#285)", async (t) => {
+  const { labelled, toast } = await markCompleted(t);
+  const name = labelled("Semester name");
+  assert.ok(name, "the board shows the name field of Fall 2026");
+  // As in the My Target test: React watches a field from focusin and reads its value on keyup.
+  Object.assign(name, { type: "text", attachEvent() {}, detachEvent() {} });
+  // The name is trimmed, so "  Fall 2026  " is the same name. A blank name is no name.
+  for (const typed of ["  Fall 2026  ", "   "]) {
+    await act(async () => name.dispatch("focusin"));
+    await act(async () => {
+      Object.assign(name, { value: typed });
+      name.dispatch("keyup");
+    });
+    await act(async () => name.dispatch("focusout"));
+    assert.equal((name as unknown as { value?: unknown }).value, "Fall 2026", `after "${typed}", the field shows the name again`);
+    assert.ok(labelled("Fall 2026"), `after "${typed}", the term keeps its name`);
+    assert.ok(toast().undo, `after "${typed}", the toast still offers Undo`);
+  }
 });

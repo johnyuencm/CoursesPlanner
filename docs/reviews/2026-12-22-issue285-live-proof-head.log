@@ -1,0 +1,27 @@
+# #285 live proof, head: branch claude/285-semester-name-undo, 2026-12-22. The build ran at bfce543.
+# Runtime: npm run build, then vite preview (workerd) on http://127.0.0.1:8886. Browser: Chromium from Playwright.
+# Command: NODE_PATH="$(npm root -g)" node docs/reviews/2026-12-22-issue285-live-proof.cjs http://127.0.0.1:8886
+# Result: exit 0, 22 PASS, 0 FAIL, 7 s.
+PASS 1280 A: Mark completed offers Undo ({"message":"CS 5010 marked completed. Removed from planned semesters to avoid double counting.","undo":true})
+PASS 1280 B: Shift+Tab reaches Clear target through the semester name field (["Remove Fall 2026","Academic term\nInternship / co-op","Semester name","Reset local plan","Add internship / co-op","Add semester","Open in Plan","CS 5010","Clear target"])
+PASS 1280 B: on Clear target, the toast still offers Undo ({"message":"CS 5010 marked completed. Removed from planned semesters to avoid double counting.","undo":true})
+PASS 1280 C: Clear target clears the target and keeps Undo (target null | {"message":"CS 5010 is no longer your target. CS 5010 marked completed. Removed from planned semesters to avoid double counting.","undo":true})
+PASS 1280 D: Tab reaches Undo through the semester name field (51 presses)
+PASS 1280 D: Undo puts CS 5010 back in Fall 2026 (remove buttons 1 | {"message":"CS 5010 is back to its earlier status.","undo":false})
+PASS 1280 E: Mark completed offers Undo ({"message":"CS 5010 marked completed. Removed from planned semesters to avoid double counting.","undo":true})
+PASS 1280 E: Shift+Tab reaches the semester name field (["Remove Fall 2026","Academic term\nInternship / co-op","Semester name"])
+PASS 1280 E: a new name renames the term on the board and in the saved plan (regions 1 | saved ["Spring 2027"])
+PASS 1280 E: the new name withdraws the Undo, and the message stays ({"message":"CS 5010 marked completed. Removed from planned semesters to avoid double counting.","undo":false})
+PASS 1280 no page errors
+PASS 390 A: Mark completed offers Undo ({"message":"CS 5010 marked completed. Removed from planned semesters to avoid double counting.","undo":true})
+PASS 390 B: Shift+Tab reaches Clear target through the semester name field (["Remove Fall 2026","Academic term\nInternship / co-op","Semester name","Reset local plan","Add internship / co-op","Add semester","Open in Plan","CS 5010","Clear target"])
+PASS 390 B: on Clear target, the toast still offers Undo ({"message":"CS 5010 marked completed. Removed from planned semesters to avoid double counting.","undo":true})
+PASS 390 C: Clear target clears the target and keeps Undo (target null | {"message":"CS 5010 is no longer your target. CS 5010 marked completed. Removed from planned semesters to avoid double counting.","undo":true})
+PASS 390 D: Tab reaches Undo through the semester name field (51 presses)
+PASS 390 D: Undo puts CS 5010 back in Fall 2026 (remove buttons 1 | {"message":"CS 5010 is back to its earlier status.","undo":false})
+PASS 390 E: Mark completed offers Undo ({"message":"CS 5010 marked completed. Removed from planned semesters to avoid double counting.","undo":true})
+PASS 390 E: Shift+Tab reaches the semester name field (["Remove Fall 2026","Academic term\nInternship / co-op","Semester name"])
+PASS 390 E: a new name renames the term on the board and in the saved plan (regions 1 | saved ["Spring 2027"])
+PASS 390 E: the new name withdraws the Undo, and the message stays ({"message":"CS 5010 marked completed. Removed from planned semesters to avoid double counting.","undo":false})
+PASS 390 no page errors
+22 PASS, 0 FAIL
