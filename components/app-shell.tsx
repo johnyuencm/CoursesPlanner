@@ -128,7 +128,9 @@ function Toast({ notice, dismiss, overlay }: { notice: Notice | null; dismiss: (
   const actionRef = useRef<HTMLButtonElement>(null);
   const rootRef = useRef<HTMLDivElement>(null);
   // Where focus was before it came into the toast. Escape and Dismiss put it back there, not on <body> (#291).
+  // It is for the toasts on screen now. When no toast shows, an earlier place is out of date.
   const cameFrom = useRef<HTMLElement | null>(null);
+  if (!notice) cameFrom.current = null;
   // Modal effects run before this effect, so the open dialog (also a dialog that replaced another) is in the top layer here.
   // Inside a dialog the toast sits in flow under the footer, so it never covers a dialog button.
   useEffect(() => {
@@ -177,7 +179,19 @@ function Toast({ notice, dismiss, overlay }: { notice: Notice | null; dismiss: (
   }, [warning]);
   const sync = () => setPaused(inside.current.hover || inside.current.focus);
   const close = () => {
-    if (rootRef.current?.contains(document.activeElement)) cameFrom.current?.focus({ preventScroll: true });
+    const root = rootRef.current;
+    if (root?.contains(document.activeElement)) {
+      const back = cameFrom.current;
+      back?.focus({ preventScroll: true });
+      // That place is gone, cannot take focus, or there is none: use the heading of the dialog or the page, as catalog-state does.
+      if (document.activeElement !== back) {
+        const heading = root.closest("dialog")?.querySelector<HTMLElement>("h2") ?? document.querySelector<HTMLElement>("main h1");
+        if (heading) {
+          heading.tabIndex = -1;
+          heading.focus({ preventScroll: true });
+        }
+      }
+    }
     dismiss();
   };
   const body = notice && <div key={notice.id} className={warning ? "toast toast-warning" : "toast"}>
