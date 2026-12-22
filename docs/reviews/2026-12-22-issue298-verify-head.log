@@ -1,0 +1,23 @@
+# #298 verification, head: branch claude/298-escape-cancels-rename, 2026-12-22. Node v22.23.5, npm 10.9.9. CI uses Node 24.
+# Each command ran in the worktree with set -o pipefail. The exit code is the code of the command itself.
+npm ci                  exit 0   (at 6dfbd6b, the same package-lock.json as head)
+npm run typecheck       exit 0   (at 58c98c8)
+npm test                exit 0   (at 58c98c8: 497 tests, 497 pass, 0 fail, 2 new)
+npm run build           exit 0   (at 58c98c8, 19 s)
+
+# Red first. The #298 tests of 7c71066 with components/planner-board.tsx of origin/master 6dfbd6b:
+# npx tsx --test --test-name-pattern='#298' tests/set-target-focus.test.ts   -> exit 1
+not ok 1 - Escape after a new semester name keeps the old name and the Undo, and focus stays on the field (\#298)
+ok 2 - Enter still saves a new semester name, and that plan change withdraws the Undo (\#298)
+  error: 'the term keeps its name'
+# Green. The same command at 58c98c8, with the #285 tests too (--test-name-pattern='#298|#285'): exit 0, 5 pass, 0 fail.
+
+# Mutants of the changed line.
+#   M1 = master: Escape calls setValue(name), then blur(). Unit test: FAIL (red run above). Live proof: exit 1, 18 PASS, 10 FAIL (base log).
+#   M2 = delete the Escape line, so Escape does nothing. Unit test: exit 0, both pass. The fake input cannot show the field text (see the shortcut comment in the test).
+#        Live proof on a build of M2 (vite preview on port 8887): exit 1. It catches M2:
+        FAIL 1280 C: Escape puts back the old name in the field (typed "Spring 2027" | field "Spring 2027")
+        FAIL 1280 D: after Tab, the plan keeps the old name and the toast still offers Undo (saved ["Spring 2027"] | {"message":"CS 5010 marked completed. Removed from planned semesters to avoid double counting.","undo":false})
+        FAIL 390 C: Escape puts back the old name in the field (typed "Spring 2027" | field "Spring 2027")
+        FAIL 390 D: after Tab, the plan keeps the old name and the toast still offers Undo (saved ["Spring 2027"] | {"message":"CS 5010 marked completed. Removed from planned semesters to avoid double counting.","undo":false})
+        24 PASS, 4 FAIL

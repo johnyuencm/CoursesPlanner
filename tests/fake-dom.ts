@@ -111,6 +111,13 @@ export class FakeElement extends FakeNode {
   focus() {
     if (FOCUSABLE.has(this.nodeName) ? !this.hasAttribute("disabled") : this.getAttribute("tabindex") === "-1") this.ownerDocument!.focused = this;
   }
+  /** Like a browser: the focused element loses focus, so the body has focus, and it fires focusout, which React reads as onBlur.
+   *  An element without focus does nothing. Enter in the semester name blurs the field to save the name (#298). */
+  blur() {
+    if (this.ownerDocument!.focused !== this) return;
+    this.ownerDocument!.focused = null;
+    this.dispatch("focusout", { relatedTarget: null });
+  }
   /** This element, or the nearest element above it, that matches `selectors` (see selectorMatch). The plan menu closes with it (#162). */
   closest(selectors: string): FakeElement | null {
     const match = selectorMatch(selectors);

@@ -1,0 +1,37 @@
+# #298 live proof, base: origin/master 6dfbd6b (the build ran at 6dfbd6b, before any change of this branch), 2026-12-22.
+# Script: docs/reviews/2026-12-22-issue298-live-proof.cjs, the same file as the head run.
+# Runtime: npm run build at 6dfbd6b, then vite preview (workerd) on http://127.0.0.1:8885. Browser: Chromium from Playwright.
+# Command: NODE_PATH="$(npm root -g)" node docs/reviews/2026-12-22-issue298-live-proof.cjs http://127.0.0.1:8885
+# Result: exit 1, 18 PASS, 10 FAIL, 7 s. The FAIL lines show the fault that #298 fixes.
+# C: Escape blurred the field, and the blur saved the typed name. So the plan changed, the Undo was withdrawn, and focus went to the body.
+# D: Tab after Escape still finds the typed name in the plan.
+# E, F: Tab and Enter save a new name. They pass on master too, and the fix must keep them.
+PASS 1280 A: Mark completed offers Undo ({"message":"CS 5010 marked completed. Removed from planned semesters to avoid double counting.","undo":true})
+PASS 1280 B: Shift+Tab reaches the semester name field (["Remove Fall 2026","Academic term\nInternship / co-op","Semester name"])
+FAIL 1280 C: Escape puts back the old name in the field (typed "Spring 2027" | field "Spring 2027")
+FAIL 1280 C: after Escape, the board and the saved plan keep the old name (board ["Spring 2027"] | saved ["Spring 2027"])
+FAIL 1280 C: after Escape, the toast still offers Undo ({"message":"CS 5010 marked completed. Removed from planned semesters to avoid double counting.","undo":false})
+FAIL 1280 C: after Escape, focus stays on the semester name field ("BODY")
+PASS 1280 D: Tab moves focus on to the next control ("Academic term\nInternship / co-op")
+FAIL 1280 D: after Tab, the plan keeps the old name and the toast still offers Undo (saved ["Spring 2027"] | {"message":"CS 5010 marked completed. Removed from planned semesters to avoid double counting.","undo":false})
+PASS 1280 E: Shift+Tab goes back to the semester name field (["Semester name"])
+PASS 1280 E: Tab saves a new name on the board and in the saved plan (board ["Spring 2027"] | saved ["Spring 2027"])
+PASS 1280 E: the new name withdraws the Undo, and the message stays ({"message":"CS 5010 marked completed. Removed from planned semesters to avoid double counting.","undo":false})
+PASS 1280 F: Shift+Tab goes back to the semester name field (["Semester name"])
+PASS 1280 F: Enter saves a new name on the board and in the saved plan (board ["Winter 2028"] | saved ["Winter 2028"] | focus "BODY")
+PASS 1280 no page errors
+PASS 390 A: Mark completed offers Undo ({"message":"CS 5010 marked completed. Removed from planned semesters to avoid double counting.","undo":true})
+PASS 390 B: Shift+Tab reaches the semester name field (["Remove Fall 2026","Academic term\nInternship / co-op","Semester name"])
+FAIL 390 C: Escape puts back the old name in the field (typed "Spring 2027" | field "Spring 2027")
+FAIL 390 C: after Escape, the board and the saved plan keep the old name (board ["Spring 2027"] | saved ["Spring 2027"])
+FAIL 390 C: after Escape, the toast still offers Undo ({"message":"CS 5010 marked completed. Removed from planned semesters to avoid double counting.","undo":false})
+FAIL 390 C: after Escape, focus stays on the semester name field ("BODY")
+PASS 390 D: Tab moves focus on to the next control ("Academic term\nInternship / co-op")
+FAIL 390 D: after Tab, the plan keeps the old name and the toast still offers Undo (saved ["Spring 2027"] | {"message":"CS 5010 marked completed. Removed from planned semesters to avoid double counting.","undo":false})
+PASS 390 E: Shift+Tab goes back to the semester name field (["Semester name"])
+PASS 390 E: Tab saves a new name on the board and in the saved plan (board ["Spring 2027"] | saved ["Spring 2027"])
+PASS 390 E: the new name withdraws the Undo, and the message stays ({"message":"CS 5010 marked completed. Removed from planned semesters to avoid double counting.","undo":false})
+PASS 390 F: Shift+Tab goes back to the semester name field (["Semester name"])
+PASS 390 F: Enter saves a new name on the board and in the saved plan (board ["Winter 2028"] | saved ["Winter 2028"] | focus "BODY")
+PASS 390 no page errors
+18 PASS, 10 FAIL

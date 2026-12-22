@@ -1,6 +1,7 @@
 // After "Set as target" on a course card, a keyboard user keeps focus on the card (#243). React's client renderer runs the real provider and the card.
 // A screen reader also hears the new target, and Current target says where to change it (#247). Those tests run the program shell too.
 // A keyboard user who tabs through an unchanged semester name keeps the Undo of Mark completed (#285).
+// Escape in a semester name cancels the edit and keeps the Undo. Enter still saves a new name (#298).
 import { strict as assert } from "node:assert";
 import { readFileSync } from "node:fs";
 import path from "node:path";
@@ -307,4 +308,44 @@ test("a semester name with only added spaces, or a blank one, keeps the old name
     assert.ok(labelled("Fall 2026"), `after "${typed}", the term keeps its name`);
     assert.ok(toast().undo, `after "${typed}", the toast still offers Undo`);
   }
+});
+
+test("Escape after a new semester name keeps the old name and the Undo, and focus stays on the field (#298)", async (t) => {
+  const { document, labelled, toast } = await markCompleted(t);
+  const name = labelled("Semester name");
+  assert.ok(name, "the board shows the name field of Fall 2026");
+  // As in the My Target test: React watches a field from focusin and reads its value on keyup.
+  // React also reads the selection of the focused field on each key. A browser text field has one.
+  Object.assign(name, { type: "text", selectionStart: 0, selectionEnd: 0, attachEvent() {}, detachEvent() {} });
+  name.focus(); // A keyboard user tabs to the field.
+  await act(async () => name.dispatch("focusin"));
+  await act(async () => {
+    Object.assign(name, { value: "Spring 2027" });
+    name.dispatch("keyup");
+  });
+  // Escape cancels the edit. Before #298, Escape blurred the field, and the blur saved the typed name.
+  await act(async () => name.dispatch("keydown", { key: "Escape" }));
+  assert.ok(labelled("Fall 2026") && !labelled("Spring 2027"), "the term keeps its name");
+  assert.ok(toast().undo, "the toast still offers Undo");
+  // Compare nodes with ===: a failed assert prints its values, and a node holds the whole tree.
+  assert.ok(document.activeElement === name, `focus stays on the field, not on ${document.activeElement.nodeName}`);
+  // shortcut: the fake input has no value tracker, so React reads each key, also Escape, as new text and puts the typed name back in the field.
+  // A browser does not. The live proof checks the field text and Tab after Escape. Add those checks here when the fake DOM tracks values.
+});
+
+test("Enter still saves a new semester name, and that plan change withdraws the Undo (#298)", async (t) => {
+  const { labelled, toast } = await markCompleted(t);
+  const name = labelled("Semester name");
+  assert.ok(name, "the board shows the name field of Fall 2026");
+  Object.assign(name, { type: "text", selectionStart: 0, selectionEnd: 0, attachEvent() {}, detachEvent() {} });
+  name.focus();
+  await act(async () => name.dispatch("focusin"));
+  await act(async () => {
+    Object.assign(name, { value: "Spring 2027" });
+    name.dispatch("keyup");
+  });
+  // Enter blurs the field, and the blur saves the name.
+  await act(async () => name.dispatch("keydown", { key: "Enter" }));
+  assert.ok(labelled("Spring 2027"), "the term has the new name");
+  assert.ok(!toast().undo, "the Undo is withdrawn");
 });

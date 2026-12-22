@@ -155,7 +155,8 @@ function SemesterName({ name, onCommit }: { name: string; onCommit: (name: strin
   };
   return <input className="semester-name" aria-label="Semester name" value={value} maxLength={100} onChange={(event) => setValue(event.target.value)} onBlur={commit} onKeyDown={(event) => {
     if (event.key === "Enter") event.currentTarget.blur();
-    if (event.key === "Escape") { setValue(name); event.currentTarget.blur(); }
+    // Escape cancels, and focus stays on the field. A blur here would save the draft: commit reads it until the next render (#298).
+    if (event.key === "Escape") setValue(name);
   }} />;
 }
 
