@@ -524,3 +524,22 @@ test("when focus cannot go back, Escape and Dismiss put it on the page heading, 
   assert.equal(app().notice, null, "Escape dismisses the toast");
   assert.ok(document.activeElement === heading, `after Escape, focus is on the page heading, not on ${name(document.activeElement)}`);
 });
+
+test("after Undo, Dismiss puts focus back where it was before the toast, not on the page heading (#291)", async (t) => {
+  const { catalog, document, app, button, name } = await shellPage(t, "test/toast-undo-dismiss-focus");
+  const search = document.querySelector("form input")!;
+  search.focus(); // The student is in the search box.
+  await act(async () => app().setCourseStatus(catalog.courses[0].code, "completed"));
+  const undo = button("Undo")!;
+  // A keyboard user tabs to Undo and presses Enter. On a button, Enter is a click.
+  undo.focus();
+  await act(async () => undo.dispatch("focusin", { relatedTarget: search }));
+  await act(async () => undo.click());
+  const dismiss = [...document.elements()].find((element) => element.getAttribute("aria-label") === "Dismiss notification");
+  assert.ok(dismiss && document.activeElement === dismiss, `after Undo, focus is on Dismiss, not on ${name(document.activeElement)}`);
+  // Undo left the page, so the browser sends a focusin that names no element. It must not replace the search box.
+  await act(async () => dismiss.dispatch("focusin", { relatedTarget: null }));
+  await act(async () => dismiss.click());
+  assert.equal(app().notice, null, "the toast is gone");
+  assert.ok(document.activeElement === search, `focus is back in the search box, not on ${name(document.activeElement)}`);
+});
