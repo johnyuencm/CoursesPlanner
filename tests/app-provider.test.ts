@@ -556,3 +556,16 @@ test("a click on Dismiss that does not focus it leaves focus where it is (#291)"
   assert.equal(app().notice, null, "the toast is gone");
   assert.ok(document.activeElement === search, `focus stays in the search box, not on ${name(document.activeElement)}`);
 });
+
+test("Escape in the toast prevents its default, so an open dialog does not close too (#291)", async (t) => {
+  const { catalog, document, app, button } = await shellPage(t, "test/toast-escape-default");
+  await act(async () => app().setCourseStatus(catalog.courses[0].code, "completed"));
+  const undo = button("Undo")!;
+  undo.focus();
+  // A modal dialog closes on an Escape keydown that nothing prevented. The fake DOM has no dialog, so check the event itself.
+  let escape: { defaultPrevented: boolean } | undefined;
+  document.addEventListener("keydown", (event) => { escape = event as { defaultPrevented: boolean }; });
+  await act(async () => undo.dispatch("keydown", { key: "Escape" }));
+  assert.equal(app().notice, null, "Escape dismisses the toast");
+  assert.equal(escape?.defaultPrevented, true, "the toast calls preventDefault on Escape");
+});
