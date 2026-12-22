@@ -1,0 +1,22 @@
+# #304 verification, head: branch claude/304-mark-completed-focus, 2026-12-22. Node v22.23.5, npm 10.9.9. CI uses Node 24.
+# Each command ran in the worktree. Output went to a file, so the exit code is the code of the command itself.
+npm ci                  exit 0   (at a88c4c9, the same package-lock.json as head)
+npm run typecheck       exit 0   (at d2034a8)
+npm test                exit 0   (at d2034a8: 507 tests, 507 pass, 0 fail, 4 new)
+npm run build           exit 0   (at d2034a8, 13 s; .next, .vinext, .cloudflare and dist deleted after)
+
+# Red first. The #304 tests of a81567c with components/planner-board.tsx of origin/master a88c4c9:
+# npx tsx --test --test-name-pattern='#304' tests/set-target-focus.test.ts   -> exit 1
+not ok 1 - a keyboard press on "Mark CS 5010 completed" moves focus to Add course of the term, not to the body (\#304)
+  error: 'focus goes to Add course of Fall 2026, not to BODY'
+not ok 2 - a keyboard press on "Mark CS 5010 waived" moves focus to Add course of the term, not to the body (\#304)
+  error: 'focus goes to Add course of Fall 2026, not to BODY'
+not ok 3 - a keyboard press on "Remove CS 5010 from Fall 2026" moves focus to Add course of the term, not to the body (\#304)
+  error: 'focus goes to Add course of Fall 2026, not to BODY'
+ok 4 - a press on Mark completed that does not focus the button, as a Safari click, leaves focus where it was (\#304)
+# Green. The same command at d2034a8, with the #285 and #298 tests too (--test-name-pattern='#304|#285|#298'): exit 0, 9 pass, 0 fail.
+
+# Mutants of the changed lines.
+#   M1 = master: no leaveCard. Unit tests 1-3: FAIL (red run above).
+#   M2 = drop the `document.activeElement === currentTarget` guard, so every press moves focus. Unit test 4: FAIL (exit 1, 3 pass, 1 fail).
+# Not done: a live keyboard walk on vite preview. The issue asks only for a test.
