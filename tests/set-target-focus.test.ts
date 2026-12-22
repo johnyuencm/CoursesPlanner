@@ -270,3 +270,21 @@ test("tabbing through an unchanged semester name keeps the Undo of Mark complete
   await act(async () => undo.click());
   assert.ok(labelled("Remove CS 5010 from Fall 2026"), "Undo puts CS 5010 back in Fall 2026");
 });
+
+test("a new semester name renames the term, and that plan change withdraws the Undo (#285)", async (t) => {
+  const { labelled, toast } = await markCompleted(t);
+  const name = labelled("Semester name");
+  assert.ok(name, "the board shows the name field of Fall 2026");
+  // As in the My Target test: React watches a field from focusin and reads its value on keyup.
+  Object.assign(name, { type: "text", attachEvent() {}, detachEvent() {} });
+  await act(async () => name.dispatch("focusin"));
+  await act(async () => {
+    Object.assign(name, { value: "Spring 2027" });
+    name.dispatch("keyup");
+  });
+  await act(async () => name.dispatch("focusout"));
+  assert.ok(labelled("Spring 2027"), "the term has the new name");
+  // Undo puts back the whole plan from before Mark completed. Now it would also undo the new name.
+  assert.ok(!toast().undo, "the Undo is withdrawn");
+  assert.equal(toast().message, MARKED, "the message stays");
+});
