@@ -149,7 +149,8 @@ function SemesterName({ name, onCommit }: { name: string; onCommit: (name: strin
   useEffect(() => setValue(name), [name]);
   const commit = () => {
     const next = value.trim();
-    if (next) onCommit(next);
+    // The same name is no plan change. A commit would still make a new plan, and that withdraws every live Undo (#285).
+    if (next && next !== name) onCommit(next);
     else setValue(name);
   };
   return <input className="semester-name" aria-label="Semester name" value={value} maxLength={100} onChange={(event) => setValue(event.target.value)} onBlur={commit} onKeyDown={(event) => {
