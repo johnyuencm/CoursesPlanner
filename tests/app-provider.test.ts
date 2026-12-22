@@ -450,3 +450,18 @@ test("after Undo, focus goes to Dismiss on the toast that confirms it, not to <b
   const dismiss = [...document.elements()].find((element) => element.getAttribute("aria-label") === "Dismiss notification");
   assert.ok(dismiss && document.activeElement === dismiss, `focus is on Dismiss, not on ${name(document.activeElement)}`);
 });
+
+test("Escape in the toast dismisses it, and focus goes back to where it came from, not to <body> (#291)", async (t) => {
+  const { catalog, document, app, button, name } = await shellPage(t, "test/toast-escape");
+  const search = document.querySelector("form input")!;
+  search.focus(); // The student is in the search box.
+  await act(async () => app().setCourseStatus(catalog.courses[0].code, "completed"));
+  const undo = button("Undo");
+  assert.ok(undo, "the plan change shows its Undo toast");
+  // A keyboard user moves to Undo. The browser sends focusin with the element that lost focus.
+  undo.focus();
+  await act(async () => undo.dispatch("focusin", { relatedTarget: search }));
+  await act(async () => undo.dispatch("keydown", { key: "Escape" }));
+  assert.equal(app().notice, null, "Escape dismisses the toast");
+  assert.ok(document.activeElement === search, `focus is back in the search box, not on ${name(document.activeElement)}`);
+});
