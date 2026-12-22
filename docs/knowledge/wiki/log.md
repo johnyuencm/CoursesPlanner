@@ -43,3 +43,4 @@
 - 2026-12-21 | fix | [[work-lite-2026-12-21-tbpro-666-next-16-5-3]] | TravelBuddy-Pro next 16.5.3, happy-dom stopgap (TravelBuddy-Pro#666, PR #669).
 - 2026-12-21 | fix | [[work-lite-2026-12-21-162-refresh-toast-cls]] | Refresh result toast keeps Undo; load CLS near 0 (#162).
 - 2026-12-21 | fix | [[work-lite-2026-12-21-simplefp-206-next-floor]] | SImpleFP floor check covers @next/* and eslint-config-next (SImpleFP#206, PR #212).
+- 2026-12-22 | fix | [[work-lite-2026-12-22-285-semester-name-undo]] | An unchanged semester name keeps every live Undo (#285).

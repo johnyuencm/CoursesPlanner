@@ -2,6 +2,7 @@
 
 Newest record first. The date is the date in the file name.
 
+- [[work-lite-2026-12-22-285-semester-name-undo]] — [Tabbing through an unchanged semester name keeps every live Undo; a new name still withdraws it (#285).](work-lite-2026-12-22-285-semester-name-undo.md)
 - [[work-lite-2026-12-21-simplefp-206-next-floor]] — [SImpleFP next floor check covers every @next/* entry and eslint-config-next, with one fix command (SImpleFP#206).](work-lite-2026-12-21-simplefp-206-next-floor.md)
 - [[work-lite-2026-12-21-162-refresh-toast-cls]] — [Catalog refresh result as a toast that keeps Undo; load CLS near 0 on every page (#162).](work-lite-2026-12-21-162-refresh-toast-cls.md)
 - [[work-lite-2026-12-21-tbpro-666-next-16-5-3]] — [TravelBuddy-Pro next 16.5.3 for the December 2026 security release (TravelBuddy-Pro#666).](work-lite-2026-12-21-tbpro-666-next-16-5-3.md)
