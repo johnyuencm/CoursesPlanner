@@ -1,0 +1,60 @@
+# #291 live walk, base: master 2f5bfca (components/app-shell.tsx of 2f5bfca in the branch worktree), 2026-12-22.
+# Script: artifacts/issue-291/walk.cjs, the same file as the head run.
+# Runtime: npm run build, then vite preview (workerd) on http://127.0.0.1:8895. Browser: Chromium from Playwright.
+# Command: NODE_PATH="$(npm root -g)" node artifacts/issue-291/walk.cjs http://127.0.0.1:8895
+# Result: exit 1, 32 PASS, 20 FAIL, 13 s.
+# A: Escape does nothing. Focus stays on Undo. B, C and F: after Dismiss, focus is on BODY.
+# D: Escape closes the dialog, not the toast. The toast goes back to the page. E fails after D, because the dialog is closed.
+PASS 1280 A: Mark completed shows a toast with Undo ({"message":"CS 5010 marked completed. Removed from planned semesters to avoid double counting.","undo":true,"inDialog":false})
+PASS 1280 A: Tab reaches Undo (57 presses, from "Official program requirements")
+FAIL 1280 A: Escape dismisses the toast ({"message":"CS 5010 marked completed. Removed from planned semesters to avoid double counting.","undo":true,"inDialog":false})
+FAIL 1280 A: after Escape, focus is back on the control before the toast (focus "Undo" | before "Official program requirements")
+PASS 1280 B: Mark completed shows a toast with Undo ({"message":"CS 5800 marked completed. Removed from planned semesters to avoid double counting.","undo":true,"inDialog":false})
+PASS 1280 B: Tab reaches Undo, then Dismiss (51 presses to Undo, from "Official program requirements", then "Dismiss notification")
+PASS 1280 B: Enter on Dismiss dismisses the toast (null)
+FAIL 1280 B: after Dismiss, focus is back on the control before the toast (focus "BODY" | before "Official program requirements")
+PASS 1280 C: Reset the plan puts focus on Undo (2 presses to Reset local plan, then "Reset the plan", then "Undo")
+PASS 1280 C: after Undo, focus is on Dismiss (Dismiss notification)
+PASS 1280 C: Enter on Dismiss dismisses the toast (null)
+FAIL 1280 C: after Dismiss, focus is on the page heading (focus "BODY")
+PASS 1280 D: Mark completed in the dialog shows a toast with Undo in the dialog (5 presses | {"message":"CS 5200 marked completed. Removed from planned semesters to avoid double counting.","undo":true,"inDialog":true})
+PASS 1280 D: Tab reaches Undo in the dialog (2 presses, from "Set as target")
+FAIL 1280 D: Escape dismisses the toast ({"message":"CS 5200 marked completed. Removed from planned semesters to avoid double counting.","undo":true,"inDialog":false})
+FAIL 1280 D: after Escape, the dialog stays open
+FAIL 1280 D: after Escape, focus is back on the control before the toast (focus "Search courses, topics, or keywords" | before "Set as target")
+FAIL 1280 E: Clear completion shows a toast in the dialog (null presses | {"message":"CS 5200 marked completed. Removed from planned semesters to avoid double counting.","undo":true,"inDialog":true})
+FAIL 1280 E: after Dismiss, focus is on the dialog heading (from "Dismiss notification" to "BODY")
+PASS 1280 E: Escape on the dialog heading closes the dialog (focus "Plan")
+PASS 1280 F: Mark completed shows a toast with Undo ({"message":"CS 5500 marked completed. Removed from planned semesters to avoid double counting.","undo":true,"inDialog":false})
+PASS 1280 F: Tab reaches Undo (45 presses, from "Official program requirements")
+PASS 1280 F: after Undo, focus is on Dismiss of the toast that confirms it (focus "Dismiss notification" | {"message":"CS 5500 is back to its earlier status.","undo":false,"inDialog":false})
+PASS 1280 F: Enter on Dismiss dismisses the toast (null)
+FAIL 1280 F: after Dismiss, focus is back on the control before the toast (focus "BODY" | before "Official program requirements")
+PASS 1280 no page errors
+PASS 390 A: Mark completed shows a toast with Undo ({"message":"CS 5010 marked completed. Removed from planned semesters to avoid double counting.","undo":true,"inDialog":false})
+PASS 390 A: Tab reaches Undo (57 presses, from "Official program requirements")
+FAIL 390 A: Escape dismisses the toast ({"message":"CS 5010 marked completed. Removed from planned semesters to avoid double counting.","undo":true,"inDialog":false})
+FAIL 390 A: after Escape, focus is back on the control before the toast (focus "Undo" | before "Official program requirements")
+PASS 390 B: Mark completed shows a toast with Undo ({"message":"CS 5800 marked completed. Removed from planned semesters to avoid double counting.","undo":true,"inDialog":false})
+PASS 390 B: Tab reaches Undo, then Dismiss (51 presses to Undo, from "Official program requirements", then "Dismiss notification")
+PASS 390 B: Enter on Dismiss dismisses the toast (null)
+FAIL 390 B: after Dismiss, focus is back on the control before the toast (focus "BODY" | before "Official program requirements")
+PASS 390 C: Reset the plan puts focus on Undo (2 presses to Reset local plan, then "Reset the plan", then "Undo")
+PASS 390 C: after Undo, focus is on Dismiss (Dismiss notification)
+PASS 390 C: Enter on Dismiss dismisses the toast (null)
+FAIL 390 C: after Dismiss, focus is on the page heading (focus "BODY")
+PASS 390 D: Mark completed in the dialog shows a toast with Undo in the dialog (5 presses | {"message":"CS 5200 marked completed. Removed from planned semesters to avoid double counting.","undo":true,"inDialog":true})
+PASS 390 D: Tab reaches Undo in the dialog (2 presses, from "Set as target")
+FAIL 390 D: Escape dismisses the toast ({"message":"CS 5200 marked completed. Removed from planned semesters to avoid double counting.","undo":true,"inDialog":false})
+FAIL 390 D: after Escape, the dialog stays open
+FAIL 390 D: after Escape, focus is back on the control before the toast (focus "Search courses, topics, or keywords" | before "Set as target")
+FAIL 390 E: Clear completion shows a toast in the dialog (null presses | {"message":"CS 5200 marked completed. Removed from planned semesters to avoid double counting.","undo":true,"inDialog":true})
+FAIL 390 E: after Dismiss, focus is on the dialog heading (from "Dismiss notification" to "BODY")
+PASS 390 E: Escape on the dialog heading closes the dialog (focus "CS 5180 Reinforcement Learning and Sequential Deci")
+PASS 390 F: Mark completed shows a toast with Undo ({"message":"CS 5500 marked completed. Removed from planned semesters to avoid double counting.","undo":true,"inDialog":false})
+PASS 390 F: Tab reaches Undo (45 presses, from "Official program requirements")
+PASS 390 F: after Undo, focus is on Dismiss of the toast that confirms it (focus "Dismiss notification" | {"message":"CS 5500 is back to its earlier status.","undo":false,"inDialog":false})
+PASS 390 F: Enter on Dismiss dismisses the toast (null)
+FAIL 390 F: after Dismiss, focus is back on the control before the toast (focus "BODY" | before "Official program requirements")
+PASS 390 no page errors
+32 PASS, 20 FAIL
