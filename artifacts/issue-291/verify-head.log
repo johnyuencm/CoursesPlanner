@@ -1,0 +1,56 @@
+# #291 verification, head: branch claude/291-toast-escape-focus, 2026-12-22. Node v22.23.5, npm 10.9.9. CI uses Node 24.
+# Each command ran in the worktree with set -o pipefail. The exit code is the code of the command itself.
+npm ci                  done before this work, at 2f5bfca. package-lock.json did not change, so it did not run again.
+npm test                exit 0   (at 2f5bfca, before the change: 497 tests, 497 pass, 0 fail)
+npm run typecheck       exit 0   (at 8f3e0de. Also exit 0 at abfc3b0.)
+npm test                exit 0   (at 8f3e0de: 503 tests, 503 pass, 0 fail, 6 new, 15 s. At abfc3b0: 502/502.)
+npm run build           exit 0   (at abfc3b0, 12 s. Also exit 0 for the base and for mutants M7 and M9.)
+live walk               head exit 0, 52 PASS, 0 FAIL. Base exit 1, 32 PASS, 20 FAIL. See walk-head.log and walk-base.log.
+# No production code changed after abfc3b0. 8f3e0de adds only a test, so the build and the walk did not run again.
+# There is no lint script in package.json.
+
+# Red first. Each red commit with its own toast code. Its two files came from that commit, and then went back to head.
+# npx tsx --test --test-name-pattern='#291' tests/app-provider.test.ts
+# 5d5ed34 (test 1, toast code of master) -> exit 1, 0 pass, 1 fail
+not ok 1 - Escape in the toast dismisses it, and focus goes back to where it came from, not to <body> (\#291)
+  error: Escape dismisses the toast   (the toast still shows: no Escape handler)
+# 1ca9929 (tests 1-2, toast code of f005afc) -> exit 1, 1 pass, 1 fail
+not ok 2 - Dismiss notification puts focus back where it came from, not on <body> (\#291)
+  error: 'focus is back in the search box, not on BODY "Skip to content..."'
+# 94a3352 (tests 1-3, toast code of 9a24fc4) -> exit 1, 2 pass, 1 fail
+not ok 3 - when focus cannot go back, Escape and Dismiss put it on the page heading, not on <body> (\#291)
+  error: 'after Dismiss, focus is on the page heading, not on INPUT "Search courses, topics, or keywords"'
+# ac9b152 makes test 2 stronger. 3adbf56 and abfc3b0 add tests 4 and 5. They test code that was green already.
+# Each of them fails on a mutant (see below).
+# The 5 tests of abfc3b0 with the toast code of master 2f5bfca -> exit 1, 1 pass, 4 fail (tests 1-4).
+# Test 5 passes on master too. Master Dismiss does not move focus, and test 5 keeps that for a click without focus.
+# Green: the same command at abfc3b0 -> exit 0, 5 pass, 0 fail.
+# 8f3e0de adds test 6 (L1 of docs/reviews/2026-12-22-issue291-tl-pm.md). Red first, with mutant M7 applied -> exit 1, 5 pass, 1 fail:
+not ok 6 - Escape in the toast prevents its default, so an open dialog does not close too (\#291)
+  error: the toast calls preventDefault on Escape   (false !== true)
+# Green: the same command at 8f3e0de -> exit 0, 6 pass, 0 fail.
+
+# Mutants of the changed code. Unit: the command above. Live: walk.cjs on a build of the mutant.
+#   M1 no reset when no toast shows                       unit: test 3 fails
+#   M2 fall back only when there is no place              unit: test 3 fails
+#   M3 no tabIndex -1 on the heading                      unit: test 3 fails
+#   M4 Escape calls the raw dismiss                       unit: tests 1 and 3 fail
+#   M5 focusin records moves inside the toast             unit: test 2 fails
+#   M6 Dismiss calls the raw dismiss (as master)          unit: tests 2, 3 and 4 fail
+#   M7 Escape without preventDefault                      unit: test 6 fails ('the toast calls preventDefault on Escape'). Before 8f3e0de, no unit test caught M7.
+#                                                         live (port 8896): exit 1, 44 PASS, 8 FAIL. One Escape closes the toast and the dialog.
+        FAIL 1280 D: after Escape, the dialog stays open
+        FAIL 1280 D: after Escape, focus is back on the control before the toast (focus "Search courses, topics, or keywords" | before "Set as target")
+        FAIL 1280 E: Clear completion shows a toast in the dialog (null presses | null)
+        FAIL 1280 E: after Dismiss, focus is on the dialog heading (from "BODY" to "BODY")
+        FAIL 390 D: after Escape, the dialog stays open
+        FAIL 390 D: after Escape, focus is back on the control before the toast (focus "Search courses, topics, or keywords" | before "Set as target")
+        FAIL 390 E: Clear completion shows a toast in the dialog (null presses | null)
+        FAIL 390 E: after Dismiss, focus is on the dialog heading (from "BODY" to "BODY")
+#   M8 no focus-in-toast check in close                   unit: test 5 fails ('focus stays in the search box, not on H1 "Build your plan"')
+#   M9 focusin also records a focusin with no element     unit: test 4 fails ('focus is back in the search box, not on H1 "Build your plan"')
+#                                                         live (port 8897): exit 1, 50 PASS, 2 FAIL
+        FAIL 1280 F: after Dismiss, focus is back on the control before the toast (focus "Build your plan" | before "Official program requirements")
+        FAIL 390 F: after Dismiss, focus is back on the control before the toast (focus "Build your plan" | before "Official program requirements")
+# M9 live shows that Chromium sends a focusin with no relatedTarget after Undo leaves the page. Test 4 sends the same event.
+# All mutant runs restored components/app-shell.tsx from head. git status was clean after each run.

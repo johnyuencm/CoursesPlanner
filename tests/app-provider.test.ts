@@ -341,7 +341,9 @@ async function shellPage(t: TestContext, key: string) {
     app = useApp();
     return null;
   }
-  const shell = createElement(AppShell, { university: "Northeastern University", program: "Computer Science, MSCS", shortName: "MSCS", children: createElement(Probe) });
+  // Every page has its heading in main, as PageHeading renders it.
+  const page = [createElement("h1", { key: "heading" }, "Build your plan"), createElement(Probe, { key: "probe" })];
+  const shell = createElement(AppShell, { university: "Northeastern University", program: "Computer Science, MSCS", shortName: "MSCS", children: page });
   // The shell calls useRouter(), which needs a mounted app router. Nothing here navigates.
   await act(async () => root.render(createElement(AppRouterContext.Provider, { value: {} as never }, createElement(AppProvider, { catalogKey: key, children: shell }))));
   return {
@@ -449,4 +451,121 @@ test("after Undo, focus goes to Dismiss on the toast that confirms it, not to <b
   // The new toast has no Undo, so the pressed button is gone and focus would drop to <body>.
   const dismiss = [...document.elements()].find((element) => element.getAttribute("aria-label") === "Dismiss notification");
   assert.ok(dismiss && document.activeElement === dismiss, `focus is on Dismiss, not on ${name(document.activeElement)}`);
+});
+
+test("Escape in the toast dismisses it, and focus goes back to where it came from, not to <body> (#291)", async (t) => {
+  const { catalog, document, app, button, name } = await shellPage(t, "test/toast-escape");
+  const search = document.querySelector("form input")!;
+  search.focus(); // The student is in the search box.
+  await act(async () => app().setCourseStatus(catalog.courses[0].code, "completed"));
+  const undo = button("Undo");
+  assert.ok(undo, "the plan change shows its Undo toast");
+  // A keyboard user moves to Undo. The browser sends focusin with the element that lost focus.
+  undo.focus();
+  await act(async () => undo.dispatch("focusin", { relatedTarget: search }));
+  await act(async () => undo.dispatch("keydown", { key: "Escape" }));
+  assert.equal(app().notice, null, "Escape dismisses the toast");
+  assert.ok(document.activeElement === search, `focus is back in the search box, not on ${name(document.activeElement)}`);
+});
+
+test("Dismiss notification puts focus back where it came from, not on <body> (#291)", async (t) => {
+  const { catalog, document, app, button, name } = await shellPage(t, "test/toast-dismiss-focus");
+  const search = document.querySelector("form input")!;
+  search.focus(); // The student is in the search box.
+  await act(async () => app().setCourseStatus(catalog.courses[0].code, "completed"));
+  const undo = button("Undo");
+  const dismiss = [...document.elements()].find((element) => element.getAttribute("aria-label") === "Dismiss notification");
+  assert.ok(undo && dismiss, "the toast has Undo and Dismiss notification");
+  // A keyboard user tabs to Undo, then to Dismiss, and presses Enter. On a button, Enter is a click.
+  // Each focusin names the element that lost focus. The move inside the toast must not replace the search box.
+  undo.focus();
+  await act(async () => undo.dispatch("focusin", { relatedTarget: search }));
+  dismiss.focus();
+  await act(async () => dismiss.dispatch("focusin", { relatedTarget: undo }));
+  await act(async () => dismiss.click());
+  assert.equal(app().notice, null, "the toast is gone");
+  assert.ok(document.activeElement === search, `focus is back in the search box, not on ${name(document.activeElement)}`);
+});
+
+test("when focus cannot go back, Escape and Dismiss put it on the page heading, not on <body> (#291)", async (t) => {
+  const { catalog, document, app, button, name } = await shellPage(t, "test/toast-heading-focus");
+  const heading = document.querySelector("main h1")!;
+  const search = document.querySelector("form input")!;
+  const dismissButton = () => [...document.elements()].find((element) => element.getAttribute("aria-label") === "Dismiss notification");
+  // An earlier toast: focus came from the search box, and Escape put it back there.
+  await act(async () => app().setCourseStatus(catalog.courses[0].code, "completed"));
+  const first = dismissButton()!;
+  first.focus();
+  await act(async () => first.dispatch("focusin", { relatedTarget: search }));
+  await act(async () => first.dispatch("keydown", { key: "Escape" }));
+  assert.ok(document.activeElement === search, `focus is back in the search box, not on ${name(document.activeElement)}`);
+
+  // No element: the confirmed reset removes its button, and the reset toast takes focus itself.
+  await act(async () => app().resetPlan());
+  const undo = button("Undo");
+  assert.ok(undo && document.activeElement === undo, "the reset toast puts focus on Undo");
+  await act(async () => undo.click());
+  const dismiss = dismissButton();
+  assert.ok(dismiss && document.activeElement === dismiss, `after Undo, focus is on Dismiss, not on ${name(document.activeElement)}`);
+  await act(async () => dismiss.click());
+  // Not the search box: focus came from there for the earlier toast, not for this one.
+  assert.ok(document.activeElement === heading, `after Dismiss, focus is on the page heading, not on ${name(document.activeElement)}`);
+  // A browser focuses a heading only with a tabindex. -1 keeps the heading out of the Tab order.
+  assert.equal(heading.getAttribute("tabindex"), "-1");
+
+  // Gone: focus came from a control that left the page while focus was in the toast.
+  const control = document.querySelector("main")!.appendChild(document.createElement("button"));
+  await act(async () => app().setCourseStatus(catalog.courses[1].code, "completed"));
+  const last = dismissButton()!;
+  last.focus();
+  await act(async () => last.dispatch("focusin", { relatedTarget: control }));
+  control.parentNode!.removeChild(control);
+  await act(async () => last.dispatch("keydown", { key: "Escape" }));
+  assert.equal(app().notice, null, "Escape dismisses the toast");
+  assert.ok(document.activeElement === heading, `after Escape, focus is on the page heading, not on ${name(document.activeElement)}`);
+});
+
+test("after Undo, Dismiss puts focus back where it was before the toast, not on the page heading (#291)", async (t) => {
+  const { catalog, document, app, button, name } = await shellPage(t, "test/toast-undo-dismiss-focus");
+  const search = document.querySelector("form input")!;
+  search.focus(); // The student is in the search box.
+  await act(async () => app().setCourseStatus(catalog.courses[0].code, "completed"));
+  const undo = button("Undo")!;
+  // A keyboard user tabs to Undo and presses Enter. On a button, Enter is a click.
+  undo.focus();
+  await act(async () => undo.dispatch("focusin", { relatedTarget: search }));
+  await act(async () => undo.click());
+  const dismiss = [...document.elements()].find((element) => element.getAttribute("aria-label") === "Dismiss notification");
+  assert.ok(dismiss && document.activeElement === dismiss, `after Undo, focus is on Dismiss, not on ${name(document.activeElement)}`);
+  // Undo left the page, so the browser sends a focusin that names no element. It must not replace the search box.
+  await act(async () => dismiss.dispatch("focusin", { relatedTarget: null }));
+  await act(async () => dismiss.click());
+  assert.equal(app().notice, null, "the toast is gone");
+  assert.ok(document.activeElement === search, `focus is back in the search box, not on ${name(document.activeElement)}`);
+});
+
+test("a click on Dismiss that does not focus it leaves focus where it is (#291)", async (t) => {
+  const { catalog, document, app, name } = await shellPage(t, "test/toast-dismiss-no-focus");
+  const search = document.querySelector("form input")!;
+  search.focus(); // The student is in the search box.
+  await act(async () => app().setCourseStatus(catalog.courses[0].code, "completed"));
+  const dismiss = [...document.elements()].find((element) => element.getAttribute("aria-label") === "Dismiss notification");
+  assert.ok(dismiss, "the toast has Dismiss notification");
+  // Safari does not focus a button on a click or a tap. Focus did not come into the toast, so the toast must not move it.
+  await act(async () => dismiss.click());
+  assert.equal(app().notice, null, "the toast is gone");
+  assert.ok(document.activeElement === search, `focus stays in the search box, not on ${name(document.activeElement)}`);
+});
+
+test("Escape in the toast prevents its default, so an open dialog does not close too (#291)", async (t) => {
+  const { catalog, document, app, button } = await shellPage(t, "test/toast-escape-default");
+  await act(async () => app().setCourseStatus(catalog.courses[0].code, "completed"));
+  const undo = button("Undo")!;
+  undo.focus();
+  // A modal dialog closes on an Escape keydown that nothing prevented. The fake DOM has no dialog, so check the event itself.
+  let escape: { defaultPrevented: boolean } | undefined;
+  document.addEventListener("keydown", (event) => { escape = event as { defaultPrevented: boolean }; });
+  await act(async () => undo.dispatch("keydown", { key: "Escape" }));
+  assert.equal(app().notice, null, "Escape dismisses the toast");
+  assert.equal(escape?.defaultPrevented, true, "the toast calls preventDefault on Escape");
 });

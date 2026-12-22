@@ -45,3 +45,4 @@
 - 2026-12-21 | fix | [[work-lite-2026-12-21-simplefp-206-next-floor]] | SImpleFP floor check covers @next/* and eslint-config-next (SImpleFP#206, PR #212).
 - 2026-12-22 | fix | [[work-lite-2026-12-22-285-semester-name-undo]] | An unchanged semester name keeps every live Undo (#285).
 - 2026-12-22 | fix | [[work-lite-2026-12-22-298-escape-cancels-rename]] | Escape in the semester name field cancels the edit (#298).
+- 2026-12-22 | fix | [[work-lite-2026-12-22-291-toast-escape-focus]] | Escape dismisses the toast; focus goes back, not to `<body>` (#291).
