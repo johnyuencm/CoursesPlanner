@@ -543,3 +543,16 @@ test("after Undo, Dismiss puts focus back where it was before the toast, not on 
   assert.equal(app().notice, null, "the toast is gone");
   assert.ok(document.activeElement === search, `focus is back in the search box, not on ${name(document.activeElement)}`);
 });
+
+test("a click on Dismiss that does not focus it leaves focus where it is (#291)", async (t) => {
+  const { catalog, document, app, name } = await shellPage(t, "test/toast-dismiss-no-focus");
+  const search = document.querySelector("form input")!;
+  search.focus(); // The student is in the search box.
+  await act(async () => app().setCourseStatus(catalog.courses[0].code, "completed"));
+  const dismiss = [...document.elements()].find((element) => element.getAttribute("aria-label") === "Dismiss notification");
+  assert.ok(dismiss, "the toast has Dismiss notification");
+  // Safari does not focus a button on a click or a tap. Focus did not come into the toast, so the toast must not move it.
+  await act(async () => dismiss.click());
+  assert.equal(app().notice, null, "the toast is gone");
+  assert.ok(document.activeElement === search, `focus stays in the search box, not on ${name(document.activeElement)}`);
+});
