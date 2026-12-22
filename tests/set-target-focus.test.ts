@@ -288,3 +288,23 @@ test("a new semester name renames the term, and that plan change withdraws the U
   assert.ok(!toast().undo, "the Undo is withdrawn");
   assert.equal(toast().message, MARKED, "the message stays");
 });
+
+test("a semester name with only added spaces, or a blank one, keeps the old name and the Undo (#285)", async (t) => {
+  const { labelled, toast } = await markCompleted(t);
+  const name = labelled("Semester name");
+  assert.ok(name, "the board shows the name field of Fall 2026");
+  // As in the My Target test: React watches a field from focusin and reads its value on keyup.
+  Object.assign(name, { type: "text", attachEvent() {}, detachEvent() {} });
+  // The name is trimmed, so "  Fall 2026  " is the same name. A blank name is no name.
+  for (const typed of ["  Fall 2026  ", "   "]) {
+    await act(async () => name.dispatch("focusin"));
+    await act(async () => {
+      Object.assign(name, { value: typed });
+      name.dispatch("keyup");
+    });
+    await act(async () => name.dispatch("focusout"));
+    assert.equal((name as unknown as { value?: unknown }).value, "Fall 2026", `after "${typed}", the field shows the name again`);
+    assert.ok(labelled("Fall 2026"), `after "${typed}", the term keeps its name`);
+    assert.ok(toast().undo, `after "${typed}", the toast still offers Undo`);
+  }
+});
