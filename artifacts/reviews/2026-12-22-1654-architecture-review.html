@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Architecture pass 2026-12-22 1654</title>
+<style>
+  :root { --bg: #fafaf9; --fg: #1c1917; --muted: #57534e; --line: rgba(120,113,108,.35); --box: #ffffff; --accent: #0f766e; --warn: #b45309; --ok: #ecfdf5; --okline: #6ee7b7; }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --bg: #1c1917; --fg: #f5f5f4; --muted: #a8a29e; --box: #292524; --accent: #5eead4; --warn: #fbbf24; --ok: #022c22; --okline: #065f46; } }
+  :root[data-theme="dark"] { --bg: #1c1917; --fg: #f5f5f4; --muted: #a8a29e; --box: #292524; --accent: #5eead4; --warn: #fbbf24; --ok: #022c22; --okline: #065f46; }
+  body { margin: 0; font: 16px/1.5 system-ui, sans-serif; background: var(--bg); color: var(--fg); }
+  main { max-width: 56rem; margin: 0 auto; padding: 24px 16px; }
+  h1 { font-size: 1.5rem; margin: 0 0 .5rem; }
+  h2 { font-size: 1.2rem; margin: 2rem 0 .5rem; }
+  h3 { font-size: 1.05rem; margin: 0 0 .5rem; }
+  .muted { color: var(--muted); font-size: .9rem; }
+  code { overflow-wrap: anywhere; font-size: .9em; }
+  .card { background: var(--box); border: 1px solid var(--line); border-radius: 12px; padding: 16px; margin: 16px 0; }
+  .badge { display: inline-block; font-size: .8rem; font-weight: 600; border-radius: 999px; padding: 2px 10px; border: 1px solid currentColor; }
+  .strong { color: var(--accent); } .explore { color: var(--warn); } .spec { color: var(--muted); }
+  .summary { background: var(--ok); border: 1px solid var(--okline); border-radius: 12px; padding: 12px 16px; }
+  .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  @media (max-width: 640px) { .pair { grid-template-columns: 1fr; } }
+  svg { width: 100%; height: auto; display: block; }
+  svg text { fill: var(--fg); font: 12px system-ui, sans-serif; }
+  svg .b { fill: var(--box); stroke: var(--line); }
+  svg .k { fill: var(--box); stroke: var(--accent); stroke-width: 3; }
+  svg .bad { fill: var(--box); stroke: var(--warn); stroke-width: 2; }
+  svg .a { stroke: var(--muted); fill: none; marker-end: url(#h); }
+  dt { font-weight: 600; margin-top: .5rem; } dd { margin: 0 0 0 1rem; }
+</style>
+</head>
+<body>
+<main>
+<svg width="0" height="0" aria-hidden="true" style="position:absolute"><defs><marker id="h" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#78716c"/></marker></defs></svg>
+<h1>Architecture pass: CoursesPlanner, 2026-12-22 16:54</h1>
+<p class="muted">Range <code>34d6a6e238f6e09d7e68d20d07ca3e388e5bcb0a</code> to <code>536136c6d9d9909c4420ac7009d9786267de58d5</code>. Scope: the code files that PR #292 changed: <code>components/app-provider.tsx</code>, <code>components/app-shell.tsx</code>, <code>components/catalog-state.tsx</code>, <code>components/course-graph.tsx</code>, <code>components/courses-explorer.tsx</code>, <code>components/explore-workspace.tsx</code>, <code>components/ui.tsx</code>, <code>app/globals.css</code>. The repo has no <code>docs/adr/</code> and no <code>CONTEXT.md</code>.</p>
+<p class="muted">Legend: plain box = module. Thick teal box = deep module. Orange box = friction.</p>
+
+<div class="summary"><strong>Top:</strong> C1, one toast module with toast kinds. Rated "Worth exploring", so no refactor PR. New evidence goes on issue #293.</div>
+
+<h2>Candidates</h2>
+
+<article class="card" id="c1">
+<h3>C1. One toast module with toast kinds (again)</h3>
+<p><span class="badge explore">Worth exploring</span> <span class="badge spec">in-process</span></p>
+<p class="muted"><code>components/app-provider.tsx</code> (<code>announce</code>, <code>outcome</code> in <code>fetchCatalog</code>, <code>refreshNotice</code>), <code>components/app-shell.tsx</code> (<code>Toast</code>)</p>
+<div class="pair">
+<svg viewBox="0 0 300 200" role="img" aria-label="Before: the catalog fetch keeps a toast id and rebuilds the merge rule">
+<text x="10" y="16">Before</text>
+<rect class="bad" x="10" y="40" width="130" height="120" rx="6"/><text x="18" y="60">fetchCatalog</text><text x="18" y="80">refreshNotice id</text><text x="18" y="98">keepUndo = id test</text><text x="18" y="116">retry text patch</text><text x="18" y="134">focus capture</text>
+<rect class="b" x="180" y="70" width="110" height="60" rx="6"/><text x="188" y="92">announce(msg,</text><text x="188" y="110">{flags})</text>
+<path class="a" d="M140,100 L178,100"/>
+</svg>
+<svg viewBox="0 0 300 200" role="img" aria-label="After: the fetch names a retry kind; the toast module owns the rules">
+<text x="10" y="16">After</text>
+<rect class="b" x="10" y="75" width="110" height="50" rx="6"/><text x="18" y="96">fetchCatalog</text><text x="18" y="114">kind: retry</text>
+<rect class="k" x="160" y="45" width="130" height="110" rx="6"/><text x="168" y="66">toast module</text><text x="168" y="86">replace own kind</text><text x="168" y="104">merge under Undo</text><text x="168" y="122">tone and region</text><text x="168" y="140">focus rule</text>
+<path class="a" d="M120,100 L158,100"/>
+</svg>
+</div>
+<dl>
+<dt>Problem</dt><dd>PR #292 added a fourth toast rule outside the toast module. The catalog fetch keeps a toast id, decides <code>keepUndo</code> and patches the text.</dd>
+<dt>Solution</dt><dd>Callers name a toast kind. The toast module owns replace, merge, tone and focus rules.</dd>
+<dt>Wins</dt><dd>Locality: toast rules in one module.<br>Interface is the test surface.<br>Callers stop keeping toast ids.</dd>
+<dt>Why not Strong</dt><dd>The kinds are a UX decision (issue #290). About 25 call sites change. Too large for one PR.</dd>
+</dl>
+</article>
+
+<article class="card" id="c2">
+<h3>C2. One view slot module for the loading box and the failure card</h3>
+<p><span class="badge explore">Worth exploring</span> <span class="badge spec">in-process</span></p>
+<p class="muted"><code>components/catalog-state.tsx</code>, <code>components/planner-board.tsx</code>, <code>app/globals.css</code> (<code>.board-placeholder</code>, <code>.quiet-placeholder</code>, <code>.board-failed</code>)</p>
+<div class="pair">
+<svg viewBox="0 0 300 200" role="img" aria-label="Before: three places pick the slot box">
+<text x="10" y="16">Before</text>
+<rect class="b" x="10" y="35" width="120" height="30" rx="6"/><text x="18" y="54">CatalogState quiet</text>
+<rect class="b" x="10" y="85" width="120" height="30" rx="6"/><text x="18" y="104">CatalogState placeholder</text>
+<rect class="bad" x="10" y="135" width="120" height="30" rx="6"/><text x="18" y="154">planner-board classes</text>
+<rect class="bad" x="170" y="70" width="120" height="60" rx="6"/><text x="178" y="92">globals.css</text><text x="178" y="110">box heights</text>
+<path class="a" d="M130,50 L168,85"/><path class="a" d="M130,100 L168,100"/><path class="a" d="M130,150 L168,118"/>
+</svg>
+<svg viewBox="0 0 300 200" role="img" aria-label="After: one slot module keeps one box through loading and failure">
+<text x="10" y="16">After</text>
+<rect class="b" x="10" y="45" width="100" height="30" rx="6"/><text x="18" y="64">quiet pages</text>
+<rect class="b" x="10" y="85" width="100" height="30" rx="6"/><text x="18" y="104">Explore</text>
+<rect class="b" x="10" y="125" width="100" height="30" rx="6"/><text x="18" y="144">planner</text>
+<rect class="k" x="160" y="55" width="130" height="90" rx="6"/><text x="168" y="78">view slot</text><text x="168" y="98">one box: loading,</text><text x="168" y="116">failure, loaded</text>
+<path class="a" d="M110,60 L158,85"/><path class="a" d="M110,100 L158,100"/><path class="a" d="M110,140 L158,115"/>
+</svg>
+</div>
+<dl>
+<dt>Problem</dt><dd>The box and the card were picked in two branches. Review F1 came from this split: the failure card left the box, and the page text moved up.</dd>
+<dt>Solution</dt><dd>One slot module keeps the box for each state. The planner board uses it too.</dd>
+<dt>Wins</dt><dd>Locality: box rule in one module.<br>Leverage: three pages, one interface.</dd>
+<dt>Why not Strong</dt><dd>The F1 fix already moves the failure card into the box for two of the three adapters. The planner box also holds the plan backup, so its shape is a design question. Related: issue #228.</dd>
+</dl>
+</article>
+
+<h2 id="top">Top recommendation</h2>
+<div class="card"><p><a href="#c1">C1, one toast module with toast kinds.</a> It is the seam behind issue #290 and the new refresh rules in PR #292. Decide issue #290 first. Tracked in issue #293.</p></div>
+</main>
+</body>
+</html>
