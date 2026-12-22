@@ -25,6 +25,8 @@ export function CatalogState({ quiet = false, placeholder = false }: { quiet?: b
   // The map has its own loading heading. These pages show no map.
   if (catalogBusy && quiet) return <div className="board-placeholder quiet-placeholder"><LoadingState title="Loading the course catalog" /></div>;
   if (catalogBusy) return placeholder ? <LoadingPlaceholder /> : <LoadingState />;
+  // The failure card stays in the box of the loading state. A bare card shrank the box, and the page text moved up into view (review 2026-12-22 1654).
+  const box = quiet ? "board-placeholder quiet-placeholder" : placeholder ? "board-placeholder" : null;
   const retry = () => {
     // Try again goes away while the catalog loads again. Focus moves to the page heading, because the heading stays (#145).
     // Every page that shows this card keeps its `main h1` while the catalog is missing (#149, tests/catalog-retry-focus.test.ts).
@@ -37,5 +39,6 @@ export function CatalogState({ quiet = false, placeholder = false }: { quiet?: b
   };
   // Plain words only: the provider sends the raw error to the console (#145).
   // One sentence for a lost connection and for a server error. Keep it on one line at 360 px, or the card grows past 15rem (globals.css).
-  return <EmptyState role="alert" icon={<BookOpen size={25} />} title="The course catalog did not load" action={<button className="button button-primary" onClick={retry}><RefreshCw size={16} aria-hidden="true" /> Try again</button>}>Check your connection, or try later.</EmptyState>;
+  const card = <EmptyState role="alert" icon={<BookOpen size={25} />} title="The course catalog did not load" action={<button className="button button-primary" onClick={retry}><RefreshCw size={16} aria-hidden="true" /> Try again</button>}>Check your connection, or try later.</EmptyState>;
+  return box ? <div className={box}>{card}</div> : card;
 }
