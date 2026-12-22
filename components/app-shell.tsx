@@ -127,6 +127,8 @@ function Toast({ notice, dismiss, overlay }: { notice: Notice | null; dismiss: (
   const dismissRef = useRef<HTMLButtonElement>(null);
   const actionRef = useRef<HTMLButtonElement>(null);
   const rootRef = useRef<HTMLDivElement>(null);
+  // Where focus was before it came into the toast. Escape and Dismiss put it back there, not on <body> (#291).
+  const cameFrom = useRef<HTMLElement | null>(null);
   // Modal effects run before this effect, so the open dialog (also a dialog that replaced another) is in the top layer here.
   // Inside a dialog the toast sits in flow under the footer, so it never covers a dialog button.
   useEffect(() => {
@@ -174,6 +176,10 @@ function Toast({ notice, dismiss, overlay }: { notice: Notice | null; dismiss: (
     movedFocus.current = null;
   }, [warning]);
   const sync = () => setPaused(inside.current.hover || inside.current.focus);
+  const close = () => {
+    if (rootRef.current?.contains(document.activeElement)) cameFrom.current?.focus({ preventScroll: true });
+    dismiss();
+  };
   const body = notice && <div key={notice.id} className={warning ? "toast toast-warning" : "toast"}>
     {warning ? <TriangleAlert size={16} aria-hidden="true" /> : <Check size={16} aria-hidden="true" />}
     <span>{notice.message}</span>
@@ -184,7 +190,10 @@ function Toast({ notice, dismiss, overlay }: { notice: Notice | null; dismiss: (
   // A warning says that something did not work, so it is an alert, as the removed refresh banner was (#162). Other toasts are polite.
   const toast = <div ref={rootRef} className="announcement"
     onMouseEnter={() => { inside.current.hover = true; sync(); }} onMouseLeave={() => { inside.current.hover = false; sync(); }}
-    onFocus={() => { inside.current.focus = true; sync(); }} onBlur={() => { inside.current.focus = false; sync(); }}>
+    onFocus={(event) => { if (event.relatedTarget && !event.currentTarget.contains(event.relatedTarget)) cameFrom.current = event.relatedTarget as HTMLElement; inside.current.focus = true; sync(); }}
+    onBlur={() => { inside.current.focus = false; sync(); }}
+    // In a dialog, preventDefault keeps the dialog open: this Escape closes only the toast.
+    onKeyDown={(event) => { if (event.key === "Escape") { event.preventDefault(); close(); } }}>
     <div role="status" aria-live="polite">{!warning && body}</div>
     <div role="alert">{warning && body}</div>
   </div>;
