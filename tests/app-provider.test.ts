@@ -465,3 +465,18 @@ test("Escape in the toast dismisses it, and focus goes back to where it came fro
   assert.equal(app().notice, null, "Escape dismisses the toast");
   assert.ok(document.activeElement === search, `focus is back in the search box, not on ${name(document.activeElement)}`);
 });
+
+test("Dismiss notification puts focus back where it came from, not on <body> (#291)", async (t) => {
+  const { catalog, document, app, name } = await shellPage(t, "test/toast-dismiss-focus");
+  const search = document.querySelector("form input")!;
+  search.focus(); // The student is in the search box.
+  await act(async () => app().setCourseStatus(catalog.courses[0].code, "completed"));
+  const dismiss = [...document.elements()].find((element) => element.getAttribute("aria-label") === "Dismiss notification");
+  assert.ok(dismiss, "the toast has Dismiss notification");
+  // A keyboard user tabs to Dismiss and presses Enter. On a button, Enter is a click.
+  dismiss.focus();
+  await act(async () => dismiss.dispatch("focusin", { relatedTarget: search }));
+  await act(async () => dismiss.click());
+  assert.equal(app().notice, null, "the toast is gone");
+  assert.ok(document.activeElement === search, `focus is back in the search box, not on ${name(document.activeElement)}`);
+});
