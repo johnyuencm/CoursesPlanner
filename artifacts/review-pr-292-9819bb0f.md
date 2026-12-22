@@ -35,3 +35,8 @@ None at high or medium. Known limits are in the PR body and in open issues: #290
 
 - The live proofs (`vite preview` with Playwright) were not run again. The committed logs were read.
 - Safari and a real screen reader.
+
+## Correction (past-commit review 2026-12-22 1654)
+
+- The **Kind** line says 45 commits. #292 has 43 commits (`gh api repos/johnyuencm/CoursesPlanner/pulls/292` gives `commits: 43`; `git rev-list --count 34d6a6e..9819bb0f` gives 43). The file and line counts are correct.
+- "No high or medium finding" is not true. With a catalog load that fails, the one-screen loading box shrank to the failure card, so the page text moved up into view. On Explore at 1280x800, the CLS went from 0.01 on the base to 0.10. The fix PR of the 2026-12-22 1654 review keeps the failure card in the loading box.

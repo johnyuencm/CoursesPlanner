@@ -12,6 +12,7 @@ import CoursesPage from "../app/[universityId]/[programId]/courses/page";
 import ExplorePage from "../app/[universityId]/[programId]/explore/page";
 import PathwaysPage from "../app/[universityId]/[programId]/pathways/page";
 import { AppContext, useAppContextValue } from "../components/app-provider";
+import { CatalogState } from "../components/catalog-state";
 import { DEFAULT_CATALOG_KEY } from "../lib/catalog-key";
 
 const [universityId = "", programId = ""] = DEFAULT_CATALOG_KEY.split("/");
@@ -67,4 +68,22 @@ test("the placeholder is one screen tall, but not on Overview, and with no JS a 
   assert.match(css, /\.overview-stack \{ overflow-anchor: none; \}/, "Overview: the scroll anchors on the page text, not on the stack");
   // With no JS the catalog never loads, so nothing moves. Overview, Courses and Paths work with no JS: their page text is plain HTML.
   assert.match(css, /@media \(scripting: none\) \{ \.quiet-placeholder \{ display: none; \} \}/, "with no JS, the quiet loading box does not show");
+});
+
+test("a failed load keeps the box of the loading view, so the page text below does not move up (review 2026-12-22 1654)", () => {
+  // The failure card was bare, so the one-screen box shrank to the card when the load failed. On the production runtime
+  // with a catalog that fails after 2.5 s, the Explore text moved up 575 px at 1280x800 (CLS 0.10, base 0.01).
+  const render = (props: { quiet?: boolean; placeholder?: boolean }, failed: boolean) => {
+    function View() {
+      const value = useAppContextValue(DEFAULT_CATALOG_KEY);
+      return createElement(AppContext.Provider, { value: failed ? { ...value, catalogBusy: false, catalogError: "Failed to fetch" } : value }, createElement(CatalogState, props));
+    }
+    return renderToStaticMarkup(createElement(View));
+  };
+  const box = (html: string) => html.slice(0, html.indexOf(">") + 1);
+  for (const props of [{ quiet: true }, { placeholder: true }]) {
+    const failed = render(props, true);
+    assert.match(failed, /role="alert"/, `${JSON.stringify(props)}: the failure card shows`);
+    assert.equal(box(failed), box(render(props, false)), `${JSON.stringify(props)}: the failure card is in the same box as the loading state`);
+  }
 });
