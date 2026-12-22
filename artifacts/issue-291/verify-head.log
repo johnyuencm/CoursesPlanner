@@ -2,10 +2,11 @@
 # Each command ran in the worktree with set -o pipefail. The exit code is the code of the command itself.
 npm ci                  done before this work, at 2f5bfca. package-lock.json did not change, so it did not run again.
 npm test                exit 0   (at 2f5bfca, before the change: 497 tests, 497 pass, 0 fail)
-npm run typecheck       exit 0   (at abfc3b0)
-npm test                exit 0   (at abfc3b0: 502 tests, 502 pass, 0 fail, 5 new, 15 s)
+npm run typecheck       exit 0   (at 8f3e0de. Also exit 0 at abfc3b0.)
+npm test                exit 0   (at 8f3e0de: 503 tests, 503 pass, 0 fail, 6 new, 15 s. At abfc3b0: 502/502.)
 npm run build           exit 0   (at abfc3b0, 12 s. Also exit 0 for the base and for mutants M7 and M9.)
 live walk               head exit 0, 52 PASS, 0 FAIL. Base exit 1, 32 PASS, 20 FAIL. See walk-head.log and walk-base.log.
+# No production code changed after abfc3b0. 8f3e0de adds only a test, so the build and the walk did not run again.
 # There is no lint script in package.json.
 
 # Red first. Each red commit with its own toast code. Its two files came from that commit, and then went back to head.
@@ -24,6 +25,10 @@ not ok 3 - when focus cannot go back, Escape and Dismiss put it on the page head
 # The 5 tests of abfc3b0 with the toast code of master 2f5bfca -> exit 1, 1 pass, 4 fail (tests 1-4).
 # Test 5 passes on master too. Master Dismiss does not move focus, and test 5 keeps that for a click without focus.
 # Green: the same command at abfc3b0 -> exit 0, 5 pass, 0 fail.
+# 8f3e0de adds test 6 (L1 of docs/reviews/2026-12-22-issue291-tl-pm.md). Red first, with mutant M7 applied -> exit 1, 5 pass, 1 fail:
+not ok 6 - Escape in the toast prevents its default, so an open dialog does not close too (\#291)
+  error: the toast calls preventDefault on Escape   (false !== true)
+# Green: the same command at 8f3e0de -> exit 0, 6 pass, 0 fail.
 
 # Mutants of the changed code. Unit: the command above. Live: walk.cjs on a build of the mutant.
 #   M1 no reset when no toast shows                       unit: test 3 fails
@@ -32,7 +37,7 @@ not ok 3 - when focus cannot go back, Escape and Dismiss put it on the page head
 #   M4 Escape calls the raw dismiss                       unit: tests 1 and 3 fail
 #   M5 focusin records moves inside the toast             unit: test 2 fails
 #   M6 Dismiss calls the raw dismiss (as master)          unit: tests 2, 3 and 4 fail
-#   M7 Escape without preventDefault                      unit: 5 pass. The fake DOM has no dialog cancel event.
+#   M7 Escape without preventDefault                      unit: test 6 fails ('the toast calls preventDefault on Escape'). Before 8f3e0de, no unit test caught M7.
 #                                                         live (port 8896): exit 1, 44 PASS, 8 FAIL. One Escape closes the toast and the dialog.
         FAIL 1280 D: after Escape, the dialog stays open
         FAIL 1280 D: after Escape, focus is back on the control before the toast (focus "Search courses, topics, or keywords" | before "Set as target")
