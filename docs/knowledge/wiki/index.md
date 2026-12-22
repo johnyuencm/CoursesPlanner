@@ -2,6 +2,7 @@
 
 Newest record first. The date is the date in the file name.
 
+- [[work-lite-2026-12-22-298-escape-cancels-rename]] — [Escape in the semester name field puts back the old name and keeps every live Undo; Enter and blur still save (#298).](work-lite-2026-12-22-298-escape-cancels-rename.md)
 - [[work-lite-2026-12-22-285-semester-name-undo]] — [Tabbing through an unchanged semester name keeps every live Undo; a new name still withdraws it (#285).](work-lite-2026-12-22-285-semester-name-undo.md)
 - [[work-lite-2026-12-21-simplefp-206-next-floor]] — [SImpleFP next floor check covers every @next/* entry and eslint-config-next, with one fix command (SImpleFP#206).](work-lite-2026-12-21-simplefp-206-next-floor.md)
 - [[work-lite-2026-12-21-162-refresh-toast-cls]] — [Catalog refresh result as a toast that keeps Undo; load CLS near 0 on every page (#162).](work-lite-2026-12-21-162-refresh-toast-cls.md)

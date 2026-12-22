@@ -1,0 +1,36 @@
+# #298 live proof, head: branch claude/298-escape-cancels-rename, 2026-12-22. The build ran at 58c98c8.
+# Script: docs/reviews/2026-12-22-issue298-live-proof.cjs, the same file as the base run.
+# Runtime: npm run build, then vite preview (workerd) on http://127.0.0.1:8886. Browser: Chromium from Playwright.
+# Command: NODE_PATH="$(npm root -g)" node docs/reviews/2026-12-22-issue298-live-proof.cjs http://127.0.0.1:8886
+# Result: exit 0, 28 PASS, 0 FAIL, 7 s.
+# C: Escape puts back the old name, the plan keeps it, the Undo stays, and focus stays on the field.
+# F: after Enter, focus is on the body. That is the behavior of master too (Enter blurs the field). This fix does not change it.
+PASS 1280 A: Mark completed offers Undo ({"message":"CS 5010 marked completed. Removed from planned semesters to avoid double counting.","undo":true})
+PASS 1280 B: Shift+Tab reaches the semester name field (["Remove Fall 2026","Academic term\nInternship / co-op","Semester name"])
+PASS 1280 C: Escape puts back the old name in the field (typed "Spring 2027" | field "Fall 2026")
+PASS 1280 C: after Escape, the board and the saved plan keep the old name (board ["Fall 2026"] | saved ["Fall 2026"])
+PASS 1280 C: after Escape, the toast still offers Undo ({"message":"CS 5010 marked completed. Removed from planned semesters to avoid double counting.","undo":true})
+PASS 1280 C: after Escape, focus stays on the semester name field ("Semester name")
+PASS 1280 D: Tab moves focus on to the next control ("Academic term\nInternship / co-op")
+PASS 1280 D: after Tab, the plan keeps the old name and the toast still offers Undo (saved ["Fall 2026"] | {"message":"CS 5010 marked completed. Removed from planned semesters to avoid double counting.","undo":true})
+PASS 1280 E: Shift+Tab goes back to the semester name field (["Semester name"])
+PASS 1280 E: Tab saves a new name on the board and in the saved plan (board ["Spring 2027"] | saved ["Spring 2027"])
+PASS 1280 E: the new name withdraws the Undo, and the message stays ({"message":"CS 5010 marked completed. Removed from planned semesters to avoid double counting.","undo":false})
+PASS 1280 F: Shift+Tab goes back to the semester name field (["Semester name"])
+PASS 1280 F: Enter saves a new name on the board and in the saved plan (board ["Winter 2028"] | saved ["Winter 2028"] | focus "BODY")
+PASS 1280 no page errors
+PASS 390 A: Mark completed offers Undo ({"message":"CS 5010 marked completed. Removed from planned semesters to avoid double counting.","undo":true})
+PASS 390 B: Shift+Tab reaches the semester name field (["Remove Fall 2026","Academic term\nInternship / co-op","Semester name"])
+PASS 390 C: Escape puts back the old name in the field (typed "Spring 2027" | field "Fall 2026")
+PASS 390 C: after Escape, the board and the saved plan keep the old name (board ["Fall 2026"] | saved ["Fall 2026"])
+PASS 390 C: after Escape, the toast still offers Undo ({"message":"CS 5010 marked completed. Removed from planned semesters to avoid double counting.","undo":true})
+PASS 390 C: after Escape, focus stays on the semester name field ("Semester name")
+PASS 390 D: Tab moves focus on to the next control ("Academic term\nInternship / co-op")
+PASS 390 D: after Tab, the plan keeps the old name and the toast still offers Undo (saved ["Fall 2026"] | {"message":"CS 5010 marked completed. Removed from planned semesters to avoid double counting.","undo":true})
+PASS 390 E: Shift+Tab goes back to the semester name field (["Semester name"])
+PASS 390 E: Tab saves a new name on the board and in the saved plan (board ["Spring 2027"] | saved ["Spring 2027"])
+PASS 390 E: the new name withdraws the Undo, and the message stays ({"message":"CS 5010 marked completed. Removed from planned semesters to avoid double counting.","undo":false})
+PASS 390 F: Shift+Tab goes back to the semester name field (["Semester name"])
+PASS 390 F: Enter saves a new name on the board and in the saved plan (board ["Winter 2028"] | saved ["Winter 2028"] | focus "BODY")
+PASS 390 no page errors
+28 PASS, 0 FAIL
