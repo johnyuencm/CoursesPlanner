@@ -1,0 +1,19 @@
+# #285 live proof, base: 063b71b (origin/master 536136c plus the red unit test, so the app code is that of 536136c), with the proof script of addeb8f, 2026-12-22.
+# Runtime: npm run build at 063b71b, then vite preview (workerd) on http://127.0.0.1:8885. Browser: Chromium from Playwright.
+# Command: NODE_PATH="$(npm root -g)" node docs/reviews/2026-12-22-issue285-live-proof.cjs http://127.0.0.1:8885
+# Result: exit 1, 6 PASS, 6 FAIL, 6 s. The FAIL lines show the fault that #285 fixes.
+# Shift+Tab from Mark completed to Clear target goes through the semester name field. Its blur withdrew the Undo (B, C).
+# D finds no Undo to reach. The script presses Enter only on Undo, so D stops there and E does not run.
+PASS 1280 A: Mark completed offers Undo ({"message":"CS 5010 marked completed. Removed from planned semesters to avoid double counting.","undo":true})
+PASS 1280 B: Shift+Tab reaches Clear target through the semester name field (["Remove Fall 2026","Academic term\nInternship / co-op","Semester name","Reset local plan","Add internship / co-op","Add semester","Open in Plan","CS 5010","Clear target"])
+FAIL 1280 B: on Clear target, the toast still offers Undo ({"message":"CS 5010 marked completed. Removed from planned semesters to avoid double counting.","undo":false})
+FAIL 1280 C: Clear target clears the target and keeps Undo (target null | {"message":"CS 5010 is no longer your target.","undo":false})
+FAIL 1280 D: Tab reaches Undo through the semester name field (Undo has no focus after 200 presses)
+PASS 1280 no page errors
+PASS 390 A: Mark completed offers Undo ({"message":"CS 5010 marked completed. Removed from planned semesters to avoid double counting.","undo":true})
+PASS 390 B: Shift+Tab reaches Clear target through the semester name field (["Remove Fall 2026","Academic term\nInternship / co-op","Semester name","Reset local plan","Add internship / co-op","Add semester","Open in Plan","CS 5010","Clear target"])
+FAIL 390 B: on Clear target, the toast still offers Undo ({"message":"CS 5010 marked completed. Removed from planned semesters to avoid double counting.","undo":false})
+FAIL 390 C: Clear target clears the target and keeps Undo (target null | {"message":"CS 5010 is no longer your target.","undo":false})
+FAIL 390 D: Tab reaches Undo through the semester name field (Undo has no focus after 200 presses)
+PASS 390 no page errors
+6 PASS, 6 FAIL

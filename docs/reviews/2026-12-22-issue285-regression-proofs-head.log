@@ -1,0 +1,60 @@
+# #285 head: the live proof of #247 on the same build as the #285 head proof (bfce543), 2026-12-22.
+# Runtime: npm run build, then vite preview (workerd) on http://127.0.0.1:8886. Browser: Chromium from Playwright.
+# #247 has the Undo toast and keepUndo steps near the #285 change (F /planner: Mark completed, Clear target, Undo).
+
+## docs/reviews/2026-12-20-issue247-live-proof.cjs: 52 PASS, 0 FAIL
+# Command: NODE_PATH="$(npm root -g)" node docs/reviews/2026-12-20-issue247-live-proof.cjs http://127.0.0.1:8886
+# Result: exit 0, 52 PASS, 0 FAIL, 27 s.
+PASS 1280 hint element: one, display none, no box ({"display":"none","w":0,"n":1})
+PASS 1280 card: Tab reaches Set as target
+PASS 1280 card: Set as target has no description ({"role":"button","name":"Set as target","description":"","disabled":false})
+PASS 1280 card: Current target heard with hint ({"role":"button","name":"Current target","description":"Change it in My Target at the top.","disabled":true})
+PASS 1280 card: toast says the target (CS 5010 is your target.)
+PASS 1280 card: no page errors
+PASS 1280 dialog: Tab reaches Set as target
+PASS 1280 dialog: Current target heard with hint, focus in dialog ({"role":"button","name":"Current target","description":"Change it in My Target at the top.","disabled":true})
+PASS 1280 dialog: toast inside the dialog says the target (CS 5010 is your target.)
+PASS 1280 inspector: Current target heard with hint ({"role":"button","name":"Current target","description":"Change it in My Target at the top.","disabled":true})
+PASS 1280 inspector: toast says the target (CS 5010 is your target.)
+PASS 1280 /planner: Clear target clears and the toast says so (stored null, toast "CS 5010 is no longer your target.", focus BODY)
+PASS 1280 /explore: Clear target clears and the toast says so (stored null, toast "CS 5010 is no longer your target.", focus BODY)
+PASS 1280 top-bar field: sets the target with no toast (stored CS 5800, toast "")
+PASS 1280 explore/planner/field: no page errors
+PASS 1280 F dialog: CS 5010 starts in Fall 2026 (Planned in Fall 2026)
+PASS 1280 F dialog: Mark completed offers Undo ({"message":"CS 5010 marked completed. Removed from planned semesters to avoid double counting.","undo":true})
+PASS 1280 F dialog: Set as target keeps Undo, new sentence first ({"message":"CS 5010 is your target. CS 5010 marked completed. Removed from planned semesters to avoid double counting.","undo":true})
+PASS 1280 F dialog: focus stays on Current target ({"role":"button","name":"Current target","description":"Change it in My Target at the top.","disabled":true})
+PASS 1280 F dialog: Tab reaches Undo
+PASS 1280 F dialog: Undo puts CS 5010 back in Fall 2026, the target stays (Planned in Fall 2026 | {"message":"CS 5010 is back to its earlier status.","undo":false} | target CS 5010)
+PASS 1280 F dialog: no page errors
+PASS 1280 F /planner: Mark completed offers Undo ({"message":"CS 5010 marked completed. Removed from planned semesters to avoid double counting.","undo":true})
+PASS 1280 F /planner: Clear target keeps Undo, new sentence first (stored null | {"message":"CS 5010 is no longer your target. CS 5010 marked completed. Removed from planned semesters to avoid double counting.","undo":true})
+PASS 1280 F /planner: Undo puts CS 5010 back in Fall 2026 (remove buttons 1 | {"message":"CS 5010 is back to its earlier status.","undo":false})
+PASS 1280 F /planner: no page errors
+PASS 390 hint element: one, display none, no box ({"display":"none","w":0,"n":1})
+PASS 390 card: Tab reaches Set as target
+PASS 390 card: Set as target has no description ({"role":"button","name":"Set as target","description":"","disabled":false})
+PASS 390 card: Current target heard with hint ({"role":"button","name":"Current target","description":"Change it in My Target at the top.","disabled":true})
+PASS 390 card: toast says the target (CS 5010 is your target.)
+PASS 390 card: no page errors
+PASS 390 dialog: Tab reaches Set as target
+PASS 390 dialog: Current target heard with hint, focus in dialog ({"role":"button","name":"Current target","description":"Change it in My Target at the top.","disabled":true})
+PASS 390 dialog: toast inside the dialog says the target (CS 5010 is your target.)
+PASS 390 inspector: Current target heard with hint ({"role":"button","name":"Current target","description":"Change it in My Target at the top.","disabled":true})
+PASS 390 inspector: toast says the target (CS 5010 is your target.)
+PASS 390 /planner: Clear target clears and the toast says so (stored null, toast "CS 5010 is no longer your target.", focus BODY)
+PASS 390 /explore: Clear target clears and the toast says so (stored null, toast "CS 5010 is no longer your target.", focus BODY)
+PASS 390 top-bar field: sets the target with no toast (stored CS 5800, toast "")
+PASS 390 explore/planner/field: no page errors
+PASS 390 F dialog: CS 5010 starts in Fall 2026 (Planned in Fall 2026)
+PASS 390 F dialog: Mark completed offers Undo ({"message":"CS 5010 marked completed. Removed from planned semesters to avoid double counting.","undo":true})
+PASS 390 F dialog: Set as target keeps Undo, new sentence first ({"message":"CS 5010 is your target. CS 5010 marked completed. Removed from planned semesters to avoid double counting.","undo":true})
+PASS 390 F dialog: focus stays on Current target ({"role":"button","name":"Current target","description":"Change it in My Target at the top.","disabled":true})
+PASS 390 F dialog: Tab reaches Undo
+PASS 390 F dialog: Undo puts CS 5010 back in Fall 2026, the target stays (Planned in Fall 2026 | {"message":"CS 5010 is back to its earlier status.","undo":false} | target CS 5010)
+PASS 390 F dialog: no page errors
+PASS 390 F /planner: Mark completed offers Undo ({"message":"CS 5010 marked completed. Removed from planned semesters to avoid double counting.","undo":true})
+PASS 390 F /planner: Clear target keeps Undo, new sentence first (stored null | {"message":"CS 5010 is no longer your target. CS 5010 marked completed. Removed from planned semesters to avoid double counting.","undo":true})
+PASS 390 F /planner: Undo puts CS 5010 back in Fall 2026 (remove buttons 1 | {"message":"CS 5010 is back to its earlier status.","undo":false})
+PASS 390 F /planner: no page errors
+52 PASS, 0 FAIL
