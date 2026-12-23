@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Architecture pass 2026-12-23 0131</title>
+<style>
+  :root { --bg: #fafaf9; --fg: #1c1917; --muted: #57534e; --line: rgba(120,113,108,.35); --box: #ffffff; --accent: #0f766e; --warn: #b45309; --ok: #ecfdf5; --okline: #6ee7b7; }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --bg: #1c1917; --fg: #f5f5f4; --muted: #a8a29e; --box: #292524; --accent: #5eead4; --warn: #fbbf24; --ok: #022c22; --okline: #065f46; } }
+  :root[data-theme="dark"] { --bg: #1c1917; --fg: #f5f5f4; --muted: #a8a29e; --box: #292524; --accent: #5eead4; --warn: #fbbf24; --ok: #022c22; --okline: #065f46; }
+  body { margin: 0; font: 16px/1.5 system-ui, sans-serif; background: var(--bg); color: var(--fg); }
+  main { max-width: 56rem; margin: 0 auto; padding: 24px 16px; }
+  h1 { font-size: 1.5rem; margin: 0 0 .5rem; }
+  h2 { font-size: 1.2rem; margin: 2rem 0 .5rem; }
+  h3 { font-size: 1.05rem; margin: 0 0 .5rem; }
+  .muted { color: var(--muted); font-size: .9rem; }
+  code { overflow-wrap: anywhere; font-size: .9em; }
+  .card { background: var(--box); border: 1px solid var(--line); border-radius: 12px; padding: 16px; margin: 16px 0; }
+  .badge { display: inline-block; font-size: .8rem; font-weight: 600; border-radius: 999px; padding: 2px 10px; border: 1px solid currentColor; }
+  .strong { color: var(--accent); } .explore { color: var(--warn); } .spec { color: var(--muted); }
+  .summary { background: var(--ok); border: 1px solid var(--okline); border-radius: 12px; padding: 12px 16px; }
+  .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  @media (max-width: 640px) { .pair { grid-template-columns: 1fr; } }
+  svg { width: 100%; height: auto; display: block; }
+  svg text { fill: var(--fg); font: 12px system-ui, sans-serif; }
+  svg .b { fill: var(--box); stroke: var(--line); }
+  svg .k { fill: var(--box); stroke: var(--accent); stroke-width: 3; }
+  svg .bad { fill: var(--box); stroke: var(--warn); stroke-width: 2; }
+  svg .a { stroke: var(--muted); fill: none; marker-end: url(#h); }
+  dt { font-weight: 600; margin-top: .5rem; } dd { margin: 0 0 0 1rem; }
+</style>
+</head>
+<body>
+<main>
+</head>
+<body>
+<main>
+<svg width="0" height="0" aria-hidden="true" style="position:absolute"><defs><marker id="h" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#78716c"/></marker></defs></svg>
+<h1>Architecture pass: CoursesPlanner, 2026-12-23 01:31</h1>
+<p class="muted">Range <code>536136c6d9d9909c4420ac7009d9786267de58d5</code> to <code>417d34aa674b2b1fd670a679b5a95ca57eabbc42</code>. Scope: the code files that the range changed: <code>components/app-shell.tsx</code> (PR #305), <code>components/planner-board.tsx</code> (PRs #297, #300, #307), <code>components/catalog-state.tsx</code> (PR #295), <code>tests/fake-dom.ts</code>. The repo has no <code>docs/adr/</code> and no <code>CONTEXT.md</code>. Terms come from <code>GLOSSARY.md</code> and the codebase-design vocabulary.</p>
+<p class="muted">Legend: plain box = module. Thick teal box = deep module. Orange box = friction.</p>
+
+<div class="summary"><strong>Top:</strong> C1, one focus-return module. Rated "Worth exploring", so no refactor PR. New evidence goes on issue #306 as a comment. Issues #302, #303 and #308 have the same root cause.</div>
+
+<h2>Hot spot</h2>
+<p>Three of the four feature PRs in this range fix one problem: a focused control leaves the page, and focus drops to <code>&lt;body&gt;</code>. Each fix is written by hand in its own component. <code>components/</code> has 19 <code>.focus()</code> calls. At least four places pick "where focus goes next" with their own rule.</p>
+
+<article class="card" id="c1">
+<h3>C1: one focus-return module <span class="badge explore">Worth exploring</span></h3>
+<p class="muted">Files: <code>components/app-shell.tsx</code> (<code>Toast</code>: <code>cameFrom</code>, <code>close</code>), <code>components/ui.tsx</code> (<code>Modal</code>: <code>previous</code>), <code>components/catalog-state.tsx</code> (<code>retry</code>), <code>components/planner-board.tsx</code> (<code>leaveCard</code>), and the open cases in <code>components/course-dialogs.tsx</code> (issue #306).</p>
+<div class="pair">
+<svg viewBox="0 0 300 210" role="img" aria-label="Before: four components each pick where focus goes">
+<text x="10" y="16">Before</text>
+<rect class="bad" x="10" y="30" width="130" height="34" rx="6"/><text x="18" y="51">Toast: cameFrom</text>
+<rect class="bad" x="10" y="74" width="130" height="34" rx="6"/><text x="18" y="95">Modal: previous</text>
+<rect class="bad" x="10" y="118" width="130" height="34" rx="6"/><text x="18" y="139">CatalogState: h1</text>
+<rect class="bad" x="10" y="162" width="130" height="34" rx="6"/><text x="18" y="183">plan card: Add course</text>
+<rect class="b" x="180" y="90" width="110" height="40" rx="6"/><text x="188" y="114">DOM focus</text>
+<path class="a" d="M140,47 L178,100"/><path class="a" d="M140,91 L178,106"/><path class="a" d="M140,135 L178,116"/><path class="a" d="M140,179 L178,124"/>
+</svg>
+<svg viewBox="0 0 300 210" role="img" aria-label="After: one focus-return module owns the rule">
+<text x="10" y="16">After</text>
+<rect class="b" x="10" y="40" width="100" height="30" rx="6"/><text x="18" y="59">Toast</text>
+<rect class="b" x="10" y="80" width="100" height="30" rx="6"/><text x="18" y="99">Modal</text>
+<rect class="b" x="10" y="120" width="100" height="30" rx="6"/><text x="18" y="139">CatalogState</text>
+<rect class="b" x="10" y="160" width="100" height="30" rx="6"/><text x="18" y="179">plan card</text>
+<rect class="k" x="150" y="70" width="140" height="80" rx="6"/><text x="158" y="92">focus return</text><text x="158" y="112">remember, forget,</text><text x="158" y="130">restore or fallback</text>
+<path class="a" d="M110,55 L148,85"/><path class="a" d="M110,95 L148,100"/><path class="a" d="M110,135 L148,118"/><path class="a" d="M110,175 L148,135"/>
+</svg>
+</div>
+<dl>
+<dt>Problem</dt><dd><code>Modal</code> and <code>Toast</code> both remember where focus came from and put it back. Each has its own rule for a stale place: <code>Modal</code> checks <code>isConnected</code>; <code>Toast</code> tries <code>focus()</code> and compares <code>activeElement</code>. The heading fallback is in two places, and only one scrolls (issue #303). Review finding CR305-1 came from this split: <code>Toast</code> did not forget the place when focus left it. Two adapters with one job make the seam real.</dd>
+<dt>Solution</dt><dd>One focus-return module. It remembers a place, forgets it when focus leaves for the page, and restores it or a fallback (the dialog <code>h2</code>, else <code>main h1</code>). Each component calls it and keeps no focus state of its own.</dd>
+<dt>Wins</dt><dd>Locality: the stale-place rule and the fallback rule are in one module.<br>Leverage: the open cases in issues #302 and #306 use the same interface.<br>Tests: the interface is the test surface. The tests can drive it with <code>tests/fake-dom.ts</code> and no React.</dd>
+<dt>Why not Strong</dt><dd>The fallback targets are UX decisions that are still open: should the fallback scroll (issue #303)? Should a plan card send focus to the next card or to Add course (issue #308, UA307-2)? Decide those first. The change also touches <code>ui.tsx</code>, which every dialog uses.</dd>
+</dl>
+</article>
+
+<article class="card" id="c2">
+<h3>C2: one toast module with toast kinds <span class="badge explore">Worth exploring</span></h3>
+<p class="muted">Files: <code>components/app-shell.tsx</code> (<code>Toast</code>), <code>components/app-provider.tsx</code> (<code>announce</code>). Already tracked: issue #293.</p>
+<dl>
+<dt>Problem</dt><dd>PR #305 added a third kind of state to <code>Toast</code>: focus memory, next to pause and modal placement. The toast has five focus paths now (<code>focusAction</code>, <code>focusNext</code>, <code>actionHadFocus</code>, <code>movedFocus</code>, <code>cameFrom</code>).</dd>
+<dt>Outcome</dt><dd>No new issue. CR305-1 is new evidence for issue #293: a comment adds it.</dd>
+</dl>
+</article>
+
+<article class="card" id="c3">
+<h3>C3: the no-op rename guard sits in the field, not in the plan update <span class="badge spec">Speculative</span></h3>
+<p class="muted">Files: <code>components/planner-board.tsx</code> (<code>SemesterName.commit</code>). Already tracked: issue #299, item 1.</p>
+<dl>
+<dt>Problem</dt><dd>PR #297 stops a same-name commit in the field. <code>updateTerms</code> still makes a new plan for a no-op change. No other caller sends a no-op today, so the deletion test finds nothing to concentrate.</dd>
+<dt>Outcome</dt><dd>Covered by issue #299. No action.</dd>
+</dl>
+</article>
+
+<h2 id="top">Top recommendation</h2>
+<div class="card"><p><a href="#c1">C1, one focus-return module.</a> Three PRs in this range and four open issues (#302, #303, #306, #308) come from the same seam. Decide the fallback questions in issues #303 and #308 first. The new evidence is a comment on issue #306.</p></div>
+</main>
+</body>
+</html>
