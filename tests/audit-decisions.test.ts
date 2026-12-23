@@ -1,0 +1,106 @@
+// The recheck procedure of docs/security/audit-decisions.md (#242). The fix review of harness#262 found an accept gate
+// that used the result of a later step (docs/reviews/2026-12-15-issue262-fix-review.md). These tests keep the order.
+import { strict as assert } from "node:assert";
+import { readFileSync } from "node:fs";
+import path from "node:path";
+import test from "node:test";
+
+const doc = readFileSync(path.join(process.cwd(), "docs", "security", "audit-decisions.md"), "utf8");
+
+/** The text of one "## " section, without its heading. */
+function section(heading: string): string {
+  const start = doc.indexOf(`\n## ${heading}\n`);
+  assert.notEqual(start, -1, `no "## ${heading}" section`);
+  const rest = doc.slice(start + heading.length + 5);
+  const end = rest.search(/\n## /);
+  return end === -1 ? rest : rest.slice(0, end);
+}
+
+/** The top-level steps of the first numbered list in a text. A step keeps its indented lines. */
+function steps(text: string): string[] {
+  const list: string[] = [];
+  for (const line of text.split("\n")) {
+    if (/^\d+\. /.test(line)) list.push(line);
+    else if (list.length > 0 && /^\s+\S/.test(line)) list[list.length - 1] += `\n${line}`;
+    else if (list.length > 0 && line.trim() !== "") break;
+  }
+  return list;
+}
+
+/** The lines of the Worker bundle loop in Evidence, each split at "|". */
+function loopLines(): string[][] {
+  const loop = /<<'EOF'\n([\s\S]*?)\nEOF\n/.exec(doc);
+  assert.ok(loop, "no Worker bundle loop with a here-document");
+  return loop[1].split("\n").map((line) => line.split("|"));
+}
+
+test("the recheck runs the build, the bundle loop and the vinext check before the accept gate (#242)", () => {
+  const list = steps(section("Recheck"));
+  const first = (pattern: RegExp) => list.findIndex((step) => pattern.test(step));
+  const order = { build: first(/`npm run build`/), loop: first(/control count/), vinext: first(/\(#vinext-advisories\)/), accept: first(/\bAccept\b/) };
+  for (const [name, index] of Object.entries(order)) assert.notEqual(index, -1, `no recheck step for ${name}`);
+  const { build, loop, vinext, accept } = order;
+  assert.ok(build < accept && loop < accept && vinext < accept, `steps: build ${build + 1}, loop ${loop + 1}, vinext ${vinext + 1}, accept ${accept + 1}`);
+  // The gate must also cite those steps, and only steps before it (PR #323 review, item TL323-6).
+  const gate = /[^.\n]*\bAccept\b[^.\n]*\./.exec(list[accept])?.[0].trim() ?? "";
+  const cited = new Set((gate.match(/\d+/g) ?? []).map(Number));
+  for (const step of [build, loop, vinext]) assert.ok(cited.has(step + 1), `the accept gate "${gate}" does not cite step ${step + 1}`);
+  for (const step of cited) assert.ok(step <= accept, `the accept gate "${gate}" cites step ${step}, which does not come before it`);
+  assert.match(list[list.length - 1], /next recheck date/, "the last step updates this file");
+});
+
+test("each line of the Worker bundle loop has a string from the package code and a control count (#242)", () => {
+  const lines = loopLines();
+  assert.ok(doc.includes(`grep -rlF -- "$s" "node_modules/$pkg"`), "the loop counts each string in node_modules/<package> (the control)");
+  const packages = new Set(lines.map(([pkg]) => pkg));
+  for (const [pkg, text, ...rest] of lines) {
+    assert.ok(pkg && text && rest.length === 0, `"${[pkg, text, ...rest].join("|")}" is not "package|string"`);
+    // A bundle often has no package names, so a zero count for a name is weak proof (harness#262 fix review, item 4).
+    assert.ok(!packages.has(text), `${pkg}: "${text}" is a package name; use a string from the package code`);
+  }
+});
+
+test("the open owner items link to the Decisions table and do not repeat a status (#242)", () => {
+  // Line 8 said "open owner item" and line 20 said "Accepted" for one advisory (harness#262 fix review, item 1).
+  const items = doc.split("\n").find((line) => line.startsWith("- **Open owner items:**"));
+  assert.ok(items, "no open owner items line");
+  assert.match(items, /\(#decisions\)/, "the owner items link to the Decisions table");
+  assert.doesNotMatch(items, /\b(accept\w*|fixed|upgraded)\b/i, "the status of an advisory is only in the Decisions table");
+});
+
+test("each Decisions row that says No for the Worker bundle has a line in the bundle loop (#242)", () => {
+  // The first 3 tests passed when a loop line went and its row still said "No" (PR #323 review, item TL323-2).
+  const looped = new Set(loopLines().map(([pkg]) => pkg));
+  const rows = section("Decisions").split("\n").filter((line) => line.startsWith("| `"));
+  assert.ok(rows.length > 0, "no rows in the Decisions table");
+  for (const row of rows) {
+    const cells = row.split("|").slice(1, -1).map((cell) => cell.trim());
+    const pkg = /`([^`]+)`/.exec(cells[0])?.[1] ?? cells[0];
+    if (/^No\b/.test(cells[cells.length - 1])) assert.ok(looped.has(pkg), `the ${pkg} row says "No", but the loop has no line for ${pkg}`);
+  }
+});
+
+test("the recorded loop output has the loop lines, each with control above 0 and bundle 0 (#242)", () => {
+  // The first 3 tests passed with "control 0 | bundle 3" next to an accepted row (PR #323 review, item TL323-2).
+  const output = /\nEOF\n```\n[\s\S]*?\n```text\n([\s\S]*?)\n```\n/.exec(doc);
+  assert.ok(output, "no text block with the loop output after the loop");
+  const rows = output[1].split("\n").map((line) => {
+    const row = /^(\S+) \| (.+) \| control (\d+) \| bundle (\d+)$/.exec(line);
+    assert.ok(row, `"${line}" is not "package | string | control N | bundle N"`);
+    return row;
+  });
+  assert.deepEqual(rows.map(([, pkg, text]) => [pkg, text]), loopLines(), "the output has the loop lines, in the same order");
+  for (const [, pkg, , control, bundle] of rows) {
+    assert.ok(Number(control) > 0, `${pkg}: control ${control}, so the string is not in node_modules/${pkg}`);
+    assert.equal(Number(bundle), 0, `${pkg}: the Worker bundle has the string in ${bundle} files`);
+  }
+});
+
+test("the loop greps the Worker bundle that the Scope line names (#242)", () => {
+  // With B=dist/server the loop always gives bundle 0 (PR #323 review, item TL323-6).
+  const scope = /^- \*\*Scope:\*\*.*Worker bundle, `([^`]+)`/m.exec(doc);
+  const bundle = /^B=(\S+)$/m.exec(doc);
+  assert.ok(scope, "the Scope line does not name the Worker bundle path");
+  assert.ok(bundle, "the loop has no B= line");
+  assert.equal(bundle[1], scope[1], "B= is the Worker bundle path of the Scope line");
+});

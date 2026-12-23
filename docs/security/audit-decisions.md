@@ -1,28 +1,38 @@
 # npm audit decisions
 
 - **Scope:** `npm audit --omit=dev`. npm counts these packages as the production tree. The Worker runs only the code that the build writes to the Worker bundle, `.cloudflare/output/v1/workers/default/bundle` (`dist/server` before #269).
-- **Date:** 2026-12-15. **Issue:** [johnyuencm/harness#262](https://github.com/johnyuencm/harness/issues/262). This record also answers [#201](https://github.com/johnyuencm/CoursesPlanner/issues/201).
-- **Base:** `master` at `af504f7`: `next` 16.5.1, `vinext` 1.4.8, `@vinext/cloudflare` 1.5.1, `wrangler` 4.171.1.
-- **Result:** 10 moderate findings before. 9 moderate findings after. No high or critical finding. `npm audit` with the dev tree gives the same 9 findings.
-- **Owner decision** (delegated to an agent, 2026-12-05, on harness#262): accept `ws`, `fflate` and `terser` as dev/build only. Recheck on 2027-01-05, or at the next `vinext` or `wrangler` bump, whichever is first. This record adds `@vinext/cloudflare` and `cheerio` to the triggers; follow the list in [Recheck](#recheck).
-- **Open owner items:** the `css-what` acceptance ([Why `css-what` stays](#why-css-what-stays)), the optional `fflate` override ([Why `fflate` stays](#why-fflate-stays)), and the routine prompt step ([johnyuencm/harness#385](https://github.com/johnyuencm/harness/issues/385)).
-- **Next recheck:** [#242](https://github.com/johnyuencm/CoursesPlanner/issues/242).
+- **Date:** 2026-12-23. **Issue:** [#242](https://github.com/johnyuencm/CoursesPlanner/issues/242), the recheck of [johnyuencm/harness#262](https://github.com/johnyuencm/harness/issues/262). The first record (2026-12-15) also answers [#201](https://github.com/johnyuencm/CoursesPlanner/issues/201).
+- **Base:** `master` at `9efbfc8`: `next` 16.5.1, `vinext` 1.4.9, `@vinext/cloudflare` 1.5.1, `wrangler` 4.173.1, `cheerio` 1.2.0.
+- **Result:** 14 findings: 6 moderate and 8 high. No critical finding. `npm audit` with the dev tree gives the same 14 findings.
+- **What changed:** the 8 high findings come from `domutils` and `parse5` advisories that the 2026-12-17 audit did not show. The lockfile has the same versions as on 2026-12-17. `npm audit fix` changes nothing.
+- **History:** on 2026-12-15, 10 moderate findings before and 9 after the `terser` update. On 2026-12-17, the same 9 findings after the `vinext` 1.4.9 bump ([#263](https://github.com/johnyuencm/CoursesPlanner/pull/263)).
+- **Owner decision** (delegated to an agent, 2026-12-05, on harness#262): accept `ws`, `fflate` and `terser` as dev/build only. Recheck on 2027-01-05, or at the next `vinext` or `wrangler` bump, whichever is first. The `vinext` 1.4.9 bump on 2026-12-17 came first. It started this recheck. This record adds `@vinext/cloudflare` and `cheerio` to the triggers; follow the list in [Recheck](#recheck).
+- **Open owner items:** [#324](https://github.com/johnyuencm/CoursesPlanner/issues/324) tracks this list. Confirm or reject the `css-what`, `domutils` and `parse5` rows in [Decisions](#decisions). Confirm or reject the rule "local operator tools only": `cheerio` is in `dependencies` (`package.json`), not in the dev/build class of the owner decision. Add a dated reminder or a scheduled task for the 2027-01-23 recheck ([#321](https://github.com/johnyuencm/CoursesPlanner/issues/321)). Read the GitHub advisory page of `vinext` ([vinext advisories](#vinext-advisories)); it gives agents HTTP 403. Decide on the optional `fflate` and `parse5` overrides ([Why `fflate` stays](#why-fflate-stays), [Why `domutils` and `parse5` stay](#why-domutils-and-parse5-stay)). Add the routine prompt step ([johnyuencm/harness#385](https://github.com/johnyuencm/harness/issues/385)).
+- **Next recheck:** 2027-01-23, [#321](https://github.com/johnyuencm/CoursesPlanner/issues/321).
 
 ## Decisions
 
-npm lists each package on a vulnerable chain as a separate finding. This table has one row for each chain.
+npm lists each package on a vulnerable chain as a separate finding. This table has one row for each package with an advisory. The row names the packages that depend on it.
 
 | Finding | Advisories | Version | Decision | In the Worker bundle? |
 |---|---|---|---|---|
-| `ws` (high) | GHSA-37g9-w4hg-h9qr | 8.21.0 and 8.22.0 → 8.23.1 | Fixed on `master` before this record. The Dependabot group bump `a23961d` (2026-12-10) moved `ws` out of the range `>=8.0.0 <8.23.0`. No action. | No |
+| `ws` (high) | GHSA-37g9-w4hg-h9qr | 8.21.0 and 8.22.0 → 8.23.1 | Fixed on `master` before the first record. The Dependabot group bump `a23961d` (2026-12-10) moved `ws` out of the range `>=8.0.0 <8.23.0`. No action. | No |
 | `terser` (moderate) | GHSA-6jpm-p5cq-9q44 | 5.51.2 → 5.51.4 | Upgraded in the lockfile only. `vite` (peer `^5.16.0`) and `minimizer-webpack-plugin` (`^5.51.0`) allow 5.51.4. | No. It is a build tool. |
-| `fflate` (moderate), with `satori`, `@vercel/og`, `vinext` and `@vinext/cloudflare` | GHSA-px8p-9vwx-vf98 | 0.7.3 | Accepted as build only. See [Recheck](#recheck). | No |
-| `css-what` (moderate), with `css-select`, `cheerio-select` and `cheerio` | GHSA-4x64-245j-54h4, GHSA-2xp8-p559-r942, GHSA-9j36-46c5-8qff | 6.2.2 | Accepted as local operator tools only. See [Recheck](#recheck). | No |
+| `fflate` (moderate), with `satori`, `@vercel/og`, `vinext` and `@vinext/cloudflare` | GHSA-px8p-9vwx-vf98 | 0.7.3 | Accepted as build only (owner decision). See [Why `fflate` stays](#why-fflate-stays). | No |
+| `css-what` (moderate), with `css-select`, `cheerio-select` and `cheerio` | GHSA-4x64-245j-54h4, GHSA-2xp8-p559-r942, GHSA-9j36-46c5-8qff | 6.2.2 | Accepted by an agent on 2026-12-15 as local operator tools only. Owner to confirm. See [Why `css-what` stays](#why-css-what-stays). | No |
+| `domutils` (high), with `htmlparser2`, `css-select`, `cheerio-select` and `cheerio` | GHSA-42h4-gpjh-8xhf (high), GHSA-67qx-9g9r-35qr (high), GHSA-qx47-vpjg-465w, GHSA-f3vc-4w2g-4762, GHSA-5pwf-qwq7-cwxj, GHSA-pvqx-4ghw-x6gp | 3.2.2 | Accepted by an agent on 2026-12-23 as local operator tools only. Owner to confirm. See [Why `domutils` and `parse5` stay](#why-domutils-and-parse5-stay). | No |
+| `parse5` (high), with `parse5-htmlparser2-tree-adapter`, `parse5-parser-stream` and `cheerio` | GHSA-wp8c-jm64-5g84 | 7.3.0 | Accepted by an agent on 2026-12-23 as local operator tools only. Owner to confirm. See [Why `domutils` and `parse5` stay](#why-domutils-and-parse5-stay). | No |
 
 ```mermaid
 flowchart LR
-  V["vinext 1.4.8"] -->|"pins 1.0.3"| O["@vercel/og"] -->|"pins 0.33.5"| S["satori"] -->|"pins 0.7.3"| F["fflate"]
+  V["vinext 1.4.9"] -->|"pins 1.0.3"| O["@vercel/og"] -->|"pins 0.33.5"| S["satori"] -->|"pins 0.7.3"| F["fflate"]
   C["cheerio 1.2.0"] -->|"^2.1.0"| CS["cheerio-select 2.1.0"] -->|"^5.1.0"| SEL["css-select 5.2.2"] -->|"^6.1.0"| W["css-what 6.2.2"]
+  C -->|"^3.2.2"| D["domutils 3.2.2"]
+  C -->|"^10.1.0"| H["htmlparser2 10.1.0"] -->|"^3.2.2"| D
+  SEL -->|"^3.0.1"| D
+  C -->|"^7.3.0"| P["parse5 7.3.0"]
+  C -->|"^7.1.0"| TA["parse5-htmlparser2-tree-adapter 7.1.0"] -->|"^7.0.0"| P
+  C -->|"^7.1.2"| PS["parse5-parser-stream 7.1.2"] -->|"^7.0.0"| P
 ```
 
 ### Why `fflate` stays
@@ -44,43 +54,73 @@ flowchart LR
 - `app/api/catalog/route.ts` imports `@/scraper/refresh` only when `NODE_ENV` is `development`. The production build removes that branch.
 - The advisories need a selector from an attacker. All selectors are repo constants: literals in the code, and `catalog-service/courseleaf/northeastern.json`, which `parseCourseLeafConfig()` checks.
 
+### Why `domutils` and `parse5` stay
+
+- The 2026-12-17 audit of the same lockfile did not show these advisories. The lockfile still has `domutils` 3.2.2 and `parse5` 7.3.0.
+- The first fixed versions are `domutils` 4.1.0 and `parse5` 8.1.1. Both are major versions. The latest `domutils` is 4.1.2.
+- `cheerio` 1.2.0 is the latest version. It asks for `domutils` ^3.2.2, `htmlparser2` ^10.1.0 and `parse5` ^7.3.0. It also asks for `parse5-htmlparser2-tree-adapter` ^7.1.0 and `parse5-parser-stream` ^7.1.2. So no non-major fix exists.
+- npm shows `fixAvailable: true` for `parse5` and its two adapters. `npm audit fix --dry-run` changes none of them, because each fix is outside a `cheerio` range.
+- npm offers only `cheerio` 0.22.0 as a fix for `domutils`. That is a major downgrade. It also installs `domutils` 1.5.1, which is still in the range of 4 of the 6 `domutils` advisories: GHSA-42h4-gpjh-8xhf (high), GHSA-f3vc-4w2g-4762, GHSA-5pwf-qwq7-cwxj and GHSA-pvqx-4ghw-x6gp.
+- `cheerio` loads `domutils`, `htmlparser2` and `parse5`. Only local operator tools load `cheerio` (see [Why `css-what` stays](#why-css-what-stays)). The Worker bundle has none of their strings (see [Evidence](#evidence)).
+- Five `domutils` advisories and the `parse5` advisory need a crafted HTML document: deep nesting, many nodes or bad surrogate pairs. The local crawler parses pages from the catalog site, which is outside this repo.
+- So a crafted catalog page can make a local crawl slow, or stop it. The Worker does not contain these packages.
+- GHSA-67qx-9g9r-35qr is about nested feed items in `getFeed()`. `cheerio` and the repo code do not call `getFeed()` or `parseFeed()`.
+- Owner option (not done): an override in `package.json`, `"overrides": { "parse5": "8.1.1", "parse5-htmlparser2-tree-adapter": "8.0.2", "parse5-parser-stream": "8.1.1" }`. A test in a scratch copy gave 11 findings: 6 moderate and 5 high. The 3 `parse5` findings cleared. `tsc --noEmit` passed. The 7 test files that load `cheerio` code passed (140 of 140), and the full suite passed (518 of 518). The test did not run `npm run dev`, a live crawl or the build. The override is not done, because these versions are outside the `cheerio` ranges (`^7.x`). Also, the lockfile then has two `domhandler` majors (5.0.3 and 6.0.1), and each `cheerio` bump must check the override. See [the probe record](../reviews/2026-12-23-issue242-override-probe.log).
+- The same test with `"domutils": "4.1.2"` added gives 9 findings, all moderate. But it breaks `cheerio`: the 7 test files fail to load with `adapter.isTag is not a function`, and the full suite fails. The `dist` files of 4.1.0 and 4.1.1 differ from 4.1.2 only in `feeds.js`. So no fixed `domutils` version works with `cheerio` 1.2.0.
+
 ### Evidence
 
-Commands on `f767997` (the `terser` update), with Node 22.23.5 and npm 10.9.9:
+Commands on `9efbfc8` (`master`, 2026-12-23), with Node 22.23.5 and npm 10.9.9:
 
 ```bash
 npm ci
 npm audit --omit=dev
 npm run build
-for p in fflate 'invalid zip data' node_modules/ws WebSocketServer 'Invalid WebSocket frame' \
-  258EAFA5-E914-47DA-95CA-C5AB0DC85B11 terser minify_sync satori @vercel/og ImageResponse \
-  cheerio css-what 'Unmatched selector'; do
-  printf '%s: %s\n' "$p" "$(grep -rlF -- "$p" .cloudflare/output/v1/workers/default/bundle | wc -l)"
-done
+B=.cloudflare/output/v1/workers/default/bundle
+while IFS='|' read -r pkg s; do
+  printf '%s | %s | control %s | bundle %s\n' "$pkg" "$s" \
+    "$(grep -rlF -- "$s" "node_modules/$pkg" | wc -l)" "$(grep -rlF -- "$s" "$B" | wc -l)"
+done <<'EOF'
+fflate|invalid zip data
+satori|Class component is not supported.
+@vercel/og|Failed to download dynamic font
+ws|258EAFA5-E914-47DA-95CA-C5AB0DC85B11
+terser|No symbol name could be generated in create_symbol()
+cheerio|cheerio.load() expects a string
+css-select|Pseudo-elements are not supported by css-select
+css-what|Unmatched selector
+domutils|samplingrate
+htmlparser2|.write() after done!
+parse5|surrogate-in-input-stream
+parse5-htmlparser2-tree-adapter|x-attribsNamespace
+parse5-parser-stream|Parser can work only with string streams.
+EOF
 ```
 
-Output of the loop (the number of files in the Worker bundle that contain the string). The 2026-12-15 run used `dist/server`. The 2026-12-17 run on `.cloudflare/output/v1/workers/default/bundle` (#269) gave the same output:
+Output of the loop. The control count is the number of files in `node_modules/<package>` that contain the string. The bundle count is the number of files in the Worker bundle that contain it.
 
 ```text
-fflate: 0
-invalid zip data: 0
-node_modules/ws: 0
-WebSocketServer: 0
-Invalid WebSocket frame: 0
-258EAFA5-E914-47DA-95CA-C5AB0DC85B11: 0
-terser: 0
-minify_sync: 0
-satori: 0
-@vercel/og: 0
-ImageResponse: 0
-cheerio: 0
-css-what: 0
-Unmatched selector: 0
+fflate | invalid zip data | control 6 | bundle 0
+satori | Class component is not supported. | control 8 | bundle 0
+@vercel/og | Failed to download dynamic font | control 4 | bundle 0
+ws | 258EAFA5-E914-47DA-95CA-C5AB0DC85B11 | control 1 | bundle 0
+terser | No symbol name could be generated in create_symbol() | control 2 | bundle 0
+cheerio | cheerio.load() expects a string | control 4 | bundle 0
+css-select | Pseudo-elements are not supported by css-select | control 2 | bundle 0
+css-what | Unmatched selector | control 2 | bundle 0
+domutils | samplingrate | control 4 | bundle 0
+htmlparser2 | .write() after done! | control 3 | bundle 0
+parse5 | surrogate-in-input-stream | control 4 | bundle 0
+parse5-htmlparser2-tree-adapter | x-attribsNamespace | control 2 | bundle 0
+parse5-parser-stream | Parser can work only with string streams. | control 2 | bundle 0
 ```
 
-- Each string is a package name or a string from the package code. The base `af504f7` gave the same output.
-- Control for the strings: they are in the packages. `invalid zip data` is in 6 files of `node_modules/fflate`. The WebSocket GUID is in 1 file of `node_modules/ws`. `minify_sync` is in 6 files of `node_modules/terser`. `Unmatched selector` is in 2 files of `node_modules/css-what`.
-- Control for the grep: `vinext` is in 824 of the 929 files in `dist/server` (2026-12-15), and in 55 of the 153 files in the bundle (2026-12-17). Since #269, `dist/server` holds only prerender data. Do not grep it for Worker code.
+- Each string is a string literal in the package code, for example an error message. A minifier keeps string literals.
+- The loop has no line for `vinext` and `@vinext/cloudflare`. They are the Worker runtime, so the bundle holds their code. Their finding comes from `@vercel/og`, and the loop checks `@vercel/og`, `satori` and `fflate`.
+- `cheerio-select` has no string that only it uses. It loads `css-select` and `css-what`, and the loop checks both.
+- Control for the grep: the `vinext` string `App Route Handler tracing completed without a result` is in 1 of the 153 files in the bundle. So the build keeps such strings. `vinext` is in 55 of the 153 files.
+- Since #269, `dist/server` holds only prerender data. Do not grep it for Worker code.
+- The 2026-12-15 run (on `dist/server`) and the 2026-12-17 run (on the bundle) used an older loop: 14 package names and code strings, with no control count. Each count was 0.
 - A bare `grep -rlw ws` on `dist/server` (2026-12-15) or on the bundle (2026-12-17) finds 3 files. Each match is a short name that the minifier made, for example `function ws(e)`. It is not the `ws` package.
 - `vinext-externals.json` is `[]`. Since #269 it is in `.cloudflare/output/v1/workers/default/`, before that in `dist/server`. The build bundles all Worker code, so no npm package stays external.
 
@@ -97,8 +137,9 @@ curl -s -X POST -H 'content-type: application/json' \
   https://registry.npmjs.org/-/npm/v1/security/advisories/bulk
 ```
 
-- On 2026-12-15 the result was `{}`. The endpoint has no advisory for any of the 98 `vinext` versions or the 32 `@vinext/cloudflare` versions.
-- Control: the same endpoint gives GHSA-px8p-9vwx-vf98 for `fflate` 0.7.3 and GHSA-6jpm-p5cq-9q44 for `terser` 5.51.2. It gives no advisory for `fflate` 0.7.5, `terser` 5.51.4 or `next` 16.5.1.
+- On 2026-12-15 and on 2026-12-23 the result was `{}`. The endpoint has no advisory for any of the 98 `vinext` versions or the 32 `@vinext/cloudflare` versions.
+- Control: the same endpoint gives GHSA-px8p-9vwx-vf98 for `fflate` 0.7.3 and GHSA-6jpm-p5cq-9q44 for `terser` 5.51.2. It gives no advisory for `fflate` 0.7.5, `terser` 5.51.4 or `next` 16.5.1. On 2026-12-23 it also gives the 6 `domutils` advisories for 3.2.2 and GHSA-wp8c-jm64-5g84 for `parse5` 7.3.0.
+- The 2026-12-23 cloud session could not open the GitHub advisory page: the session proxy gave HTTP 403. So the bulk endpoint was the only advisory check of that day. No `vinext` release came after 1.4.9 (2026-12-14).
 - In `npm audit`, a GHSA link under `vinext` or `@vinext/cloudflare` is an advisory of that package. "Depends on vulnerable versions of ..." is an inherited finding.
 
 ### The security review routine
@@ -109,15 +150,24 @@ curl -s -X POST -H 'content-type: application/json' \
 
 ## Recheck
 
-Recheck on 2027-01-05, or at the next bump of `vinext`, `@vinext/cloudflare`, `wrangler` or `cheerio`, whichever is first.
+Recheck on 2027-01-23, or at the next bump of `vinext`, `@vinext/cloudflare`, `wrangler` or `cheerio`, whichever is first.
 
-[#242](https://github.com/johnyuencm/CoursesPlanner/issues/242) tracks the next recheck.
+[#321](https://github.com/johnyuencm/CoursesPlanner/issues/321) tracks the next recheck.
 
-1. Run `npm ci`, then `npm audit --omit=dev`.
-2. Upgrade each finding that has a non-major fix (a patch or minor version in range). Do not run `npm audit fix --force`: today it installs `vinext` 0.2.1 and `cheerio` 0.22.0, which are major downgrades.
-3. For a finding with no non-major fix:
-   - Accept it, with a row in the table, only when the package is not in the Worker bundle (step 4) and the advisory is not in `vinext` or `@vinext/cloudflare`.
-   - Otherwise stop. Open an issue for the owner with the advisory, the chain and the step 4 result.
-4. Run `npm run build`, then the Worker bundle loop in [Evidence](#evidence). Each count must be 0. Add the package names of new findings to the loop. A count above 0 means the code is in the Worker: open an owner issue as in step 3.
-5. Do the [vinext advisories](#vinext-advisories) check. The pass result is `{}`. Any advisory: open an owner issue.
-6. Update this file: the date, the result, the table and the next recheck date. Open a new recheck issue for that date.
+Do the steps in this order. Step 6 uses the results of steps 4 and 5.
+
+1. Run `npm ci`, then `npm audit --omit=dev`. Write down each finding: the package, the advisories and the chain.
+2. Run `npm audit fix`, without `--force`. It installs only versions that the dependency ranges allow. If the lockfile changes, run `npm run typecheck` and `npm test`.
+   - Do not run `npm audit fix --force`. On 2026-12-23 it installs `vinext` 0.2.1, `@vinext/cloudflare` 0.2.1 and `cheerio` 0.22.0.
+   - It also downgrades `css-what` to 2.1.3, `css-select` to 1.2.0 and `domutils` to 1.5.1. These are major downgrades.
+   - `domutils` 1.5.1 is still in the range of 4 of the 6 `domutils` advisories, one of them high. So `--force` does not even clear the `domutils` finding.
+3. Add each package of a new finding to the loop in [Evidence](#evidence). Use a string from the package code, not the package name.
+   - A bundle often has no package names. So a zero count for a name is weak proof.
+4. Run `npm run build`, then the loop in [Evidence](#evidence). Each control count must be above 0. Each bundle count must be 0.
+5. Do the [vinext advisories](#vinext-advisories) check. The pass result is `{}`.
+6. For each finding that has no non-major fix:
+   - Accept the finding only when step 4 and step 5 pass. Add or update its row in [Decisions](#decisions).
+   - The owner decision names only `ws`, `fflate` and `terser`. For another package, write "Owner to confirm" in its row.
+   - If step 4 or step 5 fails, stop. Open an owner issue with the advisory, the chain and the output of steps 4 and 5.
+7. Update this file: the date, the base, the result, the table, the evidence and the next recheck date.
+   - The next recheck date is one month after this recheck. Open a new recheck issue for that date, and link it in this file.
