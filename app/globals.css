@@ -361,6 +361,8 @@ textarea { resize: vertical; }
 /* The loading state shows only when its fade-in starts, so a fast load never flashes a spinner. */
 /* Its delay is LOADING_DELAY in components/ui.tsx, set on the box: one source for this delay and the status clock (#226). */
 .loading-state { border: 0; animation: fade-in var(--dur) linear both; }
+/* The course index link is in a sentence: inline, so the touch height does not open a gap between its lines, and underlined, so it shows as a link (#249 F4). */
+.loading-state noscript .text-link { display: inline; text-decoration: underline; text-underline-offset: 3px; }
 
 .modal { width: min(720px, calc(100vw - 2rem)); max-height: min(88vh, 900px); padding: 0; border: 0; border-radius: var(--radius-lg); background: var(--surface); box-shadow: var(--shadow-raised); overflow: hidden; }
 .modal::backdrop { background: rgba(18, 24, 33, 0.45); }
