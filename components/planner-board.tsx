@@ -36,7 +36,7 @@ import {
   TriangleAlert,
   X,
 } from "lucide-react";
-import type { Course, PlannedCourse, RuleGroupResult, Semester } from "@/lib/types";
+import type { Course, PlanIssue, PlannedCourse, RuleGroupResult, Semester } from "@/lib/types";
 import {
   addableProgramCodes,
   applyPrerequisiteFix,
@@ -44,7 +44,7 @@ import {
   suggestedPrerequisiteFix,
   type PrerequisiteFix,
 } from "@/lib/plan";
-import { courseRequirementIssue, getEligibility, PLAN_CHECK_LIST, requirementIssueHeadline } from "@/lib/validation";
+import { courseRequirementIssue, getEligibility, PLAN_CHECK_LIST, REVIEW_NEXT_STEP, requirementIssueHeadline } from "@/lib/validation";
 import { useApp, useRoutes } from "./app-provider";
 import { PlanBackup } from "./plan-backup";
 import { CatalogState } from "./catalog-state";
@@ -57,6 +57,11 @@ const groupTone: Partial<Record<RuleGroupResult["kind"], string>> = { "choose-co
 /** Top-level requirement groups; total credits has its own status card. */
 function topLevelGroups(root: RuleGroupResult): RuleGroupResult[] {
   return (root.kind === "all" ? root.children : [root]).filter((group) => group.kind !== "total-credits");
+}
+
+/** The step after "Suggested:": the fix of an issue, else the review step of an unverified rule (#173). */
+function nextStep(issue: PlanIssue, fix: PrerequisiteFix | null): string | null {
+  return fix?.suggestion ?? (issue.severity === "warning" && (issue.kind === "prerequisite" || issue.kind === "corequisite") ? REVIEW_NEXT_STEP : null);
 }
 
 function planCourseDomId(code: string) {
@@ -100,6 +105,7 @@ function PlanCourseCard({
   const topic = course?.topics[0];
   const issue = progress ? courseRequirementIssue(progress.issues, item.code, semester.id) : undefined;
   const fix = issue ? suggestedPrerequisiteFix(issue, plan, catalog ? addableProgramCodes(catalog.courses) : []) : null;
+  const step = issue ? nextStep(issue, fix) : null;
   const selected = workspaceSelection.selectedCode === item.code;
   const applyFix = (next: PrerequisiteFix) => {
     if (!catalog) return;
@@ -135,7 +141,7 @@ function PlanCourseCard({
     <span className="plan-course-credits">{course ? `${item.credits ?? course.credits} credits` : "Unknown"}</span>
     {course && course.maxCredits !== undefined && course.maxCredits > course.credits && <CreditSelect course={course} value={item.credits ?? course.credits} onChange={onCredits} id={`credits-${semester.id}-${item.code.replace(/\s/g, "-")}`} />}
     {issue && <div className="plan-course-warning" role="status">
-      <p><TriangleAlert size={14} /> {requirementIssueHeadline(issue)}.{fix ? ` Suggested: ${fix.suggestion}.` : ""}</p>
+      <p><TriangleAlert size={14} /> {requirementIssueHeadline(issue)}.{step ? ` Suggested: ${step}.` : ""}</p>
       <div className="button-row">
         {fix ? <button type="button" className="button button-small button-primary" onClick={() => applyFix(fix)}>Apply</button> : null}
         {fix ? <button type="button" className="text-button" onClick={() => viewDependency(fix)}>View dependency</button> : <ViewCourseButtons codes={issue.relatedCourses} />}
@@ -215,11 +221,12 @@ function AuditPanel({ onApplyFix, onViewDependency }: { onApplyFix: (fix: Prereq
   if (!catalog || !progress) return null;
   const addable = addableProgramCodes(catalog.courses);
   return <aside className="audit-panel" id="plan-issue-rail" tabIndex={-1}>
-    <div className="audit-heading"><span className="section-kicker"><CircleAlert size={15} /> Why is this blocked?</span><span className={`audit-status ${progress.issues.length ? "incomplete" : "complete"}`}>{progress.issues.length ? <Clock3 size={16} /> : <CheckCircle2 size={16} />}{progress.issues.length ? `${progress.issues.length} issue${progress.issues.length === 1 ? "" : "s"}` : "No blocking issues"}</span></div>
+    <div className="audit-heading"><span className="section-kicker"><CircleAlert size={15} /> {progress.issues.length && progress.issues.every((issue) => issue.severity === "warning") ? "What needs review?" : "Why is this blocked?"}</span><span className={`audit-status ${progress.issues.length ? "incomplete" : "complete"}`}>{progress.issues.length ? <Clock3 size={16} /> : <CheckCircle2 size={16} />}{progress.issues.length ? `${progress.issues.length} issue${progress.issues.length === 1 ? "" : "s"}` : "No blocking issues"}</span></div>
     <h2>{progress.issues.length ? "Plan checks that need attention." : "No plan check issues found."}</h2>
     <section className="audit-issues">{progress.issues.length ? progress.issues.map((issue, index) => {
       const fix = suggestedPrerequisiteFix(issue, plan, addable);
-      return <div className={`audit-issue ${issue.severity}`} key={`${issue.semesterId}-${issue.courseCode}-${issue.kind}-${index}`}>{issue.severity === "error" ? <TriangleAlert size={17} /> : <Info size={17} />}<div><strong>{issue.courseCode}: {issue.kind}</strong><p>{issue.message}</p>{fix ? <p className="muted">Suggested: {fix.suggestion}.</p> : null}{(fix || issue.relatedCourses.length > 0) && <div className="button-row">{fix ? <><button type="button" className="button button-small button-primary" onClick={() => onApplyFix(fix)}>Apply</button><button type="button" className="text-button" onClick={() => onViewDependency(fix)}>View dependency</button></> : <ViewCourseButtons codes={issue.relatedCourses} />}</div>}</div></div>;
+      const step = nextStep(issue, fix);
+      return <div className={`audit-issue ${issue.severity}`} key={`${issue.semesterId}-${issue.courseCode}-${issue.kind}-${index}`}>{issue.severity === "error" ? <TriangleAlert size={17} /> : <Info size={17} />}<div><strong>{issue.courseCode}: {issue.kind}</strong><p>{issue.message}</p>{step ? <p className="muted">Suggested: {step}.</p> : null}{(fix || issue.relatedCourses.length > 0) && <div className="button-row">{fix ? <><button type="button" className="button button-small button-primary" onClick={() => onApplyFix(fix)}>Apply</button><button type="button" className="text-button" onClick={() => onViewDependency(fix)}>View dependency</button></> : <ViewCourseButtons codes={issue.relatedCourses} />}</div>}</div></div>;
     }) : <div className="audit-clear"><CheckCircle2 size={18} /><span>Checked: {PLAN_CHECK_LIST}. Offerings are still unverified.</span></div>}</section>
     <details className="audit-notes"><summary>{progress.tier === "audit" ? "What this audit cannot verify" : "What the plan checks cannot verify"}</summary><ul>{progress.notes.map((note) => <li key={note}>{note}</li>)}</ul></details>
     <NextCourses />

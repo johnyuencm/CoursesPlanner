@@ -335,10 +335,45 @@ test("the plan card and the issue rail use the same words for an unmet and an un
     {
       unverified: {
         pill: "Needs review",
-        card: "Prerequisite could not be verified.",
+        card: "Prerequisite could not be verified. Suggested: confirm it with your advisor.",
         rail: "Prerequisite could not be verified: (CS 2550 (minimum grade D-) OR CY 2550 (minimum grade D-) OR IA 5010 (minimum grade C-) OR CY 5010 (minimum grade C-) OR unverified requirement: graduate program admission).",
       },
       unmet: { pill: "Prereq unmet", card: "Prerequisite not met.", rail: "Prerequisite not met: CY 5010 (minimum grade C-)." },
+    },
+  );
+});
+
+test("an unverified prerequisite names a next step on the plan card and in the issue rail, under a heading for review (#173)", async () => {
+  /** The rail heading, and the Suggested line under the prerequisite message of `code` in the rail. */
+  const rail = (html: string, code: string) => ({
+    heading: plainText(html.match(/<div class="audit-heading"><span class="section-kicker">(.*?)<\/span>/)?.[1] ?? ""),
+    suggested: plainText(html.match(new RegExp(`<strong>${code}: prerequisite</strong><p>.*?</p><p class="muted">(.*?)</p>`))?.[1] ?? ""),
+  });
+  // CY 5200 also accepts "graduate program admission". No plan can show it, so the student confirms it with an advisor.
+  const reviewOnly = await loadedBoard(CYBER_KEY, firstTermPlan(["CY 5200"]));
+  // CY 5065 misses CY 5010. That is unmet, so the rail keeps its heading for a blocked plan.
+  const mixed = await loadedBoard(CYBER_KEY, firstTermPlan(["CY 5200", "CY 5065"]));
+  // In the second term, adding CY 5010 to the first term verifies CY 5200. That fix is the only next step.
+  const withFix = await loadedBoard(CYBER_KEY, { ...firstTermPlan([]), semesters: [{ id: "fall", name: "Fall 2026", type: "academic", courses: [] }, { id: "spring", name: "Spring 2027", type: "academic", courses: [{ code: "CY 5200" }] }] });
+  assert.deepEqual(
+    {
+      reviewOnly: { card: prerequisiteTexts(reviewOnly, "CY 5200").card, ...rail(reviewOnly, "CY 5200") },
+      mixed: { review: prerequisiteTexts(mixed, "CY 5200").card, unmet: prerequisiteTexts(mixed, "CY 5065").card, ...rail(mixed, "CY 5065") },
+      withFix: { card: prerequisiteTexts(withFix, "CY 5200").card, suggested: rail(withFix, "CY 5200").suggested },
+    },
+    {
+      reviewOnly: {
+        card: "Prerequisite could not be verified. Suggested: confirm it with your advisor.",
+        heading: "What needs review?",
+        suggested: "Suggested: confirm it with your advisor.",
+      },
+      mixed: {
+        review: "Prerequisite could not be verified. Suggested: confirm it with your advisor.",
+        unmet: "Prerequisite not met.",
+        heading: "Why is this blocked?",
+        suggested: "",
+      },
+      withFix: { card: "Prerequisite could not be verified. Suggested: add CY 5010 to Fall 2026.", suggested: "Suggested: add CY 5010 to Fall 2026." },
     },
   );
 });
