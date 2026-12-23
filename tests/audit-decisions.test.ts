@@ -41,6 +41,11 @@ test("the recheck runs the build, the bundle loop and the vinext check before th
   for (const [name, index] of Object.entries(order)) assert.notEqual(index, -1, `no recheck step for ${name}`);
   const { build, loop, vinext, accept } = order;
   assert.ok(build < accept && loop < accept && vinext < accept, `steps: build ${build + 1}, loop ${loop + 1}, vinext ${vinext + 1}, accept ${accept + 1}`);
+  // The gate must also cite those steps, and only steps before it (PR #323 review, item TL323-6).
+  const gate = /[^.\n]*\bAccept\b[^.\n]*\./.exec(list[accept])?.[0].trim() ?? "";
+  const cited = new Set((gate.match(/\d+/g) ?? []).map(Number));
+  for (const step of [build, loop, vinext]) assert.ok(cited.has(step + 1), `the accept gate "${gate}" does not cite step ${step + 1}`);
+  for (const step of cited) assert.ok(step <= accept, `the accept gate "${gate}" cites step ${step}, which does not come before it`);
   assert.match(list[list.length - 1], /next recheck date/, "the last step updates this file");
 });
 
