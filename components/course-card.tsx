@@ -5,6 +5,7 @@ import { ArrowRight, Check, Plus, Share2 } from "lucide-react";
 import type { Course, Pathway, StudentPlan } from "@/lib/types";
 import type { CourseDependencyStats } from "@/lib/catalog-view";
 import { catalogTakeStatus, courseDependencyStats } from "@/lib/catalog-view";
+import { isPlaceholderCourse } from "@/lib/course-pages";
 import { useApp, useRoutes } from "./app-provider";
 import { SetAsTargetButton } from "./target-path";
 import { RequirementChips } from "./requirement-tree";
@@ -18,7 +19,10 @@ export function CodeLinks({ codes, limit = 3, onSelect }: { codes: string[]; lim
   return <>{codes.slice(0, limit).map((code) => <button key={code} className="code-chip" type="button" onClick={() => (onSelect ?? openCourse)(code)}>{code}</button>)}</>;
 }
 
-export function requirementBadge(type: Course["requirementType"]) {
+export function requirementBadge(course: Pick<Course, "requirementType" | "description"> | undefined) {
+  // A placeholder has no text, credits or rule, so it is not an outside course with a known rule (#173).
+  if (course && isPlaceholderCourse(course)) return { label: "Not in this catalog", className: "badge" };
+  const type = course?.requirementType;
   if (type === "core") return { label: "Core", className: "badge badge-core" };
   if (type === "breadth") return { label: "Breadth", className: "badge badge-breadth" };
   if (type === "elective") return { label: "Elective", className: "badge badge-elective" };
@@ -64,7 +68,7 @@ export function CourseCard({ course, compact = false }: { course: Course; compac
   const waived = plan.waivedCourses.includes(course.code);
   const planned = plan.semesters.some((semester) => semester.courses.some((item) => item.code === course.code));
   const status = courseStatus(course, completed, waived, planned, plan);
-  const badge = requirementBadge(course.requirementType);
+  const badge = requirementBadge(course);
   const topic = course.topics[0];
   const stats = courseDependencyStats(course, pathways, careerTargetId);
   const graphHref = useRoutes().exploreFocus(course.code);
