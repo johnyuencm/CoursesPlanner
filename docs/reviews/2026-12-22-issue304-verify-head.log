@@ -28,3 +28,16 @@ npm run typecheck       exit 0   (fix round 1 head)
 npm test                exit 0   (fix round 1 head: 507 tests, 507 pass, 0 fail)
 #   M3 = leaveCard focuses the first Add course on the page (document.querySelector). Unit tests 1-3: FAIL (exit 1, 1 pass, 3 fail).
 #   Log: docs/reviews/2026-12-22-issue304-mutant-m3.log. Before fix round 1, M3 passed all 4 tests.
+
+# Fix round 2 (review UA307-1): a mouse click or a tap in Chrome passed the focus guard, and focus() scrolled the page 443-877 px.
+#   RCA first: docs/reviews/2026-12-23-rca-304-focus.md (commit 275ecf2). Choice: move focus only when event.detail === 0 (a keyboard click).
+#   Red: new test 5 (pointer click, detail 1, on the focused button) at the round-1 component: exit 1, 4 pass, 1 fail.
+#   Tests 1-4 now send the keyboard click with detail 0, as a browser does.
+npm run typecheck       exit 0   (fix round 2 head)
+npm test                exit 0   (fix round 2 head: 508 tests, 508 pass, 0 fail, 5 for #304)
+npm run build           exit 0   (fix round 2 head; build output deleted after)
+#   '#304|#285|#298' tests: exit 0, 10 pass.
+#   M3 (first Add course on the page): exit 1, 2 pass, 3 fail. Still caught.
+#   M4 (drop the detail === 0 check, the round-1 code): exit 1, test 5 fails.
+#   Live walk: docs/reviews/2026-12-23-issue304-live-walk.log (exit 0, 8 PASS). Keyboard moves focus to Add course of the same term, in view.
+#   Mouse click and touch tap: scrollY change 0 at 1280x500, 1440x900, 1920x1080, 390x600 and 390x844.
