@@ -96,6 +96,8 @@ export function useBoxHold({ onScreen, again }: Partial<SlowLoad>) {
   const start = onScreen?.current?.startTime;
   const until = typeof start === "number" ? Math.max(start + LOADING_DELAY, again?.current ?? 0) + MIN_SHOW : 0;
   const left = until - performance.now();
+  // shortcut: a render that starts before the box shows cannot hold it, so the box can fade in until a long render commits ("straddle").
+  // Upgrade if the 4x CPU walk on vinext shows a straddle: see docs/reviews/2026-12-23-issue249-verification.md.
   const held = left > 0 && left <= MIN_SHOW;
   // No deps: this render reads the clock and refs. React can render the view, see no state change, and drop the render.
   // It then keeps the deps of that render but runs no effect, so deps [held, until] could leave the box held with no timer (live walk, #249).
