@@ -10,3 +10,5 @@ docs/reviews/2026-12-23-issue316-check.sh   exit 0   (at 540d765: 8 checks, 8 ok
 # Red, green and the mutant: docs/reviews/2026-12-23-issue316-mutant.log
 # No live walk: the change is in one review script, one new self-check script and one unit test message. No page, style or app script changes.
 # TLPM315-4 stays a note: Node 24 is not installed here. The #315 review ran this test file on Node v24.24.0 (22 pass).
+# c328ceb changes only the header and one guard of the mutants script. Self-check at c328ceb: exit 0 (8 checks, 8 ok).
+# Guards at c328ceb: no arguments -> usage line, exit 2. Run outside a git checkout -> exit 2.
