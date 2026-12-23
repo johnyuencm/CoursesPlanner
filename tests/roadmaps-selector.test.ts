@@ -479,6 +479,15 @@ async function inspectorMarkup(key: string, code: string): Promise<string> {
   return renderToStaticMarkup(createElement(LoadedGraph));
 }
 
+/** The course drawer on `code` in the catalog of `key`, as static markup. */
+async function drawerMarkup(key: string, code: string): Promise<string> {
+  const catalog = await readProgramCatalog(key);
+  function LoadedDrawer() {
+    return createElement(AppContext.Provider, { value: { ...useAppContextValue(key), catalog } }, createElement(CourseDetail, { code }));
+  }
+  return renderToStaticMarkup(createElement(LoadedDrawer));
+}
+
 /** Markup as plain text: tags become spaces, entities become characters. */
 const markupText = (html: string) => html.replace(/<[^>]+>/g, " ").replace(/&#x27;|&apos;/g, "'").replace(/&amp;/g, "&").replace(/\s+/g, " ").trim();
 
@@ -510,15 +519,11 @@ test("the inspector card of an unverified course says it needs review and names 
 
 test("the graph and the drawer tell a course that the catalog lacks from an outside course with a known rule (#173)", async () => {
   const key = "northeastern/data-science-ms-ptl-0da0db71be";
-  const catalog = await readProgramCatalog(key);
   /** The kind badge on the graph node, in the inspector heading and in the course drawer of `code`. */
   const kind = async (code: string) => {
     const graph = await inspectorMarkup(key, code);
     const heading = graph.indexOf('<div class="inspector-heading-meta">');
-    function LoadedDrawer() {
-      return createElement(AppContext.Provider, { value: { ...useAppContextValue(key), catalog } }, createElement(CourseDetail, { code }));
-    }
-    const drawer = renderToStaticMarkup(createElement(LoadedDrawer));
+    const drawer = await drawerMarkup(key, code);
     const meta = drawer.indexOf('<div class="detail-meta">');
     return {
       node: graph.match(new RegExp(`aria-label="Select ${code}, [^."]*\\. ([^."]+)\\.`))?.[1],
@@ -530,4 +535,21 @@ test("the graph and the drawer tell a course that the catalog lacks from an outs
   assert.deepEqual(await kind("GE 1111"), { node: "Not in this catalog", inspector: "Not in this catalog", drawer: "Not in this catalog" });
   // EECE 2150 is outside the program, but the catalog has its text and its rule.
   assert.deepEqual(await kind("EECE 2150"), { node: "External", inspector: "External", drawer: "External prerequisite" });
+});
+
+test("the graph and the drawer show unknown credits for a course that the catalog lacks, not 0 credits (#173)", async () => {
+  const key = "northeastern/data-science-ms-ptl-0da0db71be";
+  /** The credits of `code` on the graph node, in the inspector and in the course drawer. */
+  const credits = async (code: string) => {
+    const graph = await inspectorMarkup(key, code);
+    const drawer = await drawerMarkup(key, code);
+    return {
+      node: markupText(graph.match(new RegExp(`aria-label="Select ${code},.*?<span class="credits">(.*?)</span>`))?.[1] ?? ""),
+      inspector: markupText(graph.match(/<p class="inspector-course-title">.*?<\/p><p class="muted small-text">(.*?)<\/p>/)?.[1] ?? ""),
+      drawer: markupText(drawer.match(/<div class="detail-meta">.*?<strong>(.*?)<\/strong>/)?.[1] ?? ""),
+    };
+  };
+  // The scraper gives the placeholder GE 1111 0 credits, but its real credits are unknown.
+  assert.deepEqual(await credits("GE 1111"), { node: "Unknown cr", inspector: "Unknown credits", drawer: "Unknown credits" });
+  assert.deepEqual(await credits("EECE 2150"), { node: "5 cr", inspector: "5 credits", drawer: "5 credits" });
 });

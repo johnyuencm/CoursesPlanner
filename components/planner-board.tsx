@@ -44,6 +44,7 @@ import {
   suggestedPrerequisiteFix,
   type PrerequisiteFix,
 } from "@/lib/plan";
+import { isPlaceholderCourse } from "@/lib/course-pages";
 import { courseRequirementIssue, getEligibility, PLAN_CHECK_LIST, REVIEW_NEXT_STEP, requirementIssueHeadline } from "@/lib/validation";
 import { useApp, useRoutes } from "./app-provider";
 import { PlanBackup } from "./plan-backup";
@@ -138,7 +139,7 @@ function PlanCourseCard({
     {/* An unverified rule is not unmet. It gets the "Needs review" status that the rest of the app uses (#166). */}
     <span className={`status-pill ${!issue ? "planned" : issue.severity === "warning" ? "review" : "locked"}`}>{!issue ? "Planned" : issue.severity === "warning" ? "Needs review" : issue.kind === "prerequisite" ? "Prereq unmet" : "Needs fix"}</span>
     <div className="plan-course-chips">{badge && <span className={badge.className}>{badge.label}</span>}{topic && <span className="topic-chip">{topic}</span>}</div>
-    <span className="plan-course-credits">{course ? `${item.credits ?? course.credits} credits` : "Unknown"}</span>
+    <span className="plan-course-credits">{course && !isPlaceholderCourse(course) ? `${item.credits ?? course.credits} credits` : "Unknown"}</span>
     {course && course.maxCredits !== undefined && course.maxCredits > course.credits && <CreditSelect course={course} value={item.credits ?? course.credits} onChange={onCredits} id={`credits-${semester.id}-${item.code.replace(/\s/g, "-")}`} />}
     {issue && <div className="plan-course-warning" role="status">
       <p><TriangleAlert size={14} /> {requirementIssueHeadline(issue)}.{step ? ` Suggested: ${step}.` : ""}</p>

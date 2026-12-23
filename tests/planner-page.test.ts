@@ -343,6 +343,27 @@ test("the plan card and the issue rail use the same words for an unmet and an un
   );
 });
 
+test("a course that the catalog lacks shows unknown credits on the plan card and in the picker, not 0 credits (#173)", async () => {
+  const key = "northeastern/data-science-ms-ptl-0da0db71be";
+  const catalog = await readProgramCatalog(key);
+  const board = await loadedBoard(key, firstTermPlan(["GE 1111", "EECE 2150"]));
+  /** The credits of `code` on its plan card, in the picker list and in the picker selection. */
+  const credits = (code: string) => {
+    function Picker() {
+      return createElement(AppContext.Provider, { value: { ...useAppContextValue(key), catalog, picker: { courseCode: code } } }, createElement(CoursePicker));
+    }
+    const picker = renderToStaticMarkup(createElement(Picker));
+    return {
+      card: plainText(board.match(new RegExp(`id="plan-course-${code.replace(" ", "-")}".*?<span class="plan-course-credits">(.*?)</span>`))?.[1] ?? ""),
+      list: plainText(picker.match(new RegExp(`<strong>${code}</strong>.*?</span></span><span>(.*?)</span>`))?.[1] ?? ""),
+      selection: plainText(picker.match(/<span class="credit-value">(.*?)<\/span>/)?.[1] ?? ""),
+    };
+  };
+  // The scraper gives the placeholder GE 1111 0 credits, but its real credits are unknown.
+  assert.deepEqual(credits("GE 1111"), { card: "Unknown", list: "Unknown cr", selection: "Unknown credits" });
+  assert.deepEqual(credits("EECE 2150"), { card: "5 credits", list: "5 cr", selection: "5 credits" });
+});
+
 test("an unverified prerequisite names a next step on the plan card and in the issue rail, under a heading for review (#173)", async () => {
   /** The rail heading, and the Suggested line under the prerequisite message of `code` in the rail. */
   const rail = (html: string, code: string) => ({
