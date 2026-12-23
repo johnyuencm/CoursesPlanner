@@ -1,0 +1,44 @@
+# #316 red, green and mutant for docs/reviews/2026-12-23-issue180-mutants.sh: branch claude/316-mutants-trap, 2026-12-23. Node v22.23.5.
+# Every run used a scratch copy (git archive export, git init, node_modules linked from the worktree). No run used the primary checkout.
+# Self-check: docs/reviews/2026-12-23-issue316-check.sh. It exports HEAD to a new temp folder and runs 8 checks there.
+#
+# Checks. Each check wants one exit code of the mutants script, and lib/validation.ts must not change:
+#   1-5  full run: none, slow, stall, quadratic, scan-from-start                               want exit 0
+#   6    SIGINT to the process group of the script during the quadratic run (set -m, kill -INT -- -pgid)   want exit 130
+#   7    broken anchor: '  let end = text.length;' becomes '  let end  = text.length;'           want exit 2 and a 'mutation not applied' line
+#   8    weak test: the limit 'small * 30 + 1' becomes 'small * 3000 + 5000', so the quadratic mutant is not caught   want exit 1
+
+# RED: the old script (origin/master f99f1bc). Self-check exit 1, 3 checks failed.
+CHECK ok:   full run, none / slow / stall / quadratic / scan-from-start (exit 0, file unchanged)
+CHECK FAIL: SIGINT (exit 130). lib/validation.ts changed: '+  return text.replace(/[.\s]+$/, "");' stays in the file.
+CHECK FAIL: broken anchor (exit 2 from the dirty-file check only, no 'mutation not applied' line)
+CHECK FAIL: weak test (exit 0, want 1). The quadratic mutant is not caught, and the script exits 0.
+# Old script, anchor change committed (so the dirty-file check passes): the quadratic run did nothing, printed 'exit=0', script exit 0.
+# Old script, full quadratic run: it printed 'exit=1' (the test caught the mutant), but the script exit was 0 (UA315-2).
+
+# GREEN: the new script (540d765). Self-check exit 0, 0 checks failed. lib/validation.ts was unchanged after each check.
+full run, none             RESULT: PASS (the test must pass on mutation none; test exit=0)              script exit 0
+full run, slow             RESULT: PASS (the test must pass on mutation slow; test exit=0), wall 10.0 s  script exit 0
+full run, stall            RESULT: PASS (the test must pass on mutation stall; test exit=0)             script exit 0
+full run, quadratic        RESULT: PASS (the test must fail on mutation quadratic; test exit=1)         script exit 0
+  error: 'withoutFinalPeriod is linear: 9.955 ms for 5 000 spaces, 998.106 ms for 50 000 (limit 299.649 ms)'
+full run, scan-from-start  RESULT: PASS (the test must pass on mutation scan-from-start; test exit=0)   script exit 0
+SIGINT                     RESULT: INTERRUPTED (no result; the repo is not changed)                     script exit 130
+broken anchor              mutation not applied: '  let end = text.length;' is in /tmp/tmp.JjlenOwajf/lib/validation.ts 0 times, not 1   script exit 2
+weak test                  RESULT: FAIL (the test must fail on mutation quadratic; test exit=0)         script exit 1
+# Other signals on the new script (scratch copy, quadratic run, signal to the process group after 3 s):
+SIGTERM   RESULT: INTERRUPTED, script exit 130, lib/validation.ts unchanged, 0 test processes left
+SIGKILL   no RESULT line (a kill cannot be trapped), script exit 137, lib/validation.ts unchanged, 0 test processes left
+# The script never writes to the repo, so SIGKILL cannot leave a mutant either. No restore step is necessary.
+
+# MY MUTANT: a wrong fix that mutates the tracked file in place ('SRC=$WT', no copy). Self-check exit 1, 6 checks failed.
+CHECK FAIL: full run, slow / stall / quadratic / scan-from-start: lib/validation.ts changed (the mutations stack up in the file)
+CHECK FAIL: SIGINT: lib/validation.ts changed
+CHECK FAIL: weak test: lib/validation.ts changed
+CHECK ok:   full run, none (no edit); broken anchor (exit 2 before any edit)
+# Result: the self-check catches a fix that writes to the tracked file.
+
+# UA315-3 red and green. The old failure message has no limit:
+#   'withoutFinalPeriod is linear: 9.945 ms for 5 000 spaces, 971.476 ms for 50 000'
+# The new failure message names the limit:
+#   'withoutFinalPeriod is linear: 9.955 ms for 5 000 spaces, 998.106 ms for 50 000 (limit 299.649 ms)'

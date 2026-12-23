@@ -1,0 +1,12 @@
+# #316 verification, head: branch claude/316-mutants-trap at 540d765, 2026-12-23. Node v22.23.5, npm 10.9.9. CI uses Node 24.
+# The steps are the steps of .github/workflows/ci.yml. Each command ran in the worktree.
+# Output went to a file, so the exit code is the code of the command itself.
+npm ci                  exit 0   (at f99f1bc = origin/master; this branch does not change package.json or package-lock.json)
+npm run typecheck       exit 0   (at 540d765)
+npm test                exit 0   (at 540d765: 513 tests, 513 pass, 0 fail; 1 test changed (message and comment), 0 new)
+npm run build           exit 0   (at 540d765, no SecurityFatalError; .next, .vinext, .cloudflare, dist, next-env.d.ts and tsconfig.tsbuildinfo deleted after)
+# The same 3 steps at 1cd542e (the fix commit, before the self-check commit): all exit 0, 513 of 513 pass.
+docs/reviews/2026-12-23-issue316-check.sh   exit 0   (at 540d765: 8 checks, 8 ok)
+# Red, green and the mutant: docs/reviews/2026-12-23-issue316-mutant.log
+# No live walk: the change is in one review script, one new self-check script and one unit test message. No page, style or app script changes.
+# TLPM315-4 stays a note: Node 24 is not installed here. The #315 review ran this test file on Node v24.24.0 (22 pass).
