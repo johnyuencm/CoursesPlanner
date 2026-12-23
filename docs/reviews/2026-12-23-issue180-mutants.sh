@@ -9,7 +9,7 @@ set -u
 trap 'echo "RESULT: INTERRUPTED (no result; the repo is not changed)"; exit 130' INT TERM
 WT=$(git rev-parse --show-toplevel) || exit 2
 LOG=${LOG:-$(mktemp -d)}
-SRC=$(mktemp -d) || exit 2
+SRC=$(mktemp -d) || exit 2 # shortcut: the copy stays (about 1 MB a run), like $LOG; add a cleanup if runs pile up
 cd "$WT" && cp -R lib tests package.json "$SRC/" || exit 2
 F=lib/validation.ts
 # Puts the line $2 before the line that holds $1 in the copy. Stops when $1 is not there exactly one time.
