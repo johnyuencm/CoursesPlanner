@@ -74,3 +74,19 @@ test("each Decisions row that says No for the Worker bundle has a line in the bu
     if (/^No\b/.test(cells[cells.length - 1])) assert.ok(looped.has(pkg), `the ${pkg} row says "No", but the loop has no line for ${pkg}`);
   }
 });
+
+test("the recorded loop output has the loop lines, each with control above 0 and bundle 0 (#242)", () => {
+  // The first 3 tests passed with "control 0 | bundle 3" next to an accepted row (PR #323 review, item TL323-2).
+  const output = /\nEOF\n```\n[\s\S]*?\n```text\n([\s\S]*?)\n```\n/.exec(doc);
+  assert.ok(output, "no text block with the loop output after the loop");
+  const rows = output[1].split("\n").map((line) => {
+    const row = /^(\S+) \| (.+) \| control (\d+) \| bundle (\d+)$/.exec(line);
+    assert.ok(row, `"${line}" is not "package | string | control N | bundle N"`);
+    return row;
+  });
+  assert.deepEqual(rows.map(([, pkg, text]) => [pkg, text]), loopLines(), "the output has the loop lines, in the same order");
+  for (const [, pkg, , control, bundle] of rows) {
+    assert.ok(Number(control) > 0, `${pkg}: control ${control}, so the string is not in node_modules/${pkg}`);
+    assert.equal(Number(bundle), 0, `${pkg}: the Worker bundle has the string in ${bundle} files`);
+  }
+});
