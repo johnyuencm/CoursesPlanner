@@ -371,6 +371,33 @@ test("after Retry loading programs, only a university that failed before the ret
   await act(async () => root.unmount());
 });
 
+test("after Retry loading programs, a list with only new failures says \"Unable\" with no next step, also after a retry that did not reach the server (#258)", async (t) => {
+  const { rootDir, root, find, settle, press } = await selectorPage(t);
+  const programsFile = path.join(rootDir, PROGRAMS);
+  const programs = await readFile(programsFile, "utf8");
+  await rm(programsFile);
+  await settle("answer");
+  const status = find((element) => element.getAttribute("class") === "roadmap-selector-status");
+  assert.ok(status, "the selector has a status line");
+  await press("Retry loading programs");
+  await settle("fail");
+  assert.equal(status.textContent, `Still unable to load programs: ${UNREACHABLE} ${LATER} Retry loading programs`);
+
+  // Northeastern has its program list back, and Georgia Tech loses its list. So each failure after this retry is new.
+  await writeFile(programsFile, programs);
+  await loseGeorgiaTechList(rootDir);
+  await press("Retry loading programs");
+  await settle("answer");
+  assert.equal(status.textContent, `Unable ${lost("Georgia Tech")} Retry loading programs`);
+
+  // Northeastern loses its list again. It loaded before this retry, so its failure is new. Georgia Tech fails again.
+  await rm(programsFile);
+  await press("Retry loading programs");
+  await settle("answer");
+  assert.equal(status.textContent, `Still unable ${lost("Georgia Tech")} Unable ${lost("Northeastern")} ${LATER} Retry loading programs`);
+  await act(async () => root.unmount());
+});
+
 test("the answer of an old roadmap request does not reach the map: only the last choice does (review 2026-12-16 2152, L5)", async (t) => {
   const { rootDir, root, settle, choose, roadmaps, requests } = await selectorPage(t);
   await settle("answer");

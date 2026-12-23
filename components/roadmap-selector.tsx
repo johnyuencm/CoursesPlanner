@@ -122,7 +122,8 @@ export function RoadmapSelectorView({
   // The flag names the load that the retry was for. Another failure, such as a list that loads with a lost program file, says "Unable":
   // its cause is new (review 2026-12-16 2152, L1). A new choice in a select is a new request, not a retry, so it clears the flag.
   const [retried, setRetried] = useState<string | null>(null);
-  // One list retry reloads the program list of every university. Only a university that failed before the retry "still" fails after it (#258).
+  // One list retry reloads the program list of every university. Only a university that failed before the retry "still" fails after it,
+  // and the next step shows only when one does (#258).
   const [failedBefore, setFailedBefore] = useState<string[]>([]);
   const unable = (load: string) => retried === load ? "Still unable" : "Unable";
   const later = (load: string) => retried === load ? " If this continues, try again later." : "";
@@ -206,7 +207,7 @@ export function RoadmapSelectorView({
       </div>
       <StatusLine ref={statusLine} text={loading ? <span>{`Loading ${listNoun}…`}</span>
           : error ? <span ref={errorText} className="roadmap-selector-error">{`${unable(listLoad)} to load ${listNoun}: ${error}${later(listLoad)}`} <button type="button" className="text-button" onClick={retryList(listLoad)}>{`Retry loading ${listNoun}`}</button></span>
-          : !universityId && listErrors.length ? <span ref={errorText} className="roadmap-selector-error">{listErrors.map((entry) => `${failedBefore.includes(entry.id) ? unable("list programs") : "Unable"} to load programs for ${entry.university}: ${entry.status.reason}`).join(" ") + later("list programs")} <button type="button" className="text-button" onClick={retryList("list programs")}>Retry loading programs</button></span>
+          : !universityId && listErrors.length ? <span ref={errorText} className="roadmap-selector-error">{listErrors.map((entry) => `${failedBefore.includes(entry.id) ? unable("list programs") : "Unable"} to load programs for ${entry.university}: ${entry.status.reason}`).join(" ") + (listErrors.some((entry) => failedBefore.includes(entry.id)) ? later("list programs") : "")} <button type="button" className="text-button" onClick={retryList("list programs")}>Retry loading programs</button></span>
           : !universityId ? <span className="muted">Select a university to browse its ready programs.</span>
           : programsLoading ? <span>Loading programs…</span>
           : programsError ? <span ref={errorText} className="roadmap-selector-error">{unable("programs")} to load programs: {programsError}{later("programs")} <button type="button" className="text-button" onClick={retry("programs", onRetryPrograms)}>Retry loading programs</button></span>
