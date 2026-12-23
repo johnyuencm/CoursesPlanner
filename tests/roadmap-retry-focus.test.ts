@@ -96,6 +96,22 @@ async function selectorPage(t: TestContext, map: (roadmap: unknown) => void = ()
   return { document, rootDir, root, logged, find, settle, press, choose, focused, roadmaps, requests };
 }
 
+/** Georgia Tech gets the crawl config of Northeastern and a published program, but no program list.
+ *  So the list gives a second university "Unavailable", with the lost-file reason (#151, #186). */
+async function loseGeorgiaTechList(rootDir: string): Promise<void> {
+  const directoryFile = path.join(rootDir, "catalog-service", "universities.json");
+  const directory = JSON.parse(await readFile(directoryFile, "utf8")) as Record<string, unknown>[];
+  const northeastern = directory.find((entry) => entry.id === "northeastern");
+  const georgiaTech = directory.find((entry) => entry.id === "georgia-tech");
+  assert.ok(northeastern && georgiaTech, "the directory lists Northeastern and Georgia Tech");
+  Object.assign(georgiaTech, { support: "supported", enabled: true, crawl: northeastern.crawl });
+  await writeFile(directoryFile, JSON.stringify(directory));
+  const publishedFile = path.join(rootDir, "data", "published.json");
+  await writeFile(publishedFile, JSON.stringify([...JSON.parse(await readFile(publishedFile, "utf8")), "georgia-tech/computer-science-ms"]));
+}
+/** The middle of the lost-program-list text of one university. */
+const lost = (university: string) => `to load programs for ${university}: The program list (programs.json) is missing.`;
+
 test("after Retry loading universities, focus moves to the status line while the list loads, stays there when the retry fails, and moves to the University select when the list lands (#156, #220, #236)", async (t) => {
   const { document, root, logged, find, settle, press, focused } = await selectorPage(t);
   await settle("fail");
@@ -331,6 +347,54 @@ test("a retry of the university list that lands with a lost program list says \"
   await settle("answer");
   const status = find((element) => element.getAttribute("class") === "roadmap-selector-status");
   assert.equal(status?.textContent, "Unable to load programs for Northeastern: The program list (programs.json) is missing. Retry loading programs");
+  await act(async () => root.unmount());
+});
+
+test("after Retry loading programs, only a university that failed before the retry says \"Still unable\": a first failure says \"Unable\" (#258)", async (t) => {
+  const { rootDir, root, find, settle, press } = await selectorPage(t);
+  await rm(path.join(rootDir, PROGRAMS));
+  await settle("answer");
+  const status = find((element) => element.getAttribute("class") === "roadmap-selector-status");
+  assert.ok(status, "the selector has a status line");
+  assert.equal(status.textContent, `Unable ${lost("Northeastern")} Retry loading programs`);
+
+  // Georgia Tech loses its program list after the first load, so its first failure comes with the retry.
+  await loseGeorgiaTechList(rootDir);
+  await press("Retry loading programs");
+  await settle("answer");
+  assert.equal(status.textContent, `Unable ${lost("Georgia Tech")} Still unable ${lost("Northeastern")} ${LATER} Retry loading programs`);
+
+  // Both universities failed before this retry, so both fail again.
+  await press("Retry loading programs");
+  await settle("answer");
+  assert.equal(status.textContent, `Still unable ${lost("Georgia Tech")} Still unable ${lost("Northeastern")} ${LATER} Retry loading programs`);
+  await act(async () => root.unmount());
+});
+
+test("after Retry loading programs, a list with only new failures says \"Unable\" with no next step, also after a retry that did not reach the server (#258)", async (t) => {
+  const { rootDir, root, find, settle, press } = await selectorPage(t);
+  const programsFile = path.join(rootDir, PROGRAMS);
+  const programs = await readFile(programsFile, "utf8");
+  await rm(programsFile);
+  await settle("answer");
+  const status = find((element) => element.getAttribute("class") === "roadmap-selector-status");
+  assert.ok(status, "the selector has a status line");
+  await press("Retry loading programs");
+  await settle("fail");
+  assert.equal(status.textContent, `Still unable to load programs: ${UNREACHABLE} ${LATER} Retry loading programs`);
+
+  // Northeastern has its program list back, and Georgia Tech loses its list. So each failure after this retry is new.
+  await writeFile(programsFile, programs);
+  await loseGeorgiaTechList(rootDir);
+  await press("Retry loading programs");
+  await settle("answer");
+  assert.equal(status.textContent, `Unable ${lost("Georgia Tech")} Retry loading programs`);
+
+  // Northeastern loses its list again. It loaded before this retry, so its failure is new. Georgia Tech fails again.
+  await rm(programsFile);
+  await press("Retry loading programs");
+  await settle("answer");
+  assert.equal(status.textContent, `Still unable ${lost("Georgia Tech")} Unable ${lost("Northeastern")} ${LATER} Retry loading programs`);
   await act(async () => root.unmount());
 });
 
