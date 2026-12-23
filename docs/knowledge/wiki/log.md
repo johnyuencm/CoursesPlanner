@@ -49,3 +49,5 @@
 - 2026-12-22 | fix | [[work-lite-2026-12-22-304-mark-completed-focus]] | Mark completed on a plan card moves focus to Add course, not to `<body>` (#304).
 - 2026-12-23 | fix | [[work-lite-2026-12-23-290-keepundo-plan-change-only]] | keepUndo merges only into an Undo of a plan change (#290, PR #319).
 - 2026-12-23 | fix | [[work-lite-2026-12-23-325-audit-record-lows]] | Audit record tests guard chain packages and accepted rows; owner steps for #324; Node 24 for the recheck (#325).
+- 2026-12-23 | fix | [[work-lite-2026-12-23-hermes-77-cnbc-offline-stub]] | Hermes sae conftest reuses the zscore offline guards (Hermes#77, PR #82).
+- 2026-12-23 | fix | [[work-lite-2026-12-23-tbpro-828-quick-add-amount-error]] | Quick-add refusal shows only for the refused amount (TravelBuddy-Pro#828, PR #842).
