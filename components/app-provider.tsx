@@ -88,7 +88,7 @@ export type NoticeOptions = {
   undoesPlanChange?: boolean;
   /** Move keyboard focus to the action (used after an in-place confirm step). */
   focusAction?: boolean;
-  /** Keep a live Undo: this message goes in front of the message of that Undo, and Undo still reverses only its own change (#247). */
+  /** Keep a live Undo of a plan change (`undoesPlanChange`): this message goes in front of the message of that Undo, and Undo still reverses only its own change (#247, #290). */
   keepUndo?: boolean;
 };
 /** `undoMessage`, `undoTone`: after a keepUndo message, the message and the tone of the toast of the change that Undo reverses. */
@@ -204,7 +204,8 @@ export function useAppContextValue(catalogKey: string = DEFAULT_CATALOG_KEY): Ap
   shown.current = liveNotice;
   const announce = useCallback((message: string, options: NoticeOptions = {}) => {
     const kept = shown.current;
-    if (message && options.keepUndo && kept?.action) {
+    // Only an Undo of a plan change stays. Try again, or the Undo of the Paths reset, is not about this message (#290).
+    if (message && options.keepUndo && kept?.action && kept.undoesPlanChange) {
       // The kept id, Undo and plan version stay, so a later plan change still withdraws the Undo. Focus stays where it is.
       // A second keepUndo message replaces the first one: only the Undo message stays under it.
       const undoMessage = kept.undoMessage ?? kept.message;
@@ -240,7 +241,7 @@ export function useAppContextValue(catalogKey: string = DEFAULT_CATALOG_KEY): Ap
       const shownId = shown.current?.id;
       const keepUndo = shownId !== refreshNotice.current;
       // Kept under an Undo, the failure loses its Try again, so its text names the other way to try again (#162).
-      const text = options.action && keepUndo && shown.current?.action ? `${message} Use Refresh catalog in the Local plan menu to try again.` : message;
+      const text = options.action && keepUndo && shown.current?.action && shown.current.undoesPlanChange ? `${message} Use Refresh catalog in the Local plan menu to try again.` : message;
       const id = announce(text, { ...options, keepUndo, focusAction: Boolean(options.action) && focused !== null && document.activeElement === focused });
       if (id !== shownId) refreshNotice.current = id; // A kept Undo keeps its own id. That toast is not a refresh toast.
     };
