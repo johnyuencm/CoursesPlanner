@@ -592,7 +592,8 @@ test("withoutFinalPeriod removes final periods and spaces in linear time", () =>
   // Scraped text can hold a long run of spaces that does not end the text. A /[.\s]+$/ regex retries that run
   // from each start, so 10 times the spaces take about 100 times as long. A linear scan takes 10 times at most.
   // A slow runner slows both sizes alike, so compare two sizes, not a fixed wall-clock limit (#180).
-  // The fastest of 5 runs skips a GC or scheduler pause. The 1 ms covers timer noise on very fast runs.
+  // The fastest of 5 runs skips a GC or scheduler pause. For this input the real scan is O(1), about 0.0005 ms,
+  // so the 1 ms floor, not the ratio, is the real limit for the real function. The ratio catches the regex (#316).
   const fastestMs = (spaces: number) => {
     const text = `${" ".repeat(spaces)}x`;
     let fastest = Infinity;
@@ -606,8 +607,9 @@ test("withoutFinalPeriod removes final periods and spaces in linear time", () =>
   };
   const small = fastestMs(5_000);
   const large = fastestMs(50_000);
+  const limit = small * 30 + 1;
   assert.ok(
-    large < small * 30 + 1,
-    `withoutFinalPeriod is linear: ${small.toFixed(3)} ms for 5 000 spaces, ${large.toFixed(3)} ms for 50 000`,
+    large < limit,
+    `withoutFinalPeriod is linear: ${small.toFixed(3)} ms for 5 000 spaces, ${large.toFixed(3)} ms for 50 000 (limit ${limit.toFixed(3)} ms)`,
   );
 });
