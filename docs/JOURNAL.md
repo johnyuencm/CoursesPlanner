@@ -4,6 +4,7 @@ This file is the index. A short line stays here. A longer note lives in [`journa
 
 ## 2026-12-23
 
+- [Merge run 06:11 UTC](journal/entries/2026-12-23-merge-run-0611.md) — merged #311 (#258).
 - [Merge run 02:30 UTC](journal/entries/2026-12-23-merge-run-0230.md) — merged #309 and #310.
 - [Merge PR #307 00:09 UTC](journal/entries/2026-12-23-merge-pr-307.md) — merged #307 (#304).
 
