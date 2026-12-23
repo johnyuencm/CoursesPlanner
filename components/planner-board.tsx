@@ -50,7 +50,7 @@ import { PlanBackup } from "./plan-backup";
 import { CatalogState } from "./catalog-state";
 import { requirementBadge } from "./course-card";
 import { CriticalPathCard, TargetPathCard } from "./target-path";
-import { ConfirmButton, CreditSelect, EmptyState, Meter, PageHeading, SlowLoadContext, creditLabel, useSlowLoad } from "./ui";
+import { ConfirmButton, CreditSelect, EmptyState, Meter, PageHeading, SlowLoadContext, creditLabel, useBoxHold, useSlowLoad } from "./ui";
 
 const groupTone: Partial<Record<RuleGroupResult["kind"], string>> = { "choose-courses": "core", "choose-areas": "breadth", "choose-credits": "elective" };
 
@@ -266,16 +266,19 @@ export default function PlannerBoard() {
   // It says so only after the loading state said its text: with no loading state, the message is noise (#212).
   // Both returns render the region at the same place, so it is in the page, silent, before its text changes (#140).
   const load = useSlowLoad(!catalog);
-  const loadedStatus = <p className="sr-only" role="status">{catalog && load.shown && "Course map loaded."}</p>;
-  if (!catalog) return <>
-    <PageHeading title="Build your plan" description={catalogBusy ? "Your local plan remains available for backup while the catalog loads." : "Your local plan remains available. You can download a backup below."} actions={<div className="heading-actions"><span className={`save-status ${persistence}`}><span />{!hydrated ? "Local plan" : persistence === "saved" ? "Saved on this device" : persistence === "blocked" ? "Saving blocked" : persistence === "error" ? "Save failed" : "Preparing"}</span></div>} />
+  // Once the loading box shows, the board keeps it at least 500 ms, also when the catalog or the failure came first (#249).
+  const held = useBoxHold(load);
+  const busy = catalogBusy || held;
+  const loadedStatus = <p className="sr-only" role="status">{catalog && !held && load.shown && "Course map loaded."}</p>;
+  if (!catalog || held) return <>
+    <PageHeading title="Build your plan" description={busy ? "Your local plan remains available for backup while the catalog loads." : "Your local plan remains available. You can download a backup below."} actions={<div className="heading-actions"><span className={`save-status ${persistence}`}><span />{!hydrated ? "Local plan" : persistence === "saved" ? "Saved on this device" : persistence === "blocked" ? "Saving blocked" : persistence === "error" ? "Save failed" : "Preparing"}</span></div>} />
     {loadedStatus}
     {/* Not quiet: the board is the main content of this page, so it shows the loading state (#140). */}
     {/* While it loads, the placeholder holds one screen, so the page text below stays out of view when the board lands (#144). */}
     {/* The loading state, then the failure card in its place, comes before the backup panel: Try again is in the first screen on a phone (#145). */}
     {/* The card has the height of the loading state (globals.css), so the backup panel does not move when the load fails (#145). */}
     {/* shortcut: the two descriptions above wrap to the same line count only at 360-1280 px; re-measure the failure layout shift when either text changes. */}
-    <div ref={waiting} className={catalogBusy ? "board-placeholder" : "board-failed"}><SlowLoadContext.Provider value={load}><CatalogState /></SlowLoadContext.Provider><PlanBackup /></div>
+    <div ref={waiting} className={busy ? "board-placeholder" : "board-failed"}><SlowLoadContext.Provider value={load}><CatalogState held={held} /></SlowLoadContext.Provider><PlanBackup /></div>
   </>;
 
   const updateTerms = (change: (terms: Semester[]) => Semester[]) => setPlan((current) => ({ ...current, semesters: change(current.semesters) }));

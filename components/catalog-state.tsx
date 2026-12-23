@@ -19,12 +19,14 @@ export function LoadingPlaceholder() {
  * Before, a quiet view showed nothing, and it pushed the page text down when it landed (#162).
  * Do not use `quiet` when this view is the main tool of the page (the map, the planner board): that page says the loading state (#140).
  * `placeholder`: while the catalog loads, hold one screen for this view (LoadingPlaceholder). The planner board holds its own place.
+ * `held`: the view keeps the loading box after the load, because the box showed less than 500 ms ago (useBoxHold, #249).
  */
-export function CatalogState({ quiet = false, placeholder = false }: { quiet?: boolean; placeholder?: boolean }) {
+export function CatalogState({ quiet = false, placeholder = false, held = false }: { quiet?: boolean; placeholder?: boolean; held?: boolean }) {
   const { catalogBusy, reloadCatalog } = useApp();
+  const busy = catalogBusy || held;
   // The map has its own loading heading. These pages show no map.
-  if (catalogBusy && quiet) return <div className="board-placeholder quiet-placeholder"><LoadingState title="Loading the course catalog" /></div>;
-  if (catalogBusy) return placeholder ? <LoadingPlaceholder /> : <LoadingState />;
+  if (busy && quiet) return <div className="board-placeholder quiet-placeholder"><LoadingState title="Loading the course catalog" /></div>;
+  if (busy) return placeholder ? <LoadingPlaceholder /> : <LoadingState />;
   // The failure card stays in the box of the loading state. A bare card shrank the box, and the page text moved up into view (review 2026-12-22 1654).
   const box = quiet ? "board-placeholder quiet-placeholder" : placeholder ? "board-placeholder" : null;
   const retry = () => {

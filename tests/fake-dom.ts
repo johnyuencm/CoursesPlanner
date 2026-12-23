@@ -3,6 +3,8 @@
 // for scroll, only the element that focus scrolled into view);
 // use a DOM library (such as jsdom) when a test needs layout or scroll, for example the map canvas (React Flow).
 
+import type { TestContext } from "node:test";
+
 const HTML_NS = "http://www.w3.org/1999/xhtml";
 const FOCUSABLE = new Set(["A", "BUTTON", "INPUT", "SELECT", "SUMMARY", "TEXTAREA"]);
 type Listener = (event: object) => void;
@@ -129,6 +131,8 @@ export class FakeElement extends FakeNode {
     return null;
   }
   click() { this.dispatch("click"); }
+  /** The fake DOM has no CSS, so an element has no animations. A test can give the loading boxes their fade-in (animateLoadingBoxes, #249). */
+  getAnimations(): FakeAnimation[] { return []; }
   /** Like a browser: capture listeners from the top down, then bubble listeners from this element up.
    *  A test sends "change" after it sets the value of a select (#156). `fields` go on the event, such as the key of a keydown (#255). */
   dispatch(type: string, fields: object = {}) {
@@ -176,6 +180,8 @@ export function createFakeClock() {
   const earliest = () => [...pending].sort(([, a], [, b]) => a.at - b.at)[0];
   return {
     pending,
+    /** The time on the test clock, in ms from its start. */
+    now: () => now,
     setTimeout: (run: () => void, ms = 0) => { pending.set(++last, { at: now + ms, run }); return last; },
     clearTimeout: (id: number) => { pending.delete(id); },
     /** Moves the clock `ms` forward. Each timer that is due runs, in time order. */
@@ -189,6 +195,24 @@ export function createFakeClock() {
       now = end;
     },
   };
+}
+
+/** A CSS animation as the loading state reads it: its start time on the document timeline, in ms. */
+export type FakeAnimation = { startTime: number | null };
+
+/**
+ * Gives each loading box the fade-in of globals.css (#249). It starts when the box mounts, on the test clock, as when the browser paints the box at once.
+ * performance.now reads the test clock too, so the time that the box shows and the time of the page move together.
+ * shortcut: a box starts at its mount, not at the next frame; give it a null start first if a test needs a box that never painted.
+ */
+export function animateLoadingBoxes(t: TestContext, clock: ReturnType<typeof createFakeClock>) {
+  const animations = new WeakMap<FakeElement, FakeAnimation>();
+  t.mock.method(FakeElement.prototype, "getAnimations", function (this: FakeElement) {
+    if (!(this.getAttribute("class") ?? "").split(/\s+/).includes("loading-state")) return [];
+    if (!animations.has(this)) animations.set(this, { startTime: clock.now() });
+    return [animations.get(this)!];
+  });
+  t.mock.method(performance, "now", () => clock.now());
 }
 
 /** A document, and a window with it and an in-memory localStorage. */
