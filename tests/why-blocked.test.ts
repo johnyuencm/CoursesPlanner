@@ -76,3 +76,30 @@ test("unscheduled chain view shows the conflict and hides apply", () => {
   assert.match(markup, /cannot fit before Spring 2027/);
   assert.doesNotMatch(markup, /Add prerequisite chain to plan/);
 });
+
+test("chain view of an unverified course asks for review and keeps the add action, the placement and the scheduling error (#173)", () => {
+  const view = (plan: ReturnType<typeof emptyPlan>) =>
+    renderToStaticMarkup(
+      createElement(PrerequisiteChainView, {
+        preview: previewChainInsert("CS 5330", seattle.courses, plan, seattle),
+        kicker: "Path to CS 5330",
+        onSelectCode: () => {},
+        onApply: () => {},
+        applyEnabled: true,
+      }),
+    );
+  // CS 5330 needs MATH 2331 or graduate program admission. The planner cannot verify admission.
+  const markup = view(emptyPlan());
+  assert.match(markup, /Why does this need review\?/);
+  assert.match(markup, /graduate program admission/);
+  assert.match(markup, /Suggested: confirm it with your advisor\./);
+  assert.doesNotMatch(markup, /Why can(?:'|&apos;|&#x27;)t I take this\?|prerequisites remaining|Earliest term for/);
+  // The student can still add it. The placement and the warning of that add stay.
+  assert.match(markup, /Fall 2026/);
+  assert.match(markup, /Prerequisite could not be verified/);
+  assert.match(markup, /Add prerequisite chain to plan/);
+  // With no academic term, the scheduling error shows one time, not as a count in the heading and the reasons.
+  const noTerm = view({ ...emptyPlan(), semesters: emptyPlan().semesters.filter((semester) => semester.type === "coop") });
+  assert.equal(noTerm.split("Add an academic term to estimate an earliest semester.").length - 1, 1);
+  assert.doesNotMatch(noTerm, /Add prerequisite chain to plan/);
+});

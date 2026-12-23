@@ -9,6 +9,7 @@ import { previewChainInsert, type ChainInsertPreview } from "@/lib/plan";
 import { catalogCodeGrammar } from "@/lib/course-code";
 import { matchCourseTarget, targetPathSnapshot } from "@/lib/target-path";
 import type { Pathway } from "@/lib/types";
+import { REVIEW_NEXT_STEP } from "@/lib/validation";
 import { useApp, useRoutes } from "./app-provider";
 
 const pathways = pathwayConfig as Pathway[];
@@ -98,21 +99,24 @@ export function PrerequisiteChainView({
   };
   const errors = preview.conflicts.filter((item) => item.severity === "error");
   const warnings = preview.conflicts.filter((item) => item.severity === "warning");
+  // An unverified rule is not unmet: the card asks for review, like the "Needs review" status (#173).
+  const review = preview.blocked && preview.eligibility === "uncertain";
   return (
     <>
       <div className="target-path-heading">
         <span className="status-kicker">{kicker}</span>
-        <p className="target-path-summary">{preview.summary}</p>
+        {review ? null : <p className="target-path-summary">{preview.summary}</p>}
         {extraHeading}
       </div>
       {preview.blocked ? (
         <div className="why-blocked-copy">
-          <p className="why-blocked-title">Why can&apos;t I take this?</p>
+          <p className="why-blocked-title">{review ? "Why does this need review?" : <>Why can&apos;t I take this?</>}</p>
           <ul className="why-blocked-reasons">
             {preview.why.map((reason) => (
               <li key={reason}>{reason}</li>
             ))}
           </ul>
+          {review ? <p className="muted small-text">Suggested: {REVIEW_NEXT_STEP}.</p> : null}
         </div>
       ) : null}
       {preview.nodes.length ? (
@@ -127,7 +131,7 @@ export function PrerequisiteChainView({
       ) : errors.length ? (
         <p className="inline-warning"><CircleAlert size={15} /><span>{preview.summary}</span></p>
       ) : null}
-      {preview.earliestTermName ? (
+      {preview.earliestTermName && !review ? (
         <p className="muted small-text">Earliest term for {preview.code}: <strong>{preview.earliestTermName}</strong>.</p>
       ) : null}
       {preview.reusedCodes.length ? (
@@ -334,12 +338,13 @@ export function WhyBlockedCard({
     [catalog, code, plan],
   );
   if (!catalog || !preview || !preview.blocked) return null;
+  const review = preview.eligibility === "uncertain";
   return (
-    <section className={`target-path-card why-blocked-card ${preview.canApply ? "" : "has-error"}`} id={id} aria-label={`Why ${code} is blocked`}>
+    <section className={`target-path-card why-blocked-card ${preview.canApply ? "" : "has-error"}`} id={id} aria-label={`Why ${code} ${review ? "needs review" : "is blocked"}`}>
       <PrerequisiteChainView
         preview={preview}
         compact={compact}
-        kicker={<><Lock size={15} /> {code} is blocked</>}
+        kicker={review ? <><CircleAlert size={15} /> {code} needs review</> : <><Lock size={15} /> {code} is blocked</>}
         onSelectCode={openCourse}
         onApply={() => addPrerequisiteChain(code)}
         applyEnabled={hydrated}

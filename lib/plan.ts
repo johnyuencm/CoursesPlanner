@@ -236,7 +236,8 @@ function blockedWhy(
     why.push(...eligibility.reasons.filter(Boolean));
     if (!why.length) why.push("Prerequisites are not met from completed or waived history.");
   }
-  if (summary && !why.includes(summary)) why.push(summary);
+  // The count and the earliest term take an unverified rule as met, so a course that needs review does not show them (#173).
+  if (summary && eligibility.status !== "uncertain" && !why.includes(summary)) why.push(summary);
   return why;
 }
 

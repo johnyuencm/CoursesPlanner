@@ -468,3 +468,41 @@ test("the graph inspector shows the rule tree and the prerequisite count of an e
   // GE 1111 is a placeholder. The catalog has no text or rule for it, so no tree shows.
   assert.equal(inspectorPrerequisites("GE 1111"), "Prerequisites 0 Not in this catalog. Named as a prerequisite by EECE 2150.");
 });
+
+/** The graph inspector on `code` in the catalog of `key`, as static markup. */
+async function inspectorMarkup(key: string, code: string): Promise<string> {
+  const catalog = await readProgramCatalog(key);
+  function LoadedGraph() {
+    return createElement(AppContext.Provider, { value: { ...useAppContextValue(key), catalog } }, createElement(CourseGraph, { requestedFocus: code }));
+  }
+  return renderToStaticMarkup(createElement(LoadedGraph));
+}
+
+/** Markup as plain text: tags become spaces, entities become characters. */
+const markupText = (html: string) => html.replace(/<[^>]+>/g, " ").replace(/&#x27;|&apos;/g, "'").replace(/&amp;/g, "&").replace(/\s+/g, " ").trim();
+
+test("the inspector card of an unverified course says it needs review and names a next step, like its status (#173)", async () => {
+  const key = "northeastern/data-science-ms-ptl-0da0db71be";
+  /** The text of the card under the inspector facts. */
+  const card = async (code: string) => {
+    const html = await inspectorMarkup(key, code);
+    const start = html.indexOf('<section class="target-path-card why-blocked-card');
+    assert.ok(start >= 0, `${code} has a card`);
+    return markupText(html.slice(start, html.indexOf("</section>", start)));
+  };
+  // GE 1111 is a placeholder, so its rule is unknown and its status is "Needs review". The card says the same.
+  // It does not say "blocked", and it does not count "0 prerequisites remaining" or give an earliest term for an unknown rule.
+  assert.equal(
+    await card("GE 1111"),
+    "GE 1111 needs review Why does this need review? " +
+      "Could not verify unverified requirement: Course details for GE 1111 are unavailable in the cached department sources. " +
+      "Corequisite checked separately: unverified requirement: Course details for GE 1111 are unavailable in the cached department sources. " +
+      "Suggested: confirm it with your advisor. " +
+      "GE 1111 Target Every course on this path is already in your plan or history, or cannot be added.",
+  );
+  // EECE 2150 has a known rule that is not met. Its card stays a blocked card, with the count and the earliest term.
+  const eece = await card("EECE 2150");
+  assert.match(eece, /^EECE 2150 is blocked 4 prerequisites remaining · earliest Spring 2027 Why can't I take this\? You still need ENGR 155M, MATH 2341, PHYS 1155, EECE 2140 before EECE 2150 is open\./);
+  assert.match(eece, /Earliest term for EECE 2150: Spring 2027 \./);
+  assert.doesNotMatch(eece, /needs review|Suggested/);
+});
