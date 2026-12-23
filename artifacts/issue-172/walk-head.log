@@ -1,0 +1,17 @@
+2026-12-23T23:11:22.923Z PASS narrow 390x844 pointer CY 5065: "Prerequisite not met. Missing CY 5010 (minimum grade C-). You can still add this course and resolve the plan check warnings."
+2026-12-23T23:11:23.037Z PASS narrow 390x844 pointer CY 5200: "Prerequisite could not be verified. Requires one of the alternatives in (CS 2550 (minimum grade D-) OR CY 2550 (minimum grade D-) OR IA 5010 (minimum grade C-) OR CY 5010 (minimum grade C-) OR unverified requirement: graduate program admission). You can still add this course and resolve the plan check warnings."
+2026-12-23T23:11:23.039Z PASS narrow pointer: no horizontal scroll
+2026-12-23T23:11:23.067Z PASS narrow pointer: no page errors
+2026-12-23T23:11:23.819Z PASS narrow 390x844 keyboard CY 5065: "Prerequisite not met. Missing CY 5010 (minimum grade C-). You can still add this course and resolve the plan check warnings."
+2026-12-23T23:11:23.866Z PASS narrow 390x844 keyboard CY 5200: "Prerequisite could not be verified. Requires one of the alternatives in (CS 2550 (minimum grade D-) OR CY 2550 (minimum grade D-) OR IA 5010 (minimum grade C-) OR CY 5010 (minimum grade C-) OR unverified requirement: graduate program admission). You can still add this course and resolve the plan check warnings."
+2026-12-23T23:11:23.867Z PASS narrow keyboard: no horizontal scroll
+2026-12-23T23:11:23.887Z PASS narrow keyboard: no page errors
+2026-12-23T23:11:24.965Z PASS wide 1440x900 pointer CY 5065: "Prerequisite not met. Missing CY 5010 (minimum grade C-). You can still add this course and resolve the plan check warnings."
+2026-12-23T23:11:25.052Z PASS wide 1440x900 pointer CY 5200: "Prerequisite could not be verified. Requires one of the alternatives in (CS 2550 (minimum grade D-) OR CY 2550 (minimum grade D-) OR IA 5010 (minimum grade C-) OR CY 5010 (minimum grade C-) OR unverified requirement: graduate program admission). You can still add this course and resolve the plan check warnings."
+2026-12-23T23:11:25.053Z PASS wide pointer: no horizontal scroll
+2026-12-23T23:11:25.082Z PASS wide pointer: no page errors
+2026-12-23T23:11:25.863Z PASS wide 1440x900 keyboard CY 5065: "Prerequisite not met. Missing CY 5010 (minimum grade C-). You can still add this course and resolve the plan check warnings."
+2026-12-23T23:11:25.914Z PASS wide 1440x900 keyboard CY 5200: "Prerequisite could not be verified. Requires one of the alternatives in (CS 2550 (minimum grade D-) OR CY 2550 (minimum grade D-) OR IA 5010 (minimum grade C-) OR CY 5010 (minimum grade C-) OR unverified requirement: graduate program admission). You can still add this course and resolve the plan check warnings."
+2026-12-23T23:11:25.914Z PASS wide keyboard: no horizontal scroll
+2026-12-23T23:11:25.951Z PASS wide keyboard: no page errors
+2026-12-23T23:11:25.985Z RESULT PASS

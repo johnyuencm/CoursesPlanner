@@ -1,0 +1,38 @@
+# #172 verification, head: branch claude/172-picker-prerequisite-words, 2026-12-23. Node v22.23.5, npm 10.9.9. CI uses Node 24.
+# Each command ran in the worktree with set -o pipefail. The exit code is the code of the command itself.
+# Base: origin/master 5f12cc0f. Commits: a16d1d13 (red test), 18202740 (fix).
+npm ci                  exit 0   (314 packages)
+npm run typecheck       exit 0   (at 18202740)
+npm test                exit 0   (at 18202740: 530 tests, 530 pass, 0 fail, 1 new, 11 s)
+npm run build           exit 0   (at 18202740, vite build. The build output was deleted after the live walk.)
+live walk               exit 0, 16 PASS, 0 FAIL. See walk-head.log. Script: walk.cjs.
+# There is no lint script in package.json.
+
+# Red first. The test commit a16d1d13 with the picker code of master.
+# npx tsx --test --test-name-pattern='#172' tests/planner-page.test.ts -> exit 1, 0 pass, 1 fail
+not ok 1 - the course picker uses the issue rail's words for an unmet and an unverified prerequisite (\#172)
+  actual:   unmet: 'Prerequisites not yet met. Missing CY 5010 (minimum grade C-). ...'
+            unverified: 'Prerequisite eligibility needs advisor review. Requires one of the alternatives in (...). ...'
+  expected: unmet: 'Prerequisite not met. Missing CY 5010 (minimum grade C-). ...'
+            unverified: 'Prerequisite could not be verified. Requires one of the alternatives in (...). ...'
+# Only the first words differ. The reasons and the last sentence stay as on master.
+# Green: the same command at 18202740 -> exit 0, 1 pass, 0 fail.
+
+# Mutants of the changed line (components/course-dialogs.tsx). Command: the one above.
+#   M1 severity swapped: locked -> "warning", else "error"     exit 1, killed (both lines show the wrong words)
+#   M2 status === "uncertain" ? "warning" : "error"            exit 0, equivalent. The line shows only for
+#      "locked" and "uncertain" (Eligibility.status in lib/types.ts), so M2 gives the same words.
+# Each mutant was applied in place, run, and then the fixed file was copied back. git diff showed only the fix.
+
+# Live walk: npm start (vite preview: the built Worker in workerd, port 3000), then walk.cjs with Playwright Chromium.
+# Page: /northeastern/cybersecurity-ms-429a5fa183/planner, empty plan. Sizes: 390x844 and 1440x900.
+# Pointer: click Add course, click the search field, type, click the result.
+# Keyboard: focus Add course, Enter, Tab to the search field, type, Tab to the result, Enter.
+# Each run: CY 5065 (unmet) and CY 5200 (not verified), no horizontal scroll, no page or console errors.
+# The server process group was stopped by its id after the walk.
+
+# Not in this change (the issue lists them as "Low items ... if cheap"):
+#   - one shared constant for the scraper placeholder text (scraper/parser.ts externalPlaceholder and
+#     lib/course-pages.ts isPlaceholderCourse). The substring check works today, so no user sees a defect.
+#   - lib/graph.ts:482 reads requirementType for the "no prerequisite" band. A change moves real external
+#     courses with no prerequisite into that band. That is a layout choice for the owner, not a wording fix.
