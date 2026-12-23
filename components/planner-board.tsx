@@ -119,6 +119,12 @@ function PlanCourseCard({
     setWorkspaceSelection({ selectedCode: next.relatedCode, focusCode: next.issueCourseCode });
     router.push(routes.explore);
   };
+  // The press takes this card off the board, so a focused control would drop focus to the body. Add course of the term stays (#304).
+  // Only a keyboard press (click count 0) moves focus: focus() scrolls, and Chrome also focuses a button on a click or a tap (UA307-1).
+  const leaveCard = ({ currentTarget, detail }: { currentTarget: HTMLElement; detail: number }, run: () => void) => {
+    if (detail === 0 && document.activeElement === currentTarget) currentTarget.closest(".semester-column")?.querySelector<HTMLElement>(".add-term-course")?.focus();
+    run();
+  };
 
   return <article ref={setNodeRef} style={style} id={planCourseDomId(item.code)} className={`plan-course ${isDragging ? "dragging" : ""} ${issue ? "has-issue" : ""} ${selected ? "selected" : ""}`}>
     <button className="drag-handle" aria-label={`Drag ${item.code} to another semester`} {...attributes} {...listeners}><GripVertical size={17} /></button>
@@ -137,9 +143,9 @@ function PlanCourseCard({
     </div>}
     <div className="plan-course-actions">
       <label className="compact-select"><span className="sr-only">Move {item.code}</span><select value={semester.id} onChange={(event) => onMove(event.target.value)}>{terms.map((term) => <option key={term.id} value={term.id}>Move to {term.name}</option>)}</select></label>
-      <button className="icon-button" title="Mark completed" aria-label={`Mark ${item.code} completed`} onClick={() => setCourseStatus(item.code, "completed", item.credits ?? course?.credits)}><Check size={15} /></button>
-      <button className="icon-button" title="Mark waived" aria-label={`Mark ${item.code} waived`} onClick={() => setCourseStatus(item.code, "waived")}><ShieldCheck size={15} /></button>
-      <button className="icon-button danger" title="Remove" aria-label={`Remove ${item.code} from ${semester.name}`} onClick={onRemove}><X size={15} /></button>
+      <button className="icon-button" title="Mark completed" aria-label={`Mark ${item.code} completed`} onClick={(event) => leaveCard(event, () => setCourseStatus(item.code, "completed", item.credits ?? course?.credits))}><Check size={15} /></button>
+      <button className="icon-button" title="Mark waived" aria-label={`Mark ${item.code} waived`} onClick={(event) => leaveCard(event, () => setCourseStatus(item.code, "waived"))}><ShieldCheck size={15} /></button>
+      <button className="icon-button danger" title="Remove" aria-label={`Remove ${item.code} from ${semester.name}`} onClick={(event) => leaveCard(event, onRemove)}><X size={15} /></button>
     </div>
   </article>;
 }

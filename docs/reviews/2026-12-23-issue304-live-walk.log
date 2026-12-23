@@ -1,0 +1,13 @@
+# #304 fix round 2 live walk, head working tree (leaveCard with detail === 0), 2026-12-23T00:04Z.
+# npm run build (exit 0), npx vite preview --port 4318 --strictPort, Playwright Chromium 1.63.0.
+# node docs/reviews/2026-12-23-issue304-live-walk.cjs 4318
+PASS 1280x500 keyboard Enter on "Mark CS 5500 completed": focus BUTTON "Add course" term=Spring 2027, in view true, scrollY 890 -> 890
+PASS 1280x500 keyboard Space on "Mark CS 5200 waived": focus BUTTON "Add course" term=Spring 2027, in view true, scrollY 647 -> 1090
+PASS 1280x500 keyboard Enter on "Remove CS 5800 from Fall 2026": focus BUTTON "Add course" term=Fall 2026, in view true, scrollY 932 -> 932
+PASS 1280x500 mouse click on "Mark CS 5200 completed": card gone true, scrollY 647 -> 647 (change 0), focus BODY "Skip to contentCourse MapNortheastern Un" term=-
+PASS 1440x900 mouse click on "Mark CS 5200 completed": card gone true, scrollY 13 -> 13 (change 0), focus BODY "Skip to contentCourse MapNortheastern Un" term=-
+PASS 1920x1080 mouse click on "Mark CS 5200 completed": card gone true, scrollY 0 -> 0 (change 0), focus BODY "Skip to contentCourse MapNortheastern Un" term=-
+PASS 390x600 touch tap on "Mark CS 5200 completed": card gone true, scrollY 1383 -> 1383 (change 0), focus BODY "Skip to contentCourse MapNortheastern Un" term=-
+PASS 390x844 touch tap on "Mark CS 5200 completed": card gone true, scrollY 1261 -> 1261 (change 0), focus BODY "Skip to contentCourse MapNortheastern Un" term=-
+all PASS
+# exit 0

@@ -1,0 +1,16 @@
+# #304 mutant M3 (review TLPM307-1): leaveCard focuses the FIRST Add course on the page.
+# components/planner-board.tsx line under test, mutated:
+#   -    if (document.activeElement === currentTarget) currentTarget.closest(".semester-column")?.querySelector<HTMLElement>(".add-term-course")?.focus();
+#   +    if (document.activeElement === currentTarget) document.querySelector<HTMLElement>(".add-term-course")?.focus();
+# npx tsx --test --test-name-pattern='#304' tests/set-target-focus.test.ts
+not ok 1 - a keyboard press on "Mark CS 5010 completed" moves focus to Add course of the same term, not to the body (\#304)
+  error: 'focus goes to Add course of Spring 2027, not to BUTTON "Add course"'
+not ok 2 - a keyboard press on "Mark CS 5010 waived" moves focus to Add course of the same term, not to the body (\#304)
+  error: 'focus goes to Add course of Spring 2027, not to BUTTON "Add course"'
+not ok 3 - a keyboard press on "Remove CS 5010 from Spring 2027" moves focus to Add course of the same term, not to the body (\#304)
+  error: 'focus goes to Add course of Spring 2027, not to BUTTON "Add course"'
+ok 4 - a press on Mark completed when the pressed button does not have focus leaves focus where it was (\#304)
+# tests 4
+# pass 1
+# fail 3
+# exit 1

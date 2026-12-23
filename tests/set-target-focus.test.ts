@@ -2,6 +2,8 @@
 // A screen reader also hears the new target, and Current target says where to change it (#247). Those tests run the program shell too.
 // A keyboard user who tabs through an unchanged semester name keeps the Undo of Mark completed (#285).
 // Escape in a semester name cancels the edit and keeps the Undo. Enter still saves a new name (#298).
+// A keyboard press on Mark completed, Mark waived or Remove takes the card off the board. Focus then goes to Add course of that term (#304).
+// A mouse click or a tap moves no focus, because the focus move scrolls the page (#304 review UA307-1).
 import { strict as assert } from "node:assert";
 import { readFileSync } from "node:fs";
 import path from "node:path";
@@ -348,4 +350,50 @@ test("Enter still saves a new semester name, and that plan change withdraws the 
   await act(async () => name.dispatch("keydown", { key: "Enter" }));
   assert.ok(labelled("Spring 2027"), "the term has the new name");
   assert.ok(!toast().undo, "the Undo is withdrawn");
+});
+
+// CS 5010 is in the second term, so a fix that focuses the first Add course on the page fails (#304 review TLPM307-1).
+for (const action of ["Mark CS 5010 completed", "Mark CS 5010 waived", "Remove CS 5010 from Spring 2027"]) {
+  test(`a keyboard press on "${action}" moves focus to Add course of the same term, not to the body (#304)`, async (t) => {
+    const catalog = await readProgramCatalog(DEFAULT_CATALOG_KEY);
+    const plan: StudentPlan = { version: 1, completedCourses: [], waivedCourses: [], completedCredits: {}, semesters: [{ id: "fall", name: "Fall 2026", type: "academic", courses: [] }, { id: "spring", name: "Spring 2027", type: "academic", courses: [{ code: "CS 5010" }] }] };
+    const { document, labelled } = await mountShell(t, DEFAULT_CATALOG_KEY, createElement(PlannerBoard), catalog, plan);
+    const control = labelled(action);
+    assert.ok(control, `the board offers ${action}`);
+    control.focus(); // A keyboard user tabs to the control and presses Enter. On a button, Enter is a click.
+    await act(async () => control.dispatch("click", { detail: 0 })); // A browser gives a click from the keyboard the click count 0.
+    assert.ok(!labelled("Remove CS 5010 from Spring 2027"), "CS 5010 is no longer in Spring 2027");
+    const addCourse = labelled("Spring 2027")?.querySelector(".add-term-course");
+    assert.ok(addCourse && addCourse !== labelled("Fall 2026")?.querySelector(".add-term-course"), "Spring 2027 offers its own Add course");
+    // Compare nodes with ===: a failed assert prints its values, and a node holds the whole tree.
+    assert.ok(document.activeElement === addCourse, `focus goes to Add course of Spring 2027, not to ${document.activeElement.nodeName} "${document.activeElement.textContent.trim()}"`);
+  });
+}
+
+test("a press on Mark completed when the pressed button does not have focus leaves focus where it was (#304)", async (t) => {
+  const catalog = await readProgramCatalog(DEFAULT_CATALOG_KEY);
+  const plan: StudentPlan = { version: 1, completedCourses: [], waivedCourses: [], completedCredits: {}, semesters: [{ id: "fall", name: "Fall 2026", type: "academic", courses: [{ code: "CS 5010" }] }] };
+  const { document, labelled } = await mountShell(t, DEFAULT_CATALOG_KEY, createElement(PlannerBoard), catalog, plan);
+  const before = labelled("Semester name");
+  const control = labelled("Mark CS 5010 completed");
+  assert.ok(before && control, "the board offers the semester name field and Mark completed");
+  before.focus();
+  await act(async () => control.dispatch("click", { detail: 0 }));
+  assert.ok(!labelled("Remove CS 5010 from Fall 2026"), "CS 5010 is no longer in Fall 2026");
+  assert.ok(document.activeElement === before, `focus stays on the semester name field, not on ${document.activeElement.nodeName}`);
+});
+
+// Chrome gives a button focus on a mouse click or a tap. The focus move then scrolled the page by most of a screen (#304 review UA307-1).
+// shortcut: the fake DOM has no layout or scroll, so this test checks only that focus does not move; the live walk checks scrollY.
+test("a mouse click or a tap on a focused Mark completed button moves no focus to Add course (#304)", async (t) => {
+  const catalog = await readProgramCatalog(DEFAULT_CATALOG_KEY);
+  const plan: StudentPlan = { version: 1, completedCourses: [], waivedCourses: [], completedCredits: {}, semesters: [{ id: "fall", name: "Fall 2026", type: "academic", courses: [] }, { id: "spring", name: "Spring 2027", type: "academic", courses: [{ code: "CS 5010" }] }] };
+  const { document, labelled } = await mountShell(t, DEFAULT_CATALOG_KEY, createElement(PlannerBoard), catalog, plan);
+  const control = labelled("Mark CS 5010 completed");
+  assert.ok(control, "the board offers Mark completed");
+  control.focus(); // As in Chrome: the click focuses the button.
+  await act(async () => control.dispatch("click", { detail: 1 }));
+  assert.ok(!labelled("Remove CS 5010 from Spring 2027"), "CS 5010 is no longer in Spring 2027");
+  const addCourse = labelled("Spring 2027")?.querySelector(".add-term-course");
+  assert.ok(addCourse && document.activeElement !== addCourse, "focus does not go to Add course, so the page does not scroll");
 });
