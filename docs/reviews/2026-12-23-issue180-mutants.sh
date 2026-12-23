@@ -2,12 +2,12 @@
 # Usage: docs/reviews/2026-12-23-issue180-mutants.sh <label> <mutation: none|slow|stall|quadratic|scan-from-start>
 # Copies lib/ and tests/ to a new temp folder, applies one edit to the copy of lib/validation.ts, and runs the
 # withoutFinalPeriod test on the copy (#180). It never writes to the repo, so an interrupt cannot leave a mutant (#316).
-# Exit: 0 when the test catches the quadratic mutant and passes the other mutations, 1 when not, 2 on a setup error,
-# 130 on an interrupt. Logs go to $LOG (default: a new temp folder).
+# Exit: 0 when the result is right (the test fails on quadratic and passes on the other mutations), 1 when it is wrong,
+# 2 on a setup error, 130 on an interrupt. Logs go to $LOG (default: a new temp folder).
 set -u
 [ $# -eq 2 ] || { sed -n 2p "$0"; exit 2; }
 trap 'echo "RESULT: INTERRUPTED (no result; the repo is not changed)"; exit 130' INT TERM
-WT=$(git rev-parse --show-toplevel)
+WT=$(git rev-parse --show-toplevel) || exit 2
 LOG=${LOG:-$(mktemp -d)}
 SRC=$(mktemp -d) || exit 2
 cd "$WT" && cp -R lib tests package.json "$SRC/" || exit 2
