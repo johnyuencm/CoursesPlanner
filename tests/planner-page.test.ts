@@ -410,6 +410,28 @@ test("the add notice uses the issue rail's words for an unmet and an unverified 
   );
 });
 
+test("the course picker uses the issue rail's words for an unmet and an unverified prerequisite (#172)", async () => {
+  const catalog = await readProgramCatalog(CYBER_KEY);
+  /** The prerequisite line of the Add course dialog with `code` selected for Fall 2026. Empty when the rule is met. */
+  const pickerLine = (code: string, completedCourses: string[] = []) => {
+    const plan = { ...firstTermPlan([]), completedCourses };
+    function Picker() {
+      const value = { ...useAppContextValue(CYBER_KEY), catalog, plan, progress: validatePlan(plan, catalog), picker: { courseCode: code } };
+      return createElement(AppContext.Provider, { value }, createElement(CoursePicker));
+    }
+    const html = renderToStaticMarkup(createElement(Picker));
+    return plainText(html.match(/<p class="inline-warning"><svg.*?<\/svg><span>(.*?)<\/span><\/p>/)?.[1] ?? "");
+  };
+  assert.deepEqual(
+    { unverified: pickerLine("CY 5200"), unmet: pickerLine("CY 5065"), met: pickerLine("CY 5065", ["CY 5010"]) },
+    {
+      unverified: "Prerequisite could not be verified. Requires one of the alternatives in (CS 2550 (minimum grade D-) OR CY 2550 (minimum grade D-) OR IA 5010 (minimum grade C-) OR CY 5010 (minimum grade C-) OR unverified requirement: graduate program admission). You can still add this course and resolve the plan check warnings.",
+      unmet: "Prerequisite not met. Missing CY 5010 (minimum grade C-). You can still add this course and resolve the plan check warnings.",
+      met: "",
+    },
+  );
+});
+
 test("a course with an unverified prerequisite and an unmet corequisite shows the unmet rule first", async () => {
   // CY 5200's prerequisite cannot be verified (a warning). Give it a corequisite that the plan lacks (an error).
   // The card pill, the card line and the add notice must say that the course is blocked, not only "Needs review".
