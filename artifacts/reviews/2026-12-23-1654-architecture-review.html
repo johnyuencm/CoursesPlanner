@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Architecture pass 2026-12-23 1654</title>
+<style>
+  :root { --bg: #fafaf9; --fg: #1c1917; --muted: #57534e; --line: rgba(120,113,108,.35); --box: #ffffff; --accent: #0f766e; --warn: #b45309; --ok: #ecfdf5; --okline: #6ee7b7; }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --bg: #1c1917; --fg: #f5f5f4; --muted: #a8a29e; --box: #292524; --accent: #5eead4; --warn: #fbbf24; --ok: #022c22; --okline: #065f46; } }
+  :root[data-theme="dark"] { --bg: #1c1917; --fg: #f5f5f4; --muted: #a8a29e; --box: #292524; --accent: #5eead4; --warn: #fbbf24; --ok: #022c22; --okline: #065f46; }
+  body { margin: 0; font: 16px/1.5 system-ui, sans-serif; background: var(--bg); color: var(--fg); }
+  main { max-width: 56rem; margin: 0 auto; padding: 24px 16px; }
+  h1 { font-size: 1.5rem; margin: 0 0 .5rem; }
+  h2 { font-size: 1.2rem; margin: 2rem 0 .5rem; }
+  h3 { font-size: 1.05rem; margin: 0 0 .5rem; }
+  .muted { color: var(--muted); font-size: .9rem; }
+  code { overflow-wrap: anywhere; font-size: .9em; }
+  .card { background: var(--box); border: 1px solid var(--line); border-radius: 12px; padding: 16px; margin: 16px 0; }
+  .badge { display: inline-block; font-size: .8rem; font-weight: 600; border-radius: 999px; padding: 2px 10px; border: 1px solid currentColor; }
+  .strong { color: var(--accent); } .explore { color: var(--warn); } .spec { color: var(--muted); }
+  .summary { background: var(--ok); border: 1px solid var(--okline); border-radius: 12px; padding: 12px 16px; }
+  .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  @media (max-width: 640px) { .pair { grid-template-columns: 1fr; } }
+  svg { width: 100%; height: auto; display: block; }
+  svg text { fill: var(--fg); font: 12px system-ui, sans-serif; }
+  svg .b { fill: var(--box); stroke: var(--line); }
+  svg .k { fill: var(--box); stroke: var(--accent); stroke-width: 3; }
+  svg .bad { fill: var(--box); stroke: var(--warn); stroke-width: 2; }
+  svg .a { stroke: var(--muted); fill: none; marker-end: url(#h); }
+  dt { font-weight: 600; margin-top: .5rem; } dd { margin: 0 0 0 1rem; }
+</style>
+</head>
+<body>
+<main>
+<svg width="0" height="0" aria-hidden="true" style="position:absolute"><defs><marker id="h" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#78716c"/></marker></defs></svg>
+<h1>Architecture pass: CoursesPlanner, 2026-12-23 16:54</h1>
+<p class="muted">Range <code>417d34aa674b2b1fd670a679b5a95ca57eabbc42</code> to <code>9efbfc820988e528ac5f5b0292cc13fb57f61e96</code>. Scope: the code files that the range changed: <code>components/app-provider.tsx</code> (PR #319), <code>components/app-shell.tsx</code> (PRs #309, #313), <code>components/roadmap-selector.tsx</code> (PR #311), <code>tests/fake-dom.ts</code>. The repo has no <code>CONTEXT.md</code> and no <code>docs/adr/</code>, so no ADR limits the candidates. Legend: thin box = module, thick teal box = deep module, amber box = leak, arrow = call.</p>
+
+<div class="summary"><strong>Top recommendation: C1, one toast module with toast kinds.</strong> Rated "Worth exploring". The Paths reset Undo kind is still an owner decision (issue 320 item 2). No refactor PR. New evidence is on <a href="https://github.com/johnyuencm/CoursesPlanner/issues/293">issue 293</a>. <a href="#c1">Go to C1</a>.</div>
+
+<h2>Candidates</h2>
+
+<article class="card" id="c1">
+<h3>C1. One toast module with toast kinds</h3>
+<p><span class="badge explore">Worth exploring</span> <span class="badge spec">in-process</span></p>
+<p class="muted"><code>components/app-provider.tsx</code> (<code>announce</code>, <code>NoticeOptions</code>, refresh text), <code>components/app-shell.tsx</code> (<code>Toast</code>, <code>close</code>), <code>components/pathways-workspace.tsx</code>, <code>components/target-path.tsx</code>, <code>components/planner-board.tsx</code></p>
+<div class="pair">
+<figure><figcaption class="muted">Before: callers pass a flag bag; the rule is copied</figcaption>
+<svg viewBox="0 0 320 220" role="img" aria-label="Five callers pass flags to announce; the merge rule is in two places">
+<rect class="b" x="8" y="10" width="92" height="28" rx="6"/><text x="16" y="29">planner-board</text>
+<rect class="b" x="8" y="50" width="92" height="28" rx="6"/><text x="16" y="69">target-path</text>
+<rect class="b" x="8" y="90" width="92" height="28" rx="6"/><text x="16" y="109">pathways</text>
+<rect class="b" x="8" y="130" width="92" height="28" rx="6"/><text x="16" y="149">refresh</text>
+<rect class="b" x="8" y="170" width="92" height="28" rx="6"/><text x="16" y="189">Toast close</text>
+<rect class="bad" x="170" y="30" width="140" height="60" rx="8"/><text x="178" y="52">announce</text><text x="178" y="70">undoesPlanChange?</text><text x="178" y="84">keepUndo? action?</text>
+<rect class="bad" x="170" y="120" width="140" height="60" rx="8"/><text x="178" y="142">refresh text</text><text x="178" y="160">same flag test</text><text x="178" y="174">+ dead guard</text>
+<path class="a" d="M100,24 L170,50"/><path class="a" d="M100,64 L170,60"/><path class="a" d="M100,104 L170,70"/><path class="a" d="M100,144 L170,150"/><path class="a" d="M100,184 L170,170"/>
+</svg></figure>
+<figure><figcaption class="muted">After: callers name a kind; one module owns the rules</figcaption>
+<svg viewBox="0 0 320 220" role="img" aria-label="Callers name a kind; one deep toast module owns merge, stale, clear and focus rules">
+<rect class="b" x="8" y="30" width="92" height="28" rx="6"/><text x="16" y="49">plan Undo</text>
+<rect class="b" x="8" y="80" width="92" height="28" rx="6"/><text x="16" y="99">local Undo</text>
+<rect class="b" x="8" y="130" width="92" height="28" rx="6"/><text x="16" y="149">retry / info</text>
+<rect class="k" x="160" y="30" width="150" height="140" rx="10"/><text x="170" y="56">toast module</text><text x="170" y="84">merge rule</text><text x="170" y="104">stale rule</text><text x="170" y="124">clear on leave</text><text x="170" y="144">focus return</text>
+<path class="a" d="M100,44 L160,70"/><path class="a" d="M100,94 L160,100"/><path class="a" d="M100,144 L160,130"/>
+</svg></figure>
+</div>
+<p><strong>Problem.</strong> The toast interface is a flag bag, so each new rule is one more flag test in each caller path.</p>
+<p><strong>Solution.</strong> A deep toast module with a small set of kinds that owns merge, stale, clear-on-leave and focus-return rules.</p>
+<dl>
+<dt>Evidence in this range</dt>
+<dd>PR #319 adds <code>kept.undoesPlanChange</code> at <code>app-provider.tsx:208</code> and copies it at <code>:244</code>.</dd>
+<dd>The guard at <code>:242</code> is now dead (issue 320 item 3).</dd>
+<dd>4 of 5 plan-change Undo toasts can lose their flag with all 515 tests green (issue 320 item 1).</dd>
+<dd>PR #313 adds a <code>pointer</code> mode to <code>close</code>; the dialog case is still open (issue 314).</dd>
+<dt>Wins</dt>
+<dd>Locality: merge rule in one module.</dd>
+<dd>Leverage: one interface, about 19 call sites.</dd>
+<dd>Interface is the test surface.</dd>
+<dt>Why not Strong</dt>
+<dd>The kind for the Paths reset Undo (keep or replace) is an owner decision in issue 320 item 2. Issue 293 is labelled <code>needs-triage</code>.</dd>
+</dl>
+</article>
+
+<article class="card" id="c2">
+<h3>C2. Retry memory moves next to the roadmap list request</h3>
+<p><span class="badge explore">Worth exploring</span> <span class="badge spec">in-process</span></p>
+<p class="muted"><code>components/roadmap-selector.tsx</code> (<code>retried</code>, <code>failedBefore</code>, <code>retryList</code>, <code>listNoun</code>)</p>
+<p><strong>Problem.</strong> The view keeps two pieces of retry memory (<code>retried</code>, <code>failedBefore</code>) about a request that the container owns, so the error line and the per-university line disagree (CR311-1, issue 312).</p>
+<p><strong>Solution.</strong> One request module for the selector loads returns "first failure" or "repeat failure" per load; the view only renders it.</p>
+<p>Already tracked: <a href="https://github.com/johnyuencm/CoursesPlanner/issues/275">issue 275</a>. Issue 312 says issue 275 may absorb TLPM311-1. No new item.</p>
+</article>
+
+<article class="card" id="c3">
+<h3>C3. Fake DOM scroll model</h3>
+<p><span class="badge spec">Speculative</span></p>
+<p class="muted"><code>tests/fake-dom.ts</code> (<code>scrolledIntoView</code>)</p>
+<p><strong>Problem.</strong> PR #313 adds one field that stands for the scroll position. A shortcut comment names the upgrade (jsdom) when a test needs layout.</p>
+<p><strong>Solution.</strong> None now. The shortcut is honest and has one user. Revisit when a second scroll test needs more than one element.</p>
+</article>
+
+<h2>Top recommendation</h2>
+<div class="card"><strong><a href="#c1">C1, one toast module with toast kinds.</a></strong> The same seam caused issue 290, issue 303 and issue 320 in this range. Outcome: comment with new evidence on <a href="https://github.com/johnyuencm/CoursesPlanner/issues/293">issue 293</a>. No refactor PR, because the rating is "Worth exploring".</div>
+</main>
+</body>
+</html>
