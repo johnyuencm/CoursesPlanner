@@ -93,7 +93,8 @@ test("each package of a Decisions row that says No has a line in the bundle loop
     if (!/^No\b/.test(cells[cells.length - 1])) continue;
     const [pkg, ...chain] = names(cells[0]);
     assert.ok(looped.has(pkg), `the ${pkg} row says "No", but the loop has no line for ${pkg}`);
-    for (const dep of chain) assert.ok(looped.has(dep) || freed.has(dep), `the ${pkg} row names ${dep}, but the loop has no line for ${dep}, and Evidence does not say why`);
+    // The message gives the form of the bullet, so an editor does not have to read this test (#325 review, item UA325-4).
+    for (const dep of chain) assert.ok(looped.has(dep) || freed.has(dep), `the ${pkg} row names ${dep}, but the loop has no line for ${dep}. Add a loop line for ${dep}, or an Evidence bullet that starts with "- The loop has no line for \`${dep}\`"`);
   }
 });
 
