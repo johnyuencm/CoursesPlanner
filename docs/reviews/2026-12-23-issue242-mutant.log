@@ -1,0 +1,31 @@
+# #242 red, green and mutants for tests/audit-decisions.test.ts: branch claude/242-audit-recheck, 2026-12-23. Node v22.23.5.
+# The tests read docs/security/audit-decisions.md. Each mutant run used a scratch copy. No run changed the worktree.
+# Mutant runner: docs/reviews/2026-12-23-issue242-mutants.mjs. It exports HEAD to one temp folder and edits only that copy.
+#
+# TDD slices. Each slice added one test, then the record change for it.
+RED 1    exit 1   test 1: 'no recheck step for loop'. In the old Recheck list, step 3 (accept) came before step 4 (build and loop).
+GREEN 1  exit 0   1 of 1 pass. The build, the loop and the vinext check now come before the accept gate (step 6).
+RED 2    exit 1   test 2: 'no Worker bundle loop with a here-document'. The old loop was a word list with no control count.
+GREEN 2  exit 0   2 of 2 pass. Each loop line now has a code string and a control count in node_modules/<package>.
+RED 3    exit 1   test 3: 'the owner items link to the Decisions table'. The old line said "the `css-what` acceptance".
+GREEN 3  exit 0   3 of 3 pass. The owner items now link to the Decisions table and have no status word.
+# Fresh red at the end: the head test file on the base record (9efbfc8). Exit 1, 0 of 3 pass.
+#   not ok 1: 'no recheck step for loop'
+#   not ok 2: 'no Worker bundle loop with a here-document'
+#   not ok 3: 'the owner items link to the Decisions table'
+# Test 1 fails on the old record at its first check. Mutants 1 and 2 below show that the order check itself works.
+#
+# MUTANTS: wrong fixes of the head record. Runner exit 0 on Node v22.23.5 and on Node v24.22.3 (6 of 6 results PASS).
+# The Node 22 run below was at 9a5a621. The Node 24 run was at 9c2c495, which adds only the runner. Both have the same record and test.
+# HEAD 9a5a6212, copy in a new temp folder, node v22.23.5
+none                                 RESULT: PASS (want test exit 0; test exit=0)
+accept gate before the build         RESULT: PASS (want test exit 1; test exit=1)
+  not ok 1 - the recheck runs the build, the bundle loop and the vinext check before the accept gate (\#242)
+accept gate before the vinext check  RESULT: PASS (want test exit 1; test exit=1)
+  not ok 1 - the recheck runs the build, the bundle loop and the vinext check before the accept gate (\#242)
+loop without a control count         RESULT: PASS (want test exit 1; test exit=1)
+  not ok 2 - each line of the Worker bundle loop has a string from the package code and a control count (\#242)
+package name as a loop string        RESULT: PASS (want test exit 1; test exit=1)
+  not ok 2 - each line of the Worker bundle loop has a string from the package code and a control count (\#242)
+status in the owner items            RESULT: PASS (want test exit 1; test exit=1)
+  not ok 3 - the open owner items link to the Decisions table and do not repeat a status (\#242)
