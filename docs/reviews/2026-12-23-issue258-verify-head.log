@@ -1,0 +1,38 @@
+# #258 verification, head: branch claude/258-still-unable-per-university, 2026-12-23. Node v22.23.5, npm 10.9.9. CI uses Node 24.
+# Each command ran in the worktree. Output went to a file, so the exit code is the code of the command itself.
+npm ci                  exit 0   (at 173263e, the same package-lock.json as origin/master de65748)
+npm run typecheck       exit 0   (at 173263e)
+npm test                exit 0   (at 173263e: 511 tests, 511 pass, 0 fail, 2 new)
+npm run build           exit 0   (at 173263e, 8 s, no SecurityFatalError; .next, .vinext, .cloudflare and dist deleted after the live walk)
+
+# Red first, slice 1. The first #258 test with components/roadmap-selector.tsx of origin/master de65748:
+# npx tsx --test --test-name-pattern="258" tests/roadmap-retry-focus.test.ts   -> exit 1
+not ok 1 - after Retry loading programs, only a university that failed before the retry says "Still unable": a first failure says "Unable" (\#258)
+  expected: 'Unable to load programs for Georgia Tech: The program list (programs.json) is missing. Still unable to load programs for Northeastern: The program list (programs.json) is missing. If this continues, try again later. Retry loading programs'
+  actual: 'Still unable to load programs for Georgia Tech: The program list (programs.json) is missing. Still unable to load programs for Northeastern: The program list (programs.json) is missing. If this continues, try again later. Retry loading programs'
+# Green, slice 1 (8c39b51): npx tsx --test tests/roadmap-retry-focus.test.ts -> exit 0, 22 tests, 22 pass.
+
+# Red, slice 2. The second #258 test with the component of 8c39b51: a list where every failure is new still gave the next step.
+# npx tsx --test --test-name-pattern="only new failures" tests/roadmap-retry-focus.test.ts   -> exit 1
+not ok 1 - after Retry loading programs, a list with only new failures says "Unable" with no next step, also after a retry that did not reach the server (\#258)
+  expected: 'Unable to load programs for Georgia Tech: The program list (programs.json) is missing. Retry loading programs'
+  actual: 'Unable to load programs for Georgia Tech: The program list (programs.json) is missing. If this continues, try again later. Retry loading programs'
+# Green, slice 2 (173263e): npx tsx --test tests/roadmap-retry-focus.test.ts -> exit 0, 23 tests, 23 pass.
+
+# Input space of the change: the list-error text after a list retry.
+#   Retry button: the lost-program-list line ("list programs") and the list error line (fetch failed, the list stays on the page).
+#   Universities on the line: 1 or 2. Each one: failed before the retry (Still unable) or not (Unable). Both orders of a mixed line.
+#   Next step: shows when at least one university fails again, and not when every failure is new.
+#   Unchanged: the first load of the list ("list universities", L1 test), and the programs and roadmap retries.
+
+# Mutants of the changed lines. Log: docs/reviews/2026-12-23-issue258-mutant.log. The code was restored after each (git diff --quiet: exit 0).
+#   M1 = no per-university check, as on master: every university says "Still unable". Both #258 tests FAIL (exit 1, 21 pass, 2 fail).
+#   M2 = the next step after every list retry. The second #258 test FAILS (exit 1, 22 pass, 1 fail).
+#   M3 = the retry does not remember which universities failed. The #236 focus test and both #258 tests FAIL (exit 1, 20 pass, 3 fail).
+
+# Live walk on the production runtime: npx vite preview --port 4258 --strictPort of the build above (workerd).
+# node docs/reviews/2026-12-23-issue258-live-walk.cjs 4258   -> exit 0, 72 PASS, 0 FAIL. Log: docs/reviews/2026-12-23-issue258-live-walk.log
+#   Runs: 390x844 keyboard, 390x844 touch tap, 1280x800 keyboard, 1280x800 mouse click.
+#   Each run: the first load and 4 retries. Text, focus, Tab to the Retry button, no sideways scroll, no page errors.
+#   The walk edits the real list answer to the reader's status for a lost programs.json. The unit tests use a real lost file.
+#   The server was stopped by its process group (npm exec, sh, vite, workerd). After the stop, no process was left and port 4258 did not answer.

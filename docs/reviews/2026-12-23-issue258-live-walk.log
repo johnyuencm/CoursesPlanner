@@ -1,0 +1,72 @@
+# #258 live walk, 2026-12-23T06:01:59.971Z, http://localhost:4258/northeastern/computer-science-mscs-sea-8b0d00dbda/explore, chromium 158.0.8127.88
+PASS 390x844 keyboard: first load, Northeastern fails for the first time: the status says "Unable to load programs for Northeastern: The program list (programs.json) is missing. Retry loading programs"
+PASS 390x844 keyboard: first load, Northeastern fails for the first time: no sideways scroll (page true, status line true)
+PASS 390x844 keyboard: retry 1, Georgia Tech fails for the first time and Northeastern fails again: the status says "Unable to load programs for Georgia Tech: The program list (programs.json) is missing. Still unable to load programs for Northeastern: The program list (programs.json) is missing. If this continues, try again later. Retry loading programs"
+PASS 390x844 keyboard: retry 1, Georgia Tech fails for the first time and Northeastern fails again: focus is on status line, in view true, scrollY 0 -> 0
+PASS 390x844 keyboard: retry 1, Georgia Tech fails for the first time and Northeastern fails again: no sideways scroll (page true, status line true)
+PASS 390x844 keyboard: before retry 2, Tab from the status line goes to "Retry loading programs"
+PASS 390x844 keyboard: retry 2, only MIT fails, for the first time: the status says "Unable to load programs for MIT: The program list (programs.json) is missing. Retry loading programs"
+PASS 390x844 keyboard: retry 2, only MIT fails, for the first time: focus is on status line, in view true, scrollY 0 -> 0
+PASS 390x844 keyboard: retry 2, only MIT fails, for the first time: no sideways scroll (page true, status line true)
+PASS 390x844 keyboard: before retry 3, Tab from the status line goes to "Retry loading programs"
+PASS 390x844 keyboard: retry 3, the list request does not reach the server: the status says "Still unable to load programs: Could not reach the server. Check your connection and retry. If this continues, try again later. Retry loading programs"
+PASS 390x844 keyboard: retry 3, the list request does not reach the server: focus is on status line, in view true, scrollY 0 -> 0
+PASS 390x844 keyboard: retry 3, the list request does not reach the server: no sideways scroll (page true, status line true)
+PASS 390x844 keyboard: before retry 4, Tab from the status line goes to "Retry loading programs"
+PASS 390x844 keyboard: retry 4, the real list loads: the status says "Select a university to browse its ready programs."
+PASS 390x844 keyboard: retry 4, the real list loads: focus is on #roadmap-university, in view true, scrollY 0 -> 0
+PASS 390x844 keyboard: retry 4, the real list loads: no sideways scroll (page true, status line true)
+PASS 390x844 keyboard: the page sent 5 list requests: the first load and 4 retries
+PASS 390x844 keyboard: page errors: none
+PASS 390x844 touch tap: first load, Northeastern fails for the first time: the status says "Unable to load programs for Northeastern: The program list (programs.json) is missing. Retry loading programs"
+PASS 390x844 touch tap: first load, Northeastern fails for the first time: no sideways scroll (page true, status line true)
+PASS 390x844 touch tap: retry 1, Georgia Tech fails for the first time and Northeastern fails again: the status says "Unable to load programs for Georgia Tech: The program list (programs.json) is missing. Still unable to load programs for Northeastern: The program list (programs.json) is missing. If this continues, try again later. Retry loading programs"
+PASS 390x844 touch tap: retry 1, Georgia Tech fails for the first time and Northeastern fails again: focus is on status line, in view true, scrollY 0 -> 0
+PASS 390x844 touch tap: retry 1, Georgia Tech fails for the first time and Northeastern fails again: no sideways scroll (page true, status line true)
+PASS 390x844 touch tap: retry 2, only MIT fails, for the first time: the status says "Unable to load programs for MIT: The program list (programs.json) is missing. Retry loading programs"
+PASS 390x844 touch tap: retry 2, only MIT fails, for the first time: focus is on status line, in view true, scrollY 0 -> 0
+PASS 390x844 touch tap: retry 2, only MIT fails, for the first time: no sideways scroll (page true, status line true)
+PASS 390x844 touch tap: retry 3, the list request does not reach the server: the status says "Still unable to load programs: Could not reach the server. Check your connection and retry. If this continues, try again later. Retry loading programs"
+PASS 390x844 touch tap: retry 3, the list request does not reach the server: focus is on status line, in view true, scrollY 0 -> 0
+PASS 390x844 touch tap: retry 3, the list request does not reach the server: no sideways scroll (page true, status line true)
+PASS 390x844 touch tap: retry 4, the real list loads: the status says "Select a university to browse its ready programs."
+PASS 390x844 touch tap: retry 4, the real list loads: focus is on #roadmap-university, in view true, scrollY 0 -> 0
+PASS 390x844 touch tap: retry 4, the real list loads: no sideways scroll (page true, status line true)
+PASS 390x844 touch tap: the page sent 5 list requests: the first load and 4 retries
+PASS 390x844 touch tap: page errors: none
+PASS 1280x800 keyboard: first load, Northeastern fails for the first time: the status says "Unable to load programs for Northeastern: The program list (programs.json) is missing. Retry loading programs"
+PASS 1280x800 keyboard: first load, Northeastern fails for the first time: no sideways scroll (page true, status line true)
+PASS 1280x800 keyboard: retry 1, Georgia Tech fails for the first time and Northeastern fails again: the status says "Unable to load programs for Georgia Tech: The program list (programs.json) is missing. Still unable to load programs for Northeastern: The program list (programs.json) is missing. If this continues, try again later. Retry loading programs"
+PASS 1280x800 keyboard: retry 1, Georgia Tech fails for the first time and Northeastern fails again: focus is on status line, in view true, scrollY 0 -> 0
+PASS 1280x800 keyboard: retry 1, Georgia Tech fails for the first time and Northeastern fails again: no sideways scroll (page true, status line true)
+PASS 1280x800 keyboard: before retry 2, Tab from the status line goes to "Retry loading programs"
+PASS 1280x800 keyboard: retry 2, only MIT fails, for the first time: the status says "Unable to load programs for MIT: The program list (programs.json) is missing. Retry loading programs"
+PASS 1280x800 keyboard: retry 2, only MIT fails, for the first time: focus is on status line, in view true, scrollY 0 -> 0
+PASS 1280x800 keyboard: retry 2, only MIT fails, for the first time: no sideways scroll (page true, status line true)
+PASS 1280x800 keyboard: before retry 3, Tab from the status line goes to "Retry loading programs"
+PASS 1280x800 keyboard: retry 3, the list request does not reach the server: the status says "Still unable to load programs: Could not reach the server. Check your connection and retry. If this continues, try again later. Retry loading programs"
+PASS 1280x800 keyboard: retry 3, the list request does not reach the server: focus is on status line, in view true, scrollY 0 -> 0
+PASS 1280x800 keyboard: retry 3, the list request does not reach the server: no sideways scroll (page true, status line true)
+PASS 1280x800 keyboard: before retry 4, Tab from the status line goes to "Retry loading programs"
+PASS 1280x800 keyboard: retry 4, the real list loads: the status says "Select a university to browse its ready programs."
+PASS 1280x800 keyboard: retry 4, the real list loads: focus is on #roadmap-university, in view true, scrollY 0 -> 0
+PASS 1280x800 keyboard: retry 4, the real list loads: no sideways scroll (page true, status line true)
+PASS 1280x800 keyboard: the page sent 5 list requests: the first load and 4 retries
+PASS 1280x800 keyboard: page errors: none
+PASS 1280x800 mouse click: first load, Northeastern fails for the first time: the status says "Unable to load programs for Northeastern: The program list (programs.json) is missing. Retry loading programs"
+PASS 1280x800 mouse click: first load, Northeastern fails for the first time: no sideways scroll (page true, status line true)
+PASS 1280x800 mouse click: retry 1, Georgia Tech fails for the first time and Northeastern fails again: the status says "Unable to load programs for Georgia Tech: The program list (programs.json) is missing. Still unable to load programs for Northeastern: The program list (programs.json) is missing. If this continues, try again later. Retry loading programs"
+PASS 1280x800 mouse click: retry 1, Georgia Tech fails for the first time and Northeastern fails again: focus is on status line, in view true, scrollY 0 -> 0
+PASS 1280x800 mouse click: retry 1, Georgia Tech fails for the first time and Northeastern fails again: no sideways scroll (page true, status line true)
+PASS 1280x800 mouse click: retry 2, only MIT fails, for the first time: the status says "Unable to load programs for MIT: The program list (programs.json) is missing. Retry loading programs"
+PASS 1280x800 mouse click: retry 2, only MIT fails, for the first time: focus is on status line, in view true, scrollY 0 -> 0
+PASS 1280x800 mouse click: retry 2, only MIT fails, for the first time: no sideways scroll (page true, status line true)
+PASS 1280x800 mouse click: retry 3, the list request does not reach the server: the status says "Still unable to load programs: Could not reach the server. Check your connection and retry. If this continues, try again later. Retry loading programs"
+PASS 1280x800 mouse click: retry 3, the list request does not reach the server: focus is on status line, in view true, scrollY 0 -> 0
+PASS 1280x800 mouse click: retry 3, the list request does not reach the server: no sideways scroll (page true, status line true)
+PASS 1280x800 mouse click: retry 4, the real list loads: the status says "Select a university to browse its ready programs."
+PASS 1280x800 mouse click: retry 4, the real list loads: focus is on #roadmap-university, in view true, scrollY 0 -> 0
+PASS 1280x800 mouse click: retry 4, the real list loads: no sideways scroll (page true, status line true)
+PASS 1280x800 mouse click: the page sent 5 list requests: the first load and 4 retries
+PASS 1280x800 mouse click: page errors: none
+all PASS

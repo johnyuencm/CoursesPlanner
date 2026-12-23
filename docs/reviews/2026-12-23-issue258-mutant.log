@@ -1,0 +1,47 @@
+# #258 mutant M1: every university on the list says "Still unable" after a list retry (the per-university check is gone, as on master).
+# components/roadmap-selector.tsx, mutated:
+#   -  ${failedBefore.includes(entry.id) ? unable("list programs") : "Unable"}
+#   +  ${unable("list programs")}
+# npx tsx --test tests/roadmap-retry-focus.test.ts
+not ok 11 - after Retry loading programs, only a university that failed before the retry says "Still unable": a first failure says "Unable" (\#258)
+  expected: 'Unable to load programs for Georgia Tech: The program list (programs.json) is missing. Still unable to load programs for Northeastern: The program list (programs.json) is missing. If this continues, try again later. Retry loading programs'
+  actual: 'Still unable to load programs for Georgia Tech: The program list (programs.json) is missing. Still unable to load programs for Northeastern: The program list (programs.json) is missing. If this continues, try again later. Retry loading programs'
+not ok 12 - after Retry loading programs, a list with only new failures says "Unable" with no next step, also after a retry that did not reach the server (\#258)
+  expected: 'Unable to load programs for Georgia Tech: The program list (programs.json) is missing. Retry loading programs'
+  actual: 'Still unable to load programs for Georgia Tech: The program list (programs.json) is missing. Retry loading programs'
+# tests 23
+# pass 21
+# fail 2
+# exit 1
+
+# #258 mutant M2: the next step shows after every list retry, also when every failure is new.
+# components/roadmap-selector.tsx, mutated:
+#   -  (listErrors.some((entry) => failedBefore.includes(entry.id)) ? later("list programs") : "")
+#   +  later("list programs")
+# npx tsx --test tests/roadmap-retry-focus.test.ts
+not ok 12 - after Retry loading programs, a list with only new failures says "Unable" with no next step, also after a retry that did not reach the server (\#258)
+  expected: 'Unable to load programs for Georgia Tech: The program list (programs.json) is missing. Retry loading programs'
+  actual: 'Unable to load programs for Georgia Tech: The program list (programs.json) is missing. If this continues, try again later. Retry loading programs'
+# tests 23
+# pass 22
+# fail 1
+# exit 1
+
+# #258 mutant M3: the list retry does not remember which universities failed before it.
+# components/roadmap-selector.tsx, mutated:
+#   -  setFailedBefore(listErrors.map((entry) => entry.id))
+#   +  setFailedBefore([])
+# npx tsx --test tests/roadmap-retry-focus.test.ts
+not ok 2 - after Retry loading programs for a lost program list, focus moves to the status line, stays there while the file is lost, and moves to the University select when it is back (\#156, \#220, \#236)
+  expected: 'Still unable to load programs for Northeastern: The program list (programs.json) is missing. If this continues, try again later. Retry loading programs'
+  actual: 'Unable to load programs for Northeastern: The program list (programs.json) is missing. Retry loading programs'
+not ok 11 - after Retry loading programs, only a university that failed before the retry says "Still unable": a first failure says "Unable" (\#258)
+  expected: 'Unable to load programs for Georgia Tech: The program list (programs.json) is missing. Still unable to load programs for Northeastern: The program list (programs.json) is missing. If this continues, try again later. Retry loading programs'
+  actual: 'Unable to load programs for Georgia Tech: The program list (programs.json) is missing. Unable to load programs for Northeastern: The program list (programs.json) is missing. Retry loading programs'
+not ok 12 - after Retry loading programs, a list with only new failures says "Unable" with no next step, also after a retry that did not reach the server (\#258)
+  expected: 'Still unable to load programs for Georgia Tech: The program list (programs.json) is missing. Unable to load programs for Northeastern: The program list (programs.json) is missing. If this continues, try again later. Retry loading programs'
+  actual: 'Unable to load programs for Georgia Tech: The program list (programs.json) is missing. Unable to load programs for Northeastern: The program list (programs.json) is missing. Retry loading programs'
+# tests 23
+# pass 20
+# fail 3
+# exit 1
