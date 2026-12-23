@@ -4,17 +4,19 @@
 // Escape in a semester name cancels the edit and keeps the Undo. Enter still saves a new name (#298).
 // A keyboard press on Mark completed, Mark waived or Remove takes the card off the board. Focus then goes to Add course of that term (#304).
 // A mouse click or a tap moves no focus, because the focus move scrolls the page (#304 review UA307-1).
+// On Paths, Set as target replaces the Undo of Restore all defaults: that Undo is not a plan change, and leaving Paths clears it (#290).
 import { strict as assert } from "node:assert";
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import test, { type TestContext } from "node:test";
-import { act, createElement, type ReactNode } from "react";
+import { act, createElement, useState, type ReactNode } from "react";
 import { createRoot } from "react-dom/client";
 import { AppRouterContext } from "next/dist/shared/lib/app-router-context.shared-runtime";
 
 import { AppProvider } from "../components/app-provider";
 import { AppShell } from "../components/app-shell";
 import { CourseCard } from "../components/course-card";
+import { PathwaysWorkspace } from "../components/pathways-workspace";
 import PlannerBoard from "../components/planner-board";
 import { TargetPathCard } from "../components/target-path";
 import { DEFAULT_CATALOG_KEY } from "../lib/catalog-key";
@@ -396,4 +398,32 @@ test("a mouse click or a tap on a focused Mark completed button moves no focus t
   assert.ok(!labelled("Remove CS 5010 from Spring 2027"), "CS 5010 is no longer in Spring 2027");
   const addCourse = labelled("Spring 2027")?.querySelector(".add-term-course");
   assert.ok(addCourse && document.activeElement !== addCourse, "focus does not go to Add course, so the page does not scroll");
+});
+
+test("on Paths, Set as target replaces the Undo of Restore all defaults, so leaving Paths keeps the target message (#290)", async (t) => {
+  const catalog = await readProgramCatalog(DEFAULT_CATALOG_KEY);
+  const course = await cs5010();
+  // The program layout swaps the page under the shell. Here a state switch takes the Paths page away, as a link to another page does.
+  let leavePaths = () => {};
+  function Page() {
+    const [onPaths, setOnPaths] = useState(true);
+    leavePaths = () => setOnPaths(false);
+    return [onPaths ? createElement(PathwaysWorkspace, { key: "paths" }) : null, createElement(CourseCard, { key: "card", course })];
+  }
+  const { button, said, toast } = await mountShell(t, "test/paths-reset-target", createElement(Page), catalog);
+  const edit = button("Edit suggestions");
+  assert.ok(edit, "Paths offers Edit suggestions");
+  await act(async () => edit.click());
+  const restore = button("Restore all defaults");
+  assert.ok(restore, "in edit mode, Paths offers Restore all defaults");
+  await act(async () => restore.click());
+  assert.ok(toast().undo, "the reset toast offers Undo");
+  const set = button("Set as target");
+  assert.ok(set, "the card offers Set as target");
+  await act(async () => set.click());
+  // The reset Undo restores suggestions, not the plan. The target text must not join it.
+  assert.equal(toast().message, "CS 5010 is your target.", "the toast says only the target change");
+  assert.ok(!toast().undo, "the reset Undo does not stay under the target text");
+  await act(async () => leavePaths());
+  assert.deepEqual(said(), ["CS 5010 is your target."], "after the user leaves Paths, the toast still says the new target");
 });

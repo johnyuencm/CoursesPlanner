@@ -276,6 +276,78 @@ test("a refresh that ends while an Undo toast shows keeps the Undo: keepUndo put
   await act(async () => root.unmount());
 });
 
+test("keepUndo keeps the live toast only when its action undoes a plan change; Try again or an Undo outside the plan is replaced (#290)", async (t) => {
+  // fetch is the system boundary: each refresh stays open until the test ends it.
+  const catalog = await readProgramCatalog(DEFAULT_CATALOG_KEY);
+  t.mock.method(console, "error", () => {});
+  const events = { addEventListener() {}, removeEventListener() {} };
+  const globals = globalThis as Record<string, unknown>;
+  const saved = { window: globals.window, fetch: globals.fetch, IS_REACT_ACT_ENVIRONMENT: globals.IS_REACT_ACT_ENVIRONMENT };
+  let endRefresh: (response: Response) => void = () => {};
+  const fetch = (_url: string, init: RequestInit) => init.method === "POST"
+    ? new Promise<Response>((resolve) => { endRefresh = resolve; })
+    : Promise.resolve(Response.json(catalog));
+  Object.assign(globals, { window: events, IS_REACT_ACT_ENVIRONMENT: true, fetch });
+  t.after(() => Object.assign(globals, saved));
+  // shortcut: a stub DOM root, enough for a root that renders null; use a DOM library when a test needs real nodes.
+  const container = { nodeType: 1, tagName: "DIV", ...events, ownerDocument: { ...events, defaultView: { HTMLIFrameElement: class {} } } };
+  let app: ReturnType<typeof useAppContextValue> | undefined;
+  function Probe() {
+    app = useAppContextValue("test/keep-undo-plan-change-only");
+    return null;
+  }
+  const root = createRoot(container as unknown as Element);
+  await act(async () => root.render(createElement(Probe)));
+  const [first] = catalog.courses;
+  const target = "CS 5010 is your target.";
+  const works = "Catalog cache rebuilt. Any stale-source fallbacks remain listed in catalog warnings.";
+  const fails = "The catalog did not refresh. The last loaded catalog is still in use.";
+  const failure = () => new Response("<html>Service Unavailable</html>", { status: 503 });
+  const shown = () => [app!.notice?.message, app!.notice?.action?.label, app!.notice?.tone];
+  // As the Paths page does after Restore all defaults: an Undo of the suggestions, not of the plan (#290 comment).
+  const pathsUndo = () => app!.announce("Default suggestions restored. Your degree plan did not change.", { action: { label: "Undo", run: () => {} } });
+
+  // The first case of the issue: Set target while a refresh failure toast offers Try again.
+  await act(async () => { void app!.refreshCatalog(); });
+  await act(async () => endRefresh(failure()));
+  await settle(() => !app!.catalogBusy);
+  const failed = app!.notice!;
+  assert.deepEqual(shown(), [fails, "Try again", "warning"]);
+  let id = 0;
+  await act(async () => { id = app!.announce(target, { keepUndo: true }); });
+  assert.notEqual(id, failed.id, "the target toast is a new toast");
+  assert.deepEqual(shown(), [target, undefined, undefined], "the target text replaces the failure: Try again does not stay under it");
+
+  // The second case: Set target while the Paths reset toast offers its Undo.
+  let resetId = 0;
+  await act(async () => { resetId = pathsUndo(); });
+  await act(async () => { id = app!.announce(target, { keepUndo: true }); });
+  assert.notEqual(id, resetId, "the target toast is a new toast, so leaving Paths does not clear it");
+  assert.deepEqual(shown(), [target, undefined, undefined], "the target text replaces the reset toast");
+
+  // A refresh that ends under that Undo replaces it too. The failure keeps its own Try again, so its text does not name another way.
+  for (const [response, message, action, tone] of [[failure, fails, "Try again", "warning"], [() => Response.json(catalog), works, undefined, undefined]] as const) {
+    await act(async () => { resetId = pathsUndo(); });
+    await act(async () => { void app!.refreshCatalog(); });
+    await act(async () => endRefresh(response()));
+    await settle(() => !app!.catalogBusy);
+    assert.notEqual(app!.notice?.id, resetId, `the refresh toast (${message}) is a new toast`);
+    assert.deepEqual(shown(), [message, action, tone], "the refresh toast replaces the reset toast");
+    if (action) await act(async () => app!.announce(""));
+  }
+
+  // An Undo of a plan change still stays: the target text goes in front of its message.
+  await act(async () => app!.setCourseStatus(first.code, "completed"));
+  const undo = app!.notice!;
+  assert.equal(undo.action?.label, "Undo");
+  await act(async () => { id = app!.announce(target, { keepUndo: true }); });
+  assert.equal(id, undo.id, "the Undo toast keeps its id");
+  assert.deepEqual(shown(), [`${target} ${undo.message}`, "Undo", undo.tone], "the Undo stays under its message");
+  await act(async () => app!.notice!.action!.run());
+  assert.ok(!app!.plan.completedCourses.includes(first.code), "Undo still reverses the plan change");
+  await act(async () => root.unmount());
+});
+
 test("Try again sends nothing while its refresh runs, so presses do not stack refresh requests (#162)", async (t) => {
   // fetch is the system boundary: each refresh stays open until the test fails it.
   const catalog = await readProgramCatalog(DEFAULT_CATALOG_KEY);
