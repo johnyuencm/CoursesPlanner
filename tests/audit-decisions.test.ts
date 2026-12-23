@@ -39,6 +39,13 @@ function names(text: string): string[] {
   return [...text.matchAll(/`([^`]+)`/g)].map(([, name]) => name);
 }
 
+/** The cells of each package row of the Decisions table. */
+function decisionRows(): string[][] {
+  const rows = section("Decisions").split("\n").filter((line) => line.startsWith("| `"));
+  assert.ok(rows.length > 0, "no rows in the Decisions table");
+  return rows.map((row) => row.split("|").slice(1, -1).map((cell) => cell.trim()));
+}
+
 test("the recheck runs the build, the bundle loop and the vinext check before the accept gate (#242)", () => {
   const list = steps(section("Recheck"));
   const first = (pattern: RegExp) => list.findIndex((step) => pattern.test(step));
@@ -79,10 +86,7 @@ test("each package of a Decisions row that says No has a line in the bundle loop
   // This test passed when the htmlparser2 line went and the domutils row still named it (PR #323 review, item UA323-1).
   // Only the first sentence of a bullet "The loop has no line for ..." frees a chain package from the loop.
   const freed = new Set(doc.split("\n").filter((line) => line.startsWith("- The loop has no line for ")).flatMap((line) => names(line.split(". ")[0])));
-  const rows = section("Decisions").split("\n").filter((line) => line.startsWith("| `"));
-  assert.ok(rows.length > 0, "no rows in the Decisions table");
-  for (const row of rows) {
-    const cells = row.split("|").slice(1, -1).map((cell) => cell.trim());
+  for (const cells of decisionRows()) {
     if (!/^No\b/.test(cells[cells.length - 1])) continue;
     const [pkg, ...chain] = names(cells[0]);
     assert.ok(looped.has(pkg), `the ${pkg} row says "No", but the loop has no line for ${pkg}`);
@@ -113,4 +117,13 @@ test("the loop greps the Worker bundle that the Scope line names (#242)", () => 
   assert.ok(scope, "the Scope line does not name the Worker bundle path");
   assert.ok(bundle, "the loop has no B= line");
   assert.equal(bundle[1], scope[1], "B= is the Worker bundle path of the Scope line");
+});
+
+test("each Decisions row that accepts a finding says No for the Worker bundle (#325)", () => {
+  // Recheck step 6 accepts a finding only when its bundle count is 0. The tests passed with "Yes" next to
+  // "Accepted by an agent" in the domutils and parse5 rows (PR #323 review, item UA323-1).
+  for (const cells of decisionRows()) {
+    const [decision, bundle] = cells.slice(-2);
+    if (/\bAccepted\b/.test(decision)) assert.match(bundle, /^No\b/, `the ${names(cells[0])[0]} row says "Accepted", but "${bundle}" for the Worker bundle`);
+  }
 });
