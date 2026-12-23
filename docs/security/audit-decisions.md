@@ -157,6 +157,7 @@ curl -s -X POST -H 'content-type: application/json' \
    - Confirm: the agent replaces "Owner to confirm" in the row with "Confirmed by the owner on YYYY-MM-DD" and a link to the comment.
    - Reject: the agent replaces "Owner to confirm" with "Rejected by the owner on YYYY-MM-DD" and a link to the comment. It also opens a fix issue with the label `ready-for-agent`.
    - The agent writes the answer about the rule "local operator tools only" in the **Owner decision** line.
+   - When each item has an answer, the agent removes the label `ready-for-human` and closes #324 ([Recheck](#recheck), step 6).
    - To start the recheck before 2027-01-23, edit the #321 body: change "Start on 2027-01-23" to "Start now", or to the date of today. A comment on #321 does not start it.
    - The pull-tickets routine reads the open issues and their bodies. Its next run can then take #321. A run takes at most 2 tickets, so other tickets can come first.
 3. A reject of the rule "local operator tools only" is also a reject of the `css-what`, `domutils` and `parse5` rows. The fix issue starts from these facts:
@@ -192,6 +193,7 @@ Do the steps in this order. Step 6 uses the results of steps 4 and 5.
    - The owner decision names only `ws`, `fflate` and `terser`. For another package, write "Owner to confirm" in its row.
    - Keep "Confirmed by the owner on YYYY-MM-DD" in a row while its advisories stay the same. Do not change it back to "Owner to confirm". If the row gets a new advisory, write "Owner to confirm" again.
    - Read the owner answers on the owner issue (now #324). Update the rows and the **Owner decision** line from them, as [Owner steps](#owner-steps) says.
+   - When each owner item has an answer and this file shows it, remove the label `ready-for-human` from the owner issue. Then close the owner issue with a comment that links the change.
    - If step 4 or step 5 fails, stop. Open an owner issue with the advisory, the chain and the output of steps 4 and 5.
 7. Update this file: the date, the base, the result, the table, the evidence and the next recheck date.
    - The next recheck date is one month after this recheck. Open a new recheck issue for that date, and link it in this file.
