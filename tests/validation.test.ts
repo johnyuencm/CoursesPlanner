@@ -590,9 +590,24 @@ test("withoutFinalPeriod removes final periods and spaces in linear time", () =>
     ["sources", "sources", "Ph.D", "", "a", ""],
   );
   // Scraped text can hold a long run of spaces that does not end the text. A /[.\s]+$/ regex retries that run
-  // from each start: about 10 s for 100 000 spaces. A scan from the end does it in well under one second.
-  const text = `${" ".repeat(100_000)}x`;
-  const started = performance.now();
-  assert.equal(withoutFinalPeriod(text), text);
-  assert.ok(performance.now() - started < 500, "withoutFinalPeriod is linear");
+  // from each start, so 10 times the spaces take about 100 times as long. A linear scan takes 10 times at most.
+  // A slow runner slows both sizes alike, so compare two sizes, not a fixed wall-clock limit (#180).
+  // The fastest of 5 runs skips a GC or scheduler pause. The 1 ms covers timer noise on very fast runs.
+  const fastestMs = (spaces: number) => {
+    const text = `${" ".repeat(spaces)}x`;
+    let fastest = Infinity;
+    for (let run = 0; run < 5; run += 1) {
+      const started = performance.now();
+      const result = withoutFinalPeriod(text);
+      fastest = Math.min(fastest, performance.now() - started);
+      assert.equal(result, text);
+    }
+    return fastest;
+  };
+  const small = fastestMs(5_000);
+  const large = fastestMs(50_000);
+  assert.ok(
+    large < small * 30 + 1,
+    `withoutFinalPeriod is linear: ${small.toFixed(3)} ms for 5 000 spaces, ${large.toFixed(3)} ms for 50 000`,
+  );
 });
