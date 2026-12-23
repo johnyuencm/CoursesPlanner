@@ -4,6 +4,7 @@ import { useMemo, useState } from "react";
 import { Check, CheckCircle2, GitBranch, Info, Plus, Search, ShieldCheck, TriangleAlert, Undo2 } from "lucide-react";
 import pathwayConfig from "@/config/pathways.json";
 import { courseDependencyStats } from "@/lib/catalog-view";
+import { isPlaceholderCourse } from "@/lib/course-pages";
 import { requirementView } from "@/lib/requirements-v2";
 import type { Pathway } from "@/lib/types";
 import { expressionLabel, getEligibility } from "@/lib/validation";
@@ -31,7 +32,7 @@ export function CourseDetail({ code }: { code: string }) {
     openCourse(null);
   };
   return <Modal title={course.title} eyebrow={course.code} onClose={() => openCourse(null)} drawer><div className="modal-body">
-    <div className="detail-meta"><span className={`badge ${course.requirementType === "core" ? "badge-core" : ""}`}>{course.requirementType === "core" ? "Required core" : course.requirementType === "external" ? "External prerequisite" : course.requirementType === "breadth" ? "Breadth / elective" : course.requirementType === "program" ? "Program course" : "Elective"}</span><strong>{creditLabel(course)} credits</strong>{completed && <span className="status-label"><CheckCircle2 size={15} /> Completed</span>}{waived && <span className="status-label"><ShieldCheck size={15} /> Waived</span>}</div>
+    <div className="detail-meta"><span className={`badge ${course.requirementType === "core" ? "badge-core" : ""}`}>{course.requirementType === "core" ? "Required core" : course.requirementType === "external" ? (isPlaceholderCourse(course) ? "Not in this catalog" : "External prerequisite") : course.requirementType === "breadth" ? "Breadth / elective" : course.requirementType === "program" ? "Program course" : "Elective"}</span><strong>{creditLabel(course)} credits</strong>{completed && <span className="status-label"><CheckCircle2 size={15} /> Completed</span>}{waived && <span className="status-label"><ShieldCheck size={15} /> Waived</span>}</div>
     <CourseDependencyFields stats={stats} graphHref={routes.exploreFocus(course.code)} onViewGraph={focusExplore} />
     <p className="detail-description">{course.description || "No description is available in the current cache."}</p>
     {course.breadthCategories.length > 0 && <div className="detail-tags">{course.breadthCategories.map((id) => <span className="badge" key={id}>{(catalog ? requirementView(catalog.requirements).areas : []).find((category) => category.id === id)?.name ?? id}</span>)}</div>}

@@ -101,7 +101,7 @@ function PlanCourseCard({
     data: { kind: "course", semesterId: semester.id, code: item.code },
   });
   const style = transform ? { transform: `translate3d(${transform.x}px, ${transform.y}px, 0)` } : undefined;
-  const badge = course ? requirementBadge(course.requirementType) : null;
+  const badge = course ? requirementBadge(course) : null;
   const topic = course?.topics[0];
   const issue = progress ? courseRequirementIssue(progress.issues, item.code, semester.id) : undefined;
   const fix = issue ? suggestedPrerequisiteFix(issue, plan, catalog ? addableProgramCodes(catalog.courses) : []) : null;

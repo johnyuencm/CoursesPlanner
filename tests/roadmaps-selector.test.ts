@@ -8,6 +8,7 @@ import test from "node:test";
 
 import { AppContext, useAppContextValue } from "../components/app-provider";
 import CourseGraph, { GraphInspectorActions, graphStatus, graphStudentFacts, nodeRequirementCopy } from "../components/course-graph";
+import { CourseDetail } from "../components/course-dialogs";
 import { RoadmapSelectorView, type RoadmapSelectorViewProps } from "../components/roadmap-selector";
 import type { UniversityRoadmapSummary } from "../lib/source-types";
 import { earliestTakeTerm, prerequisiteChecks, programMapCodes } from "../lib/graph";
@@ -505,4 +506,28 @@ test("the inspector card of an unverified course says it needs review and names 
   assert.match(eece, /^EECE 2150 is blocked 4 prerequisites remaining · earliest Spring 2027 Why can't I take this\? You still need ENGR 155M, MATH 2341, PHYS 1155, EECE 2140 before EECE 2150 is open\./);
   assert.match(eece, /Earliest term for EECE 2150: Spring 2027 \./);
   assert.doesNotMatch(eece, /needs review|Suggested/);
+});
+
+test("the graph and the drawer tell a course that the catalog lacks from an outside course with a known rule (#173)", async () => {
+  const key = "northeastern/data-science-ms-ptl-0da0db71be";
+  const catalog = await readProgramCatalog(key);
+  /** The kind badge on the graph node, in the inspector heading and in the course drawer of `code`. */
+  const kind = async (code: string) => {
+    const graph = await inspectorMarkup(key, code);
+    const heading = graph.indexOf('<div class="inspector-heading-meta">');
+    function LoadedDrawer() {
+      return createElement(AppContext.Provider, { value: { ...useAppContextValue(key), catalog } }, createElement(CourseDetail, { code }));
+    }
+    const drawer = renderToStaticMarkup(createElement(LoadedDrawer));
+    const meta = drawer.indexOf('<div class="detail-meta">');
+    return {
+      node: graph.match(new RegExp(`aria-label="Select ${code}, [^."]*\\. ([^."]+)\\.`))?.[1],
+      inspector: markupText(graph.slice(heading, graph.indexOf("</span>", heading))),
+      drawer: markupText(drawer.slice(meta, drawer.indexOf("</span>", meta))),
+    };
+  };
+  // GE 1111 is a placeholder: the catalog has no text, credits or rule for it.
+  assert.deepEqual(await kind("GE 1111"), { node: "Not in this catalog", inspector: "Not in this catalog", drawer: "Not in this catalog" });
+  // EECE 2150 is outside the program, but the catalog has its text and its rule.
+  assert.deepEqual(await kind("EECE 2150"), { node: "External", inspector: "External", drawer: "External prerequisite" });
 });

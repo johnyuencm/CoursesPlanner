@@ -334,7 +334,7 @@ function GraphWorkspace({ roadmap, requestedFocus = null }: { roadmap: ProgramRo
         neighborhood,
       });
       const focused = code === selectedCode;
-      const badge = requirementBadge(course?.requirementType ?? "external");
+      const badge = requirementBadge(course);
       const status = graphStatus(course, code, facts);
       const locked = status.id === "blocked";
       return {
@@ -712,7 +712,7 @@ function GraphWorkspace({ roadmap, requestedFocus = null }: { roadmap: ProgramRo
   if (!catalog) return <><ExploreHeading /><CatalogState placeholder /></>;
   const selected = courseMap.get(selectedCode);
   const relationshipTarget = selectedRelationship ? courseMap.get(selectedRelationship.target) : undefined;
-  const badge = selected ? requirementBadge(selected.requirementType) : requirementBadge("external");
+  const badge = requirementBadge(selected);
   const selectedStatus = graphStatus(selected, selectedCode, facts);
   const selectedEligibility = selected ? getEligibility(selected, facts.history) : { status: "locked" as const, missing: [] as string[], reasons: [] as string[] };
   const takeTerm = earliestTakeTerm({
