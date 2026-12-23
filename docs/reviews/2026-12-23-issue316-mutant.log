@@ -42,3 +42,27 @@ CHECK ok:   full run, none (no edit); broken anchor (exit 2 before any edit)
 #   'withoutFinalPeriod is linear: 9.945 ms for 5 000 spaces, 971.476 ms for 50 000'
 # The new failure message names the limit:
 #   'withoutFinalPeriod is linear: 9.955 ms for 5 000 spaces, 998.106 ms for 50 000 (limit 299.649 ms)'
+
+# FIX ROUND for the PR #317 review (UA317-1, medium), head 849ebe9. Node v22.23.5 and v24.22.3 (/opt/node24/bin/node).
+# UA317-1: the pass check read '^# pass 1$'. Node 24 uses the spec reporter by default ('ℹ pass 1'), so it never matched.
+# A second defect: '# pass 1' also matched a run of 0 matching tests, because the file itself counts as 1 passed test:
+#   TAP with a pattern that matches no test: '1..0', 'ok 1 - tests/validation.test.ts', '# tests 1', '# pass 1', exit 0 (Node 22 and 24).
+# Fix: the script forces --test-reporter=tap. A pass needs exit 0 and the line 'ok N - withoutFinalPeriod ...'.
+# New check 9: the test is renamed, so 0 tests match the name pattern. The 'none' run must give exit 1.
+
+# RED: self-check of 5e831c2 on Node 24 (scratch export). Exit 1, 4 of 8 checks failed.
+CHECK FAIL: full run, none / slow / stall / scan-from-start (exit 1, want 0). Each printed 'RESULT: FAIL ... test exit=0'.
+CHECK ok:   full run, quadratic; SIGINT; broken anchor; weak test
+# RED: the 5e831c2 script on Node 22, test renamed (0 matching tests), mutation none:
+#   '# fail 0', 'exit=0', 'RESULT: PASS (the test must pass on mutation none; test exit=0; ...)', script exit 0. A false pass.
+
+# GREEN: self-check of 849ebe9. Exit 0, 9 of 9 checks ok, on Node 22 and on Node 24.
+# Checks 1-5 are the full run of all 5 mutations: each printed 'RESULT: PASS' and gave exit 0 on both Node versions.
+#   Node 22 quadratic: 'RESULT: PASS (the test must fail on mutation quadratic; test exit=1; ...)'
+#   Node 24 quadratic: error: 'withoutFinalPeriod is linear: 9.947 ms for 5 000 spaces, 975.000 ms for 50 000 (limit 299.419 ms)'
+# Check 6 (SIGINT): exit 130 and the 'RESULT: INTERRUPTED' line, on both. Check 9 (0 matching tests): 'RESULT: FAIL', exit 1, on both.
+
+# MY MUTANT for the fold-in UA317-2 / TLPM317-1: the trap line is deleted from the mutants script (scratch export of 849ebe9).
+# Self-check on Node 22: exit 1, 1 of 9 checks failed:
+CHECK FAIL: SIGINT to the process group during the quadratic run (exit 130, no 'RESULT: INTERRUPTED' line, want 130; lib/validation.ts unchanged: yes)
+# Result: the self-check now catches a script that loses the trap. Before this round, the same mutant passed 8 of 8 (TLPM317-1).

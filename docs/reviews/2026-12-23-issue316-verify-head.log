@@ -9,6 +9,14 @@ npm run build           exit 0   (at 540d765, no SecurityFatalError; .next, .vin
 docs/reviews/2026-12-23-issue316-check.sh   exit 0   (at 540d765: 8 checks, 8 ok)
 # Red, green and the mutant: docs/reviews/2026-12-23-issue316-mutant.log
 # No live walk: the change is in one review script, one new self-check script and one unit test message. No page, style or app script changes.
-# TLPM315-4 stays a note: Node 24 is not installed here. The #315 review ran this test file on Node v24.24.0 (22 pass).
+# TLPM315-4 stays a note: the script stays under docs/reviews/. Node 24 results are in the fix round below.
 # c328ceb changes only the header and one guard of the mutants script. Self-check at c328ceb: exit 0 (8 checks, 8 ok).
 # Guards at c328ceb: no arguments -> usage line, exit 2. Run outside a git checkout -> exit 2.
+# Fix round for the PR #317 review (UA317-1), head 849ebe9. Node 24 is v24.22.3 at /opt/node24/bin/node.
+npm run typecheck       exit 0   (Node 22, at 849ebe9)
+npm test                exit 0   (Node 22, at 849ebe9: 513 tests, 513 pass, 0 fail)
+npm test                exit 0   (Node 24, at 849ebe9: 513 tests, 513 pass, 0 fail)
+docs/reviews/2026-12-23-issue316-check.sh   exit 0   (Node 22, at 849ebe9: 9 checks, 9 ok)
+docs/reviews/2026-12-23-issue316-check.sh   exit 0   (Node 24, at 849ebe9: 9 checks, 9 ok)
+docs/reviews/2026-12-23-issue316-check.sh   exit 1   (Node 24, at 5e831c2: 4 of 8 failed; the red run for UA317-1)
+# npm run build: not run in this round. The round changes only two .sh files under docs/reviews/ and these records.
