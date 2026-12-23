@@ -544,6 +544,30 @@ test("after Undo, Dismiss puts focus back where it was before the toast, not on 
   assert.ok(document.activeElement === search, `focus is back in the search box, not on ${name(document.activeElement)}`);
 });
 
+test("after focus leaves the toast for the page, Escape does not send it back to an old place (review 2026-12-23 0131, CR305-1)", async (t) => {
+  const { catalog, document, app, button, name } = await shellPage(t, "test/toast-stale-came-from");
+  const heading = document.querySelector("main h1")!;
+  const search = document.querySelector("form input")!;
+  const board = document.querySelector("main")!.appendChild(document.createElement("button"));
+  search.focus(); // The student is in the search box.
+  await act(async () => app().setCourseStatus(catalog.courses[0].code, "completed"));
+  const undo = button("Undo")!;
+  // A keyboard user tabs to Undo, then tabs out to the board. The Undo toast stays.
+  undo.focus();
+  await act(async () => undo.dispatch("focusin", { relatedTarget: search }));
+  board.focus();
+  await act(async () => undo.dispatch("focusout", { relatedTarget: board }));
+  // Later the confirmed reset removes its button, and the reset toast takes focus itself: focusin names no element.
+  await act(async () => app().resetPlan());
+  const resetUndo = button("Undo")!;
+  assert.ok(document.activeElement === resetUndo, "the reset toast puts focus on Undo");
+  await act(async () => resetUndo.dispatch("focusin", { relatedTarget: null }));
+  await act(async () => resetUndo.dispatch("keydown", { key: "Escape" }));
+  assert.equal(app().notice, null, "Escape dismisses the toast");
+  // Not the search box: focus left the toast for the board long ago, so that place is out of date.
+  assert.ok(document.activeElement === heading, `after Escape, focus is on the page heading, not on ${name(document.activeElement)}`);
+});
+
 test("a click on Dismiss that does not focus it leaves focus where it is (#291)", async (t) => {
   const { catalog, document, app, name } = await shellPage(t, "test/toast-dismiss-no-focus");
   const search = document.querySelector("form input")!;
