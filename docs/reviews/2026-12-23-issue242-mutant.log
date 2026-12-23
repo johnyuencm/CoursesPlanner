@@ -16,6 +16,13 @@ SLICE 6  cccf944  new test 6: B= is the Worker bundle path of the Scope line.
 SLICE 7  9ed0b51  test 1 extended: the accept gate cites the build/loop step and the vinext step, and only steps before it.
   RED    "accept gate cites only step 1": not ok 1. GREEN: 6 of 6 pass. Runner exit 0, 10 PASS, 0 FAIL.
 # Test 5 also fails on "loop line removed, row still No" and on "package name as a loop string".
+# Fresh red at the end: the head test file (6 tests) on the base record (9efbfc8), in a scratch copy. Exit 1, 0 of 6 pass.
+#   not ok 1: 'no recheck step for loop'
+#   not ok 2: 'no Worker bundle loop with a here-document'
+#   not ok 3: 'the owner items link to the Decisions table'
+#   not ok 4: 'no Worker bundle loop with a here-document'
+#   not ok 5: 'no text block with the loop output after the loop'
+#   not ok 6: 'the loop has no B= line'
 #
 # MUTANTS at d475eac: runner exit 0 on Node v22.23.5 and on Node v24.22.3 (10 of 10 results PASS).
 # The RESULT lines are the same on both. Node 24 prints no "not ok" lines, because its test reporter is not TAP.
