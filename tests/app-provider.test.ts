@@ -581,6 +581,60 @@ test("a click on Dismiss that does not focus it leaves focus where it is (#291)"
   assert.ok(document.activeElement === search, `focus stays in the search box, not on ${name(document.activeElement)}`);
 });
 
+test("a click or a tap on Dismiss that focuses it puts focus back where it came from, and never on the page heading (#303)", async (t) => {
+  const { catalog, document, app, name } = await shellPage(t, "test/toast-dismiss-pointer");
+  const heading = document.querySelector("main h1")!;
+  const search = document.querySelector("form input")!;
+  const dismissButton = () => [...document.elements()].find((element) => element.getAttribute("aria-label") === "Dismiss notification");
+  // Before the press, focus is in the search box, or on <body> (a click on Mark completed took its card off the board, #304).
+  for (const [index, cameFrom] of [search, null].entries()) {
+    cameFrom?.focus();
+    await act(async () => app().setCourseStatus(catalog.courses[index].code, "completed"));
+    const dismiss = dismissButton();
+    assert.ok(dismiss, "the toast has Dismiss notification");
+    // Chrome, Edge, Firefox on Windows and Linux, and Android focus a button on a click or a tap. The focusin names the element that lost focus.
+    dismiss.focus();
+    await act(async () => dismiss.dispatch("focusin", { relatedTarget: cameFrom }));
+    // A click or a tap has the click count 1 or more. A press of Enter or Space has 0.
+    await act(async () => dismiss.dispatch("click", { detail: 1 }));
+    assert.equal(app().notice, null, "the toast is gone");
+    // Back in the search box, the student can type on (#291 review, probe P3). With no place to go back to, the pressed button
+    // left the page, so focus is on <body>, as the browser puts it. A move to the heading sends the next Tab to the top of the page.
+    const where = (element: FakeElement) => element === document.body ? "<body>" : name(element);
+    const want = cameFrom ?? document.body;
+    assert.ok(document.activeElement === want, `focus came from ${where(want)}: after a click on Dismiss, it is on ${where(document.activeElement)}, not on ${where(want)}`);
+  }
+  assert.equal(heading.getAttribute("tabindex"), null, "the page heading did not get a tabindex, so the toast did not focus it");
+});
+
+test("on a scrolled page, the page heading that gets focus after Escape or Enter on Dismiss scrolls into view (#303)", async (t) => {
+  const { document, app, button, name } = await shellPage(t, "test/toast-heading-scroll");
+  const heading = document.querySelector("main h1")!;
+  const footer = document.querySelector("footer")!;
+  const dismissButton = () => [...document.elements()].find((element) => element.getAttribute("aria-label") === "Dismiss notification")!;
+  for (const how of ["Escape", "Enter on Dismiss"]) {
+    // The confirmed reset removes its button, and the reset toast takes focus itself: focus has no place to go back to.
+    await act(async () => app().resetPlan());
+    const undo = button("Undo")!;
+    assert.ok(document.activeElement === undo, "the reset toast puts focus on Undo");
+    await act(async () => undo.dispatch("focusin", { relatedTarget: null }));
+    // A keyboard user can tab from Undo to Dismiss. A move inside the toast does not give focus a place to go back to.
+    const target = how === "Escape" ? undo : dismissButton();
+    if (target !== undo) {
+      target.focus();
+      await act(async () => target.dispatch("focusin", { relatedTarget: undo }));
+    }
+    // The student scrolled down to the end of the page. The toast is fixed to the viewport, so it shows there, and the heading is off screen.
+    document.scrolledIntoView = footer;
+    // Enter on a button is a click with the click count 0.
+    await act(async () => how === "Escape" ? target.dispatch("keydown", { key: "Escape" }) : target.dispatch("click", { detail: 0 }));
+    assert.equal(app().notice, null, `${how} dismisses the toast`);
+    assert.ok(document.activeElement === heading, `after ${how}, focus is on the page heading, not on ${name(document.activeElement)}`);
+    const shown = document.scrolledIntoView ? name(document.scrolledIntoView) : "nothing";
+    assert.ok(document.scrolledIntoView === heading, `after ${how}, the page heading must scroll into view, so its focus shows; the page shows ${shown}`);
+  }
+});
+
 test("Escape in the toast prevents its default, so an open dialog does not close too (#291)", async (t) => {
   const { catalog, document, app, button } = await shellPage(t, "test/toast-escape-default");
   await act(async () => app().setCourseStatus(catalog.courses[0].code, "completed"));

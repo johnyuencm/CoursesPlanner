@@ -1,5 +1,6 @@
 // A small DOM, so React's client renderer can run in a test (#145). The project has no DOM library.
-// shortcut: it has only what React, the planner board and the pages' catalog states use (no layout: sizes, ResizeObserver, scroll);
+// shortcut: it has only what React, the planner board and the pages' catalog states use (no layout: sizes, ResizeObserver, scroll;
+// for scroll, only the element that focus scrolled into view);
 // use a DOM library (such as jsdom) when a test needs layout or scroll, for example the map canvas (React Flow).
 
 const HTML_NS = "http://www.w3.org/1999/xhtml";
@@ -107,9 +108,12 @@ export class FakeElement extends FakeNode {
   get tabIndex(): number { return Number(this.getAttribute("tabindex") ?? (FOCUSABLE.has(this.nodeName) ? 0 : -1)); }
   set tabIndex(value: number) { this.setAttribute("tabindex", value); }
   /** A control takes focus unless it is disabled. Any other element, such as a heading, takes focus only with tabindex -1.
-   *  Stricter than a browser, which also focuses tabindex 0: a test fails if code puts a heading in the Tab order (#145). */
-  focus() {
-    if (FOCUSABLE.has(this.nodeName) ? !this.hasAttribute("disabled") : this.getAttribute("tabindex") === "-1") this.ownerDocument!.focused = this;
+   *  Stricter than a browser, which also focuses tabindex 0: a test fails if code puts a heading in the Tab order (#145).
+   *  Like a browser, focus scrolls the element into view unless `preventScroll` is set (see FakeDocument.scrolledIntoView, #303). */
+  focus(options?: { preventScroll?: boolean }) {
+    if (!(FOCUSABLE.has(this.nodeName) ? !this.hasAttribute("disabled") : this.getAttribute("tabindex") === "-1")) return;
+    this.ownerDocument!.focused = this;
+    if (!options?.preventScroll) this.ownerDocument!.scrolledIntoView = this;
   }
   /** Like a browser: the focused element loses focus, so the body has focus, and it fires focusout, which React reads as onBlur.
    *  An element without focus does nothing. Enter in the semester name blurs the field to save the name (#298). */
@@ -138,6 +142,9 @@ export class FakeElement extends FakeNode {
 
 export class FakeDocument extends FakeNode {
   focused: FakeElement | null = null;
+  /** The element that focus last scrolled into view. The fake DOM has no layout, so this one element stands for the scroll position.
+   *  A test sets it to say where the user scrolled: a wheel or a swipe scrolls with no focus (#303). */
+  scrolledIntoView: FakeElement | null = null;
   defaultView: object | null = null;
   readonly documentElement: FakeElement;
   readonly body: FakeElement;

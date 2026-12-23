@@ -178,17 +178,19 @@ function Toast({ notice, dismiss, overlay }: { notice: Notice | null; dismiss: (
     movedFocus.current = null;
   }, [warning]);
   const sync = () => setPaused(inside.current.hover || inside.current.focus);
-  const close = () => {
+  // `pointer`: a click or a tap on Dismiss. It never puts focus on the heading, because that moves the user's place to the top of the page (#303).
+  const close = (pointer = false) => {
     const root = rootRef.current;
     if (root?.contains(document.activeElement)) {
       const back = cameFrom.current;
       back?.focus({ preventScroll: true });
       // That place is gone, cannot take focus, or there is none: use the heading of the dialog or the page, as catalog-state does.
-      if (document.activeElement !== back) {
+      // The heading scrolls into view, so its focus shows on a scrolled page (#303).
+      if (!pointer && document.activeElement !== back) {
         const heading = root.closest("dialog")?.querySelector<HTMLElement>("h2") ?? document.querySelector<HTMLElement>("main h1");
         if (heading) {
           heading.tabIndex = -1;
-          heading.focus({ preventScroll: true });
+          heading.focus();
         }
       }
     }
@@ -198,7 +200,8 @@ function Toast({ notice, dismiss, overlay }: { notice: Notice | null; dismiss: (
     {warning ? <TriangleAlert size={16} aria-hidden="true" /> : <Check size={16} aria-hidden="true" />}
     <span>{notice.message}</span>
     {notice.action && <button ref={actionRef} type="button" className="toast-action" onClick={() => { focusNext.current = true; notice.action?.run(); }}>{notice.action.label}</button>}
-    <button ref={dismissRef} type="button" className="icon-button" aria-label="Dismiss notification" onClick={close}><X size={15} /></button>
+    {/* A click or a tap has the click count 1 or more. A press of Enter or Space has 0, and a screen reader usually sends 0 too. */}
+    <button ref={dismissRef} type="button" className="icon-button" aria-label="Dismiss notification" onClick={(event) => close(event.detail > 0)}><X size={15} /></button>
   </div>;
   // Both regions render with no notice too. A live region must exist before its text changes, or screen readers can miss the toast.
   // A warning says that something did not work, so it is an alert, as the removed refresh banner was (#162). Other toasts are polite.
