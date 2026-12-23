@@ -1,0 +1,228 @@
+# The #238 live proof (docs/reviews/2026-12-15-issue238-live-proof.cjs, not changed) on master, on the production runtime.
+# Fix round 1 of PR #327 (panel review of b5d663c). Master: origin/master 5f12cc0f (it has #326). 2026-12-23, 22:55-22:59 UTC.
+# Build: git archive of 5f12cc0f into a scratch copy, then npm ci (exit 0) and npm run build (exit 0, no SecurityFatalError). Scratch logs are not committed.
+# Server: npx vite preview --port 4327 --strictPort --host 127.0.0.1 (vinext 1.4.9 in workerd). One server ran at a time.
+# After the runs, the server was stopped by its process group (npm exec, sh, vite, workerd). Port 4327 then refused connections (curl exit 7).
+# Command, from the #249 branch: node docs/reviews/2026-12-15-issue238-live-proof.cjs http://127.0.0.1:4327 5
+# (Playwright and Chromium of the cloud image, found through NODE_PATH and PLAYWRIGHT_BROWSERS_PATH.)
+# Run 1, 22:55-22:56 UTC: exit 1, 51 of 56 checks pass. Run 2, 22:56-22:58 UTC: exit 1, 50 of 56 checks pass.
+# The 6 FAIL lines of the head run (docs/reviews/2026-12-23-issue249-proof238-vinext.log) are on master too. Run 2 has all 6.
+# Run 1 has 5, because the phone fast load showed no box once (most opacity 0).
+# The appendix keeps the W4 and W5 lines of 2 runs of the #249 walk on the same server. W4 gives the map time of a fast load.
+
+## Run 1
+
+PASS [phone 390px] planner with JS off: the loading box says that the course map needs JavaScript ("Loading the course map Reading the official catalog and the plan saved in this browser. The course map needs JavaScript. Turn on JavaScript, or use the course i")
+PASS [phone 390px] planner with JS off: the noscript line is in the first screen (539 px of 844 px)
+PASS [phone 390px] planner with JS off: a screen reader can reach the line and its link (StaticText: The course map needs JavaScript. Turn on JavaScript, or use the  | link: course index | InlineTextBox: The course map needs JavaScript. Turn on  | InlineTextBox: JavaScript, or use the  | StaticText: course index | link: course index | InlineTextBox: course index | StaticText: course index | InlineTextBox: course index)
+PASS [phone 390px] planner with JS off: the line links to the course index of this program (/northeastern/computer-science-mscs-sea-8b0d00dbda/courses)
+PASS [phone 390px] planner with JS off: the link opens the course index, and it lists the courses with JS off (115 courses)
+PASS [phone 390px] planner, slow catalog: while the box shows, its heading is in the accessibility tree (WCAG 1.3.1) (- heading "Build your plan" [level=1]; - heading "Loading the course map" [level=2]; - heading "How the planner works" [level=2]; - 'heading "Computer Science, MSCS (Seattle): degree rules" [level=2]'; - heading "Required core courses" [level=3]; - heading "Breadth areas" [level=3]; - heading "Electives" [level=3])
+PASS [phone 390px] planner, slow catalog: the visible heading is also on screen
+PASS [phone 390px] planner, slow catalog: a screen reader can reach the heading text once and the detail once (heading text 1 times, detail 1 times)
+PASS [phone 390px] planner, slow catalog: the status does not say the heading again (status: "Reading the official catalog and the plan saved in this browser.")
+PASS [phone 390px] planner, slow catalog: with JS on, the noscript line does not show and is not in the accessibility tree
+PASS [phone 390px] planner slow catalog: no page error and no unexpected console error
+PASS [phone 390px] explore, slow catalog: while the box shows, its heading is in the accessibility tree (WCAG 1.3.1) (- heading "Other university roadmaps" [level=2]; - heading "Explore the course map" [level=1]; - heading "Loading the course map" [level=2]; - heading "About the course map" [level=2]; - heading "Courses that unlock the most" [level=2])
+PASS [phone 390px] explore, slow catalog: the visible heading is also on screen
+PASS [phone 390px] explore, slow catalog: a screen reader can reach the heading text once and the detail once (heading text 1 times, detail 1 times)
+PASS [phone 390px] explore, slow catalog: the status does not say the heading again (status: "Reading the official catalog and the plan saved in this browser.")
+PASS [phone 390px] explore, slow catalog: with JS on, the noscript line does not show and is not in the accessibility tree
+PASS [phone 390px] explore slow catalog: no page error and no unexpected console error
+PASS [phone 390px] planner Try again: the loading box shows at once, as its status speaks at once, and does not wait for the delay again (9 ms from the click to full opacity)
+PASS [phone 390px] planner Try again: no page error and no unexpected console error
+PASS [phone 390px] explore Try again: the loading box shows at once, as its status speaks at once, and does not wait for the delay again (9 ms from the click to full opacity)
+PASS [phone 390px] explore Try again: no page error and no unexpected console error
+FAIL [phone 390px] explore, late map code: the fallback box showed fully, then a second box replaced it (the test case happened) (3 boxes, [0,1,1])
+FAIL [phone 390px] explore, late map code: the new box did not replay the fade-in: the box did not go back to hidden (0 drops)
+PASS [phone 390px] explore late map code: no page error and no unexpected console error
+PASS [phone 390px] planner fast load: no loading box showed (#212) (1 boxes, most opacity 0)
+PASS [phone 390px] planner fast load: no page error and no unexpected console error
+PASS [phone 390px] explore fast load: no loading box showed (#212) (2 boxes, most opacity 0)
+PASS [phone 390px] explore fast load: no page error and no unexpected console error
+PASS [desktop 1280px] planner with JS off: the loading box says that the course map needs JavaScript ("Loading the course map Reading the official catalog and the plan saved in this browser. The course map needs JavaScript. Turn on JavaScript, or use the course i")
+PASS [desktop 1280px] planner with JS off: the noscript line is in the first screen (349 px of 800 px)
+PASS [desktop 1280px] planner with JS off: a screen reader can reach the line and its link (StaticText: The course map needs JavaScript. Turn on JavaScript, or use the  | link: course index | InlineTextBox: The course map needs JavaScript. Turn on JavaScript, or use the  | StaticText: course index | link: course index | InlineTextBox: course index | StaticText: course index | InlineTextBox: course index)
+PASS [desktop 1280px] planner with JS off: the line links to the course index of this program (/northeastern/computer-science-mscs-sea-8b0d00dbda/courses)
+PASS [desktop 1280px] planner with JS off: the link opens the course index, and it lists the courses with JS off (115 courses)
+PASS [desktop 1280px] planner, slow catalog: while the box shows, its heading is in the accessibility tree (WCAG 1.3.1) (- heading "Build your plan" [level=1]; - heading "Loading the course map" [level=2]; - heading "How the planner works" [level=2]; - 'heading "Computer Science, MSCS (Seattle): degree rules" [level=2]'; - heading "Required core courses" [level=3]; - heading "Breadth areas" [level=3]; - heading "Electives" [level=3])
+PASS [desktop 1280px] planner, slow catalog: the visible heading is also on screen
+PASS [desktop 1280px] planner, slow catalog: a screen reader can reach the heading text once and the detail once (heading text 1 times, detail 1 times)
+PASS [desktop 1280px] planner, slow catalog: the status does not say the heading again (status: "Reading the official catalog and the plan saved in this browser.")
+PASS [desktop 1280px] planner, slow catalog: with JS on, the noscript line does not show and is not in the accessibility tree
+PASS [desktop 1280px] planner slow catalog: no page error and no unexpected console error
+PASS [desktop 1280px] explore, slow catalog: while the box shows, its heading is in the accessibility tree (WCAG 1.3.1) (- heading "Other university roadmaps" [level=2]; - heading "Explore the course map" [level=1]; - heading "Loading the course map" [level=2]; - heading "About the course map" [level=2]; - heading "Courses that unlock the most" [level=2])
+PASS [desktop 1280px] explore, slow catalog: the visible heading is also on screen
+PASS [desktop 1280px] explore, slow catalog: a screen reader can reach the heading text once and the detail once (heading text 1 times, detail 1 times)
+PASS [desktop 1280px] explore, slow catalog: the status does not say the heading again (status: "Reading the official catalog and the plan saved in this browser.")
+PASS [desktop 1280px] explore, slow catalog: with JS on, the noscript line does not show and is not in the accessibility tree
+PASS [desktop 1280px] explore slow catalog: no page error and no unexpected console error
+PASS [desktop 1280px] planner Try again: the loading box shows at once, as its status speaks at once, and does not wait for the delay again (9 ms from the click to full opacity)
+PASS [desktop 1280px] planner Try again: no page error and no unexpected console error
+PASS [desktop 1280px] explore Try again: the loading box shows at once, as its status speaks at once, and does not wait for the delay again (9 ms from the click to full opacity)
+PASS [desktop 1280px] explore Try again: no page error and no unexpected console error
+FAIL [desktop 1280px] explore, late map code: the fallback box showed fully, then a second box replaced it (the test case happened) (3 boxes, [0,1,1])
+FAIL [desktop 1280px] explore, late map code: the new box did not replay the fade-in: the box did not go back to hidden (0 drops)
+PASS [desktop 1280px] explore late map code: no page error and no unexpected console error
+PASS [desktop 1280px] planner fast load: no loading box showed (#212) (1 boxes, most opacity 0)
+PASS [desktop 1280px] planner fast load: no page error and no unexpected console error
+FAIL [desktop 1280px] explore fast load: no loading box showed (#212) (2 boxes, most opacity 0.0758318)
+PASS [desktop 1280px] explore fast load: no page error and no unexpected console error
+
+Notes:
+[phone 390px] planner with JS off: the noscript line is at 474 to 539 px, the screen is 844 px high
+[phone 390px] planner Try again: the box was at full opacity 9 ms after the click
+[phone 390px] explore Try again: the box was at full opacity 9 ms after the click
+[phone 390px] explore, late map code: 3 boxes, most opacity per box [0,1,1], drops []
+[phone 390px] planner at 4x CPU, 5 runs: most box opacity in a frame [0,0,0,0,0], boxes [1,1,1,1,1], content ms after the first box [464,452,445,431,485], drops [0,0,0,0,0]
+[phone 390px] explore at 4x CPU, 5 runs: most box opacity in a frame [1,0.91,1,1,0.98], boxes [2,2,2,2,2], content ms after the first box [832,808,823,816,825], drops [0,0,0,0,0]
+[desktop 1280px] planner with JS off: the noscript line is at 307 to 349 px, the screen is 800 px high
+[desktop 1280px] planner Try again: the box was at full opacity 9 ms after the click
+[desktop 1280px] explore Try again: the box was at full opacity 9 ms after the click
+[desktop 1280px] explore, late map code: 3 boxes, most opacity per box [0,1,1], drops []
+[desktop 1280px] planner at 4x CPU, 5 runs: most box opacity in a frame [0,0,0,0,0], boxes [1,1,1,1,1], content ms after the first box [445,423,377,380,398], drops [0,0,0,0,0]
+[desktop 1280px] explore at 4x CPU, 5 runs: most box opacity in a frame [0.91,0.91,0.76,0.68,0.91], boxes [2,2,2,2,2], content ms after the first box [763,769,724,727,773], drops [0,0,0,0,0]
+
+4x CPU peaks: {"planner 390px":[0,0,0,0,0],"explore 390px":[1,0.91,1,1,0.98],"planner 1280px":[0,0,0,0,0],"explore 1280px":[0.91,0.91,0.76,0.68,0.91]}
+
+51 of 56 checks pass.
+
+## Run 2
+
+PASS [phone 390px] planner with JS off: the loading box says that the course map needs JavaScript ("Loading the course map Reading the official catalog and the plan saved in this browser. The course map needs JavaScript. Turn on JavaScript, or use the course i")
+PASS [phone 390px] planner with JS off: the noscript line is in the first screen (539 px of 844 px)
+PASS [phone 390px] planner with JS off: a screen reader can reach the line and its link (StaticText: The course map needs JavaScript. Turn on JavaScript, or use the  | link: course index | InlineTextBox: The course map needs JavaScript. Turn on  | InlineTextBox: JavaScript, or use the  | StaticText: course index | link: course index | InlineTextBox: course index | StaticText: course index | InlineTextBox: course index)
+PASS [phone 390px] planner with JS off: the line links to the course index of this program (/northeastern/computer-science-mscs-sea-8b0d00dbda/courses)
+PASS [phone 390px] planner with JS off: the link opens the course index, and it lists the courses with JS off (115 courses)
+PASS [phone 390px] planner, slow catalog: while the box shows, its heading is in the accessibility tree (WCAG 1.3.1) (- heading "Build your plan" [level=1]; - heading "Loading the course map" [level=2]; - heading "How the planner works" [level=2]; - 'heading "Computer Science, MSCS (Seattle): degree rules" [level=2]'; - heading "Required core courses" [level=3]; - heading "Breadth areas" [level=3]; - heading "Electives" [level=3])
+PASS [phone 390px] planner, slow catalog: the visible heading is also on screen
+PASS [phone 390px] planner, slow catalog: a screen reader can reach the heading text once and the detail once (heading text 1 times, detail 1 times)
+PASS [phone 390px] planner, slow catalog: the status does not say the heading again (status: "Reading the official catalog and the plan saved in this browser.")
+PASS [phone 390px] planner, slow catalog: with JS on, the noscript line does not show and is not in the accessibility tree
+PASS [phone 390px] planner slow catalog: no page error and no unexpected console error
+PASS [phone 390px] explore, slow catalog: while the box shows, its heading is in the accessibility tree (WCAG 1.3.1) (- heading "Other university roadmaps" [level=2]; - heading "Explore the course map" [level=1]; - heading "Loading the course map" [level=2]; - heading "About the course map" [level=2]; - heading "Courses that unlock the most" [level=2])
+PASS [phone 390px] explore, slow catalog: the visible heading is also on screen
+PASS [phone 390px] explore, slow catalog: a screen reader can reach the heading text once and the detail once (heading text 1 times, detail 1 times)
+PASS [phone 390px] explore, slow catalog: the status does not say the heading again (status: "Reading the official catalog and the plan saved in this browser.")
+PASS [phone 390px] explore, slow catalog: with JS on, the noscript line does not show and is not in the accessibility tree
+PASS [phone 390px] explore slow catalog: no page error and no unexpected console error
+PASS [phone 390px] planner Try again: the loading box shows at once, as its status speaks at once, and does not wait for the delay again (9 ms from the click to full opacity)
+PASS [phone 390px] planner Try again: no page error and no unexpected console error
+PASS [phone 390px] explore Try again: the loading box shows at once, as its status speaks at once, and does not wait for the delay again (8 ms from the click to full opacity)
+PASS [phone 390px] explore Try again: no page error and no unexpected console error
+FAIL [phone 390px] explore, late map code: the fallback box showed fully, then a second box replaced it (the test case happened) (3 boxes, [0,1,1])
+FAIL [phone 390px] explore, late map code: the new box did not replay the fade-in: the box did not go back to hidden (0 drops)
+PASS [phone 390px] explore late map code: no page error and no unexpected console error
+PASS [phone 390px] planner fast load: no loading box showed (#212) (1 boxes, most opacity 0)
+PASS [phone 390px] planner fast load: no page error and no unexpected console error
+FAIL [phone 390px] explore fast load: no loading box showed (#212) (2 boxes, most opacity 0.151414)
+PASS [phone 390px] explore fast load: no page error and no unexpected console error
+PASS [desktop 1280px] planner with JS off: the loading box says that the course map needs JavaScript ("Loading the course map Reading the official catalog and the plan saved in this browser. The course map needs JavaScript. Turn on JavaScript, or use the course i")
+PASS [desktop 1280px] planner with JS off: the noscript line is in the first screen (349 px of 800 px)
+PASS [desktop 1280px] planner with JS off: a screen reader can reach the line and its link (StaticText: The course map needs JavaScript. Turn on JavaScript, or use the  | link: course index | InlineTextBox: The course map needs JavaScript. Turn on JavaScript, or use the  | StaticText: course index | link: course index | InlineTextBox: course index | StaticText: course index | InlineTextBox: course index)
+PASS [desktop 1280px] planner with JS off: the line links to the course index of this program (/northeastern/computer-science-mscs-sea-8b0d00dbda/courses)
+PASS [desktop 1280px] planner with JS off: the link opens the course index, and it lists the courses with JS off (115 courses)
+PASS [desktop 1280px] planner, slow catalog: while the box shows, its heading is in the accessibility tree (WCAG 1.3.1) (- heading "Build your plan" [level=1]; - heading "Loading the course map" [level=2]; - heading "How the planner works" [level=2]; - 'heading "Computer Science, MSCS (Seattle): degree rules" [level=2]'; - heading "Required core courses" [level=3]; - heading "Breadth areas" [level=3]; - heading "Electives" [level=3])
+PASS [desktop 1280px] planner, slow catalog: the visible heading is also on screen
+PASS [desktop 1280px] planner, slow catalog: a screen reader can reach the heading text once and the detail once (heading text 1 times, detail 1 times)
+PASS [desktop 1280px] planner, slow catalog: the status does not say the heading again (status: "Reading the official catalog and the plan saved in this browser.")
+PASS [desktop 1280px] planner, slow catalog: with JS on, the noscript line does not show and is not in the accessibility tree
+PASS [desktop 1280px] planner slow catalog: no page error and no unexpected console error
+PASS [desktop 1280px] explore, slow catalog: while the box shows, its heading is in the accessibility tree (WCAG 1.3.1) (- heading "Other university roadmaps" [level=2]; - heading "Explore the course map" [level=1]; - heading "Loading the course map" [level=2]; - heading "About the course map" [level=2]; - heading "Courses that unlock the most" [level=2])
+PASS [desktop 1280px] explore, slow catalog: the visible heading is also on screen
+PASS [desktop 1280px] explore, slow catalog: a screen reader can reach the heading text once and the detail once (heading text 1 times, detail 1 times)
+PASS [desktop 1280px] explore, slow catalog: the status does not say the heading again (status: "Reading the official catalog and the plan saved in this browser.")
+PASS [desktop 1280px] explore, slow catalog: with JS on, the noscript line does not show and is not in the accessibility tree
+PASS [desktop 1280px] explore slow catalog: no page error and no unexpected console error
+PASS [desktop 1280px] planner Try again: the loading box shows at once, as its status speaks at once, and does not wait for the delay again (9 ms from the click to full opacity)
+PASS [desktop 1280px] planner Try again: no page error and no unexpected console error
+PASS [desktop 1280px] explore Try again: the loading box shows at once, as its status speaks at once, and does not wait for the delay again (7 ms from the click to full opacity)
+PASS [desktop 1280px] explore Try again: no page error and no unexpected console error
+FAIL [desktop 1280px] explore, late map code: the fallback box showed fully, then a second box replaced it (the test case happened) (3 boxes, [0,1,1])
+FAIL [desktop 1280px] explore, late map code: the new box did not replay the fade-in: the box did not go back to hidden (0 drops)
+PASS [desktop 1280px] explore late map code: no page error and no unexpected console error
+PASS [desktop 1280px] planner fast load: no loading box showed (#212) (1 boxes, most opacity 0)
+PASS [desktop 1280px] planner fast load: no page error and no unexpected console error
+FAIL [desktop 1280px] explore fast load: no loading box showed (#212) (2 boxes, most opacity 0.07565)
+PASS [desktop 1280px] explore fast load: no page error and no unexpected console error
+
+Notes:
+[phone 390px] planner with JS off: the noscript line is at 474 to 539 px, the screen is 844 px high
+[phone 390px] planner Try again: the box was at full opacity 9 ms after the click
+[phone 390px] explore Try again: the box was at full opacity 8 ms after the click
+[phone 390px] explore, late map code: 3 boxes, most opacity per box [0,1,1], drops []
+[phone 390px] planner at 4x CPU, 5 runs: most box opacity in a frame [0,0,0,0,0], boxes [1,1,1,1,1], content ms after the first box [504,495,503,524,510], drops [0,0,0,0,0]
+[phone 390px] explore at 4x CPU, 5 runs: most box opacity in a frame [1,0.98,1,1,1], boxes [2,2,2,2,2], content ms after the first box [823,791,852,854,966], drops [0,0,0,0,0]
+[desktop 1280px] planner with JS off: the noscript line is at 307 to 349 px, the screen is 800 px high
+[desktop 1280px] planner Try again: the box was at full opacity 9 ms after the click
+[desktop 1280px] explore Try again: the box was at full opacity 7 ms after the click
+[desktop 1280px] explore, late map code: 3 boxes, most opacity per box [0,1,1], drops []
+[desktop 1280px] planner at 4x CPU, 5 runs: most box opacity in a frame [0,0,0,0,0], boxes [1,1,1,1,1], content ms after the first box [502,482,432,434,421], drops [0,0,0,0,0]
+[desktop 1280px] explore at 4x CPU, 5 runs: most box opacity in a frame [0.61,0.68,0.61,0.76,0.68], boxes [2,2,2,2,2], content ms after the first box [697,706,711,734,709], drops [0,0,0,0,0]
+
+4x CPU peaks: {"planner 390px":[0,0,0,0,0],"explore 390px":[1,0.98,1,1,1],"planner 1280px":[0,0,0,0,0],"explore 1280px":[0.61,0.68,0.61,0.76,0.68]}
+
+50 of 56 checks pass.
+
+## Appendix: the #249 walk on the same server (W4 fast load and W5 4x CPU lines only)
+# Command: node docs/reviews/2026-12-23-issue249-live-walk.cjs http://127.0.0.1:4327 1   (1 run at 4x CPU for each page and width)
+# Walk run 1, 22:58-22:59 UTC: exit 1, 55 of 110 checks pass, 0 KNOWN lines. Walk run 2, 22:59 UTC: exit 1, 57 of 110 checks pass, 1 KNOWN line.
+# The other walk checks test the #249 change (the hold, the JS off text, the course index link). Master does not have it,
+# so those checks fail on master as expected. They are not kept here.
+
+### Walk run 1
+
+PASS [phone 390px] planner load within the delay: no loading box showed (#212) (showings [])
+PASS [phone 390px] planner fast load: no page error and no unexpected console error
+FAIL [phone 390px] explore load slower than the delay: the box stayed at least 500 ms, and the content came only after it (showings [{"ms":58,"boxes":1,"most":0.15}])
+PASS [phone 390px] explore fast load: no page error and no unexpected console error
+FAIL [phone 390px] planner at 4x CPU: no flash, each box that the content took the place of stayed at least 500 ms (1 of 1 runs with a flash)
+PASS [phone 390px] planner at 4x CPU: no box replayed its fade-in, and no drop (0 of 1 runs with a replay, 0 drops)
+FAIL [phone 390px] explore at 4x CPU: no flash, each box that the content took the place of stayed at least 500 ms (1 of 1 runs with a flash)
+PASS [phone 390px] explore at 4x CPU: no box replayed its fade-in, and no drop (0 of 1 runs with a replay, 0 drops)
+PASS [desktop 1280px] planner load within the delay: no loading box showed (#212) (showings [])
+PASS [desktop 1280px] planner fast load: no page error and no unexpected console error
+FAIL [desktop 1280px] explore load slower than the delay: the box stayed at least 500 ms, and the content came only after it (showings [{"ms":66,"boxes":1,"most":0.15}])
+PASS [desktop 1280px] explore fast load: no page error and no unexpected console error
+FAIL [desktop 1280px] planner at 4x CPU: no flash, each box that the content took the place of stayed at least 500 ms (1 of 1 runs with a flash)
+PASS [desktop 1280px] planner at 4x CPU: no box replayed its fade-in, and no drop (0 of 1 runs with a replay, 0 drops)
+PASS [desktop 1280px] explore at 4x CPU: no flash, each box that the content took the place of stayed at least 500 ms (0 of 1 runs with a flash)
+PASS [desktop 1280px] explore at 4x CPU: no box replayed its fade-in, and no drop (0 of 1 runs with a replay, 0 drops)
+[phone 390px] planner load: content -200 ms after the fade-in start of the last box; catalog response end -232 ms, last script response end -170 ms after it; long tasks before the content none; 1 boxes, in the page at -331 ms; showings []
+[phone 390px] explore load: content 59 ms after the fade-in start of the last box; catalog response end -243 ms, last script response end -173 ms after it; long tasks before the content none; 2 boxes, in the page at -333, -253 ms; showings [{"ms":58,"boxes":1,"most":0.15}]
+[phone 390px] planner at 4x CPU, 1 runs: showings per run [["124 ms"]], most opacity per run [0], drops 0, drops at hydration 0
+[phone 390px] explore at 4x CPU, 1 runs: showings per run [["494 ms"]], most opacity per run [1], drops 0, drops at hydration 0
+[desktop 1280px] planner load: content -230 ms after the fade-in start of the last box; catalog response end -257 ms, last script response end -189 ms after it; long tasks before the content none; 1 boxes, in the page at -342 ms; showings []
+[desktop 1280px] explore load: content 66 ms after the fade-in start of the last box; catalog response end -234 ms, last script response end -132 ms after it; long tasks before the content none; 2 boxes, in the page at -329, -250 ms; showings [{"ms":66,"boxes":1,"most":0.15}]
+[desktop 1280px] planner at 4x CPU, 1 runs: showings per run [["147 ms"]], most opacity per run [0], drops 0, drops at hydration 0
+[desktop 1280px] explore at 4x CPU, 1 runs: showings per run [["517 ms"]], most opacity per run [1], drops 0, drops at hydration 0
+55 of 110 checks pass. 0 KNOWN lines.
+
+### Walk run 2
+
+PASS [phone 390px] planner load within the delay: no loading box showed (#212) (showings [])
+PASS [phone 390px] planner fast load: no page error and no unexpected console error
+PASS [phone 390px] explore load within the delay: no loading box showed (#212) (showings [])
+PASS [phone 390px] explore fast load: no page error and no unexpected console error
+FAIL [phone 390px] planner at 4x CPU: no flash, each box that the content took the place of stayed at least 500 ms (1 of 1 runs with a flash)
+PASS [phone 390px] planner at 4x CPU: no box replayed its fade-in, and no drop (0 of 1 runs with a replay, 0 drops)
+PASS [phone 390px] explore at 4x CPU: no flash, each box that the content took the place of stayed at least 500 ms (0 of 1 runs with a flash)
+PASS [phone 390px] explore at 4x CPU: no box replayed its fade-in, and no drop (0 of 1 runs with a replay, 0 drops)
+PASS [desktop 1280px] planner load within the delay: no loading box showed (#212) (showings [])
+PASS [desktop 1280px] planner fast load: no page error and no unexpected console error
+FAIL [desktop 1280px] explore load slower than the delay: the box stayed at least 500 ms, and the content came only after it (showings [{"ms":61,"boxes":1,"most":0.15}])
+PASS [desktop 1280px] explore fast load: no page error and no unexpected console error
+PASS [desktop 1280px] planner at 4x CPU: no flash, each box that the content took the place of stayed at least 500 ms (0 of 1 runs with a flash)
+PASS [desktop 1280px] planner at 4x CPU: no box replayed its fade-in, and no drop (0 of 1 runs with a replay, 0 drops)
+KNOWN [desktop 1280px] planner at 4x CPU: straddle (1 of 1 runs)
+FAIL [desktop 1280px] explore at 4x CPU: no flash, each box that the content took the place of stayed at least 500 ms (1 of 1 runs with a flash)
+PASS [desktop 1280px] explore at 4x CPU: no box replayed its fade-in, and no drop (0 of 1 runs with a replay, 0 drops)
+[phone 390px] planner load: content -217 ms after the fade-in start of the last box; catalog response end -248 ms, last script response end -188 ms after it; long tasks before the content none; 1 boxes, in the page at -341 ms; showings []
+[phone 390px] explore load: content -157 ms after the fade-in start of the last box; catalog response end -233 ms, last script response end -105 ms after it; long tasks before the content [-221,-158]; 2 boxes, in the page at -345, -252 ms; showings []
+[phone 390px] planner at 4x CPU, 1 runs: showings per run [["128 ms"]], most opacity per run [0], drops 0, drops at hydration 0
+[phone 390px] explore at 4x CPU, 1 runs: showings per run [["527 ms"]], most opacity per run [1], drops 0, drops at hydration 0
+[desktop 1280px] planner load: content -204 ms after the fade-in start of the last box; catalog response end -239 ms, last script response end -145 ms after it; long tasks before the content none; 1 boxes, in the page at -321 ms; showings []
+[desktop 1280px] explore load: content 61 ms after the fade-in start of the last box; catalog response end -246 ms, last script response end -156 ms after it; long tasks before the content none; 2 boxes, in the page at -331, -253 ms; showings [{"ms":61,"boxes":1,"most":0.15}]
+[desktop 1280px] planner at 4x CPU, 1 runs: showings per run [["75 ms straddle"]], most opacity per run [0], drops 0, drops at hydration 0
+[desktop 1280px] explore at 4x CPU, 1 runs: showings per run [["421 ms"]], most opacity per run [0.91], drops 0, drops at hydration 0
+57 of 110 checks pass. 1 KNOWN lines.

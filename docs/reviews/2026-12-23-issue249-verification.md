@@ -8,10 +8,15 @@ The branch is `claude/249-loading-min-show`. The base is `695cc92` (`origin/mast
 The code head is `fdbdc5f`. The commit that adds this record changes only `docs/reviews/`.
 This record is not an independent review.
 
+The first round ended at `b5d663c`.
+Fix round 1 answers the panel review of `b5d663c` (TL327-1 to TL327-4, PM327-1 to PM327-5). See "Fix round 1".
+It merged `origin/master` `5f12cc0` (`ec8fc48`), and its records commit changes only `docs/reviews/`.
+
 - Ticket: [johnyuencm/CoursesPlanner#249](https://github.com/johnyuencm/CoursesPlanner/issues/249). Size: large.
 - Exit codes and test counts: `docs/reviews/2026-12-23-issue249-verify-head.log`.
 - Live walk logs: `docs/reviews/2026-12-23-issue249-live-walk-vinext.log` (production runtime) and `docs/reviews/2026-12-23-issue249-live-walk-next-dev.log`.
 - Walk script: `docs/reviews/2026-12-23-issue249-live-walk.cjs`. The #238 proof on this branch: `docs/reviews/2026-12-23-issue249-proof238-vinext.log`.
+- The #238 proof and the W4 and W5 walk lines on master `5f12cc0` (fix round 1): `docs/reviews/2026-12-23-issue249-proof238-vinext-base.log`.
 
 Commits:
 
@@ -23,6 +28,7 @@ Commits:
 - `dac277d` fix(loading): end the hold also after React drops a render (#249, live walk)
 - `9ec15e3` docs(loading): name the straddle limit of the box hold (#249)
 - `fdbdc5f` docs(loading): give the straddle limit its vinext numbers (#249)
+- `ec8fc48` Merge origin/master (5f12cc0) into claude/249-loading-min-show (fix round 1, no conflict)
 
 ## Scope
 
@@ -30,7 +36,7 @@ The issue has two items. Two comments on the issue add the low findings of the #
 
 | Item | Problem on the base | Change | Evidence |
 |------|--------------------|--------|----------|
-| 1 | At 4x CPU, the Explore box shows faintly for about 100 ms, then the map replaces it. | Once the box shows, it stays at least 500 ms (`useBoxHold`). | Walk W1, W2, W5. Tests 3, 20, 21 and test 1 (#211, extended). |
+| 1 | At 4x CPU, the Explore box shows faintly for about 100 ms, then the map replaces it (issue data). Master on `vite preview`: see "Master and this branch on the production runtime". | Once the box shows, it stays at least 500 ms (`useBoxHold`). | Walk W1, W2, W5. Tests 3, 20, 21 and test 1 (#211, extended). |
 | 2 | With JS off, the backup panel says "Wait for the catalog to finish loading before restoring." | With JS off, it says "Turn on JavaScript to download or restore a backup." | Walk W6. Test 35. |
 | F1 | With JS off, the spinner, the loading heading and two load texts stay. | With JS off, `@media (scripting: none)` hides them. `ScriptText` gives the true text. | Walk W6. Tests 18, 35. |
 | F2 | A fast Try again shows the full box for about 133 ms. | Try again marks the time. The box then stays at least 500 ms after the press. | Walk W3. Tests 24, 25. |
@@ -181,11 +187,20 @@ Results on the production runtime (walk 2, run 4, unless named):
 | W1 catalog late | The catalog came 53-57 ms after the box showed. The box stayed 511-513 ms (planner) and 545 ms (Explore), at opacity 1. |
 | W2 map code late | The map code came 60-61 ms after the box showed. The map box continued the fallback box: one showing of 545 ms, 0 drops. |
 | W3 Try again | The box was at full opacity 4-11 ms after the press. It left 511-548 ms after the press. Keyboard and pointer. |
-| W4 fast load | Planner: the content came before the box showed, so no box. Explore: see "React's fallback throttle". |
+| W4 fast load | Planner: the content came before the box showed, so no box. Explore: in 7 of 8 samples (runs 1-4), the map came 520-525 ms after the fade-in start, behind a box at opacity 1. See "React's fallback throttle" and "W4 picks its check from the result". |
 | W5 4x CPU | Explore: 40 of 40 runs held the box 627-737 ms at opacity 1, 0 drops. Planner: 545-564 ms, or a straddle (13 of 40 runs). |
 | W6 JS off | Only true text. The link is inline and underlined, with 16 px line boxes. Tab reaches it, and Enter and a click open it. |
 
 A showing longer than 500 ms at 4x CPU is the hold plus the time to render the content.
+
+### W4 picks its check from the result (PM327-3)
+
+W4 selects its check after the load (`docs/reviews/2026-12-23-issue249-live-walk.cjs:256-257,266-267,280-281`).
+
+- If the content came before the fade-in start of the last box, W4 checks "no loading box showed (#212)".
+- Else W4 checks "the box stayed at least 500 ms, and the content came only after it".
+- On `vite preview`, Explore took the "slower" branch in 7 of 8 samples (`live-walk-vinext.log:129,153,157,163,167,175,179`). Only `:142` showed no box.
+- So "110 of 110" cannot show the Explore box of a fast load. The #212 check of the #238 proof shows it. The walk is not changed.
 
 ### KNOWN classes
 
@@ -210,7 +225,7 @@ sequenceDiagram
   Note over R: a retry render waits until 300 ms after the last fallback
   Note over R: fade-in of the box starts (0 ms)
   R->>R: CourseGraph renders (+45 ms)
-  Note over R: branch: box held to about 522 ms. base: map replaces the box at about 0.2 opacity
+  Note over R: branch: box held, map at about 522 ms. master (base log): map at 59-66 ms, most box opacity 0.075-0.15
 ```
 
 Times are from walk 2, run 4, 390 px, relative to the start of the fade-in.
@@ -223,29 +238,33 @@ Times are from walk 2, run 4, 390 px, relative to the start of the fade-in.
 - The unit tests cannot see this. In `act`, React commits at once.
 
 Result on this branch: when the throttle puts the reveal after the fade-in start, the box stays about 520 ms at opacity 1.
-On the base, the map would replace the box at about 45/220 = 0.2 opacity. This number is computed from the times above. It was not measured on the base.
+On master, the same path shows a faint flash. Fix round 1 measured it on `vite preview` (see "Master and this branch on the production runtime").
+The map came 59-66 ms after the fade-in start, and the most box opacity was 0.075-0.15.
 The reveal time does not depend on this change, because the hold acts only after the reveal.
 
-This is a trade-off for the review: a held box of about 0.5 s, or a faint flash.
-The house rule picks the held box.
-No box at all needs a change to how the map code loads (for example, no new fallback at mount). That is outside #249.
+This is a trade-off: a held box of about 0.5 s, or a faint flash. The panel kept the held box (see "Panel decision").
+No box at all needs a change to how the map code loads (for example, no new fallback at mount).
+That is outside #249. [#331](https://github.com/johnyuencm/CoursesPlanner/issues/331) tracks it.
 
 ## The #238 proof on this branch
 
 `docs/reviews/2026-12-15-issue238-live-proof.cjs` ran unchanged on walk 2's server: exit 1, 50 of 56 checks pass.
 The 6 FAIL lines are 3 checks, each at 390 px and 1280 px.
+All 6 FAIL lines are on master too, so they are older than #327 (`docs/reviews/2026-12-23-issue249-proof238-vinext-base.log`).
 
-| Check | Why it fails |
-|-------|-------------|
-| "explore, late map code: the fallback box showed fully, then a second box replaced it" | 3 boxes. Box 0 is the box of the server HTML. On vinext it leaves when `ClientSSRFalse` mounts, before its fade-in starts, so its most opacity is 0. The other boxes reach 1. |
-| "the new box did not replay the fade-in" | 0 drops. The check also asks that every box reaches 0.99, and box 0 never showed. |
-| "explore fast load: no loading box showed (#212)" | React's fallback throttle put the reveal after the fade-in start, and the hold kept the box at opacity 1. |
+| Check | Why it fails | On master `5f12cc0` (2 runs) |
+|-------|-------------|------------------------------|
+| "explore, late map code: the fallback box showed fully, then a second box replaced it" | 3 boxes. Box 0 is the box of the server HTML. On vinext it leaves when `ClientSSRFalse` mounts, before its fade-in starts, so its most opacity is 0. The other boxes reach 1. | FAIL at both widths in both runs: 3 boxes, `[0,1,1]` |
+| "the new box did not replay the fade-in" | 0 drops. The check also asks that every box reaches 0.99, and box 0 never showed. | FAIL at both widths in both runs: 0 drops |
+| "explore fast load: no loading box showed (#212)" | React's fallback throttle delays the reveal after the vinext fallback mounts, so the map comes after the fade-in start. Master shows a faint box. This branch holds the box at opacity 1. | FAIL in 3 of 4 samples: most opacity 0.0758, 0.151, 0.0757. PASS once (0). |
 
 The #238 run (2026-12-15, before the build change of #269) saw 2 boxes on this path.
 I did not find which change made box 0 leave before its fade-in. The vinext dynamic shim of 1.4.8 and 1.4.9 differs only in import order.
+[#331](https://github.com/johnyuencm/CoursesPlanner/issues/331) tracks the #212 check on the production runtime and this change.
 
 The 4x CPU peaks of the proof: Explore 1 in every run (a held box, not a faint flash). Planner at 390 px `[1,1,1,0,0]`, the others 1.
-Done when: "the chosen design is recorded". This record and the claim comment record it.
+On master: Explore 0.61-1, planner 0 in 20 of 20 runs (see "Straddle limit").
+Done when: "the chosen design is recorded". This record and the claim comment record it. The panel decision records the trade-off.
 
 ## Straddle limit
 
@@ -259,13 +278,88 @@ The main thread sees opacity 0 for the whole time.
 | Explore | vinext | 0 of 40 | - | - |
 | Explore | `next dev` | 8 of 10 | 336-470 ms | dev build, not production |
 
-The base has the same class: the #238 data had a planner median opacity of 0 on base and head.
+Master has the same class, so its planner opacity of 0 at 4x CPU is not "no flash" (PM327-4).
+
+- The #238 proof on master read the planner frame opacity as 0 in 20 of 20 runs. The content came 377-524 ms after the first box.
+- The walk on the same server saw that box on screen for 124, 147, 128 and 75 ms by the animation clock (4 of 4 runs). Its frames read opacity 0 in all 4.
+- The walk marked the 75 ms showing as a straddle (KNOWN), and the other 3 as a flash (FAIL).
+- So the box was on screen while the main thread was busy, and the frames could not see it.
+
 A `shortcut:` comment in `useBoxHold` names the limit and the walk numbers. Upgrade if a walk shows a longer straddle.
+
+## Fix round 1
+
+The panel review of `b5d663c` (tech_lead, then project_manager) gave FAIL (narrow, records only). This round changes no product code.
+
+| Finding | Change | Evidence |
+|---------|--------|----------|
+| TL327-1, PM327-1 (medium): the trade-off and the 6 FAIL lines rest on a base that nobody measured | Master measured on `vite preview`. The measured 0.075-0.15 replaces the computed 0.2. The 6 FAIL lines are marked as on master too. The panel decision is recorded. | Base log. "Master and this branch on the production runtime", "Panel decision", "The #238 proof on this branch". |
+| PM327-2 (medium): no issue tracks the #212 failure on the production runtime | Filed [#331](https://github.com/johnyuencm/CoursesPlanner/issues/331): numbers, root cause, suspect #269, the fix. | #331. "Open". |
+| PM327-3 (low): W4 picks its check from the result | The record and the PR test plan say it. The walk is not changed. | "W4 picks its check from the result". |
+| PM327-4 (low): the master planner opacity of 0 at 4x CPU is not "no flash" | The master numbers are in the record with this limit. | "Straddle limit". |
+| TL327-2, TL327-3, TL327-4 (low, not fix-now) | Listed in #331. No code change. | #331. |
+| PM327-5 (low): #79 release hygiene | Not in this round. It is outside #249, for the owner of the pull-tickets routine. | - |
+
+### Master and this branch on the production runtime
+
+Both sides used `npm run build`, then `npx vite preview` (vinext 1.4.9 in workerd), one server at a time.
+Master is `5f12cc0`: 2 runs of the #238 proof and 2 runs of the walk with 1 run at 4x CPU (base log).
+This branch is walk 2 and its #238 proof, product code `9ec15e3`.
+
+| Path | Measure | Master `5f12cc0` | This branch |
+|------|---------|------------------|-------------|
+| Explore fast load, 1x | #212 check of the #238 proof: most box opacity | 0.0758, 0.151, 0.0757 (FAIL). 0 once (PASS). Base log :41, :69, :118, :146. | 1 and 1 (FAIL). `proof238-vinext.log:32,60`. |
+| Explore fast load, 1x | Walk W4: map time after the fade-in start | 59, 66 and 61 ms, most box opacity 0.15. -157 ms once (no box). Base log :192, :196, :225, :221. | 520-525 ms at opacity 1 in 7 of 8 samples. -157 ms once (no box). `live-walk-vinext.log:129,142,153,157,163,167,175,179`. |
+| Explore, 4x CPU | #238 proof: most frame opacity | 0.61-1 (20 runs). Base log :78, :84, :155, :161. | 1 (10 runs). `proof238-vinext.log:69,75`. |
+| Explore, 4x CPU | #238 proof: content after the first box | 697-966 ms | 1056-1117 ms |
+| Explore, 4x CPU | Walk W5: box on screen | 421-527 ms, most opacity 0.91-1 (4 runs, 2 flashes). Base log :194, :198, :223, :227. | 627-737 ms at opacity 1 (40 runs), 0 drops |
+| Planner, 4x CPU | #238 proof: most frame opacity | 0 (20 runs). Base log :77, :83, :154, :160. | 390 px `[1,1,1,0,0]`, 1280 px `[1,1,1,1,1]`. `proof238-vinext.log:68,74`. |
+| Planner, 4x CPU | #238 proof: content after the first box | 377-524 ms | 910-939 ms when held. 401-403 ms in the 2 runs at opacity 0. |
+| Planner, 4x CPU | Walk W5: box on screen | 75-147 ms, frames at opacity 0 (4 runs: 3 flashes, 1 straddle). Base log :193, :197, :222, :226. | 545-564 ms, or a straddle (13 of 40 runs) |
+
+The project_manager ran the #238 proof 2 times on master `3f613c0` (the product files of `695cc92`). The result was the same.
+Explore fast load: 0.151, 0.075, 0.076 and 0.076 (FAIL 4 of 4). Explore at 4x CPU: 0.61-1. Planner at 4x CPU: 0 in 19 of 20, 0.08 once.
+Scratch logs are not committed.
+
+### Panel decision
+
+The panel chose option (a): keep the code design and the house rule "show after 300 ms, keep at least 500 ms".
+
+1. No accepted gate breaks. The #212 check fails on master on the production runtime too.
+2. A change to the hold (option b) cannot pass the #212 check inside #249. The box shows because of React's fallback throttle after the vinext fallback mount, not because of the hold. Master shows the box too.
+3. A grace rule (no hold when the content comes within N ms of the fade-in start) needs a constant from one machine.
+   It brings back a faint flash up to that opacity. It needs a special case for Try again, where the box is at full opacity at once. It still fails the #212 check.
+4. The real fix is the root cause: no new Suspense fallback at mount, or a reveal that React does not throttle.
+   That fix removes the faint flash and the hold cost. It is outside #249. #331 tracks it.
+
+The cost, measured:
+
+- A fast cold Explore load at 1x on the production runtime shows the map about 0.5 s later, behind a full box.
+  The map comes 520-525 ms after the fade-in start, against 59-66 ms on master.
+- At 4x CPU, a box that shows stays at least 500 ms, so the content also comes later.
+  Explore: 1056-1117 ms after the first box, against 697-966 ms on master. Planner: 910-939 ms when held, against 377-524 ms.
+
+The gain, measured:
+
+- At 4x CPU, the Explore box stays at opacity 1 for 627-737 ms (40 of 40 runs, 0 drops).
+  On master, it reaches 0.61-1 and leaves after 421-527 ms (2 of 4 walk runs are a flash).
+- At 4x CPU, the planner box stays 545-564 ms, apart from the straddles (13 of 40 runs). On master, it is on screen 75-147 ms.
+
+### Merge of origin/master
+
+- `git fetch --depth=1000 origin master`, then `git merge --no-ff origin/master`: exit 0, no conflict. The clone stayed full (not shallow).
+- Merge commit `ec8fc48`, parents `b5d663c` and `5f12cc0`. `5f12cc0` has #326 (#173).
+- Git merged the #326 lines into `components/ui.tsx`, `planner-board.tsx` and `course-graph.tsx`. They change `requirementBadge`, the credits of placeholder courses and the next step text. They do not touch the loading path.
+- The #249 change of the 6 product files is the same before and after the merge.
+  `git diff -U0 695cc92 b5d663c` and `git diff -U0 5f12cc0 ec8fc48` on the 6 files, with the hunk headers removed: `cmp` exit 0.
+- So this round did not run a new build or a new #238 proof on the merged head.
 
 ## Open
 
 - F3 needs a person with a screen reader. The check is on #223.
-- The Explore box at 1x on the production runtime (React's fallback throttle) is a design trade-off for the review. See that section.
+- [#331](https://github.com/johnyuencm/CoursesPlanner/issues/331): the #212 check fails on the production runtime, on master too (the Explore box of a fast load, and the late map code lines of the #238 proof).
+  The root cause is the new fallback of vinext `ClientSSRFalse` at mount and React's `FALLBACK_THROTTLE_MS`. Its fix also removes the hold cost of about 0.5 s on this path.
+  #331 also lists the low findings TL327-2, TL327-3 and TL327-4.
 
 ## Verify
 
@@ -279,4 +373,11 @@ A `shortcut:` comment in `useBoxHold` names the limit and the walk numbers. Upgr
 | `npm test` at `fdbdc5f` | 0 | 529 tests, 529 pass, 0 fail |
 | Walk on `next dev` | 0 | 110 of 110 |
 | Walk on `vite preview` (4 runs) | 0 | 110 of 110 each |
-| #238 proof on `vite preview` | 1 | 50 of 56, explained above |
+| #238 proof on `vite preview` | 1 | 50 of 56. The 6 FAIL lines are on master too ("The #238 proof on this branch"). |
+| #238 proof on master `5f12cc0`, `vite preview` (fix round 1, 2 runs) | 1, 1 | 51 and 50 of 56. Base log. |
+| Walk on master `5f12cc0`, `vite preview` (fix round 1, 2 runs, 1 run at 4x CPU) | 1, 1 | 55 and 57 of 110. The other FAIL lines check the #249 change. Base log appendix: W4 and W5 lines only. |
+| Merge of `origin/master` `5f12cc0` (`ec8fc48`) | 0 | No conflict. The #249 lines of the 6 product files are the same (`cmp` exit 0). |
+| `npm ci` after the merge | 0 | 14 s |
+| `npm run typecheck` after the merge | 0 | Also 0 with `npx tsc --noEmit --incremental false` |
+| `npm test` after the merge | 0 | 537 tests, 537 pass, 0 fail |
+| `grep -rn "requirementBadge(" app components lib` after the merge | 0 | Each call has the new signature of #326 |

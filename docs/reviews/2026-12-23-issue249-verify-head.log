@@ -67,3 +67,15 @@ not ok 35 - with no JavaScript, the planner says only what is true: no loading t
 #   The 6 FAIL lines: docs/reviews/2026-12-23-issue249-verification.md, section "The #238 proof on this branch".
 # Each server was stopped by its process ids (next dev) or its process group (npm exec, sh, vite, workerd).
 #   After each stop, no process was left, and the port did not answer (curl exit 7).
+
+# Fix round 1 (panel review of b5d663c). Records only: no product code changed.
+# git fetch --depth=1000 origin master; git merge --no-ff origin/master   -> exit 0, no conflict. Merge commit ec8fc483 (parents b5d663c4, 5f12cc0f).
+#   The #249 lines of the 6 product files are the same before and after the merge:
+#   git diff -U0 695cc92 b5d663c and git diff -U0 5f12cc0 ec8fc48 on the 6 files, hunk headers removed -> cmp exit 0.
+npm ci                  exit 0   (at ec8fc483, the same package-lock.json as origin/master 5f12cc0f, 14 s)
+npm run typecheck       exit 0   (at ec8fc483; again exit 0 with npx tsc --noEmit --incremental false)
+npm test                exit 0   (at ec8fc483: 537 tests, 537 pass, 0 fail, 0 cancelled, 0 skipped, 0 todo)
+grep -rn "requirementBadge(" app components lib   exit 0   (each call has the new signature of #326)
+# No new build: the merge did not change the #249 lines.
+# Master on the production runtime (the #238 proof 2 times, the walk 2 times with 1 run at 4x CPU):
+#   Log: docs/reviews/2026-12-23-issue249-proof238-vinext-base.log
