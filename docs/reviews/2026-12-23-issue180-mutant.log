@@ -1,0 +1,40 @@
+# #180 red, green and mutants: branch claude/180-validation-timing-ratio, 2026-12-23. Node v22.23.5, npm 10.9.9. CI uses Node 24.
+# Each case puts one temporary edit into lib/validation.ts, runs the test, and restores the file (git diff --quiet: clean after each).
+# Script: docs/reviews/2026-12-23-issue180-mutants.sh <label> <mutation>
+# Command: npx tsx --test --test-name-pattern="withoutFinalPeriod" tests/validation.test.ts
+#
+# Mutations:
+#   none             no edit
+#   slow             every call waits 600 ms first (a slow runner: for this input the scan is O(1), so both sizes slow alike)
+#   stall            the first call on a text longer than 1000 characters waits 600 ms once (one GC or scheduler pause)
+#   quadratic        return text.replace(/[.\s]+$/, "") (the regex that #175 removed)
+#   scan-from-start  a correct linear scan that reads the whole text from the start (must pass: linear is allowed)
+
+# RED: the old test (origin/master 308ab48, one call, limit 500 ms)
+old none           exit 0 (pass)
+old slow           exit 1 (fail)
+  error: 'withoutFinalPeriod is linear'
+old stall          exit 1 (fail)
+  error: 'withoutFinalPeriod is linear'
+old quadratic      exit 1 (fail)
+  error: 'withoutFinalPeriod is linear'
+# The old test fails on a slow runner and on one pause, although the function is linear. That is the flake of #180.
+
+# GREEN: the new test (cffcdbc: fastest of 5 runs at 5 000 and 50 000 spaces; fail when large >= small * 30 + 1 ms)
+new none               exit 0 (pass)
+  (no error: test passed)
+new slow               exit 0 (pass)
+  (no error: test passed)
+new stall              exit 0 (pass)
+  (no error: test passed)
+new quadratic          exit 1 (fail)
+  error: 'withoutFinalPeriod is linear: 9.960 ms for 5 000 spaces, 978.573 ms for 50 000'
+new scan-from-start    exit 0 (pass)
+  (no error: test passed)
+# Mutant result: the quadratic regex fails the new test (limit 30 * 9.960 + 1 = 299.8 ms; measured 978.573 ms, 3.3 times over).
+# Recheck from the committed script: 9.583 ms for 5 000 spaces, 931.337 ms for 50 000 -> exit 1.
+
+# Flake check of the new test, 4 CPUs:
+#   at rest: 30 runs, 0 failures
+#   under 8 busy loops: 30 runs, 0 failures
+#   The busy loops were 8 shells (timeout 120 sh -c 'while :; do :; done'), stopped by pid after the runs. pgrep: 0 left.
