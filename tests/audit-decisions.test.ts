@@ -27,6 +27,13 @@ function steps(text: string): string[] {
   return list;
 }
 
+/** The lines of the Worker bundle loop in Evidence, each split at "|". */
+function loopLines(): string[][] {
+  const loop = /<<'EOF'\n([\s\S]*?)\nEOF\n/.exec(doc);
+  assert.ok(loop, "no Worker bundle loop with a here-document");
+  return loop[1].split("\n").map((line) => line.split("|"));
+}
+
 test("the recheck runs the build, the bundle loop and the vinext check before the accept gate (#242)", () => {
   const list = steps(section("Recheck"));
   const first = (pattern: RegExp) => list.findIndex((step) => pattern.test(step));
@@ -38,10 +45,8 @@ test("the recheck runs the build, the bundle loop and the vinext check before th
 });
 
 test("each line of the Worker bundle loop has a string from the package code and a control count (#242)", () => {
-  const loop = /<<'EOF'\n([\s\S]*?)\nEOF\n/.exec(doc);
-  assert.ok(loop, "no Worker bundle loop with a here-document");
+  const lines = loopLines();
   assert.ok(doc.includes(`grep -rlF -- "$s" "node_modules/$pkg"`), "the loop counts each string in node_modules/<package> (the control)");
-  const lines = loop[1].split("\n").map((line) => line.split("|"));
   const packages = new Set(lines.map(([pkg]) => pkg));
   for (const [pkg, text, ...rest] of lines) {
     assert.ok(pkg && text && rest.length === 0, `"${[pkg, text, ...rest].join("|")}" is not "package|string"`);
@@ -56,4 +61,16 @@ test("the open owner items link to the Decisions table and do not repeat a statu
   assert.ok(items, "no open owner items line");
   assert.match(items, /\(#decisions\)/, "the owner items link to the Decisions table");
   assert.doesNotMatch(items, /\b(accept\w*|fixed|upgraded)\b/i, "the status of an advisory is only in the Decisions table");
+});
+
+test("each Decisions row that says No for the Worker bundle has a line in the bundle loop (#242)", () => {
+  // The first 3 tests passed when a loop line went and its row still said "No" (PR #323 review, item TL323-2).
+  const looped = new Set(loopLines().map(([pkg]) => pkg));
+  const rows = section("Decisions").split("\n").filter((line) => line.startsWith("| `"));
+  assert.ok(rows.length > 0, "no rows in the Decisions table");
+  for (const row of rows) {
+    const cells = row.split("|").slice(1, -1).map((cell) => cell.trim());
+    const pkg = /`([^`]+)`/.exec(cells[0])?.[1] ?? cells[0];
+    if (/^No\b/.test(cells[cells.length - 1])) assert.ok(looped.has(pkg), `the ${pkg} row says "No", but the loop has no line for ${pkg}`);
+  }
 });
