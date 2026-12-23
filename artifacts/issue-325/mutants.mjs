@@ -1,0 +1,60 @@
+// #325 (review item UA323-1 of PR #323): mutants for tests/audit-decisions.test.ts. Each mutant is a wrong record.
+// Same method as docs/reviews/2026-12-23-issue242-mutants.mjs. Run from a CoursesPlanner checkout after npm ci:
+//   node artifacts/issue-325/mutants.mjs
+// The script exports HEAD to one new temp folder and edits only that copy. It never writes to the checkout.
+// Exit 0: the tests pass on "none" and fail on each mutant. Exit 1: a result is wrong. Exit 2: a mutation does not apply.
+import { execFileSync, spawnSync } from "node:child_process";
+import { mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import path from "node:path";
+
+const DOC = "docs/security/audit-decisions.md";
+const TEST = "tests/audit-decisions.test.ts";
+const repo = execFileSync("git", ["rev-parse", "--show-toplevel"], { encoding: "utf8" }).trim();
+const tsx = path.join(repo, "node_modules", ".bin", "tsx");
+
+const accept = "Accepted by an agent on 2026-12-23 as local operator tools only. Owner to confirm. See [Why `domutils` and `parse5` stay](#why-domutils-and-parse5-stay). | ";
+// [name, [[old text, new text], ...]]. Each old text must be in the file exactly once when its edit applies.
+const mutants = [
+  ["none", []],
+  // UA323-1, first wrong record: the domutils row still names htmlparser2 in its chain.
+  ["htmlparser2 out of the loop and output", [["htmlparser2|.write() after done!\n", ""], ["htmlparser2 | .write() after done! | control 3 | bundle 0\n", ""]]],
+  // UA323-1, second wrong record: "Yes" for the Worker bundle next to "Accepted by an agent".
+  ["domutils and parse5 rows say Yes", [[`| 3.2.2 | ${accept}No |`, `| 3.2.2 | ${accept}Yes |`], [`| 7.3.0 | ${accept}No |`, `| 7.3.0 | ${accept}Yes |`]]],
+  // Each Evidence bullet "The loop has no line for ..." names other packages after its first sentence. Those stay guarded.
+  ["satori out of the loop and output", [["satori|Class component is not supported.\n", ""], ["satori | Class component is not supported. | control 8 | bundle 0\n", ""]]],
+  ["css-select out of the loop and output", [["css-select|Pseudo-elements are not supported by css-select\n", ""], ["css-select | Pseudo-elements are not supported by css-select | control 2 | bundle 0\n", ""]]],
+];
+
+const dir = mkdtempSync(path.join(tmpdir(), "issue325-mutants-"));
+execFileSync("tar", ["-x", "-C", dir], { input: execFileSync("git", ["archive", "--format=tar", "HEAD", DOC, TEST], { cwd: repo }) });
+const original = readFileSync(path.join(dir, DOC), "utf8");
+const head = execFileSync("git", ["rev-parse", "--short", "HEAD"], { cwd: repo, encoding: "utf8" }).trim();
+console.log(`# HEAD ${head}, copy in a new temp folder, node ${process.version}`);
+
+let wrong = 0;
+for (const [name, edits] of mutants) {
+  let text = original;
+  for (const [from, to] of edits) {
+    const count = text.split(from).length - 1;
+    if (count !== 1) {
+      console.log(`${name}: mutation not applied: ${JSON.stringify(from)} is in the file ${count} times, not 1`);
+      process.exit(2);
+    }
+    text = text.replace(from, () => to);
+  }
+  writeFileSync(path.join(dir, DOC), text);
+  const run = spawnSync(tsx, ["--test", "--test-reporter=tap", TEST], { cwd: dir, encoding: "utf8" });
+  const want = name === "none" ? 0 : 1;
+  const ok = run.status === want;
+  if (!ok) wrong++;
+  console.log(`${name.padEnd(40)} RESULT: ${ok ? "PASS" : "FAIL"} (want test exit ${want}; test exit=${run.status})`);
+  // Print each failed test and its assertion message, so the log shows why it failed.
+  const lines = `${run.stdout}`.split("\n");
+  lines.forEach((line, i) => {
+    if (/^not ok \d+ - /.test(line)) console.log(`  ${line}`);
+    const error = /^ {2}error: (.*)$/.exec(line);
+    if (error) console.log(`    error: ${/^[|>]-?$/.test(error[1]) ? lines[i + 1].trim() : error[1]}`);
+  });
+}
+process.exit(wrong === 0 ? 0 : 1);
