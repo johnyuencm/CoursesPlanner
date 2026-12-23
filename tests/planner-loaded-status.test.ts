@@ -188,6 +188,45 @@ test("after a failed load, Try again shows the loading state at once, and the bo
   await act(async () => root.unmount());
 });
 
+test("after Try again, the box shows at once and stays at least 500 ms, also when the catalog answers fast (#249)", async (t) => {
+  // The provider sends the raw error to the console (#145). Keep the test output clean.
+  t.mock.method(console, "error", () => {});
+  const { document, speaking, landed, loadingBox, tick, answer, fail } = await mountBoard(t, "test/loaded-status/fast-retry", true);
+  await fail();
+  // The user reads the failure card for one second.
+  await tick(1000);
+  const tryAgain = [...document.elements()].find((element) => element.nodeName === "BUTTON" && element.textContent.includes("Try again"));
+  assert.ok(tryAgain, "the failure card offers Try again");
+  await act(async () => tryAgain.click());
+  assert.ok(loadingBox(), "after Try again, the loading box shows at once");
+  // The issue measured a 120 ms answer: the full box showed for about 133 ms, then the board replaced it.
+  await tick(120);
+  await answer();
+  assert.ok(!landed() && loadingBox(), "the board waits, because the box showed only 120 ms ago");
+  await tick(379);
+  assert.ok(!landed(), "1 ms before the box showed for 500 ms, the board still waits");
+  await tick(1);
+  assert.ok(landed(), "the board lands 500 ms after Try again");
+  assert.deepEqual(speaking().map((element) => element.textContent), ["Course map loaded."], "one status region says that the board loaded");
+});
+
+test("a box that replaces a box of the same wait keeps the first start time, so it does not replay the fade-in (#238)", async (t) => {
+  // The provider sends the raw error to the console (#145). Keep the test output clean.
+  t.mock.method(console, "error", () => {});
+  const { document, loadingBox, tick, fail } = await mountBoard(t, "test/loaded-status/fade-sync", true);
+  const first = loadingBox();
+  assert.ok(first, "the first loading box shows");
+  const [{ startTime }] = first.getAnimations();
+  await fail();
+  await tick(1000);
+  const tryAgain = [...document.elements()].find((element) => element.nodeName === "BUTTON" && element.textContent.includes("Try again"));
+  assert.ok(tryAgain, "the failure card offers Try again");
+  await act(async () => tryAgain.click());
+  const box = loadingBox();
+  assert.ok(box && box !== first, "after Try again, a new loading box shows");
+  assert.equal(box.getAnimations()[0].startTime, startTime, "the new box uses the start time of the first box, so it shows at once and does not fade in again");
+});
+
 test("a load that ends in the same render as the delay says nothing (#212)", async (t) => {
   // A long task (on a slow phone) can hold the delay past its time. Then React can render the end of the delay and the catalog together.
   // The board replaces the loading state in that render, so its status never says the loading text. Here the test ends the delay just before the catalog answers.
