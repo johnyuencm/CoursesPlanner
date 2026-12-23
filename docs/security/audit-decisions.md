@@ -7,7 +7,7 @@
 - **What changed:** the 8 high findings come from `domutils` and `parse5` advisories that the 2026-12-17 audit did not show. The lockfile has the same versions as on 2026-12-17. `npm audit fix` changes nothing.
 - **History:** on 2026-12-15, 10 moderate findings before and 9 after the `terser` update. On 2026-12-17, the same 9 findings after the `vinext` 1.4.9 bump ([#263](https://github.com/johnyuencm/CoursesPlanner/pull/263)).
 - **Owner decision** (delegated to an agent, 2026-12-05, on harness#262): accept `ws`, `fflate` and `terser` as dev/build only. Recheck on 2027-01-05, or at the next `vinext` or `wrangler` bump, whichever is first. The `vinext` 1.4.9 bump on 2026-12-17 came first. It started this recheck. This record adds `@vinext/cloudflare` and `cheerio` to the triggers; follow the list in [Recheck](#recheck).
-- **Open owner items:** [#324](https://github.com/johnyuencm/CoursesPlanner/issues/324) tracks this list. Confirm or reject the `css-what`, `domutils` and `parse5` rows in [Decisions](#decisions). Confirm or reject the rule "local operator tools only": `cheerio` is in `dependencies` (`package.json`), not in the dev/build class of the owner decision. Add a dated reminder or a scheduled task for the 2027-01-23 recheck ([#321](https://github.com/johnyuencm/CoursesPlanner/issues/321)). Read the GitHub advisory page of `vinext` ([vinext advisories](#vinext-advisories)); it gives agents HTTP 403. Decide on the optional `fflate` and `parse5` overrides ([Why `fflate` stays](#why-fflate-stays), [Why `domutils` and `parse5` stay](#why-domutils-and-parse5-stay)). Add the routine prompt step ([johnyuencm/harness#385](https://github.com/johnyuencm/harness/issues/385)).
+- **Open owner items:** [#324](https://github.com/johnyuencm/CoursesPlanner/issues/324) tracks this list. Answer each item in a comment on #324 ([Owner steps](#owner-steps)). Confirm or reject the `css-what`, `domutils` and `parse5` rows in [Decisions](#decisions). Confirm or reject the rule "local operator tools only": `cheerio` is in `dependencies` (`package.json`), not in the dev/build class of the owner decision. Add a dated reminder or a scheduled task for the 2027-01-23 recheck ([#321](https://github.com/johnyuencm/CoursesPlanner/issues/321)). Read the GitHub advisory page of `vinext` ([vinext advisories](#vinext-advisories)); it gives agents HTTP 403. Decide on the optional `fflate` and `parse5` overrides ([Why `fflate` stays](#why-fflate-stays), [Why `domutils` and `parse5` stay](#why-domutils-and-parse5-stay)). Add the routine prompt step ([johnyuencm/harness#385](https://github.com/johnyuencm/harness/issues/385)).
 - **Next recheck:** 2027-01-23, [#321](https://github.com/johnyuencm/CoursesPlanner/issues/321).
 
 ## Decisions
@@ -148,6 +148,23 @@ curl -s -X POST -H 'content-type: application/json' \
 - The "Security advisories" section of [`AGENTS.md`](../../AGENTS.md) points each agent in this repo to this file.
 - Owner action: add this step to the prompt of that routine: "For CoursesPlanner, check advisories for `vinext` and `@vinext/cloudflare`, not only `next`. Follow `docs/security/audit-decisions.md`."
 
+## Owner steps
+
+[#324](https://github.com/johnyuencm/CoursesPlanner/issues/324) tracks the open owner items. These steps say how to answer them, and what each answer starts.
+
+1. Write each answer as a comment on #324. Name the item and the answer, for example "`parse5` row: confirm". A ticked box alone does not record an answer.
+2. The owner does not need to edit this file. The next recheck ([#321](https://github.com/johnyuencm/CoursesPlanner/issues/321)) reads the comments and updates this file ([Recheck](#recheck), step 6).
+   - Confirm: the agent replaces "Owner to confirm" in the row with "Confirmed by the owner on YYYY-MM-DD" and a link to the comment.
+   - Reject: the agent replaces "Owner to confirm" with "Rejected by the owner on YYYY-MM-DD" and a link to the comment. It also opens a fix issue with the label `ready-for-agent`.
+   - The agent writes the answer about the rule "local operator tools only" in the **Owner decision** line.
+   - To start the recheck before 2027-01-23, write a comment on #321.
+3. A reject of the rule "local operator tools only" is also a reject of the `css-what`, `domutils` and `parse5` rows. The fix issue starts from these facts:
+   - The `parse5` override clears the 3 `parse5` findings ([Why `domutils` and `parse5` stay](#why-domutils-and-parse5-stay)).
+   - No fixed `domutils` version works with `cheerio` 1.2.0. The latest `cheerio-select` does not allow the fixed `css-what` 8.1.0.
+   - So the fix issue must replace `cheerio` in the local operator tools, or wait for a `cheerio` release that allows the fixed versions.
+4. The pass result of the vinext advisory page ([vinext advisories](#vinext-advisories)): no advisory lists the `vinext` or `@vinext/cloudflare` version of the **Base** line as affected.
+   - If an advisory lists one of these versions, write its GHSA ID in a comment on #321. An agent then does the recheck at once, with that advisory as a new finding.
+
 ## Recheck
 
 Recheck on 2027-01-23, or at the next bump of `vinext`, `@vinext/cloudflare`, `wrangler` or `cheerio`, whichever is first.
@@ -172,6 +189,7 @@ Do the steps in this order. Step 6 uses the results of steps 4 and 5.
 6. For each finding that has no non-major fix:
    - Accept the finding only when step 4 and step 5 pass. Add or update its row in [Decisions](#decisions).
    - The owner decision names only `ws`, `fflate` and `terser`. For another package, write "Owner to confirm" in its row.
+   - Read the owner answers on the owner issue (now #324). Update the rows and the **Owner decision** line from them, as [Owner steps](#owner-steps) says.
    - If step 4 or step 5 fails, stop. Open an owner issue with the advisory, the chain and the output of steps 4 and 5.
 7. Update this file: the date, the base, the result, the table, the evidence and the next recheck date.
    - The next recheck date is one month after this recheck. Open a new recheck issue for that date, and link it in this file.
