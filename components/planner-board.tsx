@@ -120,8 +120,9 @@ function PlanCourseCard({
     router.push(routes.explore);
   };
   // The press takes this card off the board, so a focused control would drop focus to the body. Add course of the term stays (#304).
-  const leaveCard = ({ currentTarget }: { currentTarget: HTMLElement }, run: () => void) => {
-    if (document.activeElement === currentTarget) currentTarget.closest(".semester-column")?.querySelector<HTMLElement>(".add-term-course")?.focus();
+  // Only a keyboard press (click count 0) moves focus: focus() scrolls, and Chrome also focuses a button on a click or a tap (UA307-1).
+  const leaveCard = ({ currentTarget, detail }: { currentTarget: HTMLElement; detail: number }, run: () => void) => {
+    if (detail === 0 && document.activeElement === currentTarget) currentTarget.closest(".semester-column")?.querySelector<HTMLElement>(".add-term-course")?.focus();
     run();
   };
 
