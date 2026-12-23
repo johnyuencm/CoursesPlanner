@@ -47,3 +47,4 @@
 - 2026-12-22 | fix | [[work-lite-2026-12-22-298-escape-cancels-rename]] | Escape in the semester name field cancels the edit (#298).
 - 2026-12-22 | fix | [[work-lite-2026-12-22-291-toast-escape-focus]] | Escape dismisses the toast; focus goes back, not to `<body>` (#291).
 - 2026-12-22 | fix | [[work-lite-2026-12-22-304-mark-completed-focus]] | Mark completed on a plan card moves focus to Add course, not to `<body>` (#304).
+- 2026-12-23 | fix | [[work-lite-2026-12-23-290-keepundo-plan-change-only]] | keepUndo merges only into an Undo of a plan change (#290, PR #319).
