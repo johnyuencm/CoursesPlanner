@@ -97,11 +97,14 @@ export function useBoxHold({ onScreen, again }: Partial<SlowLoad>) {
   const until = typeof start === "number" ? Math.max(start + LOADING_DELAY, again?.current ?? 0) + MIN_SHOW : 0;
   const left = until - performance.now();
   const held = left > 0 && left <= MIN_SHOW;
+  // No deps: this render reads the clock and refs. React can render the view, see no state change, and drop the render.
+  // It then keeps the deps of that render but runs no effect, so deps [held, until] could leave the box held with no timer (live walk, #249).
   useEffect(() => {
     if (!held) return;
-    const timer = window.setTimeout(wake, until - performance.now());
+    // A browser drops the fraction of the delay. Round it up, or the timer can wake the view while the box is still held.
+    const timer = window.setTimeout(wake, Math.ceil(until - performance.now()));
     return () => window.clearTimeout(timer);
-  }, [held, until]);
+  });
   return held;
 }
 

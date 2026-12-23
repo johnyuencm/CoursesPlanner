@@ -182,7 +182,8 @@ export function createFakeClock() {
     pending,
     /** The time on the test clock, in ms from its start. */
     now: () => now,
-    setTimeout: (run: () => void, ms = 0) => { pending.set(++last, { at: now + ms, run }); return last; },
+    // A browser takes the delay as a whole number of ms (WebIDL long), so it drops the fraction. The timer can then run before the time it was set for.
+    setTimeout: (run: () => void, ms = 0) => { pending.set(++last, { at: now + Math.trunc(ms), run }); return last; },
     clearTimeout: (id: number) => { pending.delete(id); },
     /** Moves the clock `ms` forward. Each timer that is due runs, in time order. */
     tick(ms: number) {

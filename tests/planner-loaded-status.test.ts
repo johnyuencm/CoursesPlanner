@@ -210,6 +210,28 @@ test("after Try again, the box shows at once and stays at least 500 ms, also whe
   assert.deepEqual(speaking().map((element) => element.textContent), ["Course map loaded."], "one status region says that the board loaded");
 });
 
+test("after a load that fails once the box showed, Try again keeps the box at least 500 ms, then the board lands (#249, live walk)", async (t) => {
+  // The provider sends the raw error to the console (#145). Keep the test output clean.
+  t.mock.method(console, "error", () => {});
+  const { document, landed, loadingBox, tick, answer, fail } = await mountBoard(t, "test/loaded-status/retry-after-show", true);
+  // The box shows at 300 ms. The load fails at 400 ms, so the failure card comes at 800 ms.
+  await tick(400);
+  await fail();
+  // The new box sets `shown` again. React renders the board for it, sees no change, and drops that render. In the live walk, the board then never landed.
+  // A browser clock has fractions of a ms, and a browser drops the fraction of a timer delay. The press comes at 1000.5 ms.
+  await tick(600.5);
+  const tryAgain = [...document.elements()].find((element) => element.nodeName === "BUTTON" && element.textContent.includes("Try again"));
+  assert.ok(tryAgain, "the failure card offers Try again");
+  await act(async () => tryAgain.click());
+  await tick(119.5);
+  await answer();
+  assert.ok(!landed() && loadingBox(), "the board waits, because the box showed only 119.5 ms ago");
+  await tick(380);
+  assert.ok(!landed(), "half a ms before the box showed for 500 ms, the board still waits");
+  await tick(1);
+  assert.ok(landed(), "the board lands once the box showed for 500 ms");
+});
+
 test("a box that replaces a box of the same wait keeps the first start time, so it does not replay the fade-in (#238)", async (t) => {
   // The provider sends the raw error to the console (#145). Keep the test output clean.
   t.mock.method(console, "error", () => {});
