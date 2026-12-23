@@ -24,6 +24,8 @@ const mutants = [
   // Each Evidence bullet "The loop has no line for ..." names other packages after its first sentence. Those stay guarded.
   ["satori out of the loop and output", [["satori|Class component is not supported.\n", ""], ["satori | Class component is not supported. | control 8 | bundle 0\n", ""]]],
   ["css-select out of the loop and output", [["css-select|Pseudo-elements are not supported by css-select\n", ""], ["css-select | Pseudo-elements are not supported by css-select | control 2 | bundle 0\n", ""]]],
+  // #325 review, item L1: test 7 matched only "Accepted" with a capital A.
+  ["domutils row: lower-case accepted, Yes", [[`| 3.2.2 | ${accept}No |`, `| 3.2.2 | ${accept.replace("Accepted", "accepted")}Yes |`]]],
 ];
 
 const dir = mkdtempSync(path.join(tmpdir(), "issue325-mutants-"));

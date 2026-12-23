@@ -122,8 +122,9 @@ test("the loop greps the Worker bundle that the Scope line names (#242)", () => 
 test("each Decisions row that accepts a finding says No for the Worker bundle (#325)", () => {
   // Recheck step 6 accepts a finding only when its bundle count is 0. The tests passed with "Yes" next to
   // "Accepted by an agent" in the domutils and parse5 rows (PR #323 review, item UA323-1).
+  // They also passed with a lower-case "accepted" next to "Yes" (#325 review, item L1).
   for (const cells of decisionRows()) {
     const [decision, bundle] = cells.slice(-2);
-    if (/\bAccepted\b/.test(decision)) assert.match(bundle, /^No\b/, `the ${names(cells[0])[0]} row says "Accepted", but "${bundle}" for the Worker bundle`);
+    if (/\baccepted\b/i.test(decision)) assert.match(bundle, /^No\b/, `the ${names(cells[0])[0]} row says "Accepted", but "${bundle}" for the Worker bundle`);
   }
 });
