@@ -157,13 +157,14 @@ curl -s -X POST -H 'content-type: application/json' \
    - Confirm: the agent replaces "Owner to confirm" in the row with "Confirmed by the owner on YYYY-MM-DD" and a link to the comment.
    - Reject: the agent replaces "Owner to confirm" with "Rejected by the owner on YYYY-MM-DD" and a link to the comment. It also opens a fix issue with the label `ready-for-agent`.
    - The agent writes the answer about the rule "local operator tools only" in the **Owner decision** line.
-   - To start the recheck before 2027-01-23, write a comment on #321.
+   - To start the recheck before 2027-01-23, edit the #321 body: change "Start on 2027-01-23" to "Start now", or to the date of today. A comment on #321 does not start it.
+   - The pull-tickets routine reads the open issues and their bodies. Its next run can then take #321. A run takes at most 2 tickets, so other tickets can come first.
 3. A reject of the rule "local operator tools only" is also a reject of the `css-what`, `domutils` and `parse5` rows. The fix issue starts from these facts:
    - The `parse5` override clears the 3 `parse5` findings ([Why `domutils` and `parse5` stay](#why-domutils-and-parse5-stay)).
    - No fixed `domutils` version works with `cheerio` 1.2.0. The latest `cheerio-select` does not allow the fixed `css-what` 8.1.0.
    - So the fix issue must replace `cheerio` in the local operator tools, or wait for a `cheerio` release that allows the fixed versions.
 4. The pass result of the vinext advisory page ([vinext advisories](#vinext-advisories)): no advisory lists the `vinext` or `@vinext/cloudflare` version of the **Base** line as affected.
-   - If an advisory lists one of these versions, write its GHSA ID in a comment on #321. An agent then does the recheck at once, with that advisory as a new finding.
+   - If an advisory lists one of these versions, write its GHSA ID in the #321 body, and change "Start on 2027-01-23" to "Start now". The next pull-tickets run can then do the recheck, with that advisory as a new finding.
 
 ## Recheck
 
