@@ -205,7 +205,8 @@ function Toast({ notice, dismiss, overlay }: { notice: Notice | null; dismiss: (
   const toast = <div ref={rootRef} className="announcement"
     onMouseEnter={() => { inside.current.hover = true; sync(); }} onMouseLeave={() => { inside.current.hover = false; sync(); }}
     onFocus={(event) => { if (event.relatedTarget && !event.currentTarget.contains(event.relatedTarget)) cameFrom.current = event.relatedTarget as HTMLElement; inside.current.focus = true; sync(); }}
-    onBlur={() => { inside.current.focus = false; sync(); }}
+    // Focus left for the page, so that place is out of date. A null relatedTarget (window switch, removed control) keeps it (review 2026-12-23 0131).
+    onBlur={(event) => { if (event.relatedTarget && !event.currentTarget.contains(event.relatedTarget)) cameFrom.current = null; inside.current.focus = false; sync(); }}
     // In a dialog, preventDefault keeps the dialog open: this Escape closes only the toast.
     onKeyDown={(event) => { if (event.key === "Escape") { event.preventDefault(); close(); } }}>
     <div role="status" aria-live="polite">{!warning && body}</div>

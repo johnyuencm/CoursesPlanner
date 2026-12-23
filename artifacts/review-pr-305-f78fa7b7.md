@@ -54,3 +54,12 @@ Node 22.23.5 (CI uses Node 24). Exit codes come from each command, with output i
 | `npm run typecheck` | 0 | |
 | `npm test` | 0 | 503 tests, 503 pass |
 | `npm run build` (`vite build`, no deploy) | 0 | output deleted with the worktree |
+
+## Correction (past-commit review 2026-12-23 0131, RC1)
+
+The line counts of the code files above are wrong. `gh api repos/johnyuencm/CoursesPlanner/pulls/305/files` and `git diff --numstat 2f5bfca f78fa7b` both give:
+
+- `components/app-shell.tsx`: +25/-2 (not +27/-3).
+- `tests/app-provider.test.ts`: +120/-1 (not +121/-1).
+
+The file count (11) and the total (+835/-3) are true. The verdict does not change.
