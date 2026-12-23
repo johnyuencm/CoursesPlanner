@@ -1,3 +1,48 @@
+# #242 fix round of PR #323: red, green and mutants for tests/audit-decisions.test.ts, 2026-12-23. Node v22.23.5.
+# Review items TL323-2 and TL323-6. Each slice is one commit. The runner ran on each commit. It edits only a temp copy of HEAD.
+# c050b0b (record fix) moved the anchor of the mutant "status in the owner items" to the new wording. Runner exit 0, 6 of 6 PASS.
+# Before: e2ddfa4 adds the 4 review mutants. Runner exit 1: the 6 old results PASS, the 4 new results FAIL.
+# A FAIL here means that the 3 tests pass on that wrong record:
+#   loop line removed, row still No      RESULT: FAIL (want test exit 1; test exit=0)
+#   output with control 0 and bundle 3   RESULT: FAIL (want test exit 1; test exit=0)
+#   B= is dist/server                    RESULT: FAIL (want test exit 1; test exit=0)
+#   accept gate cites only step 1        RESULT: FAIL (want test exit 1; test exit=0)
+SLICE 4  ca2a328  new test 4: each Decisions row that says No has a loop line.
+  RED    "loop line removed, row still No": not ok 4. GREEN: 4 of 4 pass on the head record. Runner exit 1, 7 PASS, 3 FAIL.
+SLICE 5  e603bde  new test 5: the output block has the loop lines, each with control above 0 and bundle 0.
+  RED    "output with control 0 and bundle 3": not ok 5. GREEN: 5 of 5 pass. Runner exit 1, 8 PASS, 2 FAIL.
+SLICE 6  cccf944  new test 6: B= is the Worker bundle path of the Scope line.
+  RED    "B= is dist/server": not ok 6. GREEN: 6 of 6 pass. Runner exit 1, 9 PASS, 1 FAIL.
+SLICE 7  9ed0b51  test 1 extended: the accept gate cites the build/loop step and the vinext step, and only steps before it.
+  RED    "accept gate cites only step 1": not ok 1. GREEN: 6 of 6 pass. Runner exit 0, 10 PASS, 0 FAIL.
+# Test 5 also fails on "loop line removed, row still No" and on "package name as a loop string".
+#
+# MUTANTS at d475eac: runner exit 0 on Node v22.23.5 and on Node v24.22.3 (10 of 10 results PASS).
+# The RESULT lines are the same on both. Node 24 prints no "not ok" lines, because its test reporter is not TAP.
+# HEAD d475eac2, copy in a new temp folder, node v22.23.5
+none                                 RESULT: PASS (want test exit 0; test exit=0)
+accept gate before the build         RESULT: PASS (want test exit 1; test exit=1)
+  not ok 1 - the recheck runs the build, the bundle loop and the vinext check before the accept gate (\#242)
+accept gate before the vinext check  RESULT: PASS (want test exit 1; test exit=1)
+  not ok 1 - the recheck runs the build, the bundle loop and the vinext check before the accept gate (\#242)
+loop without a control count         RESULT: PASS (want test exit 1; test exit=1)
+  not ok 2 - each line of the Worker bundle loop has a string from the package code and a control count (\#242)
+package name as a loop string        RESULT: PASS (want test exit 1; test exit=1)
+  not ok 2 - each line of the Worker bundle loop has a string from the package code and a control count (\#242)
+  not ok 5 - the recorded loop output has the loop lines, each with control above 0 and bundle 0 (\#242)
+status in the owner items            RESULT: PASS (want test exit 1; test exit=1)
+  not ok 3 - the open owner items link to the Decisions table and do not repeat a status (\#242)
+loop line removed, row still No      RESULT: PASS (want test exit 1; test exit=1)
+  not ok 4 - each Decisions row that says No for the Worker bundle has a line in the bundle loop (\#242)
+  not ok 5 - the recorded loop output has the loop lines, each with control above 0 and bundle 0 (\#242)
+output with control 0 and bundle 3   RESULT: PASS (want test exit 1; test exit=1)
+  not ok 5 - the recorded loop output has the loop lines, each with control above 0 and bundle 0 (\#242)
+B= is dist/server                    RESULT: PASS (want test exit 1; test exit=1)
+  not ok 6 - the loop greps the Worker bundle that the Scope line names (\#242)
+accept gate cites only step 1        RESULT: PASS (want test exit 1; test exit=1)
+  not ok 1 - the recheck runs the build, the bundle loop and the vinext check before the accept gate (\#242)
+#
+# First round (before the panel review):
 # #242 red, green and mutants for tests/audit-decisions.test.ts: branch claude/242-audit-recheck, 2026-12-23. Node v22.23.5.
 # The tests read docs/security/audit-decisions.md. Each mutant run used a scratch copy. No run changed the worktree.
 # Mutant runner: docs/reviews/2026-12-23-issue242-mutants.mjs. It exports HEAD to one temp folder and edits only that copy.
