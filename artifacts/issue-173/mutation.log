@@ -1,0 +1,25 @@
+KILLED  M1 credits: read 0 credits as unknown, not the placeholder rule  (exit 1, 2 failing)
+    - a course that the catalog lacks shows unknown credits on the plan card and in the picker, not 0 credits (\#173)
+    - the graph and the drawer show unknown credits for a course that the catalog lacks, not 0 credits (\#173)
+KILLED  M2 path card: never use the review state  (exit 1, 2 failing)
+    - the inspector card of an unverified course says it needs review and names a next step, like its status (\#173)
+    - chain view of an unverified course asks for review and keeps the add action, the placement and the scheduling error (\#173)
+KILLED  M3 plan card and rail: no next step for an unverified rule  (exit 1, 2 failing)
+    - the plan card and the issue rail use the same words for an unmet and an unverified prerequisite (\#166)
+    - an unverified prerequisite names a next step on the plan card and in the issue rail, under a heading for review (\#173)
+KILLED  M4 rail heading: always say blocked  (exit 1, 1 failing)
+    - an unverified prerequisite names a next step on the plan card and in the issue rail, under a heading for review (\#173)
+KILLED  M5 badge: no placeholder label  (exit 1, 1 failing)
+    - the graph and the drawer tell a course that the catalog lacks from an outside course with a known rule (\#173)
+KILLED  M6 inspector: earliest term after every OR alternative  (exit 1, 1 failing)
+    - the inspector gives an earliest take term after the route of the path card, not after every OR alternative (\#173)
+KILLED  M7 why list: drop the unverified rule next to remaining courses  (exit 1, 3 failing)
+    - the Map-tier planner shows plan checks and never says it gives a degree audit (\#126)
+    - the inspector card of an unverified course says it needs review and names a next step, like its status (\#173)
+    - an unverified rule stays in the why list next to the remaining courses, without the count (\#173)
+git status after restore: ?? artifacts/tp-173/
+
+
+Note: M1 first SURVIVED (exit 0) before commit 530bd3b7. The credits tests then checked only a placeholder (0) and a 5-credit course.
+Commit 530bd3b7 pins CS 6954, a real 0-credit course. The run above is after that commit.
+The records moved later from artifacts/tp-173/ to artifacts/issue-173/, like artifacts/issue-290/.

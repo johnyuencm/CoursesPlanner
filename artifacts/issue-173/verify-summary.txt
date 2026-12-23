@@ -1,0 +1,13 @@
+head 530bd3b7924e5fc14876798912023a692403bd66, node v22.23.5, npm 10.9.9, 2026-12-23T20:45:22Z
+npm ci: exit 0
+npm run typecheck: exit 0
+npm test: exit 0
+# tests 529
+# suites 0
+# pass 529
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+npm run build: exit 0
+live walk (artifacts/issue-173/live-walk.cjs on npm start = vite preview of this build; 390x844 and 1280x900; keyboard and pointer): exit 0, 60 PASS, 0 FAIL
