@@ -34,6 +34,11 @@ function loopLines(): string[][] {
   return loop[1].split("\n").map((line) => line.split("|"));
 }
 
+/** The names in backticks in a text, in order. */
+function names(text: string): string[] {
+  return [...text.matchAll(/`([^`]+)`/g)].map(([, name]) => name);
+}
+
 test("the recheck runs the build, the bundle loop and the vinext check before the accept gate (#242)", () => {
   const list = steps(section("Recheck"));
   const first = (pattern: RegExp) => list.findIndex((step) => pattern.test(step));
@@ -68,15 +73,20 @@ test("the open owner items link to the Decisions table and do not repeat a statu
   assert.doesNotMatch(items, /\b(accept\w*|fixed|upgraded)\b/i, "the status of an advisory is only in the Decisions table");
 });
 
-test("each Decisions row that says No for the Worker bundle has a line in the bundle loop (#242)", () => {
+test("each package of a Decisions row that says No has a line in the bundle loop, or Evidence says why it has none (#242, #325)", () => {
   // The first 3 tests passed when a loop line went and its row still said "No" (PR #323 review, item TL323-2).
   const looped = new Set(loopLines().map(([pkg]) => pkg));
+  // This test passed when the htmlparser2 line went and the domutils row still named it (PR #323 review, item UA323-1).
+  // Only the first sentence of a bullet "The loop has no line for ..." frees a chain package from the loop.
+  const freed = new Set(doc.split("\n").filter((line) => line.startsWith("- The loop has no line for ")).flatMap((line) => names(line.split(". ")[0])));
   const rows = section("Decisions").split("\n").filter((line) => line.startsWith("| `"));
   assert.ok(rows.length > 0, "no rows in the Decisions table");
   for (const row of rows) {
     const cells = row.split("|").slice(1, -1).map((cell) => cell.trim());
-    const pkg = /`([^`]+)`/.exec(cells[0])?.[1] ?? cells[0];
-    if (/^No\b/.test(cells[cells.length - 1])) assert.ok(looped.has(pkg), `the ${pkg} row says "No", but the loop has no line for ${pkg}`);
+    if (!/^No\b/.test(cells[cells.length - 1])) continue;
+    const [pkg, ...chain] = names(cells[0]);
+    assert.ok(looped.has(pkg), `the ${pkg} row says "No", but the loop has no line for ${pkg}`);
+    for (const dep of chain) assert.ok(looped.has(dep) || freed.has(dep), `the ${pkg} row names ${dep}, but the loop has no line for ${dep}, and Evidence does not say why`);
   }
 });
 

@@ -1,0 +1,48 @@
+# #325 slice 1 GREEN: extended test 4 on the record with the cheerio-select bullet in the form "The loop has no line for". node v22.23.5
+TAP version 13
+# Subtest: the recheck runs the build, the bundle loop and the vinext check before the accept gate (\#242)
+ok 1 - the recheck runs the build, the bundle loop and the vinext check before the accept gate (\#242)
+  ---
+  duration_ms: 6.979555
+  type: 'test'
+  ...
+# Subtest: each line of the Worker bundle loop has a string from the package code and a control count (\#242)
+ok 2 - each line of the Worker bundle loop has a string from the package code and a control count (\#242)
+  ---
+  duration_ms: 0.354636
+  type: 'test'
+  ...
+# Subtest: the open owner items link to the Decisions table and do not repeat a status (\#242)
+ok 3 - the open owner items link to the Decisions table and do not repeat a status (\#242)
+  ---
+  duration_ms: 0.26323
+  type: 'test'
+  ...
+# Subtest: each package of a Decisions row that says No has a line in the bundle loop, or Evidence says why it has none (\#242, \#325)
+ok 4 - each package of a Decisions row that says No has a line in the bundle loop, or Evidence says why it has none (\#242, \#325)
+  ---
+  duration_ms: 0.487268
+  type: 'test'
+  ...
+# Subtest: the recorded loop output has the loop lines, each with control above 0 and bundle 0 (\#242)
+ok 5 - the recorded loop output has the loop lines, each with control above 0 and bundle 0 (\#242)
+  ---
+  duration_ms: 1.037018
+  type: 'test'
+  ...
+# Subtest: the loop greps the Worker bundle that the Scope line names (\#242)
+ok 6 - the loop greps the Worker bundle that the Scope line names (\#242)
+  ---
+  duration_ms: 0.228444
+  type: 'test'
+  ...
+1..6
+# tests 6
+# suites 0
+# pass 6
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 133.58112
+# test exit=0

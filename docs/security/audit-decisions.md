@@ -117,7 +117,7 @@ parse5-parser-stream | Parser can work only with string streams. | control 2 | b
 
 - Each string is a string literal in the package code, for example an error message. A minifier keeps string literals.
 - The loop has no line for `vinext` and `@vinext/cloudflare`. They are the Worker runtime, so the bundle holds their code. Their finding comes from `@vercel/og`, and the loop checks `@vercel/og`, `satori` and `fflate`.
-- `cheerio-select` has no string that only it uses. It loads `css-select` and `css-what`, and the loop checks both.
+- The loop has no line for `cheerio-select`. `cheerio-select` has no string that only it uses. It loads `css-select` and `css-what`, and the loop checks both.
 - Control for the grep: the `vinext` string `App Route Handler tracing completed without a result` is in 1 of the 153 files in the bundle. So the build keeps such strings. `vinext` is in 55 of the 153 files.
 - Since #269, `dist/server` holds only prerender data. Do not grep it for Worker code.
 - The 2026-12-15 run (on `dist/server`) and the 2026-12-17 run (on the bundle) used an older loop: 14 package names and code strings, with no control count. Each count was 0.
