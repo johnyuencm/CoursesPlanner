@@ -470,11 +470,12 @@ test("the graph inspector shows the rule tree and the prerequisite count of an e
   assert.equal(inspectorPrerequisites("GE 1111"), "Prerequisites 0 Not in this catalog. Named as a prerequisite by EECE 2150.");
 });
 
-/** The graph inspector on `code` in the catalog of `key`, as static markup. */
-async function inspectorMarkup(key: string, code: string): Promise<string> {
+/** The graph inspector on `code` in the catalog of `key`, as static markup. `plan` replaces the default plan. */
+async function inspectorMarkup(key: string, code: string, plan?: StudentPlan): Promise<string> {
   const catalog = await readProgramCatalog(key);
   function LoadedGraph() {
-    return createElement(AppContext.Provider, { value: { ...useAppContextValue(key), catalog } }, createElement(CourseGraph, { requestedFocus: code }));
+    const app = useAppContextValue(key);
+    return createElement(AppContext.Provider, { value: { ...app, catalog, plan: plan ?? app.plan } }, createElement(CourseGraph, { requestedFocus: code }));
   }
   return renderToStaticMarkup(createElement(LoadedGraph));
 }
@@ -552,4 +553,15 @@ test("the graph and the drawer show unknown credits for a course that the catalo
   // The scraper gives the placeholder GE 1111 0 credits, but its real credits are unknown.
   assert.deepEqual(await credits("GE 1111"), { node: "Unknown cr", inspector: "Unknown credits", drawer: "Unknown credits" });
   assert.deepEqual(await credits("EECE 2150"), { node: "5 cr", inspector: "5 credits", drawer: "5 credits" });
+});
+
+test("the inspector gives an earliest take term after the route of the path card, not after every OR alternative (#173)", async () => {
+  const key = "northeastern/data-science-ms-ptl-0da0db71be";
+  const term = async (plan?: StudentPlan) => markupText((await inspectorMarkup(key, "EECE 2150", plan)).match(/<dt>Earliest take term<\/dt><dd>(.*?)<span/)?.[1] ?? "");
+  // EECE 2150 needs one course of each OR group: (GE 1111 or GE 1502 or ENGR 155M), (MATH 2341 or MATH 315M), and so on.
+  // The path card counts 4 courses, so the term waits for the same 4, not for all 9 codes of the rule.
+  assert.equal(await term(), "After ENGR 155M, MATH 2341, PHYS 1155, EECE 2140");
+  // A planned alternative is on the route, so the term names it in place of ENGR 155M.
+  const planned: StudentPlan = { ...emptyPlan(), semesters: [{ id: "fall", name: "Fall 2026", type: "academic", courses: [{ code: "GE 1502" }] }] };
+  assert.equal(await term(planned), "After GE 1502, MATH 2341, PHYS 1155, EECE 2140");
 });

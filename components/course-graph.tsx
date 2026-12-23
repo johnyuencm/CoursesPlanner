@@ -51,7 +51,8 @@ import { catalogCodeGrammar } from "@/lib/course-code";
 import { parseExploreFocus } from "@/lib/routes";
 import { isPlaceholderCourse } from "@/lib/course-pages";
 import { expressionLabel, getEligibility } from "@/lib/validation";
-import { addableLineCourses } from "@/lib/plan";
+import { addableLineCourses, emptyPlan } from "@/lib/plan";
+import { prerequisitePathToTarget } from "@/lib/target-path";
 import { analyzeResolvedCriticalPath, isBottleneckEdge } from "@/lib/critical-path";
 import {
   PERSONA_PROMPT,
@@ -715,12 +716,14 @@ function GraphWorkspace({ roadmap, requestedFocus = null }: { roadmap: ProgramRo
   const badge = requirementBadge(selected);
   const selectedStatus = graphStatus(selected, selectedCode, facts);
   const selectedEligibility = selected ? getEligibility(selected, facts.history) : { status: "locked" as const, missing: [] as string[], reasons: [] as string[] };
+  // The rule needs one course of each OR group, so the term waits only for the route of the path card (#173).
+  const route = selectedEligibility.status === "locked" ? new Set(prerequisitePathToTarget(selectedCode, courses, overrideActive ? emptyPlan() : plan).nodes.map((node) => node.code)) : null;
   const takeTerm = earliestTakeTerm({
     completed: completed.has(selectedCode),
     waived: waived.has(selectedCode),
     plannedTermName: plannedByCode.get(selectedCode)?.name ?? null,
     eligibility: selectedEligibility.status,
-    missing: selectedEligibility.missing,
+    missing: route ? selectedEligibility.missing.filter((code) => route.has(code)) : selectedEligibility.missing,
     firstAcademicTermName,
   });
   const pathway = pathwayRelevance(selectedCode, pathways, careerTargetId);
