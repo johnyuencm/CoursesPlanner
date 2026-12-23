@@ -438,6 +438,22 @@ test("planned-but-incomplete chain explains blocked without unused OR alternativ
   assert.ok(!preview.addedCodes.includes("CS 5500"));
 });
 
+test("an unverified rule stays in the why list next to the remaining courses, without the count (#173)", () => {
+  // T needs an admission that the planner cannot verify, and corequisite A, which is not in the plan.
+  const courses = [
+    course("A"),
+    course("T", { prerequisites: { type: "unknown", text: "graduate program admission" }, corequisites: req("A"), corequisiteCodes: ["A"] }),
+  ];
+  const preview = previewChainInsert("T", courses, emptyPlan());
+  assert.equal(preview.eligibility, "uncertain");
+  assert.deepEqual(preview.remainingCodes, ["A"]);
+  assert.deepEqual(preview.why, [
+    "You still need A before T is open.",
+    "Could not verify unverified requirement: graduate program admission.",
+    "Corequisite checked separately: A.",
+  ]);
+});
+
 test("previewChainInsert surfaces a term overload warning before apply and still allows apply", () => {
   const loaded = plan({
     semesters: emptyPlan().semesters.map((semester) =>

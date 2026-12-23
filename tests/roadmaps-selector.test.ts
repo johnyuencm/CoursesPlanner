@@ -8,6 +8,7 @@ import test from "node:test";
 
 import { AppContext, useAppContextValue } from "../components/app-provider";
 import CourseGraph, { GraphInspectorActions, graphStatus, graphStudentFacts, nodeRequirementCopy } from "../components/course-graph";
+import { CourseDetail } from "../components/course-dialogs";
 import { RoadmapSelectorView, type RoadmapSelectorViewProps } from "../components/roadmap-selector";
 import type { UniversityRoadmapSummary } from "../lib/source-types";
 import { earliestTakeTerm, prerequisiteChecks, programMapCodes } from "../lib/graph";
@@ -467,4 +468,102 @@ test("the graph inspector shows the rule tree and the prerequisite count of an e
   assert.match(inspectorPrerequisites("EECE 2150"), /^Prerequisites 9 ALL of the following \(AND\) ANY of the following \(OR\) GE 1111 /);
   // GE 1111 is a placeholder. The catalog has no text or rule for it, so no tree shows.
   assert.equal(inspectorPrerequisites("GE 1111"), "Prerequisites 0 Not in this catalog. Named as a prerequisite by EECE 2150.");
+});
+
+/** The graph inspector on `code` in the catalog of `key`, as static markup. `plan` replaces the default plan. */
+async function inspectorMarkup(key: string, code: string, plan?: StudentPlan): Promise<string> {
+  const catalog = await readProgramCatalog(key);
+  function LoadedGraph() {
+    const app = useAppContextValue(key);
+    return createElement(AppContext.Provider, { value: { ...app, catalog, plan: plan ?? app.plan } }, createElement(CourseGraph, { requestedFocus: code }));
+  }
+  return renderToStaticMarkup(createElement(LoadedGraph));
+}
+
+/** The course drawer on `code` in the catalog of `key`, as static markup. */
+async function drawerMarkup(key: string, code: string): Promise<string> {
+  const catalog = await readProgramCatalog(key);
+  function LoadedDrawer() {
+    return createElement(AppContext.Provider, { value: { ...useAppContextValue(key), catalog } }, createElement(CourseDetail, { code }));
+  }
+  return renderToStaticMarkup(createElement(LoadedDrawer));
+}
+
+/** Markup as plain text: tags become spaces, entities become characters. */
+const markupText = (html: string) => html.replace(/<[^>]+>/g, " ").replace(/&#x27;|&apos;/g, "'").replace(/&amp;/g, "&").replace(/\s+/g, " ").trim();
+
+test("the inspector card of an unverified course says it needs review and names a next step, like its status (#173)", async () => {
+  const key = "northeastern/data-science-ms-ptl-0da0db71be";
+  /** The text of the card under the inspector facts. */
+  const card = async (code: string) => {
+    const html = await inspectorMarkup(key, code);
+    const start = html.indexOf('<section class="target-path-card why-blocked-card');
+    assert.ok(start >= 0, `${code} has a card`);
+    return markupText(html.slice(start, html.indexOf("</section>", start)));
+  };
+  // GE 1111 is a placeholder, so its rule is unknown and its status is "Needs review". The card says the same.
+  // It does not say "blocked", and it does not count "0 prerequisites remaining" or give an earliest term for an unknown rule.
+  assert.equal(
+    await card("GE 1111"),
+    "GE 1111 needs review Why does this need review? " +
+      "Could not verify unverified requirement: Course details for GE 1111 are unavailable in the cached department sources. " +
+      "Corequisite checked separately: unverified requirement: Course details for GE 1111 are unavailable in the cached department sources. " +
+      "Suggested: confirm it with your advisor. " +
+      "GE 1111 Target Every course on this path is already in your plan or history, or cannot be added.",
+  );
+  // EECE 2150 has a known rule that is not met. Its card stays a blocked card, with the count and the earliest term.
+  const eece = await card("EECE 2150");
+  assert.match(eece, /^EECE 2150 is blocked 4 prerequisites remaining · earliest Spring 2027 Why can't I take this\? You still need ENGR 155M, MATH 2341, PHYS 1155, EECE 2140 before EECE 2150 is open\./);
+  assert.match(eece, /Earliest term for EECE 2150: Spring 2027 \./);
+  assert.doesNotMatch(eece, /needs review|Suggested/);
+});
+
+test("the graph and the drawer tell a course that the catalog lacks from an outside course with a known rule (#173)", async () => {
+  const key = "northeastern/data-science-ms-ptl-0da0db71be";
+  /** The kind badge on the graph node, in the inspector heading and in the course drawer of `code`. */
+  const kind = async (code: string) => {
+    const graph = await inspectorMarkup(key, code);
+    const heading = graph.indexOf('<div class="inspector-heading-meta">');
+    const drawer = await drawerMarkup(key, code);
+    const meta = drawer.indexOf('<div class="detail-meta">');
+    return {
+      node: graph.match(new RegExp(`aria-label="Select ${code}, [^."]*\\. ([^."]+)\\.`))?.[1],
+      inspector: markupText(graph.slice(heading, graph.indexOf("</span>", heading))),
+      drawer: markupText(drawer.slice(meta, drawer.indexOf("</span>", meta))),
+    };
+  };
+  // GE 1111 is a placeholder: the catalog has no text, credits or rule for it.
+  assert.deepEqual(await kind("GE 1111"), { node: "Not in this catalog", inspector: "Not in this catalog", drawer: "Not in this catalog" });
+  // EECE 2150 is outside the program, but the catalog has its text and its rule.
+  assert.deepEqual(await kind("EECE 2150"), { node: "External", inspector: "External", drawer: "External prerequisite" });
+});
+
+test("the graph and the drawer show unknown credits for a course that the catalog lacks, not 0 credits (#173)", async () => {
+  const key = "northeastern/data-science-ms-ptl-0da0db71be";
+  /** The credits of `code` on the graph node, in the inspector and in the course drawer. */
+  const credits = async (code: string) => {
+    const graph = await inspectorMarkup(key, code);
+    const drawer = await drawerMarkup(key, code);
+    return {
+      node: markupText(graph.match(new RegExp(`aria-label="Select ${code},.*?<span class="credits">(.*?)</span>`))?.[1] ?? ""),
+      inspector: markupText(graph.match(/<p class="inspector-course-title">.*?<\/p><p class="muted small-text">(.*?)<\/p>/)?.[1] ?? ""),
+      drawer: markupText(drawer.match(/<div class="detail-meta">.*?<strong>(.*?)<\/strong>/)?.[1] ?? ""),
+    };
+  };
+  // The scraper gives the placeholder GE 1111 0 credits, but its real credits are unknown.
+  assert.deepEqual(await credits("GE 1111"), { node: "Unknown cr", inspector: "Unknown credits", drawer: "Unknown credits" });
+  assert.deepEqual(await credits("EECE 2150"), { node: "5 cr", inspector: "5 credits", drawer: "5 credits" });
+  // CS 6954 is a real course with 0 credits. Only a placeholder has unknown credits.
+  assert.deepEqual(await credits("CS 6954"), { node: "0 cr", inspector: "0 credits", drawer: "0 credits" });
+});
+
+test("the inspector gives an earliest take term after the route of the path card, not after every OR alternative (#173)", async () => {
+  const key = "northeastern/data-science-ms-ptl-0da0db71be";
+  const term = async (plan?: StudentPlan) => markupText((await inspectorMarkup(key, "EECE 2150", plan)).match(/<dt>Earliest take term<\/dt><dd>(.*?)<span/)?.[1] ?? "");
+  // EECE 2150 needs one course of each OR group: (GE 1111 or GE 1502 or ENGR 155M), (MATH 2341 or MATH 315M), and so on.
+  // The path card counts 4 courses, so the term waits for the same 4, not for all 9 codes of the rule.
+  assert.equal(await term(), "After ENGR 155M, MATH 2341, PHYS 1155, EECE 2140");
+  // A planned alternative is on the route, so the term names it in place of ENGR 155M.
+  const planned: StudentPlan = { ...emptyPlan(), semesters: [{ id: "fall", name: "Fall 2026", type: "academic", courses: [{ code: "GE 1502" }] }] };
+  assert.equal(await term(planned), "After GE 1502, MATH 2341, PHYS 1155, EECE 2140");
 });

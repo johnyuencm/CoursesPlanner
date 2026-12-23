@@ -67,6 +67,9 @@ export function requirementIssueHeadline(issue: Pick<RequirementIssue, "kind" | 
   return `${issue.kind === "corequisite" ? "Corequisite" : "Prerequisite"} ${issue.severity === "error" ? "not met" : "could not be verified"}`;
 }
 
+/** The next step for a rule that the planner cannot verify. The path card, the plan card and the issue rail show it after "Suggested:" (#173). */
+export const REVIEW_NEXT_STEP = "confirm it with your advisor";
+
 /**
  * The prerequisite or corequisite issue to show for planned courses: an unmet rule (error) before an unverified one
  * (warning), so a blocked course never reads only "Needs review". The plan card passes one course; the add notice

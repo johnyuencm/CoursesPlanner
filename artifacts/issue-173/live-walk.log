@@ -1,0 +1,77 @@
+live walk #173 :: http://localhost:3000 :: 2026-12-23T20:51:59.370Z
+== viewport narrow 390x844
+-- [narrow] map, data science: GE 1111 from ?focus=, the drawer by pointer, Escape, then EECE 2150 by keyboard
+PASS [narrow] GE 1111 inspector badge is "Not in this catalog" :: "Not in this catalog"
+PASS [narrow] GE 1111 status pill is "Needs review" :: "Needs review"
+PASS [narrow] GE 1111 inspector credits are "Unknown credits" :: "Unknown credits"
+PASS [narrow] GE 1111 path card has the label "Why GE 1111 needs review"
+INFO [narrow] GE 1111 path card text :: "GE 1111 needs reviewWhy does this need review?Could not verify unverified requirement: Course details for GE 1111 are unavailable in the cached department sources.Corequisite checked separately: unverified requirement: Course details for GE 1111 are unavailable in the cached department sources.Suggested: confirm it with your advisor.GE 1111TargetEvery course on this path is already in your plan or history, or cannot be added."
+PASS [narrow] GE 1111 path card kicker says "needs review"
+PASS [narrow] GE 1111 path card title is "Why does this need review?"
+PASS [narrow] GE 1111 path card names the next step
+PASS [narrow] GE 1111 path card has no count, no earliest term and no "blocked"
+PASS [narrow] GE 1111 map node says "Not in this catalog" :: "Select GE 1111, External course (GE 1111). Not in this catalog. Needs review. Double-click to show this course's connections."
+PASS [narrow] GE 1111 map node credits are "Unknown cr" :: "Unknown cr"
+PASS [narrow] GE 1111 drawer badge is "Not in this catalog" :: "Not in this catalog"
+PASS [narrow] GE 1111 drawer credits are "Unknown credits" :: "Unknown credits"
+PASS [narrow] Escape closes the drawer and focus goes back to "Full course details" :: "Full course details"
+PASS [narrow] Ctrl+F puts focus in the map find box :: "graph-find"
+PASS [narrow] EECE 2150 inspector badge is "External" :: "External"
+PASS [narrow] EECE 2150 inspector credits are "5 credits" :: "5 credits"
+INFO [narrow] EECE 2150 path card text :: "EECE 2150 is blocked4 prerequisites remaining · earliest Spring 2027Why can't I take this?You still need ENGR 155M, MATH 2341, PHYS 1155, EECE 2140 before EECE 2150 is open.4 prerequisites remaining · earliest Spring 2027EECE 2140RemainingENGR 155MRemainingMATH 2341RemainingPHYS 1155RemainingEECE 2150TargetEarliest term for EECE 2150: Spring 2027.Every course on this path is already in your plan or history, or cannot be added."
+PASS [narrow] EECE 2150 path card stays "is blocked" with its count and earliest term
+PASS [narrow] EECE 2150 earliest take term follows the route of the path card :: "After ENGR 155M, MATH 2341, PHYS 1155, EECE 2140Blocked until listed prerequisites are completed or waived. Catalog offerings are not verified."
+-- [narrow] planner, cybersecurity: add CY 5200 (pointer to open, keyboard to search and select)
+PASS [narrow] "Add course" of the first term opens the picker on Fall 2026 :: "fall-2026"
+PASS [narrow] Tab from the search box goes to the CY 5200 result :: "CY 5200Security Risk Management and Assessment4 cr"
+PASS [narrow] CY 5200 plan card pill is "Needs review" :: "Needs review"
+PASS [narrow] CY 5200 plan card names the next step :: "Prerequisite could not be verified. Suggested: confirm it with your advisor."
+PASS [narrow] issue rail heading is "What needs review?" :: "What needs review?"
+INFO [narrow] CY 5200 rail item text :: "CY 5200: prerequisitePrerequisite could not be verified: (CS 2550 (minimum grade D-) OR CY 2550 (minimum grade D-) OR IA 5010 (minimum grade C-) OR CY 5010 (minimum grade C-) OR unverified requirement: graduate program admission).Suggested: confirm it with your advisor.View CS 2550View CY 2550View IA 5010View CY 5010"
+PASS [narrow] issue rail item names the next step
+-- [narrow] planner, data science: add GE 1111 (pointer to select)
+PASS [narrow] "Add course" of the first term opens the picker on Fall 2026 :: "fall-2026"
+PASS [narrow] GE 1111 picker row credits are "Unknown cr" :: "Unknown cr"
+PASS [narrow] GE 1111 picker selection credits are "Unknown credits" :: "Unknown credits"
+PASS [narrow] GE 1111 plan card credits are "Unknown" :: "Unknown"
+PASS [narrow] GE 1111 plan card names the next step :: "Prerequisite could not be verified. Suggested: confirm it with your advisor."
+PASS [narrow] no page error, console error or HTTP error :: []
+== viewport wide 1280x900
+-- [wide] map, data science: GE 1111 from ?focus=, the drawer by pointer, Escape, then EECE 2150 by keyboard
+PASS [wide] GE 1111 inspector badge is "Not in this catalog" :: "Not in this catalog"
+PASS [wide] GE 1111 status pill is "Needs review" :: "Needs review"
+PASS [wide] GE 1111 inspector credits are "Unknown credits" :: "Unknown credits"
+PASS [wide] GE 1111 path card has the label "Why GE 1111 needs review"
+INFO [wide] GE 1111 path card text :: "GE 1111 needs reviewWhy does this need review?Could not verify unverified requirement: Course details for GE 1111 are unavailable in the cached department sources.Corequisite checked separately: unverified requirement: Course details for GE 1111 are unavailable in the cached department sources.Suggested: confirm it with your advisor.GE 1111TargetEvery course on this path is already in your plan or history, or cannot be added."
+PASS [wide] GE 1111 path card kicker says "needs review"
+PASS [wide] GE 1111 path card title is "Why does this need review?"
+PASS [wide] GE 1111 path card names the next step
+PASS [wide] GE 1111 path card has no count, no earliest term and no "blocked"
+PASS [wide] GE 1111 map node says "Not in this catalog" :: "Select GE 1111, External course (GE 1111). Not in this catalog. Needs review. Double-click to show this course's connections."
+PASS [wide] GE 1111 map node credits are "Unknown cr" :: "Unknown cr"
+PASS [wide] GE 1111 drawer badge is "Not in this catalog" :: "Not in this catalog"
+PASS [wide] GE 1111 drawer credits are "Unknown credits" :: "Unknown credits"
+PASS [wide] Escape closes the drawer and focus goes back to "Full course details" :: "Full course details"
+PASS [wide] Ctrl+F puts focus in the map find box :: "graph-find"
+PASS [wide] EECE 2150 inspector badge is "External" :: "External"
+PASS [wide] EECE 2150 inspector credits are "5 credits" :: "5 credits"
+INFO [wide] EECE 2150 path card text :: "EECE 2150 is blocked4 prerequisites remaining · earliest Spring 2027Why can't I take this?You still need ENGR 155M, MATH 2341, PHYS 1155, EECE 2140 before EECE 2150 is open.4 prerequisites remaining · earliest Spring 2027EECE 2140RemainingENGR 155MRemainingMATH 2341RemainingPHYS 1155RemainingEECE 2150TargetEarliest term for EECE 2150: Spring 2027.Every course on this path is already in your plan or history, or cannot be added."
+PASS [wide] EECE 2150 path card stays "is blocked" with its count and earliest term
+PASS [wide] EECE 2150 earliest take term follows the route of the path card :: "After ENGR 155M, MATH 2341, PHYS 1155, EECE 2140Blocked until listed prerequisites are completed or waived. Catalog offerings are not verified."
+-- [wide] planner, cybersecurity: add CY 5200 (pointer to open, keyboard to search and select)
+PASS [wide] "Add course" of the first term opens the picker on Fall 2026 :: "fall-2026"
+PASS [wide] Tab from the search box goes to the CY 5200 result :: "CY 5200Security Risk Management and Assessment4 cr"
+PASS [wide] CY 5200 plan card pill is "Needs review" :: "Needs review"
+PASS [wide] CY 5200 plan card names the next step :: "Prerequisite could not be verified. Suggested: confirm it with your advisor."
+PASS [wide] issue rail heading is "What needs review?" :: "What needs review?"
+INFO [wide] CY 5200 rail item text :: "CY 5200: prerequisitePrerequisite could not be verified: (CS 2550 (minimum grade D-) OR CY 2550 (minimum grade D-) OR IA 5010 (minimum grade C-) OR CY 5010 (minimum grade C-) OR unverified requirement: graduate program admission).Suggested: confirm it with your advisor.View CS 2550View CY 2550View IA 5010View CY 5010"
+PASS [wide] issue rail item names the next step
+-- [wide] planner, data science: add GE 1111 (pointer to select)
+PASS [wide] "Add course" of the first term opens the picker on Fall 2026 :: "fall-2026"
+PASS [wide] GE 1111 picker row credits are "Unknown cr" :: "Unknown cr"
+PASS [wide] GE 1111 picker selection credits are "Unknown credits" :: "Unknown credits"
+PASS [wide] GE 1111 plan card credits are "Unknown" :: "Unknown"
+PASS [wide] GE 1111 plan card names the next step :: "Prerequisite could not be verified. Suggested: confirm it with your advisor."
+PASS [wide] no page error, console error or HTTP error :: []
+RESULT PASS :: 0 failed check(s)
+live-walk exit: 0
