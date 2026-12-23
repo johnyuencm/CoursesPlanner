@@ -553,6 +553,8 @@ test("the graph and the drawer show unknown credits for a course that the catalo
   // The scraper gives the placeholder GE 1111 0 credits, but its real credits are unknown.
   assert.deepEqual(await credits("GE 1111"), { node: "Unknown cr", inspector: "Unknown credits", drawer: "Unknown credits" });
   assert.deepEqual(await credits("EECE 2150"), { node: "5 cr", inspector: "5 credits", drawer: "5 credits" });
+  // CS 6954 is a real course with 0 credits. Only a placeholder has unknown credits.
+  assert.deepEqual(await credits("CS 6954"), { node: "0 cr", inspector: "0 credits", drawer: "0 credits" });
 });
 
 test("the inspector gives an earliest take term after the route of the path card, not after every OR alternative (#173)", async () => {
