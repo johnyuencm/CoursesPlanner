@@ -1,0 +1,52 @@
+# #303 mutant M1: a click or a tap on Dismiss puts focus on the page heading again (the pointer check is gone, as on master)
+# components/app-shell.tsx, mutated:
+#   -  if (!pointer && document.activeElement !== back) {
+#   +  if (document.activeElement !== back) {
+# npx tsx --test tests/app-provider.test.ts
+not ok 18 - a click or a tap on Dismiss that focuses it puts focus back where it came from, and never on the page heading (\#303)
+  error: 'focus came from <body>: after a click on Dismiss, it is on H1 "Build your plan", not on <body>'
+# tests 20
+# pass 19
+# fail 1
+# exit 1
+# restored: git diff --quiet exit 0
+
+# #303 mutant M2: the heading fallback keeps preventScroll (as on master)
+# components/app-shell.tsx, mutated:
+#   -  heading.focus();
+#   +  heading.focus({ preventScroll: true });
+# npx tsx --test tests/app-provider.test.ts
+not ok 19 - on a scrolled page, the page heading that gets focus after Escape or Enter on Dismiss scrolls into view (\#303)
+  error: 'after Escape, the page heading must scroll into view, so its focus shows; the page shows FOOTER "Understand what every course unlocks. A planning companion, not an official degree audit.Saved only on this device."'
+# tests 20
+# pass 19
+# fail 1
+# exit 1
+# restored: git diff --quiet exit 0
+
+# #303 mutant M3: a click or a tap does not put focus back where it came from (the first try of this fix, 2d99b88)
+# components/app-shell.tsx, mutated:
+#   -  if (root?.contains(document.activeElement)) {
+#   +  if (!pointer && root?.contains(document.activeElement)) {
+# npx tsx --test tests/app-provider.test.ts
+not ok 18 - a click or a tap on Dismiss that focuses it puts focus back where it came from, and never on the page heading (\#303)
+  error: 'focus came from INPUT "Search courses, topics, or keywords": after a click on Dismiss, it is on <body>, not on INPUT "Search courses, topics, or keywords"'
+# tests 20
+# pass 19
+# fail 1
+# exit 1
+# restored: git diff --quiet exit 0
+
+# #303 mutant M4: every click counts as a click or a tap, also Enter or Space on Dismiss (click count 0)
+# components/app-shell.tsx, mutated:
+#   -  onClick={(event) => close(event.detail > 0)}
+#   +  onClick={(event) => close(event.detail >= 0)}
+# npx tsx --test tests/app-provider.test.ts
+not ok 19 - on a scrolled page, the page heading that gets focus after Escape or Enter on Dismiss scrolls into view (\#303)
+  error: 'after Enter on Dismiss, focus is on the page heading, not on BODY "Skip to contentCourse MapNortheastern UniversityComputer Science, MSCSExploreExplorePlanPlanCoursesCoursesPathsPathsUnderstand what every course unlocks.Status overviewChange college or program Private by design. Saved on this device.Northeastern University · Computer Science, MSCSMSCSMy TargetChange it in My Target at the top.PathsBecomeChoose a personaRobotics Software EngineerMachine LearningSystemsGeneral Software EngineerData EngineeringPathsLPLocal planThis deviceRefresh catalogChange college or programReset local planOfficial catalog2026-2027 catalog, refreshed Sep 12, 2026Changes are not being saved. Unknown catalog key "test/toast-heading-scroll". Add it in lib/catalog-key.ts. Your current work remains in this tab. Retry saving before closing it.Retry saveBuild your plan Understand what every course unlocks. A planning companion, not an official degree audit.Saved only on this device."'
+# tests 20
+# pass 19
+# fail 1
+# exit 1
+# restored: git diff --quiet exit 0
+

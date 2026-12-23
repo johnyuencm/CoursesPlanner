@@ -1,0 +1,40 @@
+# #303 live walk, 2026-12-23T07:37:48.829Z, http://localhost:4303/northeastern/computer-science-mscs-sea-8b0d00dbda/planner, chromium 158.0.8127.88
+PASS 390x844 keyboard, Escape: the reset toast puts focus on Undo (true). The page is scrolled (scrollY 3802), and the heading is off screen (top -3607, top bar ends at 179)
+PASS 390x844 keyboard, Escape: the toast closes (true), and focus is on H1 "Build your plan"
+PASS 390x844 keyboard, Escape: the heading shows (true) with its focus ring (true). Heading top 195, top bar ends at 179, scrollY 3802 -> 0
+PASS 390x844 keyboard, Escape: the next Tab starts at the heading. It goes to BUTTON "Download backup" in main (true), scrollY 0 -> 0
+PASS 390x844 keyboard, Escape: page errors: none
+PASS 1280x800 keyboard, Escape: the reset toast puts focus on Undo (true). The page is scrolled (scrollY 1260), and the heading is off screen (top -1158, top bar ends at 65)
+PASS 1280x800 keyboard, Escape: the toast closes (true), and focus is on H1 "Build your plan"
+PASS 1280x800 keyboard, Escape: the heading shows (true) with its focus ring (true). Heading top 102, top bar ends at 65, scrollY 1260 -> 0
+PASS 1280x800 keyboard, Escape: the next Tab starts at the heading. It goes to BUTTON "Download backup" in main (true), scrollY 0 -> 0
+PASS 1280x800 keyboard, Escape: page errors: none
+PASS 390x844 keyboard, Enter on Dismiss: the reset toast puts focus on Undo (true). The page is scrolled (scrollY 3802), and the heading is off screen (top -3607, top bar ends at 179)
+PASS 390x844 keyboard, Enter on Dismiss: Tab from Undo goes to BUTTON "Dismiss notification"
+PASS 390x844 keyboard, Enter on Dismiss: the toast closes (true), and focus is on H1 "Build your plan"
+PASS 390x844 keyboard, Enter on Dismiss: the heading shows (true) with its focus ring (true). Heading top 195, top bar ends at 179, scrollY 3802 -> 0
+PASS 390x844 keyboard, Enter on Dismiss: the next Tab starts at the heading. It goes to BUTTON "Download backup" in main (true), scrollY 0 -> 0
+PASS 390x844 keyboard, Enter on Dismiss: page errors: none
+PASS 1280x800 keyboard, Enter on Dismiss: the reset toast puts focus on Undo (true). The page is scrolled (scrollY 1260), and the heading is off screen (top -1158, top bar ends at 65)
+PASS 1280x800 keyboard, Enter on Dismiss: Tab from Undo goes to BUTTON "Dismiss notification"
+PASS 1280x800 keyboard, Enter on Dismiss: the toast closes (true), and focus is on H1 "Build your plan"
+PASS 1280x800 keyboard, Enter on Dismiss: the heading shows (true) with its focus ring (true). Heading top 102, top bar ends at 65, scrollY 1260 -> 0
+PASS 1280x800 keyboard, Enter on Dismiss: the next Tab starts at the heading. It goes to BUTTON "Download backup" in main (true), scrollY 0 -> 0
+PASS 1280x800 keyboard, Enter on Dismiss: page errors: none
+PASS 390x844 touch tap, from no place: before the press, focus is on BODY. Dismiss closes the toast (true), and focus is on BODY
+PASS 390x844 touch tap, from no place: the heading did not get focus (tabindex null), and the page did not scroll: scrollY 1261 -> 1261
+INFO 390x844 touch tap, from no place: the next Tab goes to BODY, scrollY 1261 -> 1261
+PASS 390x844 touch tap, from no place: page errors: none
+PASS 1280x800 mouse click, from no place: before the press, focus is on BODY. Dismiss closes the toast (true), and focus is on BODY
+PASS 1280x800 mouse click, from no place: the heading did not get focus (tabindex null), and the page did not scroll: scrollY 497 -> 497
+INFO 1280x800 mouse click, from no place: the next Tab goes to BODY, scrollY 497 -> 497
+PASS 1280x800 mouse click, from no place: page errors: none
+PASS 390x844 touch tap, from search box: before the press, focus is on INPUT "Search courses, topics, or keywords". Dismiss closes the toast (true), and focus is on INPUT "Search courses, topics, or keywords"
+PASS 390x844 touch tap, from search box: the heading did not get focus (tabindex null), and the page did not scroll: scrollY 1261 -> 1261
+PASS 390x844 touch tap, from search box: the search box keeps "algo"
+PASS 390x844 touch tap, from search box: page errors: none
+PASS 1280x800 mouse click, from search box: before the press, focus is on INPUT "Search courses, topics, or keywords". Dismiss closes the toast (true), and focus is on INPUT "Search courses, topics, or keywords"
+PASS 1280x800 mouse click, from search box: the heading did not get focus (tabindex null), and the page did not scroll: scrollY 497 -> 497
+PASS 1280x800 mouse click, from search box: the search box keeps "algo"
+PASS 1280x800 mouse click, from search box: page errors: none
+all PASS
