@@ -5,6 +5,7 @@ import { Download, Upload } from "lucide-react";
 import { canRestorePlanBackup, isCatalogOutage, MAX_PLAN_BACKUP_BYTES, parsePlanBackup, summarizePlan } from "@/lib/plan";
 import type { StudentPlan } from "@/lib/types";
 import { useApp } from "./app-provider";
+import { ScriptText } from "./ui";
 
 function errorMessage(error: unknown): string {
   return error instanceof Error ? error.message : "The backup could not be read.";
@@ -148,7 +149,7 @@ export function PlanBackup({ keepFocus = false }: { keepFocus?: boolean }) {
       </button>
     </div>
     {/* key: each reason is its own line, so a new reason does not count as a moved line (layout shift, #145). */}
-    {restoreReason && <p key={restoreReason} id={restoreReasonId} className="muted">{restoreReason}</p>}
+    {restoreReason && <p key={restoreReason} id={restoreReasonId} className="muted"><ScriptText noScript="Turn on JavaScript to download or restore a backup.">{restoreReason}</ScriptText></p>}
     <input ref={fileInput} hidden aria-label="Choose a plan backup JSON file" type="file" accept="application/json,.json" onChange={importBackup} />
     {/* Empty until Download or Restore sets a message. A live region must exist before its text changes, or screen readers can miss the text. */}
     <p className="muted" role="status">{message}</p>

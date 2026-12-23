@@ -50,7 +50,7 @@ import { PlanBackup } from "./plan-backup";
 import { CatalogState } from "./catalog-state";
 import { requirementBadge } from "./course-card";
 import { CriticalPathCard, TargetPathCard } from "./target-path";
-import { ConfirmButton, CreditSelect, EmptyState, Meter, PageHeading, SlowLoadContext, creditLabel, useBoxHold, useSlowLoad } from "./ui";
+import { ConfirmButton, CreditSelect, EmptyState, Meter, PageHeading, ScriptText, SlowLoadContext, creditLabel, useBoxHold, useSlowLoad } from "./ui";
 
 const groupTone: Partial<Record<RuleGroupResult["kind"], string>> = { "choose-courses": "core", "choose-areas": "breadth", "choose-credits": "elective" };
 
@@ -271,7 +271,7 @@ export default function PlannerBoard() {
   const busy = catalogBusy || held;
   const loadedStatus = <p className="sr-only" role="status">{catalog && !held && load.shown && "Course map loaded."}</p>;
   if (!catalog || held) return <>
-    <PageHeading title="Build your plan" description={busy ? "Your local plan remains available for backup while the catalog loads." : "Your local plan remains available. You can download a backup below."} actions={<div className="heading-actions"><span className={`save-status ${persistence}`}><span />{!hydrated ? "Local plan" : persistence === "saved" ? "Saved on this device" : persistence === "blocked" ? "Saving blocked" : persistence === "error" ? "Save failed" : "Preparing"}</span></div>} />
+    <PageHeading title="Build your plan" description={busy ? <ScriptText noScript="Your local plan stays in this browser. Turn on JavaScript to see it or download a backup.">Your local plan remains available for backup while the catalog loads.</ScriptText> : "Your local plan remains available. You can download a backup below."} actions={<div className="heading-actions"><span className={`save-status ${persistence}`}><span />{!hydrated ? "Local plan" : persistence === "saved" ? "Saved on this device" : persistence === "blocked" ? "Saving blocked" : persistence === "error" ? "Save failed" : "Preparing"}</span></div>} />
     {loadedStatus}
     {/* Not quiet: the board is the main content of this page, so it shows the loading state (#140). */}
     {/* While it loads, the placeholder holds one screen, so the page text below stays out of view when the board lands (#144). */}

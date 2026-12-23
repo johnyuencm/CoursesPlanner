@@ -5,7 +5,7 @@ import { ArrowUpRight, LoaderCircle, X } from "lucide-react";
 import type { Course } from "@/lib/types";
 import { useRoutes } from "./app-provider";
 
-export function PageHeading({ eyebrow, title, description, actions }: { eyebrow?: string; title: string; description: string; actions?: ReactNode }) {
+export function PageHeading({ eyebrow, title, description, actions }: { eyebrow?: string; title: string; description: ReactNode; actions?: ReactNode }) {
   return <header className="page-heading"><div>{eyebrow && <p className="eyebrow"><span />{eyebrow}</p>}<h1>{title}</h1><p className="page-description">{description}</p></div>{actions && <div className="heading-actions">{actions}</div>}</header>;
 }
 
@@ -111,6 +111,14 @@ export function useBoxHold({ onScreen, again }: Partial<SlowLoad>) {
  * and each loading box fades in on its own.
  */
 export const SlowLoadContext = createContext<Pick<SlowLoad, "slow" | "shown" | "setShown"> & Partial<SlowLoad>>({ slow: false, shown: false, setShown: () => {} });
+
+/**
+ * `children` with JS. With no JS the catalog never loads, so a text about the load is false: `noScript` takes its place (#249).
+ * The server HTML has both. A browser with JS does not show noscript content, and with no JS globals.css hides `children`.
+ */
+export function ScriptText({ children, noScript }: { children: ReactNode; noScript: string }) {
+  return <><span className="script-only">{children}</span><noscript><span>{noScript}</span></noscript></>;
+}
 
 const LOADING_TITLE = "Loading the course map";
 const LOADING_DETAIL = "Reading the official catalog and the plan saved in this browser.";
