@@ -4,10 +4,10 @@
 - **Date:** 2026-12-23. **Issue:** [#242](https://github.com/johnyuencm/CoursesPlanner/issues/242), the recheck of [johnyuencm/harness#262](https://github.com/johnyuencm/harness/issues/262). The first record (2026-12-15) also answers [#201](https://github.com/johnyuencm/CoursesPlanner/issues/201).
 - **Base:** `master` at `9efbfc8`: `next` 16.5.1, `vinext` 1.4.9, `@vinext/cloudflare` 1.5.1, `wrangler` 4.173.1, `cheerio` 1.2.0.
 - **Result:** 14 findings: 6 moderate and 8 high. No critical finding. `npm audit` with the dev tree gives the same 14 findings.
-- **What changed:** the 8 high findings come from new advisories for `domutils` and `parse5`. The lockfile has the same versions as on 2026-12-17. `npm audit fix` changes nothing.
+- **What changed:** the 8 high findings come from `domutils` and `parse5` advisories that the 2026-12-17 audit did not show. The lockfile has the same versions as on 2026-12-17. `npm audit fix` changes nothing.
 - **History:** on 2026-12-15, 10 moderate findings before and 9 after the `terser` update. On 2026-12-17, the same 9 findings after the `vinext` 1.4.9 bump ([#263](https://github.com/johnyuencm/CoursesPlanner/pull/263)).
 - **Owner decision** (delegated to an agent, 2026-12-05, on harness#262): accept `ws`, `fflate` and `terser` as dev/build only. Recheck on 2027-01-05, or at the next `vinext` or `wrangler` bump, whichever is first. The `vinext` 1.4.9 bump on 2026-12-17 came first. It started this recheck. This record adds `@vinext/cloudflare` and `cheerio` to the triggers; follow the list in [Recheck](#recheck).
-- **Open owner items:** confirm the `css-what`, `domutils` and `parse5` rows in [Decisions](#decisions). Decide on the optional `fflate` override ([Why `fflate` stays](#why-fflate-stays)). Add a dated reminder or a scheduled task for the next recheck ([#321](https://github.com/johnyuencm/CoursesPlanner/issues/321)). Add the routine prompt step ([johnyuencm/harness#385](https://github.com/johnyuencm/harness/issues/385)).
+- **Open owner items:** [#324](https://github.com/johnyuencm/CoursesPlanner/issues/324) tracks this list. Confirm or reject the `css-what`, `domutils` and `parse5` rows in [Decisions](#decisions). Confirm or reject the rule "local operator tools only": `cheerio` is in `dependencies` (`package.json`), not in the dev/build class of the owner decision. Add a dated reminder or a scheduled task for the 2027-01-23 recheck ([#321](https://github.com/johnyuencm/CoursesPlanner/issues/321)). Read the GitHub advisory page of `vinext` ([vinext advisories](#vinext-advisories)); it gives agents HTTP 403. Decide on the optional `fflate` and `parse5` overrides ([Why `fflate` stays](#why-fflate-stays), [Why `domutils` and `parse5` stay](#why-domutils-and-parse5-stay)). Add the routine prompt step ([johnyuencm/harness#385](https://github.com/johnyuencm/harness/issues/385)).
 - **Next recheck:** 2027-01-23, [#321](https://github.com/johnyuencm/CoursesPlanner/issues/321).
 
 ## Decisions
@@ -56,14 +56,17 @@ flowchart LR
 
 ### Why `domutils` and `parse5` stay
 
-- The advisories are new since 2026-12-17. The lockfile has the same versions as on that day: `domutils` 3.2.2 and `parse5` 7.3.0.
-- The fixes are `domutils` 4.1.0 and `parse5` 8.1.1. Both are major versions.
+- The 2026-12-17 audit of the same lockfile did not show these advisories. The lockfile still has `domutils` 3.2.2 and `parse5` 7.3.0.
+- The first fixed versions are `domutils` 4.1.0 and `parse5` 8.1.1. Both are major versions. The latest `domutils` is 4.1.2.
 - `cheerio` 1.2.0 is the latest version. It asks for `domutils` ^3.2.2, `htmlparser2` ^10.1.0 and `parse5` ^7.3.0. It also asks for `parse5-htmlparser2-tree-adapter` ^7.1.0 and `parse5-parser-stream` ^7.1.2. So no non-major fix exists.
 - npm shows `fixAvailable: true` for `parse5` and its two adapters. `npm audit fix --dry-run` changes none of them, because each fix is outside a `cheerio` range.
-- npm offers only `cheerio` 0.22.0 as a fix for `domutils`. That is a major downgrade. It also installs `domutils` 1.5.1, which is still in the range of GHSA-5pwf-qwq7-cwxj.
+- npm offers only `cheerio` 0.22.0 as a fix for `domutils`. That is a major downgrade. It also installs `domutils` 1.5.1, which is still in the range of 4 of the 6 `domutils` advisories: GHSA-42h4-gpjh-8xhf (high), GHSA-f3vc-4w2g-4762, GHSA-5pwf-qwq7-cwxj and GHSA-pvqx-4ghw-x6gp.
 - `cheerio` loads `domutils`, `htmlparser2` and `parse5`. Only local operator tools load `cheerio` (see [Why `css-what` stays](#why-css-what-stays)). The Worker bundle has none of their strings (see [Evidence](#evidence)).
-- The advisories need a crafted HTML document: deep nesting, many nodes or bad surrogate pairs. The local crawler parses pages from the catalog site, which is outside this repo.
+- Five `domutils` advisories and the `parse5` advisory need a crafted HTML document: deep nesting, many nodes or bad surrogate pairs. The local crawler parses pages from the catalog site, which is outside this repo.
 - So a crafted catalog page can make a local crawl slow, or stop it. The Worker does not contain these packages.
+- GHSA-67qx-9g9r-35qr is about nested feed items in `getFeed()`. `cheerio` and the repo code do not call `getFeed()` or `parseFeed()`.
+- Owner option (not done): an override in `package.json`, `"overrides": { "parse5": "8.1.1", "parse5-htmlparser2-tree-adapter": "8.0.2", "parse5-parser-stream": "8.1.1" }`. A test in a scratch copy gave 11 findings: 6 moderate and 5 high. The 3 `parse5` findings cleared. `tsc --noEmit` passed. The 7 test files that load `cheerio` code passed (140 of 140), and the full suite passed (518 of 518). The test did not run `npm run dev`, a live crawl or the build. The override is not done, because these versions are outside the `cheerio` ranges (`^7.x`). Also, the lockfile then has two `domhandler` majors (5.0.3 and 6.0.1), and each `cheerio` bump must check the override. See [the probe record](../reviews/2026-12-23-issue242-override-probe.log).
+- The same test with `"domutils": "4.1.2"` added gives 9 findings, all moderate. But it breaks `cheerio`: the 7 test files fail to load with `adapter.isTag is not a function`, and the full suite fails. The `dist` files of 4.1.0 and 4.1.1 differ from 4.1.2 only in `feeds.js`. So no fixed `domutils` version works with `cheerio` 1.2.0.
 
 ### Evidence
 
@@ -157,7 +160,7 @@ Do the steps in this order. Step 6 uses the results of steps 4 and 5.
 2. Run `npm audit fix`, without `--force`. It installs only versions that the dependency ranges allow. If the lockfile changes, run `npm run typecheck` and `npm test`.
    - Do not run `npm audit fix --force`. On 2026-12-23 it installs `vinext` 0.2.1, `@vinext/cloudflare` 0.2.1 and `cheerio` 0.22.0.
    - It also downgrades `css-what` to 2.1.3, `css-select` to 1.2.0 and `domutils` to 1.5.1. These are major downgrades.
-   - `domutils` 1.5.1 is still in the range of GHSA-5pwf-qwq7-cwxj. So `--force` does not even clear that finding.
+   - `domutils` 1.5.1 is still in the range of 4 of the 6 `domutils` advisories, one of them high. So `--force` does not even clear the `domutils` finding.
 3. Add each package of a new finding to the loop in [Evidence](#evidence). Use a string from the package code, not the package name.
    - A bundle often has no package names. So a zero count for a name is weak proof.
 4. Run `npm run build`, then the loop in [Evidence](#evidence). Each control count must be above 0. Each bundle count must be 0.

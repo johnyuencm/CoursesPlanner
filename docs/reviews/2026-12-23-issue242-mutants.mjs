@@ -22,7 +22,7 @@ const mutants = [
   ["accept gate before the vinext check", [[vinext, ""], [last, vinext + last]]],
   ["loop without a control count", [[`"$(grep -rlF -- "$s" "node_modules/$pkg" | wc -l)" `, ""], ["control %s | bundle", "bundle"]]],
   ["package name as a loop string", [["domutils|samplingrate", "domutils|domutils"]]],
-  ["status in the owner items", [["confirm the `css-what`, `domutils` and `parse5` rows", "the `css-what` acceptance; confirm the `domutils` and `parse5` rows"]]],
+  ["status in the owner items", [["Confirm or reject the `css-what`, `domutils` and `parse5` rows", "Confirm the `css-what` acceptance. Confirm or reject the `domutils` and `parse5` rows"]]],
 ];
 
 const dir = mkdtempSync(path.join(tmpdir(), "issue242-mutants-"));
