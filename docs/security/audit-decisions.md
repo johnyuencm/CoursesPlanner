@@ -190,6 +190,7 @@ Do the steps in this order. Step 6 uses the results of steps 4 and 5.
 6. For each finding that has no non-major fix:
    - Accept the finding only when step 4 and step 5 pass. Add or update its row in [Decisions](#decisions).
    - The owner decision names only `ws`, `fflate` and `terser`. For another package, write "Owner to confirm" in its row.
+   - Keep "Confirmed by the owner on YYYY-MM-DD" in a row while its advisories stay the same. Do not change it back to "Owner to confirm". If the row gets a new advisory, write "Owner to confirm" again.
    - Read the owner answers on the owner issue (now #324). Update the rows and the **Owner decision** line from them, as [Owner steps](#owner-steps) says.
    - If step 4 or step 5 fails, stop. Open an owner issue with the advisory, the chain and the output of steps 4 and 5.
 7. Update this file: the date, the base, the result, the table, the evidence and the next recheck date.
