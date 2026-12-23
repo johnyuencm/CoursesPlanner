@@ -47,8 +47,8 @@ flowchart LR
 ### Why `css-what` stays
 
 - The fix is `css-what` 8.1.0. `cheerio-select` 2.1.0 is the latest version, and it asks for `css-what` ^6.1.0 and `css-select` ^5.1.0. `cheerio` 1.2.0 is the latest version. So no non-major fix exists.
-- npm offers only `cheerio` 0.22.0 as a fix. That is a major downgrade.
-- npm 10.9.9 shows `fixAvailable: true` for `css-select`. `npm audit fix --dry-run` does not change it, because `css-select` 7.0.0 is outside the `cheerio-select` range.
+- npm 11.19.1 offers only `cheerio` 0.22.0 as a fix. That is a major downgrade.
+- npm 10.9.9 shows `fixAvailable: true` for `css-what`, `css-select` and `cheerio-select`. `npm audit fix --dry-run` changes none of them. The fixed `css-what` 8.1.0 and `css-select` 7.0.0 are outside the ranges of `cheerio-select` 2.1.0.
 - The 2026-12-06 audit did not show `css-what` (harness#262 lists the 10 findings of that day). So the owner decision does not name it. This record applies the same rule: no non-major fix, and not in the Worker.
 - Only local operator tools load `cheerio`: `scraper/parser.ts`, `catalog-service/courseleaf.ts` and `catalog-service/adapters.ts`. They run with `npm run catalog:refresh`, `npm run catalog:serve` and `npm run dev`. The Worker has no crawler (see "Production vs local" in the README).
 - `app/api/catalog/route.ts` imports `@/scraper/refresh` only when `NODE_ENV` is `development`. The production build removes that branch.
@@ -180,7 +180,7 @@ Do the steps in this order. Step 6 uses the results of steps 4 and 5.
    - Use Node 24, as CI does (`.github/workflows/ci.yml`). Write the Node and npm versions in [Evidence](#evidence).
    - Another Node version in `engines` gives the same findings, because `npm ci` installs the lockfile versions and the advisories come from the registry.
    - On 2026-12-23, Node 22.23.5 and Node 24.22.3 gave the same 14 findings, with the same advisories.
-   - The npm version can change the fix hints. npm 10.9.9 (Node 22) shows `fixAvailable: true` for `css-select` and `parse5`. npm 11.19.1 (Node 24) shows only the `cheerio` 0.22.0 downgrade.
+   - The npm version can change the fix hints. npm 10.9.9 (Node 22) shows `fixAvailable: true` for 6 packages: `cheerio-select`, `css-select`, `css-what`, `parse5`, `parse5-htmlparser2-tree-adapter` and `parse5-parser-stream`. For the same 6, npm 11.19.1 (Node 24) shows only the `cheerio` 0.22.0 downgrade. With both versions, `npm audit fix --dry-run` changes no package.
 2. Run `npm audit fix`, without `--force`. It installs only versions that the dependency ranges allow. If the lockfile changes, run `npm run typecheck` and `npm test`.
    - Do not run `npm audit fix --force`. On 2026-12-23 it installs `vinext` 0.2.1, `@vinext/cloudflare` 0.2.1 and `cheerio` 0.22.0.
    - It also downgrades `css-what` to 2.1.3, `css-select` to 1.2.0 and `domutils` to 1.5.1. These are major downgrades.
