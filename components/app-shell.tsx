@@ -178,7 +178,7 @@ function Toast({ notice, dismiss, overlay }: { notice: Notice | null; dismiss: (
     movedFocus.current = null;
   }, [warning]);
   const sync = () => setPaused(inside.current.hover || inside.current.focus);
-  // `pointer`: a click or a tap on Dismiss. It never puts focus on the heading, so the next Tab does not start at the top of the page (#303).
+  // `pointer`: a click or a tap on Dismiss. It never puts focus on the heading, because that moves the user's place to the top of the page (#303).
   const close = (pointer = false) => {
     const root = rootRef.current;
     if (root?.contains(document.activeElement)) {
