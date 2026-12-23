@@ -581,7 +581,7 @@ test("a click on Dismiss that does not focus it leaves focus where it is (#291)"
   assert.ok(document.activeElement === search, `focus stays in the search box, not on ${name(document.activeElement)}`);
 });
 
-test("a click or a tap on Dismiss that focuses it does not move focus: not to the page heading, not back to where it came from (#303)", async (t) => {
+test("a click or a tap on Dismiss that focuses it puts focus back where it came from, and never on the page heading (#303)", async (t) => {
   const { catalog, document, app, name } = await shellPage(t, "test/toast-dismiss-pointer");
   const heading = document.querySelector("main h1")!;
   const search = document.querySelector("form input")!;
@@ -598,10 +598,11 @@ test("a click or a tap on Dismiss that focuses it does not move focus: not to th
     // A click or a tap has the click count 1 or more. A press of Enter or Space has 0.
     await act(async () => dismiss.dispatch("click", { detail: 1 }));
     assert.equal(app().notice, null, "the toast is gone");
-    // The pressed button left the page, so focus is on <body>, as the browser puts it. The next Tab starts where the toast was.
-    // A move to the heading sends the next Tab to the top of the page. A move back to a text field can open the phone keyboard.
-    const from = cameFrom ? name(cameFrom) : "<body>";
-    assert.ok(document.activeElement === document.body, `focus came from ${from}: after a click on Dismiss, it is on ${name(document.activeElement)}, not on <body>`);
+    // Back in the search box, the student can type on (#291 review, probe P3). With no place to go back to, the pressed button
+    // left the page, so focus is on <body>, as the browser puts it. A move to the heading sends the next Tab to the top of the page.
+    const where = (element: FakeElement) => element === document.body ? "<body>" : name(element);
+    const want = cameFrom ?? document.body;
+    assert.ok(document.activeElement === want, `focus came from ${where(want)}: after a click on Dismiss, it is on ${where(document.activeElement)}, not on ${where(want)}`);
   }
   assert.equal(heading.getAttribute("tabindex"), null, "the page heading did not get a tabindex, so the toast did not focus it");
 });

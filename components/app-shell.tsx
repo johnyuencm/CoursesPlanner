@@ -178,15 +178,15 @@ function Toast({ notice, dismiss, overlay }: { notice: Notice | null; dismiss: (
     movedFocus.current = null;
   }, [warning]);
   const sync = () => setPaused(inside.current.hover || inside.current.focus);
-  // `pointer`: a click or a tap on Dismiss. Chrome focuses the pressed button, but focus stays where the browser puts it (#303, as #304).
+  // `pointer`: a click or a tap on Dismiss. It never puts focus on the heading, so the next Tab does not start at the top of the page (#303).
   const close = (pointer = false) => {
     const root = rootRef.current;
-    if (!pointer && root?.contains(document.activeElement)) {
+    if (root?.contains(document.activeElement)) {
       const back = cameFrom.current;
       back?.focus({ preventScroll: true });
       // That place is gone, cannot take focus, or there is none: use the heading of the dialog or the page, as catalog-state does.
       // The heading scrolls into view, so its focus shows on a scrolled page (#303).
-      if (document.activeElement !== back) {
+      if (!pointer && document.activeElement !== back) {
         const heading = root.closest("dialog")?.querySelector<HTMLElement>("h2") ?? document.querySelector<HTMLElement>("main h1");
         if (heading) {
           heading.tabIndex = -1;
