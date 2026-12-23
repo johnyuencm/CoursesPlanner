@@ -90,3 +90,12 @@ test("the recorded loop output has the loop lines, each with control above 0 and
     assert.equal(Number(bundle), 0, `${pkg}: the Worker bundle has the string in ${bundle} files`);
   }
 });
+
+test("the loop greps the Worker bundle that the Scope line names (#242)", () => {
+  // With B=dist/server the loop always gives bundle 0 (PR #323 review, item TL323-6).
+  const scope = /^- \*\*Scope:\*\*.*Worker bundle, `([^`]+)`/m.exec(doc);
+  const bundle = /^B=(\S+)$/m.exec(doc);
+  assert.ok(scope, "the Scope line does not name the Worker bundle path");
+  assert.ok(bundle, "the loop has no B= line");
+  assert.equal(bundle[1], scope[1], "B= is the Worker bundle path of the Scope line");
+});
