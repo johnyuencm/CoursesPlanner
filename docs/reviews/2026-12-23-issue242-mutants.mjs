@@ -23,6 +23,11 @@ const mutants = [
   ["loop without a control count", [[`"$(grep -rlF -- "$s" "node_modules/$pkg" | wc -l)" `, ""], ["control %s | bundle", "bundle"]]],
   ["package name as a loop string", [["domutils|samplingrate", "domutils|domutils"]]],
   ["status in the owner items", [["Confirm or reject the `css-what`, `domutils` and `parse5` rows", "Confirm the `css-what` acceptance. Confirm or reject the `domutils` and `parse5` rows"]]],
+  // Fix round of PR #323: the mutants of review items TL323-2 and TL323-6.
+  ["loop line removed, row still No", [["domutils|samplingrate\n", ""]]],
+  ["output with control 0 and bundle 3", [["domutils | samplingrate | control 4 | bundle 0", "domutils | samplingrate | control 0 | bundle 3"]]],
+  ["B= is dist/server", [["B=.cloudflare/output/v1/workers/default/bundle", "B=dist/server"]]],
+  ["accept gate cites only step 1", [["Accept the finding only when step 4 and step 5 pass.", "Accept the finding only when step 1 passes."]]],
 ];
 
 const dir = mkdtempSync(path.join(tmpdir(), "issue242-mutants-"));
