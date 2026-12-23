@@ -606,6 +606,34 @@ test("a click or a tap on Dismiss that focuses it does not move focus: not to th
   assert.equal(heading.getAttribute("tabindex"), null, "the page heading did not get a tabindex, so the toast did not focus it");
 });
 
+test("on a scrolled page, the page heading that gets focus after Escape or Enter on Dismiss scrolls into view (#303)", async (t) => {
+  const { document, app, button, name } = await shellPage(t, "test/toast-heading-scroll");
+  const heading = document.querySelector("main h1")!;
+  const footer = document.querySelector("footer")!;
+  const dismissButton = () => [...document.elements()].find((element) => element.getAttribute("aria-label") === "Dismiss notification")!;
+  for (const how of ["Escape", "Enter on Dismiss"]) {
+    // The confirmed reset removes its button, and the reset toast takes focus itself: focus has no place to go back to.
+    await act(async () => app().resetPlan());
+    const undo = button("Undo")!;
+    assert.ok(document.activeElement === undo, "the reset toast puts focus on Undo");
+    await act(async () => undo.dispatch("focusin", { relatedTarget: null }));
+    // A keyboard user can tab from Undo to Dismiss. A move inside the toast does not give focus a place to go back to.
+    const target = how === "Escape" ? undo : dismissButton();
+    if (target !== undo) {
+      target.focus();
+      await act(async () => target.dispatch("focusin", { relatedTarget: undo }));
+    }
+    // The student scrolled down to the end of the page. The toast is fixed to the viewport, so it shows there, and the heading is off screen.
+    document.scrolledIntoView = footer;
+    // Enter on a button is a click with the click count 0.
+    await act(async () => how === "Escape" ? target.dispatch("keydown", { key: "Escape" }) : target.dispatch("click", { detail: 0 }));
+    assert.equal(app().notice, null, `${how} dismisses the toast`);
+    assert.ok(document.activeElement === heading, `after ${how}, focus is on the page heading, not on ${name(document.activeElement)}`);
+    const shown = document.scrolledIntoView ? name(document.scrolledIntoView) : "nothing";
+    assert.ok(document.scrolledIntoView === heading, `after ${how}, the page heading must scroll into view, so its focus shows; the page shows ${shown}`);
+  }
+});
+
 test("Escape in the toast prevents its default, so an open dialog does not close too (#291)", async (t) => {
   const { catalog, document, app, button } = await shellPage(t, "test/toast-escape-default");
   await act(async () => app().setCourseStatus(catalog.courses[0].code, "completed"));

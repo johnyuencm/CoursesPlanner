@@ -185,11 +185,12 @@ function Toast({ notice, dismiss, overlay }: { notice: Notice | null; dismiss: (
       const back = cameFrom.current;
       back?.focus({ preventScroll: true });
       // That place is gone, cannot take focus, or there is none: use the heading of the dialog or the page, as catalog-state does.
+      // The heading scrolls into view, so its focus shows on a scrolled page (#303).
       if (document.activeElement !== back) {
         const heading = root.closest("dialog")?.querySelector<HTMLElement>("h2") ?? document.querySelector<HTMLElement>("main h1");
         if (heading) {
           heading.tabIndex = -1;
-          heading.focus({ preventScroll: true });
+          heading.focus();
         }
       }
     }
