@@ -40,15 +40,17 @@ case "$2" in
 esac
 echo "== $1 (mutation: $2, copy: $SRC)"; git diff --no-index --stat -- "$F" "$SRC/$F" | tail -1
 start=$(date +%s.%N)
-npx tsx --test --test-name-pattern="withoutFinalPeriod" "$SRC/tests/validation.test.ts" > "$LOG/$1.log" 2>&1
+# Force TAP: the default reporter differs between Node versions (Node 24: spec), and the verdict reads the TAP count.
+npx tsx --test --test-reporter=tap --test-name-pattern="withoutFinalPeriod" "$SRC/tests/validation.test.ts" > "$LOG/$1.log" 2>&1
 rc=$?
 end=$(date +%s.%N)
 grep -E "^# (pass|fail)|not ok|withoutFinalPeriod is linear|ms for" "$LOG/$1.log" | head -6
 printf 'exit=%s wall=%.1fs\n' "$rc" "$(echo "$end - $start" | bc)"
-# A pass needs the one test to run and pass. A catch needs the timing assertion to fail, not a crash.
+# A pass needs exit 0 and the 'ok N - withoutFinalPeriod' line. '# pass 1' is not enough: with 0 matching tests, the file
+# itself counts as 1 passed test. A catch needs the timing assertion to fail, not a crash.
 verdict=FAIL
 if [ "$want" = pass ]; then
-  [ "$rc" -eq 0 ] && grep -q '^# pass 1$' "$LOG/$1.log" && verdict=PASS
+  [ "$rc" -eq 0 ] && grep -q '^ok [0-9]* - withoutFinalPeriod' "$LOG/$1.log" && verdict=PASS
 else
   [ "$rc" -ne 0 ] && grep -q 'withoutFinalPeriod is linear' "$LOG/$1.log" && verdict=PASS
 fi
