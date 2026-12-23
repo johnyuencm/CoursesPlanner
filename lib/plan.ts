@@ -229,15 +229,18 @@ function blockedWhy(
     why.push(
       `Prerequisites are already on your plan (${reusedCodes.join(", ")}) but are not yet completed or waived.`,
     );
-  } else if (eligibility.status === "uncertain") {
-    why.push(...eligibility.reasons.filter(Boolean));
-    if (!why.length) why.push("Prerequisite text could not be fully verified.");
   } else if (eligibility.status === "locked") {
     why.push(...eligibility.reasons.filter(Boolean));
     if (!why.length) why.push("Prerequisites are not met from completed or waived history.");
   }
-  // The count and the earliest term take an unverified rule as met, so a course that needs review does not show them (#173).
-  if (summary && eligibility.status !== "uncertain" && !why.includes(summary)) why.push(summary);
+  if (eligibility.status === "uncertain") {
+    // The unverified rule is the reason for the review, so it shows also next to remaining courses (#173).
+    const reasons = eligibility.reasons.filter(Boolean);
+    why.push(...(reasons.length ? reasons : ["Prerequisite text could not be fully verified."]));
+  } else if (summary && !why.includes(summary)) {
+    // Not for a review: the count and the earliest term take an unverified rule as met (#173).
+    why.push(summary);
+  }
   return why;
 }
 
