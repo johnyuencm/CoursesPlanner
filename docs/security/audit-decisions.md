@@ -156,6 +156,7 @@ curl -s -X POST -H 'content-type: application/json' \
 2. The owner does not need to edit this file. The next recheck ([#321](https://github.com/johnyuencm/CoursesPlanner/issues/321)) reads the comments and updates this file ([Recheck](#recheck), step 6).
    - Confirm: the agent replaces "Owner to confirm" in the row with "Confirmed by the owner on YYYY-MM-DD" and a link to the comment.
    - Reject: the agent replaces "Owner to confirm" with "Rejected by the owner on YYYY-MM-DD" and a link to the comment. It also opens a fix issue with the label `ready-for-agent`.
+   - A "yes" to an optional override (`fflate` or `parse5`): the agent opens a fix issue with the label `ready-for-agent`, as for a reject. The fix issue starts from the "Owner option (not done)" bullet of [Why `fflate` stays](#why-fflate-stays) or [Why `domutils` and `parse5` stay](#why-domutils-and-parse5-stay). A "no" changes nothing.
    - The agent writes the answer about the rule "local operator tools only" in the **Owner decision** line.
    - When each item has an answer, the agent removes the label `ready-for-human` and closes #324 ([Recheck](#recheck), step 6).
    - To start the recheck before 2027-01-23, edit the #321 body: change "Start on 2027-01-23" to "Start now", or to the date of today. A comment on #321 does not start it.
