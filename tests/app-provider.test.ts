@@ -581,6 +581,31 @@ test("a click on Dismiss that does not focus it leaves focus where it is (#291)"
   assert.ok(document.activeElement === search, `focus stays in the search box, not on ${name(document.activeElement)}`);
 });
 
+test("a click or a tap on Dismiss that focuses it does not move focus: not to the page heading, not back to where it came from (#303)", async (t) => {
+  const { catalog, document, app, name } = await shellPage(t, "test/toast-dismiss-pointer");
+  const heading = document.querySelector("main h1")!;
+  const search = document.querySelector("form input")!;
+  const dismissButton = () => [...document.elements()].find((element) => element.getAttribute("aria-label") === "Dismiss notification");
+  // Before the press, focus is in the search box, or on <body> (a click on Mark completed took its card off the board, #304).
+  for (const [index, cameFrom] of [search, null].entries()) {
+    cameFrom?.focus();
+    await act(async () => app().setCourseStatus(catalog.courses[index].code, "completed"));
+    const dismiss = dismissButton();
+    assert.ok(dismiss, "the toast has Dismiss notification");
+    // Chrome, Edge, Firefox on Windows and Linux, and Android focus a button on a click or a tap. The focusin names the element that lost focus.
+    dismiss.focus();
+    await act(async () => dismiss.dispatch("focusin", { relatedTarget: cameFrom }));
+    // A click or a tap has the click count 1 or more. A press of Enter or Space has 0.
+    await act(async () => dismiss.dispatch("click", { detail: 1 }));
+    assert.equal(app().notice, null, "the toast is gone");
+    // The pressed button left the page, so focus is on <body>, as the browser puts it. The next Tab starts where the toast was.
+    // A move to the heading sends the next Tab to the top of the page. A move back to a text field can open the phone keyboard.
+    const from = cameFrom ? name(cameFrom) : "<body>";
+    assert.ok(document.activeElement === document.body, `focus came from ${from}: after a click on Dismiss, it is on ${name(document.activeElement)}, not on <body>`);
+  }
+  assert.equal(heading.getAttribute("tabindex"), null, "the page heading did not get a tabindex, so the toast did not focus it");
+});
+
 test("Escape in the toast prevents its default, so an open dialog does not close too (#291)", async (t) => {
   const { catalog, document, app, button } = await shellPage(t, "test/toast-escape-default");
   await act(async () => app().setCourseStatus(catalog.courses[0].code, "completed"));
