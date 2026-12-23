@@ -1,0 +1,22 @@
+TAP version 13
+# Subtest: keepUndo keeps the live toast only when its action undoes a plan change; Try again or an Undo outside the plan is replaced (\#290)
+ok 1 - keepUndo keeps the live toast only when its action undoes a plan change; Try again or an Undo outside the plan is replaced (\#290)
+  ---
+  duration_ms: 55.208501
+  type: 'test'
+  ...
+# Subtest: on Paths, Set as target replaces the Undo of Restore all defaults, so leaving Paths keeps the target message (\#290)
+ok 2 - on Paths, Set as target replaces the Undo of Restore all defaults, so leaving Paths keeps the target message (\#290)
+  ---
+  duration_ms: 115.052434
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 579.943014
