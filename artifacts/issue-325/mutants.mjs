@@ -26,6 +26,8 @@ const mutants = [
   ["css-select out of the loop and output", [["css-select|Pseudo-elements are not supported by css-select\n", ""], ["css-select | Pseudo-elements are not supported by css-select | control 2 | bundle 0\n", ""]]],
   // #325 review, item L1: test 7 matched only "Accepted" with a capital A.
   ["domutils row: lower-case accepted, Yes", [[`| 3.2.2 | ${accept}No |`, `| 3.2.2 | ${accept.replace("Accepted", "accepted")}Yes |`]]],
+  // #325 review, item L2: a free line outside Evidence freed a package. This one is in a "Why" section of Decisions.
+  ["htmlparser2 freed outside Evidence", [["htmlparser2|.write() after done!\n", ""], ["htmlparser2 | .write() after done! | control 3 | bundle 0\n", ""], ["- GHSA-67qx-9g9r-35qr is about", "- The loop has no line for `htmlparser2`. It only loads `domutils`.\n- GHSA-67qx-9g9r-35qr is about"]]],
 ];
 
 const dir = mkdtempSync(path.join(tmpdir(), "issue325-mutants-"));

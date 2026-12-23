@@ -7,12 +7,14 @@ import test from "node:test";
 
 const doc = readFileSync(path.join(process.cwd(), "docs", "security", "audit-decisions.md"), "utf8");
 
-/** The text of one "## " section, without its heading. */
-function section(heading: string): string {
-  const start = doc.indexOf(`\n## ${heading}\n`);
-  assert.notEqual(start, -1, `no "## ${heading}" section`);
-  const rest = doc.slice(start + heading.length + 5);
-  const end = rest.search(/\n## /);
+/** The text of one section, without its heading. Level 2 is a "## " section, level 3 a "### " section. */
+function section(heading: string, level = 2): string {
+  const mark = `${"#".repeat(level)} ${heading}`;
+  const start = doc.indexOf(`\n${mark}\n`);
+  assert.notEqual(start, -1, `no "${mark}" section`);
+  const rest = doc.slice(start + mark.length + 2);
+  // The next heading of level 2 up to this level ends the section.
+  const end = rest.search(new RegExp(`\\n#{2,${level}} `));
   return end === -1 ? rest : rest.slice(0, end);
 }
 
@@ -84,8 +86,9 @@ test("each package of a Decisions row that says No has a line in the bundle loop
   // The first 3 tests passed when a loop line went and its row still said "No" (PR #323 review, item TL323-2).
   const looped = new Set(loopLines().map(([pkg]) => pkg));
   // This test passed when the htmlparser2 line went and the domutils row still named it (PR #323 review, item UA323-1).
-  // Only the first sentence of a bullet "The loop has no line for ..." frees a chain package from the loop.
-  const freed = new Set(doc.split("\n").filter((line) => line.startsWith("- The loop has no line for ")).flatMap((line) => names(line.split(". ")[0])));
+  // Only the first sentence of an Evidence bullet "The loop has no line for ..." frees a chain package from the loop.
+  // A bullet outside Evidence also freed a package (#325 review, item L2).
+  const freed = new Set(section("Evidence", 3).split("\n").filter((line) => line.startsWith("- The loop has no line for ")).flatMap((line) => names(line.split(". ")[0])));
   for (const cells of decisionRows()) {
     if (!/^No\b/.test(cells[cells.length - 1])) continue;
     const [pkg, ...chain] = names(cells[0]);
