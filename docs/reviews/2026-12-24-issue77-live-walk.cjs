@@ -50,6 +50,8 @@ async function walk(browser, name, context, pointer) {
   const ctx = await browser.newContext({ ...context, acceptDownloads: true });
   await ctx.addInitScript(([key, value]) => { if (!sessionStorage.getItem('seeded')) { localStorage.setItem(key, JSON.stringify(value)); sessionStorage.setItem('seeded', '1'); } }, [STORE, seeded]);
   const page = await ctx.newPage();
+  // Keep file chooser interception on for the whole walk: a listener added with a fast key press can come too late (#353).
+  page.on('filechooser', () => {});
   const errors = [];
   page.on('pageerror', (error) => errors.push(error.message));
   page.on('console', (message) => { if (message.type() === 'error') errors.push(message.text()); });
