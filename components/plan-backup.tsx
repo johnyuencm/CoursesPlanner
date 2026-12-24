@@ -41,9 +41,12 @@ function CurrentPlanSummary({ plan }: { plan: StudentPlan }) {
   );
 }
 
-/** `keepFocus`: the panel before this one had focus, so Download backup takes it (#147). */
-export function PlanBackup({ keepFocus = false }: { keepFocus?: boolean }) {
-  const { catalog, catalogBusy, exportPlanBackup, restorePlanBackup, hydrated, persistence, plan } = useApp();
+/**
+ * `keepFocus`: the panel before this one had focus, so Download backup takes it (#147).
+ * `held`: the planner keeps its loading box after the load (useBoxHold, #249). The panel then says what the box says: the catalog loads (#331).
+ */
+export function PlanBackup({ keepFocus = false, held = false }: { keepFocus?: boolean; held?: boolean }) {
+  const { catalog, catalogBusy: loadBusy, exportPlanBackup, restorePlanBackup, hydrated, persistence, plan } = useApp();
   const downloadButton = useRef<HTMLButtonElement>(null);
   const fileInput = useRef<HTMLInputElement>(null);
   const reading = useRef(false);
@@ -51,7 +54,8 @@ export function PlanBackup({ keepFocus = false }: { keepFocus?: boolean }) {
   const [isReading, setIsReading] = useState(false);
   const [message, setMessage] = useState("");
   const [acknowledgedOutageRestore, setAcknowledgedOutageRestore] = useState(false);
-  const catalogAvailable = catalog !== null;
+  const catalogAvailable = !held && catalog !== null;
+  const catalogBusy = held || loadBusy;
   const catalogOutage = isCatalogOutage({ hydrated, catalogAvailable, catalogBusy });
   const storageBlocked = persistence === "blocked";
   const restoreEnabled = !isReading && canRestorePlanBackup({
