@@ -1,0 +1,38 @@
+INFO chromium 158.0.8127.88, http://localhost:4377/northeastern/computer-science-mscs-sea-8b0d00dbda/planner
+PASS narrow: the downloaded file names the program and the edition (catalogKey northeastern/computer-science-mscs-sea-8b0d00dbda, edition 2026-2027)
+PASS narrow: the downloaded file has the plan on this device
+PASS narrow: the panel says that the backup downloaded
+PASS narrow: Tab from Download backup goes to Restore backup (BUTTON "Restore backup")
+PASS narrow: the warning toast says that some rules may have changed (Backup restored and saved on this device. This backup was made for the 2025-2026 catalog. This program uses the 2026-2027 catalog, so some rules may have changed.)
+PASS narrow: the toast has the warning style
+PASS narrow: the whole toast is inside the viewport (19,630 352x150 in 390x844)
+PASS narrow: the restored plan is saved on this device
+PASS narrow: the panel status is empty after the restore
+PASS narrow: the warning toast keeps Undo
+PASS narrow: tap on Undo puts the earlier plan back (Restore undone. Your earlier plan is back.)
+PASS narrow: the panel refuses the backup of another program and names it (Backup could not be restored: This backup is for another program (northeastern/cybersecurity-ms-429a5fa183). Open that program, then restore the backup there. Your current plan is unchanged.)
+PASS narrow: the plan stays as it was
+PASS narrow: the refusal shows no warning toast
+PASS narrow: the same edition restores with the plain toast (Backup restored and saved on this device.)
+PASS narrow: the plain toast has no warning style
+PASS narrow: the plan is the downloaded plan, and the panel status is empty
+PASS narrow: no page errors or console errors
+PASS wide: the downloaded file names the program and the edition (catalogKey northeastern/computer-science-mscs-sea-8b0d00dbda, edition 2026-2027)
+PASS wide: the downloaded file has the plan on this device
+PASS wide: the panel says that the backup downloaded
+PASS wide: Tab from Download backup goes to Restore backup (BUTTON "Restore backup")
+PASS wide: the warning toast says that some rules may have changed (Backup restored and saved on this device. This backup was made for the 2025-2026 catalog. This program uses the 2026-2027 catalog, so some rules may have changed.)
+PASS wide: the toast has the warning style
+PASS wide: the whole toast is inside the viewport (831,696 430x93 in 1280x800)
+PASS wide: the restored plan is saved on this device
+PASS wide: the panel status is empty after the restore
+PASS wide: the warning toast keeps Undo
+PASS wide: click on Undo puts the earlier plan back (Restore undone. Your earlier plan is back.)
+PASS wide: the panel refuses the backup of another program and names it (Backup could not be restored: This backup is for another program (northeastern/cybersecurity-ms-429a5fa183). Open that program, then restore the backup there. Your current plan is unchanged.)
+PASS wide: the plan stays as it was
+PASS wide: the refusal shows no warning toast
+PASS wide: the same edition restores with the plain toast (Backup restored and saved on this device.)
+PASS wide: the plain toast has no warning style
+PASS wide: the plan is the downloaded plan, and the panel status is empty
+PASS wide: no page errors or console errors
+All checks passed

@@ -1,0 +1,81 @@
+# #77 mutants, branch claude/77-plan-export-import, code head 2b3c155f, 2026-12-24. Node v22.23.5.
+# Each mutant changes one line of the code head. The runner writes the mutant, runs the two test files, then writes the code back.
+# 'restored' is the exit code of git diff --quiet after the run: 0 means the worktree is the code head again.
+# M4: the error '42' is the assert message. The key 42 got the refusal for another program, not the Invalid message.
+
+# #77 mutant M1: restore accepts a backup of another program (the program check is gone)
+# lib/plan.ts, mutated:
+#   -    if (backupKey !== catalog.key) throw new Error(`This backup is for another program (${backupKey}). Open that program, then restore the backup there.`);
+#   + (line removed)
+# npx tsx --test tests/plan.test.ts tests/plan-backup-restore.test.ts
+not ok 4 - restore refuses a backup of another program, and the plan stays as it was (\#77)
+  error: Expected values to be strictly equal: + actual - expected + '' - 'Backup could not be restored: This backup is for another program (northeastern/cybersecurity-ms-429a5fa183). Open that program, then restore the backup there. Your current plan is unchanged.'
+not ok 14 - restore refuses a backup of another program and names that program, before it checks the plan (\#77)
+  error: 'Missing expected exception.'
+not ok 18 - restore checks the catalog key and the edition of a backup file like each plan field (\#77)
+  error: 'Missing expected exception.'
+# tests 46
+# pass 43
+# fail 3
+# exit 1
+# restored: git diff --quiet exit 0
+
+# #77 mutant M2: restore warns only when the edition is missing, not when it is older
+# lib/plan.ts, mutated:
+#   -  const warning = !catalog.edition || edition === catalog.edition ? null
+#   +  const warning = !catalog.edition || edition !== undefined ? null
+# npx tsx --test tests/plan.test.ts tests/plan-backup-restore.test.ts
+not ok 2 - a backup of an older catalog edition restores with a warning toast that keeps Undo (\#77)
+  error: Expected values to be strictly equal: + actual - expected + undefined - 'Backup restored and saved on this device. This backup was made for the 2025-2026 catalog. This program uses the 2026-2027 catalog, so some rules may have changed.'
+not ok 15 - a backup of an older catalog edition restores with a warning that rules may have changed (\#77)
+  error: Expected values to be strictly deep-equal: + actual - expected ... Skipped lines {
+not ok 18 - restore checks the catalog key and the edition of a backup file like each plan field (\#77)
+  error: Expected values to be strictly equal: + actual - expected + null - 'This backup was made for the xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx catalog. This program uses the 2026-2027 catalog, so some rules may have changed.'
+# tests 46
+# pass 43
+# fail 3
+# exit 1
+# restored: git diff --quiet exit 0
+
+# #77 mutant M3: the restore toast shows the note, but in the polite region with no warning style
+# components/app-provider.tsx, mutated:
+#   -tone: warning ? "warning" : undefined,
+#   +tone: undefined,
+# npx tsx --test tests/plan.test.ts tests/plan-backup-restore.test.ts
+not ok 2 - a backup of an older catalog edition restores with a warning toast that keeps Undo (\#77)
+  error: Expected values to be strictly equal: + actual - expected + undefined - 'Backup restored and saved on this device. This backup was made for the 2025-2026 catalog. This program uses the 2026-2027 catalog, so some rules may have changed.'
+not ok 3 - a backup file from before \#77 restores with a warning to check that the plan is for this program (\#77)
+  error: Expected values to be strictly equal: + actual - expected + undefined - 'Backup restored and saved on this device. This backup does not name its program or catalog edition. Check that the plan is for this program.'
+# tests 46
+# pass 44
+# fail 2
+# exit 1
+# restored: git diff --quiet exit 0
+
+# #77 mutant M4: restore does not check the format of the catalog key
+# lib/plan.ts, mutated:
+#   -    if (typeof backupKey !== "string" || !CATALOG_KEY.test(backupKey)) fail("plan.catalogKey", `expected a catalog key such as "${DEFAULT_CATALOG_KEY}"`);
+#   + (line removed)
+# npx tsx --test tests/plan.test.ts tests/plan-backup-restore.test.ts
+not ok 18 - restore checks the catalog key and the edition of a backup file like each plan field (\#77)
+  error: '42'
+# tests 46
+# pass 45
+# fail 1
+# exit 1
+# restored: git diff --quiet exit 0
+
+# #77 mutant M5: Download backup does not pass the loaded catalog, so the file has no edition
+# components/app-provider.tsx, mutated:
+#   -      catalog: backupCatalog(catalogKey, catalog),
+#   +      catalog: backupCatalog(catalogKey, null),
+# npx tsx --test tests/plan.test.ts tests/plan-backup-restore.test.ts
+not ok 1 - Download backup names the program and its catalog edition, and a restore of that file has no warning (\#77)
+  error: Expected values to be strictly equal: + actual - expected + undefined - '2026-2027'
+# tests 46
+# pass 45
+# fail 1
+# exit 1
+# restored: git diff --quiet exit 0
+
+# Result: 5 of 5 mutants fail at least one test.
