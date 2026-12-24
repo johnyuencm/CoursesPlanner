@@ -4,6 +4,9 @@ This file is the index. A short line stays here. A longer note lives in [`journa
 
 ## 2026-12-24
 
+- [Merge run 18:26 UTC](journal/entries/2026-12-24-merge-run-pr348.md) — merged #348 (L2 of #347).
+- [PR #348 verify](journal/entries/2026-12-24-pr348-verify.md): a later Explore view renders the map once.
+- [Review fixes 13:40](journal/entries/2026-12-24-review-fixes-1340.md): the Explore map takes code that lands before the effect.
 - [Merge run 17:07 UTC](journal/entries/2026-12-24-merge-run-pr349.md) — merged #349 (#77).
 - [#77](journal/entries/2026-12-24-issue77-plan-backup-program.md): a plan backup names its program and catalog edition.
 - [Merge run 03:52 UTC](journal/entries/2026-12-24-merge-run-0352.md) — merged #333 (#334 review fixes).
