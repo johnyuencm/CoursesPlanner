@@ -77,6 +77,7 @@ npm ci
 npm audit --omit=dev
 npm run build
 B=.cloudflare/output/v1/workers/default/bundle
+test -n "$(ls -A "$B" 2>/dev/null)" || echo "STOP: no Worker bundle at $B"
 while IFS='|' read -r pkg s; do
   printf '%s | %s | control %s | bundle %s\n' "$pkg" "$s" \
     "$(grep -rlF -- "$s" "node_modules/$pkg" | wc -l)" "$(grep -rlF -- "$s" "$B" | wc -l)"
@@ -153,12 +154,12 @@ curl -s -X POST -H 'content-type: application/json' \
 [#324](https://github.com/johnyuencm/CoursesPlanner/issues/324) tracks the open owner items. These steps say how to answer them, and what each answer starts.
 
 1. Write each answer as a comment on #324. Name the item and the answer, for example "`parse5` row: confirm". A ticked box alone does not record an answer.
-2. The owner does not need to edit this file. The next recheck ([#321](https://github.com/johnyuencm/CoursesPlanner/issues/321)) reads the comments and updates this file ([Recheck](#recheck), step 6).
+2. The owner does not need to edit this file. The next recheck ([#321](https://github.com/johnyuencm/CoursesPlanner/issues/321)) reads the comments and updates this file ([Recheck](#recheck), step 7).
    - Confirm: the agent replaces "Owner to confirm" in the row with "Confirmed by the owner on YYYY-MM-DD" and a link to the comment.
-   - Reject: the agent replaces "Owner to confirm" with "Rejected by the owner on YYYY-MM-DD" and a link to the comment. It also opens a fix issue with the label `ready-for-agent`.
+   - Reject: the agent replaces the whole Decision cell with "Rejected by the owner on YYYY-MM-DD", a link to the comment and the fix issue. The row must not still say "Accepted by an agent". It also opens a fix issue with the label `ready-for-agent`.
    - A "yes" to an optional override (`fflate` or `parse5`): the agent opens a fix issue with the label `ready-for-agent`, as for a reject. The fix issue starts from the "Owner option (not done)" bullet of [Why `fflate` stays](#why-fflate-stays) or [Why `domutils` and `parse5` stay](#why-domutils-and-parse5-stay). A "no" changes nothing.
    - The agent writes the answer about the rule "local operator tools only" in the **Owner decision** line.
-   - When each item has an answer, the agent removes the label `ready-for-human` and closes #324 ([Recheck](#recheck), step 6).
+   - When each item has an answer, the agent removes the label `ready-for-human` and closes #324 ([Recheck](#recheck), step 7).
    - To start the recheck before 2027-01-23, edit the #321 body: change "Start on 2027-01-23" to "Start now", or to the date of today. A comment on #321 does not start it.
    - The pull-tickets routine reads the open issues and their bodies. Its next run can then take #321. A run takes at most 2 tickets, so other tickets can come first.
 3. A reject of the rule "local operator tools only" is also a reject of the `css-what`, `domutils` and `parse5` rows. The fix issue starts from these facts:
@@ -182,19 +183,22 @@ Do the steps in this order. Step 6 uses the results of steps 4 and 5.
    - On 2026-12-23, Node 22.23.5 and Node 24.22.3 gave the same 14 findings, with the same advisories.
    - The npm version can change the fix hints. npm 10.9.9 (Node 22) shows `fixAvailable: true` for 6 packages: `cheerio-select`, `css-select`, `css-what`, `parse5`, `parse5-htmlparser2-tree-adapter` and `parse5-parser-stream`. For the same 6, npm 11.19.1 (Node 24) shows only the `cheerio` 0.22.0 downgrade. With both versions, `npm audit fix --dry-run` changes no package.
 2. Run `npm audit fix`, without `--force`. It installs only versions that the dependency ranges allow. If the lockfile changes, run `npm run typecheck` and `npm test`.
+   - A finding that stays after `npm audit fix` has its fix outside a dependency range. Step 6 treats it as a finding with no non-major fix, also when npm shows `fixAvailable: true`.
    - Do not run `npm audit fix --force`. On 2026-12-23 it installs `vinext` 0.2.1, `@vinext/cloudflare` 0.2.1 and `cheerio` 0.22.0.
    - It also downgrades `css-what` to 2.1.3, `css-select` to 1.2.0 and `domutils` to 1.5.1. These are major downgrades.
    - `domutils` 1.5.1 is still in the range of 4 of the 6 `domutils` advisories, one of them high. So `--force` does not even clear the `domutils` finding.
 3. Add each package of a new finding to the loop in [Evidence](#evidence). Use a string from the package code, not the package name.
    - A bundle often has no package names. So a zero count for a name is weak proof.
 4. Run `npm run build`, then the loop in [Evidence](#evidence). Each control count must be above 0. Each bundle count must be 0.
+   - A `STOP` line means that the build wrote no Worker bundle at `$B`. Then each bundle count is 0 for no reason, so the step fails.
 5. Do the [vinext advisories](#vinext-advisories) check. The pass result is `{}`.
 6. For each finding that has no non-major fix:
    - Accept the finding only when step 4 and step 5 pass. Add or update its row in [Decisions](#decisions).
    - The owner decision names only `ws`, `fflate` and `terser`. For another package, write "Owner to confirm" in its row.
    - Keep "Confirmed by the owner on YYYY-MM-DD" in a row while its advisories stay the same. Do not change it back to "Owner to confirm". If the row gets a new advisory, write "Owner to confirm" again.
-   - Read the owner answers on the owner issue (now #324). Update the rows and the **Owner decision** line from them, as [Owner steps](#owner-steps) says.
-   - When each owner item has an answer and this file shows it, remove the label `ready-for-human` from the owner issue. Then close the owner issue with a comment that links the change.
    - If step 4 or step 5 fails, stop. Open an owner issue with the advisory, the chain and the output of steps 4 and 5.
-7. Update this file: the date, the base, the result, the table, the evidence and the next recheck date.
+7. Read the owner answers on the owner issue (now #324), also when no finding is left. Skip this step when step 6 stopped the recheck.
+   - Update the rows and the **Owner decision** line from the answers, as [Owner steps](#owner-steps) says.
+   - When each owner item has an answer and this file shows it, remove the label `ready-for-human` from the owner issue. Then close the owner issue with a comment that links the change.
+8. Update this file: the date, the base, the result, the table, the evidence and the next recheck date.
    - The next recheck date is one month after this recheck. Open a new recheck issue for that date, and link it in this file.

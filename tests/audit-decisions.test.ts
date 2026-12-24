@@ -132,3 +132,32 @@ test("each Decisions row that accepts a finding says No for the Worker bundle (#
     if (/\baccepted\b/i.test(decision)) assert.match(bundle, /^No\b/, `the ${names(cells[0])[0]} row says "Accepted", but "${bundle}" for the Worker bundle`);
   }
 });
+
+test("the bundle loop stops when the Worker bundle folder is missing or empty (review 2026-12-24 0131, CR323-4)", () => {
+  // grep on a missing folder writes to stderr and counts 0, so each line said "bundle 0" and step 4 passed.
+  const guard = /^B=\S+\n(.+)\nwhile /m.exec(doc);
+  assert.ok(guard, "no line between B= and the loop");
+  assert.match(guard[1], /ls -A "\$B"/, "the line after B= checks that the bundle folder has files");
+  assert.match(guard[1], /STOP/, "the check prints STOP");
+  const loop = steps(section("Recheck")).find((step) => /control count/.test(step)) ?? "";
+  assert.match(loop, /STOP/, "the loop step says what a STOP line means");
+});
+
+test("the owner answers are a step after the accept gate, not part of the step for each finding (review 2026-12-24 0131, CR329-1)", () => {
+  // Inside the step for each finding, a failed recheck could close the owner issue, and a recheck with no finding never read the answers.
+  const list = steps(section("Recheck"));
+  const accept = list.findIndex((step) => /\bAccept\b/.test(step));
+  const answers = list.findIndex((step) => /owner answers/.test(step));
+  assert.ok(accept !== -1 && answers > accept, `accept step ${accept + 1}, owner answers step ${answers + 1}`);
+  assert.doesNotMatch(list[accept], /owner answers|close the owner issue/i, "the accept step does not read or close the owner issue");
+  const cited = [...section("Owner steps").matchAll(/\(#recheck\), step (\d+)/g)].map(([, n]) => Number(n));
+  assert.ok(cited.length > 0 && cited.every((n) => n === answers + 1), `Owner steps cite Recheck steps ${cited.join(", ")}, not ${answers + 1}`);
+});
+
+test("a reject replaces the whole Decision cell, and a finding that stays after npm audit fix goes to step 6 (review 2026-12-24 0131, CR329-2, CR323-3)", () => {
+  const reject = section("Owner steps").split("\n").find((line) => /^\s+- Reject:/.test(line)) ?? "";
+  assert.match(reject, /whole Decision cell/, "a rejected row must not still say \"Accepted by an agent\"");
+  const fix = steps(section("Recheck")).find((step) => /`npm audit fix`/.test(step)) ?? "";
+  // npm can show fixAvailable for a fix outside a dependency range; step 6 covered only "no non-major fix" (PR 323 review, CR323-3).
+  assert.match(fix, /stays after `npm audit fix`[^.]*\. Step 6 treats it as a finding with no non-major fix/, "step 2 says how step 6 treats a finding that stays after npm audit fix");
+});
