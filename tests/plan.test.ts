@@ -208,6 +208,17 @@ test("restore refuses a backup of another program and names that program, before
   assert.throws(() => parsePlanBackup(otherPlan, BACKUP), { message: refusal });
 });
 
+test("a backup of an older catalog edition restores with a warning that rules may have changed (#77)", () => {
+  const plan: StudentPlan = { ...emptyPlan(), completedCourses: ["CS 5010"], completedCredits: { "CS 5010": 4 } };
+  const older = serializePlanBackup(plan, { key: KEY, edition: "2025-2026" });
+  assert.deepEqual(parsePlanBackup(older, BACKUP), {
+    plan,
+    warning: "This backup was made for the 2025-2026 catalog. This program uses the 2026-2027 catalog, so some rules may have changed.",
+  });
+  // While the catalog is not loaded, the edition of this program is not known, so there is nothing to compare.
+  assert.deepEqual(parsePlanBackup(older, { key: KEY, edition: null }), { plan, warning: null });
+});
+
 test("blocked storage export downloads raw recovery data instead of an empty plan backup", () => {
   const emptyBackup = serializePlanBackup(emptyPlan(), BACKUP);
   const corruptStored = "{not-json";

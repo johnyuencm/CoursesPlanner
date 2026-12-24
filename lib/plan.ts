@@ -815,7 +815,12 @@ export function parsePlanBackup(text: string, catalog: BackupCatalog): { plan: S
   if (backupKey !== undefined && backupKey !== catalog.key) {
     throw new Error(`This backup is for another program (${backupKey}). Open that program, then restore the backup there.`);
   }
-  return { plan: parsePlan(migratePlan(data), catalogCodeGrammar(null, catalog.key)), warning: null };
+  const plan = parsePlan(migratePlan(data), catalogCodeGrammar(null, catalog.key));
+  const edition = isRecord(data) ? data.edition : undefined;
+  const warning = catalog.edition && edition !== catalog.edition
+    ? `This backup was made for the ${edition} catalog. This program uses the ${catalog.edition} catalog, so some rules may have changed.`
+    : null;
+  return { plan, warning };
 }
 
 type PlanStorage = Pick<Storage, "getItem" | "setItem" | "removeItem">;
