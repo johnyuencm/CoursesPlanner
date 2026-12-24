@@ -90,9 +90,9 @@ test("the Map-tier planner shows plan checks and never says it gives a degree au
     "Plan checks that need attention.",
     "CS 2100: prerequisite",
     "CS 2100: corequisite",
-    "CS 2100: duplicate",
-    "ZZ 9999: unknown",
-    "CS 5001: credits",
+    "CS 2100: duplicate course",
+    "ZZ 9999: course not in the catalog",
+    "CS 5001: credit value",
   ]) assert.ok(text.includes(shown), `"${shown}" is missing`);
 });
 
@@ -337,6 +337,21 @@ test("the Plan validity card text matches the plan state, on both tiers (#141)",
       mapIssues: "5 issues Resolve the plan check issues.",
     },
   );
+});
+
+test("each issue rail label names its plan check in the singular, never the kind id, on both tiers (#214 N-b)", async () => {
+  // Before #214 the rail showed the kind id, for example "ZZ 9999: unknown", but the plan check list says "courses not in the catalog".
+  for (const key of [DEFAULT_CATALOG_KEY, MAP_KEY]) {
+    const html = await loadedBoard(key, PLAN_WITH_ISSUES);
+    const labels = [...html.matchAll(/<div class="audit-issue [^"]*">.*?<strong>(.*?)<\/strong>/g)].map((match) => match[1]);
+    assert.deepEqual(labels, [
+      "CS 5001: credit value",
+      "CS 2100: prerequisite",
+      "CS 2100: corequisite",
+      "CS 2100: duplicate course",
+      "ZZ 9999: course not in the catalog",
+    ], `${key}: one label for each kind of plan issue`);
+  }
 });
 
 /** The plan card pill and warning line of `code`, and its prerequisite message in the issue rail. */

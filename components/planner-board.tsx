@@ -45,7 +45,7 @@ import {
   type PrerequisiteFix,
 } from "@/lib/plan";
 import { isPlaceholderCourse } from "@/lib/course-pages";
-import { courseRequirementIssue, getEligibility, PLAN_CHECK_LIST, REVIEW_NEXT_STEP, requirementIssueHeadline } from "@/lib/validation";
+import { courseRequirementIssue, getEligibility, PLAN_CHECK_LIST, PLAN_ISSUE_LABELS, REVIEW_NEXT_STEP, requirementIssueHeadline } from "@/lib/validation";
 import { useApp, useRoutes } from "./app-provider";
 import { PlanBackup } from "./plan-backup";
 import { CatalogState } from "./catalog-state";
@@ -227,7 +227,7 @@ function AuditPanel({ onApplyFix, onViewDependency }: { onApplyFix: (fix: Prereq
     <section className="audit-issues">{progress.issues.length ? progress.issues.map((issue, index) => {
       const fix = suggestedPrerequisiteFix(issue, plan, addable);
       const step = nextStep(issue, fix);
-      return <div className={`audit-issue ${issue.severity}`} key={`${issue.semesterId}-${issue.courseCode}-${issue.kind}-${index}`}>{issue.severity === "error" ? <TriangleAlert size={17} /> : <Info size={17} />}<div><strong>{issue.courseCode}: {issue.kind}</strong><p>{issue.message}</p>{step ? <p className="muted">Suggested: {step}.</p> : null}{(fix || issue.relatedCourses.length > 0) && <div className="button-row">{fix ? <><button type="button" className="button button-small button-primary" onClick={() => onApplyFix(fix)}>Apply</button><button type="button" className="text-button" onClick={() => onViewDependency(fix)}>View dependency</button></> : <ViewCourseButtons codes={issue.relatedCourses} />}</div>}</div></div>;
+      return <div className={`audit-issue ${issue.severity}`} key={`${issue.semesterId}-${issue.courseCode}-${issue.kind}-${index}`}>{issue.severity === "error" ? <TriangleAlert size={17} /> : <Info size={17} />}<div><strong>{issue.courseCode}: {PLAN_ISSUE_LABELS[issue.kind]}</strong><p>{issue.message}</p>{step ? <p className="muted">Suggested: {step}.</p> : null}{(fix || issue.relatedCourses.length > 0) && <div className="button-row">{fix ? <><button type="button" className="button button-small button-primary" onClick={() => onApplyFix(fix)}>Apply</button><button type="button" className="text-button" onClick={() => onViewDependency(fix)}>View dependency</button></> : <ViewCourseButtons codes={issue.relatedCourses} />}</div>}</div></div>;
     }) : <div className="audit-clear"><CheckCircle2 size={18} /><span>Checked: {PLAN_CHECK_LIST}. Offerings are still unverified.</span></div>}</section>
     <details className="audit-notes"><summary>{progress.tier === "audit" ? "What this audit cannot verify" : "What the plan checks cannot verify"}</summary><ul>{progress.notes.map((note) => <li key={note}>{note}</li>)}</ul></details>
     <NextCourses />

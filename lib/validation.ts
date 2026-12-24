@@ -270,6 +270,14 @@ export const PLAN_CHECKS: Record<PlanIssue["kind"], string> = {
   unknown: "courses not in the catalog",
   credits: "credit values",
 };
+/** The singular of each PLAN_CHECKS name: the issue rail labels one issue with it (#214). */
+export const PLAN_ISSUE_LABELS: Record<PlanIssue["kind"], string> = {
+  prerequisite: "prerequisite",
+  corequisite: "corequisite",
+  duplicate: "duplicate course",
+  unknown: "course not in the catalog",
+  credits: "credit value",
+};
 const planChecks = Object.values(PLAN_CHECKS);
 // Not Intl.ListFormat: the server and the browser must render the same text.
 export const PLAN_CHECK_LIST = `${planChecks.slice(0, -1).join(", ")}, and ${planChecks.at(-1)}`;
