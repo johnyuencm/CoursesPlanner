@@ -65,7 +65,7 @@ export default async function PathwayPage({ params }: Props) {
       <ul className="static-list">{group.courses.map((code) => {
         const course = byCode.get(code);
         return <li key={code}>{link(code)}
-          {course && <small>{creditsLabel(course)}, {requirementLabel(course, catalog)}
+          {course && <small>{creditsLabel(course, catalog)}, {requirementLabel(course, catalog)}
             {course.prerequisites.type === "none" ? ". No prerequisites." : `. Needs ${requirementText(course.prerequisites)}.`}</small>}
         </li>;
       })}</ul>

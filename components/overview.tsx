@@ -6,6 +6,7 @@ import pathwayConfig from "@/config/pathways.json";
 import { useApp, useRoutes } from "@/components/app-provider";
 import { CatalogState } from "@/components/catalog-state";
 import { OfficialLink, PageHeading } from "@/components/ui";
+import { catalogWords } from "@/lib/catalog-words";
 import { overviewSnapshot } from "@/lib/overview";
 import { targetPathSnapshot } from "@/lib/target-path";
 import type { Pathway } from "@/lib/types";
@@ -38,7 +39,7 @@ export function Overview() {
       {heading}
       <section className="status-card-row four" aria-label="Plan snapshot">
         <article className="status-card">
-          <span className="status-kicker"><GraduationCap size={15} /> Credits</span>
+          <span className="status-kicker"><GraduationCap size={15} /> {catalogWords(catalog).Credits}</span>
           <strong>{snapshot.credits.current}{snapshot.credits.required !== null && ` / ${snapshot.credits.required}`}</strong>
           <p className="muted">Modeled from your local plan. Not an official degree audit.</p>
         </article>

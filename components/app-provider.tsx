@@ -24,6 +24,7 @@ import {
   suggestedPrerequisiteFix,
   type PlanBackupDownload,
 } from "@/lib/plan";
+import { catalogWords } from "@/lib/catalog-words";
 import { planAfterStorageEvent } from "@/lib/cross-tab-plan";
 import {
   CATALOG_KEY_PREFERENCE,
@@ -454,8 +455,9 @@ export function useAppContextValue(catalogKey: string = DEFAULT_CATALOG_KEY): Ap
         semesters: current.semesters.map((semester) => ({ ...semester, courses: status === "none" ? semester.courses : semester.courses.filter((item) => item.code !== code) })),
       };
     });
+    const words = catalogWords(catalog);
     if (status === "none") announce(`${code} is no longer marked completed or waived.`);
-    else announce(`${code} marked ${status}. ${status === "waived" ? "Waivers do not earn credits." : "Removed from planned semesters to avoid double counting."}`, { undoesPlanChange: true, action: { label: "Undo", run: () => restoreSnapshot({ ...before, blocked: false }, `${code} is back to its earlier status.`) } });
+    else announce(`${code} marked ${status}. ${status === "waived" ? `Waivers do not earn ${words.credits}.` : `Removed from planned ${words.terms} to avoid double counting.`}`, { undoesPlanChange: true, action: { label: "Undo", run: () => restoreSnapshot({ ...before, blocked: false }, `${code} is back to its earlier status.`) } });
   }, [catalog, announce, restoreSnapshot]);
   const addCourse = useCallback((code: string, semesterId: string, credits: number, includeCorequisite = false) => {
     const selectedCourse = catalog?.courses.find((course) => course.code === code);

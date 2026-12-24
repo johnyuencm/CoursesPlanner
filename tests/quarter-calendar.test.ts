@@ -3,14 +3,33 @@
 import { strict as assert } from "node:assert";
 import { readFileSync } from "node:fs";
 import path from "node:path";
-import test from "node:test";
+import test, { type TestContext } from "node:test";
+import { act, createElement, type ReactElement } from "react";
+import { createRoot } from "react-dom/client";
+import { renderToStaticMarkup } from "react-dom/server";
+import { AppRouterContext } from "next/dist/shared/lib/app-router-context.shared-runtime";
+import { SearchParamsContext } from "next/dist/shared/lib/hooks-client-context.shared-runtime";
+
+import { AppContext, useAppContextValue } from "../components/app-provider";
+import { CourseDetail, CoursePicker } from "../components/course-dialogs";
+import CourseGraph from "../components/course-graph";
+import { CoursesExplorer } from "../components/courses-explorer";
+import { Overview } from "../components/overview";
+import { PathwaysWorkspace } from "../components/pathways-workspace";
+import PlannerBoard from "../components/planner-board";
+import { DegreeRules } from "../components/program-summary";
+import { TargetPathCard, WhyBlockedCard } from "../components/target-path";
 
 import { validateCatalog, validateProgramRoadmap } from "../lib/catalog";
+import { DEFAULT_CATALOG_KEY, catalogStorageKey } from "../lib/catalog-key";
+import { creditsLabel } from "../lib/course-pages";
 import { analyzeCriticalPath, analyzeResolvedCriticalPath } from "../lib/critical-path";
 import { emptyPlan, previewChainInsert } from "../lib/plan";
 import { roadmapCatalog } from "../lib/program-catalog";
 import { validatePlan } from "../lib/requirements-v2";
+import { programRoutes } from "../lib/routes";
 import type { Catalog, Pathway, ProgramRoadmap, StudentPlan } from "../lib/types";
+import { pageText } from "./page-text";
 
 const ROOT = process.cwd();
 const ORIGINS = ["https://catalog.northeastern.edu"];
@@ -229,4 +248,194 @@ test("with no academic term, a quarter catalog asks for a term to find the earli
   assert.equal(previewChainInsert("CS 6510", catalog.courses, coopOnly(emptyPlan("quarter")), catalog).summary, "Add an academic term to estimate an earliest quarter.");
   const seattle = mscs();
   assert.equal(previewChainInsert("CS 6510", seattle.courses, coopOnly(emptyPlan()), seattle).summary, "Add an academic term to estimate an earliest semester.");
+});
+
+test("a course's credit label names the catalog's unit", () => {
+  const catalog = mscs();
+  const course = (code: string) => catalog.courses.find((item) => item.code === code)!;
+  const one = { ...course("CS 5010"), credits: 1 };
+  const labels = (unit: Catalog) => [creditsLabel(course("CS 5010"), unit), creditsLabel(course("CS 5963"), unit), creditsLabel(one, unit)];
+  assert.deepEqual(labels(mscs()), ["4 credits", "1–4 credits", "1 credit"]);
+  assert.deepEqual(labels({ ...mscs(), creditUnit: "semester-hours" }), ["4 credits", "1–4 credits", "1 credit"]);
+  assert.deepEqual(labels(quarterCatalog()), ["4 units", "1–4 units", "1 unit"]);
+  assert.deepEqual(labels(mitCatalog()), ["4 units", "1–4 units", "1 unit"]);
+});
+
+/** Catalog text that says "semester" or "credit" in its own words gets other words, so in a page only the planner's words say them. */
+const DATA_TEXT = new Set(["description", "title", "rawText", "label", "name"]);
+const DATA_LISTS = new Set(["uncertainties", "warnings", "notes"]);
+const renamed = (text: string) => text.replace(/semester/gi, "term").replace(/credit/gi, "point");
+function withoutDataWords(value: unknown, key = ""): unknown {
+  if (typeof value === "string") return DATA_TEXT.has(key) ? renamed(value) : value;
+  if (Array.isArray(value)) return value.map((item) => (DATA_LISTS.has(key) && typeof item === "string" ? renamed(item) : withoutDataWords(item)));
+  if (value && typeof value === "object") return Object.fromEntries(Object.entries(value).map(([name, item]) => [name, withoutDataWords(item, name)]));
+  return value;
+}
+
+/**
+ * A plan on `terms`: Fall 2026 holds CS 5010, its lab and a 1–4 credit elective, CS 5800 is completed and CS 5004 is waived.
+ * The co-op term stays empty.
+ */
+const uiPlan = (terms: StudentPlan["semesters"]): StudentPlan => ({
+  version: 1,
+  completedCourses: ["CS 5800"],
+  waivedCourses: ["CS 5004"],
+  completedCredits: { "CS 5800": 4 },
+  semesters: terms.map((term) =>
+    term.id === "fall-2026" ? { ...term, courses: [{ code: "CS 5010", credits: 4 }, { code: "CS 5011", credits: 0 }, { code: "CS 5963", credits: 2 }] } : term,
+  ),
+});
+
+/** The text of each page part that shows credits or terms, with `catalog` loaded and `plan`, as a person reads it. */
+function pageWords(catalog: Catalog, plan: StudentPlan): string {
+  const views = (code: string): ReactElement[] => [
+    createElement(PlannerBoard, { key: "board" }),
+    createElement(CourseDetail, { key: "detail", code }),
+    createElement(CourseDetail, { key: "waived", code: "CS 5004" }),
+    createElement(CourseDetail, { key: "missing", code: "CS 0000" }),
+    createElement(CoursePicker, { key: "picker" }),
+    createElement(CoursesExplorer, { key: "courses", program: "MSCS" }),
+    createElement(Overview, { key: "overview" }),
+    createElement(PathwaysWorkspace, { key: "paths" }),
+    createElement(DegreeRules, { key: "rules", catalog, routes: programRoutes(DEFAULT_CATALOG_KEY) }),
+    createElement(CourseGraph, { key: "map" }),
+    createElement(TargetPathCard, { key: "target" }),
+    createElement(WhyBlockedCard, { key: "blocked", code: "CS 6510" }),
+  ];
+  const render = (current: StudentPlan, picked: string, selected?: string) => {
+    function Page() {
+      const app = useAppContextValue(DEFAULT_CATALOG_KEY);
+      const workspaceSelection = selected ? { selectedCode: selected, focusCode: selected } : app.workspaceSelection;
+      const value = { ...app, catalog, plan: current, progress: validatePlan(current, catalog), hydrated: true, picker: { courseCode: picked }, courseTargetCode: "CS 6510", workspaceSelection };
+      return createElement(AppContext.Provider, { value }, ...views(picked));
+    }
+    const page = createElement(SearchParamsContext.Provider, { value: new URLSearchParams() }, createElement(Page));
+    return pageText(renderToStaticMarkup(createElement(AppRouterContext.Provider, { value: {} as never }, page)));
+  };
+  // The picker shows a fixed course with its lab, then a 1–4 credit course. A plan with no terms shows the first-term prompts,
+  // and the map shows the waived course.
+  return [render(plan, "CS 5010"), render(plan, "CS 5963"), render({ ...plan, semesters: [] }, "CS 5010", "CS 5004")].join(" ");
+}
+
+/** Each place in `text` that says `pattern`, with some text around it. */
+const places = (text: string, pattern: RegExp) => [...text.matchAll(new RegExp(`.{0,50}${pattern.source}.{0,30}`, "gi"))].map((match) => match[0]);
+/** "credit" as a name of a check or a rule, not as the unit of a number. */
+const CREDIT_NAMES = /credit values?|degree credit|elective credit|credit audit|variable-credit|credit selection|credit bounds/gi;
+
+test("every page part of a quarter catalog in quarter units says quarters and units", () => {
+  const catalog = withoutDataWords(quarterCatalog()) as Catalog;
+  const text = pageWords(catalog, uiPlan(emptyPlan("quarter").semesters));
+  assert.deepEqual(places(text, /semester/), []);
+  assert.deepEqual(places(text.replace(CREDIT_NAMES, ""), /credit/), []);
+  assert.deepEqual(places(text, /\bcr\b/), []);
+  for (const shown of [
+    "Arrange quarters, test prerequisites, and see every degree requirement update as you go.",
+    "Total units in plan",
+    "Add quarter",
+    "Quarter name",
+    "Quarter type",
+    "Drag CS 5010 to another quarter",
+    "4 units",
+    " planned units",
+    "Start with your first quarter",
+    "Create a quarter to calculate next-course eligibility.",
+    "Units for CS 5963",
+    "A waiver satisfies a requirement, but earns no units.",
+    "Requirement waived, 0 units earned",
+    "Its title, units, and eligibility have not been inferred.",
+    "Offerings and units are not implied.",
+    "Add to quarter",
+    "Choose a quarter",
+    "Create a new quarter",
+    "New quarter name",
+    "Quarter 1",
+    "Any units",
+    "Variable units",
+    "Units, low to high",
+    " Units ",
+    "asks for 32 units",
+    "Complete 12 units from the listed courses.",
+  ]) assert.ok(text.includes(shown), `"${shown}" is missing`);
+});
+
+test("every page part of MSCS Seattle keeps its semester and credit words", () => {
+  const catalog = withoutDataWords(mscs()) as Catalog;
+  const text = pageWords(catalog, uiPlan(emptyPlan().semesters));
+  for (const kept of [
+    "Arrange semesters, test prerequisites, and see every degree requirement update as you go.",
+    "Total credits in plan",
+    "Add semester",
+    "Semester name",
+    "Semester type",
+    "Drag CS 5010 to another semester",
+    "4 credits",
+    " planned credits",
+    "Start with your first semester",
+    "Create a semester to calculate next-course eligibility.",
+    "Credits for CS 5963",
+    "A waiver satisfies a requirement, but earns no credits.",
+    "Requirement waived, 0 credits earned",
+    "Its title, credits, and eligibility have not been inferred.",
+    "Offerings and credits are not implied.",
+    "Add to semester",
+    "Choose a semester",
+    "Create a new semester",
+    "New semester name",
+    "Semester 1",
+    "Any credits",
+    "Variable credits",
+    "Credits, low to high",
+    " Credits ",
+    "asks for 32 credits",
+    "Complete 12 credits from the listed courses.",
+  ]) assert.ok(text.includes(kept), `"${kept}" is missing`);
+});
+
+/** Waits one macrotask at a time, at most 100 times, until `done()`. React flushes its work after each wait. */
+async function settle(done: () => boolean) {
+  for (let wait = 0; wait < 100 && !done(); wait++) await act(() => new Promise<void>((resolve) => setImmediate(resolve)));
+}
+
+/**
+ * The app state of the provider for `key` once `catalog` has loaded, with `saved` as the plan in browser storage.
+ * fetch and the browser storage are the system boundary. Each key loads once per test run (the tab keeps a catalog per key).
+ */
+async function loadedApp(t: TestContext, key: string, catalog: Catalog, saved?: StudentPlan) {
+  const stored = new Map<string, string>(saved ? [[catalogStorageKey("plan", key), JSON.stringify(saved)]] : []);
+  const localStorage = { getItem: (name: string) => stored.get(name) ?? null, setItem: (name: string, value: string) => void stored.set(name, value), removeItem: (name: string) => void stored.delete(name) };
+  const events = { addEventListener() {}, removeEventListener() {} };
+  const globals = globalThis as Record<string, unknown>;
+  const before = { window: globals.window, fetch: globals.fetch, IS_REACT_ACT_ENVIRONMENT: globals.IS_REACT_ACT_ENVIRONMENT };
+  Object.assign(globals, { window: { ...events, localStorage }, IS_REACT_ACT_ENVIRONMENT: true, fetch: async () => Response.json(catalog) });
+  t.after(() => Object.assign(globals, before));
+  // shortcut: a stub DOM root, enough for a root that renders null; use a DOM library when a test needs real nodes.
+  const container = { nodeType: 1, tagName: "DIV", ...events, ownerDocument: { ...events, defaultView: { HTMLIFrameElement: class {} } } };
+  const app: { current?: ReturnType<typeof useAppContextValue> } = {};
+  function Probe() {
+    app.current = useAppContextValue(key);
+    return null;
+  }
+  const root = createRoot(container as unknown as Element);
+  await act(async () => root.render(createElement(Probe)));
+  await settle(() => Boolean(app.current?.catalog && app.current.hydrated));
+  assert.ok(app.current?.catalog, "the catalog loads");
+  return { app: app as { current: ReturnType<typeof useAppContextValue> }, stored, unmount: () => act(async () => root.unmount()) };
+}
+
+test("the course status messages of a quarter catalog in quarter units say quarters and units", async (t) => {
+  const { app, unmount } = await loadedApp(t, "test/quarter-status", quarterCatalog());
+  await act(async () => app.current.setCourseStatus("CS 5010", "completed"));
+  assert.equal(app.current.notice?.message, "CS 5010 marked completed. Removed from planned quarters to avoid double counting.");
+  await act(async () => app.current.setCourseStatus("CS 5800", "waived"));
+  assert.equal(app.current.notice?.message, "CS 5800 marked waived. Waivers do not earn units.");
+  await unmount();
+});
+
+test("the course status messages of MSCS Seattle keep semesters and credits", async (t) => {
+  const { app, unmount } = await loadedApp(t, "test/semester-status", mscs());
+  await act(async () => app.current.setCourseStatus("CS 5010", "completed"));
+  assert.equal(app.current.notice?.message, "CS 5010 marked completed. Removed from planned semesters to avoid double counting.");
+  await act(async () => app.current.setCourseStatus("CS 5800", "waived"));
+  assert.equal(app.current.notice?.message, "CS 5800 marked waived. Waivers do not earn credits.");
+  await unmount();
 });

@@ -44,6 +44,7 @@ import {
   suggestedPrerequisiteFix,
   type PrerequisiteFix,
 } from "@/lib/plan";
+import { catalogWords } from "@/lib/catalog-words";
 import { isPlaceholderCourse } from "@/lib/course-pages";
 import { courseRequirementIssue, getEligibility, PLAN_CHECK_LIST, PLAN_ISSUE_LABELS, REVIEW_NEXT_STEP, requirementIssueHeadline } from "@/lib/validation";
 import { useApp, useRoutes } from "./app-provider";
@@ -97,6 +98,7 @@ function PlanCourseCard({
   const router = useRouter();
   const { openCourse, setCourseStatus, plan, catalog, progress, workspaceSelection, setWorkspaceSelection, setPlan, announce } = useApp();
   const routes = useRoutes();
+  const words = catalogWords(catalog);
   const { attributes, listeners, setNodeRef, transform, isDragging } = useDraggable({
     id: `course:${semester.id}:${item.code}`,
     data: { kind: "course", semesterId: semester.id, code: item.code },
@@ -134,12 +136,12 @@ function PlanCourseCard({
   };
 
   return <article ref={setNodeRef} style={style} id={planCourseDomId(item.code)} className={`plan-course ${isDragging ? "dragging" : ""} ${issue ? "has-issue" : ""} ${selected ? "selected" : ""}`}>
-    <button className="drag-handle" aria-label={`Drag ${item.code} to another semester`} {...attributes} {...listeners}><GripVertical size={17} /></button>
+    <button className="drag-handle" aria-label={`Drag ${item.code} to another ${words.term}`} {...attributes} {...listeners}><GripVertical size={17} /></button>
     <button className="plan-course-title" onClick={() => { setWorkspaceSelection({ selectedCode: item.code, focusCode: item.code }); openCourse(item.code); }}><strong>{item.code}</strong><span>{course?.title ?? "Course not found in current catalog"}</span></button>
     {/* An unverified rule is not unmet. It gets the "Needs review" status that the rest of the app uses (#166). */}
     <span className={`status-pill ${!issue ? "planned" : issue.severity === "warning" ? "review" : "locked"}`}>{!issue ? "Planned" : issue.severity === "warning" ? "Needs review" : issue.kind === "prerequisite" ? "Prereq unmet" : "Needs fix"}</span>
     <div className="plan-course-chips">{badge && <span className={badge.className}>{badge.label}</span>}{topic && <span className="topic-chip">{topic}</span>}</div>
-    <span className="plan-course-credits">{course && !isPlaceholderCourse(course) ? `${item.credits ?? course.credits} credits` : "Unknown"}</span>
+    <span className="plan-course-credits">{course && !isPlaceholderCourse(course) ? `${item.credits ?? course.credits} ${words.credits}` : "Unknown"}</span>
     {course && course.maxCredits !== undefined && course.maxCredits > course.credits && <CreditSelect course={course} value={item.credits ?? course.credits} onChange={onCredits} id={`credits-${semester.id}-${item.code.replace(/\s/g, "-")}`} />}
     {issue && <div className="plan-course-warning" role="status">
       <p><TriangleAlert size={14} /> {requirementIssueHeadline(issue)}.{step ? ` Suggested: ${step}.` : ""}</p>
@@ -157,7 +159,7 @@ function PlanCourseCard({
   </article>;
 }
 
-function SemesterName({ name, onCommit }: { name: string; onCommit: (name: string) => void }) {
+function SemesterName({ name, label, onCommit }: { name: string; label: string; onCommit: (name: string) => void }) {
   const [value, setValue] = useState(name);
   useEffect(() => setValue(name), [name]);
   const commit = () => {
@@ -166,7 +168,7 @@ function SemesterName({ name, onCommit }: { name: string; onCommit: (name: strin
     if (next && next !== name) onCommit(next);
     else setValue(name);
   };
-  return <input className="semester-name" aria-label="Semester name" value={value} maxLength={100} onChange={(event) => setValue(event.target.value)} onBlur={commit} onKeyDown={(event) => {
+  return <input className="semester-name" aria-label={label} value={value} maxLength={100} onChange={(event) => setValue(event.target.value)} onBlur={commit} onKeyDown={(event) => {
     if (event.key === "Enter") event.currentTarget.blur();
     // Escape cancels, and focus stays on the field. A blur here would save the draft: commit reads it until the next render (#298).
     if (event.key === "Escape") setValue(name);
@@ -198,14 +200,15 @@ function SemesterColumn({
   onCredits: (code: string, credits: number) => void;
   onRemoveTerm: () => void;
 }) {
-  const { openPicker } = useApp();
+  const { catalog, openPicker } = useApp();
+  const words = catalogWords(catalog);
   const { setNodeRef, isOver } = useDroppable({ id: `semester:${semester.id}`, data: { kind: "semester", semesterId: semester.id } });
   const credits = semester.courses.reduce((sum, item) => sum + (item.credits ?? courseMap.get(item.code)?.credits ?? 0), 0);
   return <section ref={setNodeRef} className={`semester-column ${semester.type === "coop" ? "coop-term" : ""} ${isOver ? "drop-target" : ""}`} aria-label={semester.name}>
     <header className="semester-header">
       <div className="semester-order"><span>{String(index + 1).padStart(2, "0")}</span><button className="icon-button" disabled={index === 0} aria-label={`Move ${semester.name} earlier`} onClick={() => onMoveTerm(-1)}><ArrowUp size={14} /></button><button className="icon-button" disabled={index === terms.length - 1} aria-label={`Move ${semester.name} later`} onClick={() => onMoveTerm(1)}><ArrowDown size={14} /></button></div>
-      <SemesterName name={semester.name} onCommit={onRename} />
-      <div className="semester-meta"><label><span className="sr-only">Semester type</span><select value={semester.type} onChange={(event) => onType(event.target.value as Semester["type"])}><option value="academic">Academic term</option><option value="coop">Internship / co-op</option></select></label><span>{semester.type === "coop" ? "Experience term" : `${credits} planned credits`}</span></div>
+      <SemesterName name={semester.name} label={`${words.Term} name`} onCommit={onRename} />
+      <div className="semester-meta"><label><span className="sr-only">{words.Term} type</span><select value={semester.type} onChange={(event) => onType(event.target.value as Semester["type"])}><option value="academic">Academic term</option><option value="coop">Internship / co-op</option></select></label><span>{semester.type === "coop" ? "Experience term" : `${credits} planned ${words.credits}`}</span></div>
       <button className="icon-button danger semester-remove" aria-label={`Remove ${semester.name}`} onClick={onRemoveTerm}><Trash2 size={15} /></button>
     </header>
     {semester.type === "coop" ? <div className="coop-card"><BriefcaseBusiness size={28} /><strong>Internship / co-op</strong><p>Experience term. Courses remain optional and count only when the catalog marks them eligible.</p></div> : null}
@@ -259,7 +262,7 @@ function NextCourses() {
   const term = plan.semesters[targetIndex];
   return <section className="next-courses">
     <div className="section-heading"><div><span className="section-kicker"><Sparkles size={15} /> Recommended next courses</span><h2>Prerequisite eligible</h2><p>Eligibility only. Actual offerings are not verified.</p></div><div className="next-controls"><label>Target term<select value={effectiveSemesterId} onChange={(event) => setSemesterId(event.target.value)}>{plan.semesters.map((semester) => <option value={semester.id} key={semester.id}>{semester.name}</option>)}</select></label><div className="search-field"><Search size={16} /><input value={query} onChange={(event) => setQuery(event.target.value)} type="search" placeholder="Filter courses…" aria-label="Filter next courses" /></div></div></div>
-    {!term ? <EmptyState title="Add an academic term">Create a semester to calculate next-course eligibility.</EmptyState> : <div className="next-grid"><div><h3><CheckCircle2 size={17} /> Prerequisite eligible <span>{rows.filter((row) => row.eligibility.status === "eligible").length}</span></h3>{eligible.length ? eligible.map(({ course }) => <article className="next-course-row" key={course.code}><button onClick={() => openCourse(course.code)}><strong>{course.code}</strong><span>{course.title}</span></button><span>{creditLabel(course)} cr</span><button className="button button-small button-add" onClick={() => openPicker(effectiveSemesterId, course.code)}><Plus size={14} /> Plan</button></article>) : <p className="muted">No eligible matches. Complete more prerequisites or clear the search.</p>}</div><div><h3><TriangleAlert size={17} /> Locked or uncertain <span>{rows.filter((row) => row.eligibility.status !== "eligible").length}</span></h3>{locked.length ? locked.map(({ course, eligibility }) => <article className="next-course-row locked" key={course.code}><button onClick={() => openCourse(course.code)}><strong>{course.code}</strong><span>{course.title}</span><small>{eligibility.status === "uncertain" ? "Needs review" : `Requires ${eligibility.missing.join(" or ") || "prerequisite review"}`}</small></button><button className="text-button" onClick={() => openCourse(course.code)}>Details</button></article>) : <p className="muted">No locked matches.</p>}</div></div>}
+    {!term ? <EmptyState title="Add an academic term">Create a {catalogWords(catalog).term} to calculate next-course eligibility.</EmptyState> : <div className="next-grid"><div><h3><CheckCircle2 size={17} /> Prerequisite eligible <span>{rows.filter((row) => row.eligibility.status === "eligible").length}</span></h3>{eligible.length ? eligible.map(({ course }) => <article className="next-course-row" key={course.code}><button onClick={() => openCourse(course.code)}><strong>{course.code}</strong><span>{course.title}</span></button><span>{creditLabel(course)} {catalogWords(catalog).cr}</span><button className="button button-small button-add" onClick={() => openPicker(effectiveSemesterId, course.code)}><Plus size={14} /> Plan</button></article>) : <p className="muted">No eligible matches. Complete more prerequisites or clear the search.</p>}</div><div><h3><TriangleAlert size={17} /> Locked or uncertain <span>{rows.filter((row) => row.eligibility.status !== "eligible").length}</span></h3>{locked.length ? locked.map(({ course, eligibility }) => <article className="next-course-row locked" key={course.code}><button onClick={() => openCourse(course.code)}><strong>{course.code}</strong><span>{course.title}</span><small>{eligibility.status === "uncertain" ? "Needs review" : `Requires ${eligibility.missing.join(" or ") || "prerequisite review"}`}</small></button><button className="text-button" onClick={() => openCourse(course.code)}>Details</button></article>) : <p className="muted">No locked matches.</p>}</div></div>}
   </section>;
 }
 
@@ -297,6 +300,7 @@ export default function PlannerBoard() {
     <div ref={waiting} className={busy ? "board-placeholder" : "board-failed"}><SlowLoadContext.Provider value={load}><CatalogState held={held} /></SlowLoadContext.Provider><PlanBackup held={held} /></div>
   </>;
 
+  const words = catalogWords(catalog);
   const updateTerms = (change: (terms: Semester[]) => Semester[]) => setPlan((current) => ({ ...current, semesters: change(current.semesters) }));
   const moveCourse = (code: string, fromId: string, targetId: string) => {
     let result: ReturnType<typeof moveCourseToSemester> | undefined;
@@ -343,16 +347,16 @@ export default function PlannerBoard() {
       announce("This local plan supports up to 32 terms. Remove a term to add another.", { tone: "warning" });
       return;
     }
-    updateTerms((terms) => [...terms, { id: crypto.randomUUID(), name: type === "coop" ? "Internship / Co-op" : `Semester ${terms.length + 1}`, type, courses: [] }]);
+    updateTerms((terms) => [...terms, { id: crypto.randomUUID(), name: type === "coop" ? "Internship / Co-op" : `${words.Term} ${terms.length + 1}`, type, courses: [] }]);
   };
 
   return <>
-    <PageHeading title="Build your plan" description={progress?.tier === "audit" ? "Arrange semesters, test prerequisites, and see every degree requirement update as you go." : "Arrange semesters. Plan checks run as you go."} actions={<div className="heading-actions"><span className={`save-status ${persistence}`}><span />{!hydrated ? "Local plan" : persistence === "saved" ? "Saved on this device" : persistence === "blocked" ? "Saving blocked" : persistence === "error" ? "Save failed" : "Preparing"}</span><PlanBackup keepFocus={backupHadFocus} /><Link className="button button-secondary" href={routes.explore}>View on map</Link><button className="button button-secondary" onClick={showPlanIssues}>{progress?.tier === "audit" ? "Review audit" : "Review plan checks"}</button><button className="button button-secondary" onClick={() => openPicker()}><Plus size={16} /> Add course</button></div>} />
+    <PageHeading title="Build your plan" description={progress?.tier === "audit" ? `Arrange ${words.terms}, test prerequisites, and see every degree requirement update as you go.` : `Arrange ${words.terms}. Plan checks run as you go.`} actions={<div className="heading-actions"><span className={`save-status ${persistence}`}><span />{!hydrated ? "Local plan" : persistence === "saved" ? "Saved on this device" : persistence === "blocked" ? "Saving blocked" : persistence === "error" ? "Save failed" : "Preparing"}</span><PlanBackup keepFocus={backupHadFocus} /><Link className="button button-secondary" href={routes.explore}>View on map</Link><button className="button button-secondary" onClick={showPlanIssues}>{progress?.tier === "audit" ? "Review audit" : "Review plan checks"}</button><button className="button button-secondary" onClick={() => openPicker()}><Plus size={16} /> Add course</button></div>} />
     {loadedStatus}
     <TargetPathCard />
     <CriticalPathCard />
     {progress && <section className="status-card-row four" aria-label="Plan status">
-      <article className="status-card"><span className="status-kicker">Total credits in plan</span><strong>{progress.totalCredits}{progress.requiredCredits !== null && ` / ${progress.requiredCredits}`}</strong>{progress.requiredCredits !== null && <Meter value={progress.totalCredits} max={progress.requiredCredits} label="Total credits in plan" />}</article>
+      <article className="status-card"><span className="status-kicker">Total {words.credits} in plan</span><strong>{progress.totalCredits}{progress.requiredCredits !== null && ` / ${progress.requiredCredits}`}</strong>{progress.requiredCredits !== null && <Meter value={progress.totalCredits} max={progress.requiredCredits} label={`Total ${words.credits} in plan`} />}</article>
       {progress.tier === "audit"
         ? <article className="status-card"><span className="status-kicker">Requirement groups met</span><strong>{ruleGroups.filter((group) => group.satisfied).length} / {ruleGroups.length}</strong><p className="muted">Modeled from the official degree rules</p></article>
         : <article className="status-card"><span className="status-kicker">Requirements (map tier)</span><strong>No degree audit</strong><p className="muted">The model does not cover every catalog rule. Plan checks: {PLAN_CHECK_LIST}.</p></article>}
@@ -360,13 +364,13 @@ export default function PlannerBoard() {
       <article className="status-card"><span className="status-kicker">Plan timeline</span><strong>{plan.semesters[plan.semesters.length - 1]?.name ?? "No terms"}</strong><p className="muted">Last term in this local plan — not a graduation date</p></article>
     </section>}
     <div className="planner-layout"><div className="planner-main">
-      <div className="planner-actions"><div><button className="button button-secondary" disabled={plan.semesters.length >= 32} onClick={() => addTerm("academic")}><CalendarPlus size={15} /> Add semester</button><button className="button button-secondary" disabled={plan.semesters.length >= 32} onClick={() => addTerm("coop")}><BriefcaseBusiness size={15} /> Add internship / co-op</button></div><ConfirmButton confirmLabel="Reset the plan" onConfirm={resetPlan}><RotateCcw size={14} aria-hidden="true" /> Reset local plan</ConfirmButton></div>
+      <div className="planner-actions"><div><button className="button button-secondary" disabled={plan.semesters.length >= 32} onClick={() => addTerm("academic")}><CalendarPlus size={15} /> Add {words.term}</button><button className="button button-secondary" disabled={plan.semesters.length >= 32} onClick={() => addTerm("coop")}><BriefcaseBusiness size={15} /> Add internship / co-op</button></div><ConfirmButton confirmLabel="Reset the plan" onConfirm={resetPlan}><RotateCcw size={14} aria-hidden="true" /> Reset local plan</ConfirmButton></div>
       <p className="drag-note"><GripVertical size={15} /> Drag courses between terms. Keyboard users can focus a drag handle, press Space, use arrow keys, then press Space again. Every course also has a Move menu.</p>
       <DndContext sensors={sensors} collisionDetection={closestCenter} onDragStart={dragStart} onDragCancel={() => setActiveCourse(null)} onDragEnd={dragEnd}>
         <div className="semester-board">{plan.semesters.map((semester, index) => <SemesterColumn key={semester.id} semester={semester} index={index} terms={plan.semesters} courseMap={courseMap} onRename={(name) => updateTerms((terms) => terms.map((term) => term.id === semester.id ? { ...term, name } : term))} onType={(type) => updateTerms((terms) => terms.map((term) => term.id === semester.id ? { ...term, type } : term))} onMoveTerm={(direction) => updateTerms((terms) => { const next = [...terms]; const target = index + direction; if (target < 0 || target >= next.length) return terms; [next[index], next[target]] = [next[target], next[index]]; return next; })} onMoveCourse={(code, targetId) => moveCourse(code, semester.id, targetId)} onRemoveCourse={(code) => { const before = plan; updateTerms((terms) => terms.map((term) => term.id === semester.id ? { ...term, courses: term.courses.filter((course) => course.code !== code) } : term)); announce(`${code} removed from ${semester.name}.`, { undoesPlanChange: true, action: { label: "Undo", run: () => { setPlan(before); announce(`${code} is back in ${semester.name}.`); } } }); }} onCredits={(code, credits) => updateTerms((terms) => terms.map((term) => term.id === semester.id ? { ...term, courses: term.courses.map((course) => course.code === code ? { ...course, credits } : course) } : term))} onRemoveTerm={() => { const before = plan; const count = semester.courses.length; updateTerms((terms) => terms.filter((term) => term.id !== semester.id)); announce(`${semester.name} removed${count ? ` with its ${count} planned course${count === 1 ? "" : "s"}` : ""}. Course history is unchanged.`, { undoesPlanChange: true, action: { label: "Undo", run: () => { setPlan(before); announce(`${semester.name} is back.`); } } }); }} />)}</div>
         <DragOverlay>{activeCourse && <div className="drag-overlay"><GripVertical size={16} /><strong>{activeCourse}</strong><span>{courseMap.get(activeCourse)?.title}</span></div>}</DragOverlay>
       </DndContext>
-      {!plan.semesters.length && <EmptyState icon={<CalendarPlus size={25} />} title="Start with your first semester" action={<button className="button button-primary" onClick={() => addTerm()}><Plus size={15} /> Add semester</button>}>Create a term, then add courses from the catalog.</EmptyState>}
+      {!plan.semesters.length && <EmptyState icon={<CalendarPlus size={25} />} title={`Start with your first ${words.term}`} action={<button className="button button-primary" onClick={() => addTerm()}><Plus size={15} /> Add {words.term}</button>}>Create a term, then add courses from the catalog.</EmptyState>}
     </div><AuditPanel onApplyFix={applyFix} onViewDependency={viewDependency} /></div>
     {progress?.tier === "audit" && <section className="suggestion-strip" aria-label="Degree requirements">
       {ruleGroups.map((group) => <article className={`suggestion-card ${group.satisfied ? "ok" : groupTone[group.kind] ?? ""}`} key={group.id}>
