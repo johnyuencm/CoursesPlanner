@@ -1,9 +1,10 @@
 // #242 mutants for tests/audit-decisions.test.ts. Each mutant is a wrong fix of docs/security/audit-decisions.md.
 // Run from a CoursesPlanner checkout after npm ci: node docs/reviews/2026-12-23-issue242-mutants.mjs
 // The script exports HEAD to one new temp folder and edits only that copy. It never writes to the checkout.
+// It removes the temp folder when it exits, also on exit 1 and exit 2 (#328, UA333-3).
 // Exit 0: the tests pass on "none" and fail on each mutant. Exit 1: a result is wrong. Exit 2: a mutation does not apply.
 import { execFileSync, spawnSync } from "node:child_process";
-import { mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 
@@ -12,9 +13,10 @@ const TEST = "tests/audit-decisions.test.ts";
 const repo = execFileSync("git", ["rev-parse", "--show-toplevel"], { encoding: "utf8" }).trim();
 const tsx = path.join(repo, "node_modules", ".bin", "tsx");
 
-const build = "4. Run `npm run build`, then the loop in [Evidence](#evidence). Each control count must be above 0. Each bundle count must be 0.\n";
+// #328: step 4 changed in 22f43f4 (#325), and PR #333 made "Update this file" step 8. The old texts stopped the script with exit 2.
+const build = "4. Run `rm -rf .cloudflare/output`, then `npm run build`, then the loop in [Evidence](#evidence). The build must exit 0. Each control count must be above 0. Each bundle count must be 0.\n";
 const vinext = "5. Do the [vinext advisories](#vinext-advisories) check. The pass result is `{}`.\n";
-const last = "7. Update this file";
+const last = "8. Update this file";
 // [name, [[old text, new text], ...]]. Each old text must be in the file exactly once when its edit applies.
 const mutants = [
   ["none", []],
@@ -31,6 +33,7 @@ const mutants = [
 ];
 
 const dir = mkdtempSync(path.join(tmpdir(), "issue242-mutants-"));
+process.on("exit", () => rmSync(dir, { recursive: true, force: true }));
 execFileSync("tar", ["-x", "-C", dir], { input: execFileSync("git", ["archive", "--format=tar", "HEAD", DOC, TEST], { cwd: repo }) });
 const original = readFileSync(path.join(dir, DOC), "utf8");
 const head = execFileSync("git", ["rev-parse", "--short", "HEAD"], { cwd: repo, encoding: "utf8" }).trim();
