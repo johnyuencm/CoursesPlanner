@@ -112,9 +112,19 @@ test("each text that lists the plan checks lists all of them, on both tiers (#14
   }
   for (const shown of [
     `Requirements (map tier) No degree audit The model does not cover every catalog rule. Plan checks: ${checks}.`,
-    `Arrange semesters. The planner checks ${checks} as you go.`,
     `The planner saves the plan only in your browser. The planner checks ${checks}.`,
   ]) assert.ok(map.includes(shown), `Map tier: "${shown}" is missing`);
+});
+
+test("the Map heading is short, and on the board only the status card and the rail list the plan checks (#214 N-c)", async () => {
+  // Before #214 the Map heading also listed every check: 142 characters, 4 lines at 390 px, and the same list 3 times on one screen.
+  const checks = "prerequisites, corequisites, duplicate courses, courses not in the catalog, and credit values";
+  const board = await loadedBoard(MAP_KEY, firstTermPlan([]));
+  assert.equal(board.match(/<p class="page-description">(.*?)<\/p>/)?.[1], "Arrange semesters. Plan checks run as you go.");
+  const text = plainText(board);
+  assert.equal(text.split(checks).length - 1, 2, "the board lists the plan checks 2 times, not 3");
+  assert.ok(text.includes(`Plan checks: ${checks}.`), "the status card names every check");
+  assert.ok(text.includes(`Checked: ${checks}.`), "the rail of an empty plan names every check");
 });
 
 test("every planner description keeps the browser-only sentence in its first 160 characters (#141)", async () => {
