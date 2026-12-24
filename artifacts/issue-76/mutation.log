@@ -1,0 +1,51 @@
+# #76 mutations at d0e3d9ec (branch claude/76-quarter-calendars-credit-units), 2026-12-24. Node v22.23.5.
+# Each mutation is one wrong fix in a tracked file. The tests ran with the mutation in place. Then the file was restored,
+# and git diff --quiet exit 0 confirmed a clean tree before the next mutation.
+#
+# 1. lib/target-path.ts nextAcademicTermName: after Fall, always step to Spring (the quarter step to Winter is gone).
+#    return `${calendar === "quarter" ? "Winter" : "Spring"} ${parsed.year + 1}`  ->  return `Spring ${parsed.year + 1}`
+#    npm test   exit 1   tests 585, pass 582, fail 3
+#    not ok - a quarter catalog creates the next quarters when the plan runs out of terms
+#    not ok - a quarter catalog delays a bottleneck course by one quarter
+#    not ok - a quarter catalog gives the same critical path through a course target
+#
+# 2. lib/catalog-words.ts catalogWords: MIT units say "credits" (only quarter units say "units").
+#    catalog?.creditUnit === "quarter-units" || catalog?.creditUnit === "mit-units"  ->  catalog?.creditUnit === "quarter-units"
+#    npx tsx --test tests/*.test.ts   exit 1   tests 585, pass 582, fail 3
+#    not ok - a catalog in units counts the degree audit in units
+#    not ok - the typical term load is in the catalog's unit
+#    not ok - a course's credit label names the catalog's unit
+#
+# 3. components/app-provider.tsx resetPlan: Reset gives the semester default plan in every catalog.
+#    setPlan(emptyPlan(catalog?.termCalendar))  ->  setPlan(emptyPlan())
+#    npx tsx --test tests/quarter-calendar.test.ts   exit 1   tests 28, pass 27, fail 1
+#    not ok - Reset gives the quarter default plan in a quarter catalog, and Undo gives the plan back
+#
+# Result: 3 of 3 mutations red. After the restores: npm test exit 0 (585 of 585), git diff --quiet exit 0.
+#
+# Fix round at 9b78f4d3 (after the review of 901a71b6), 2026-12-24. Node v22.23.5.
+# Each mutation ran in a scratch copy of 9b78f4d3 (git archive), not in the worktree. The mutations did not touch the worktree.
+# The copy ran green first: tests/quarter-calendar.test.ts exit 0, tests 32, pass 32.
+# After each mutation, the file was restored, and cmp showed it equal to the worktree file.
+# Command for each: node ./node_modules/tsx/dist/cli.mjs --test tests/quarter-calendar.test.ts
+#
+# 4. components/app-provider.tsx: the calendar swap counts as a plan edit again (the fix for review item TL342-1 is gone).
+#    planVersion.current.version + (calendarSwaps.has(plan) ? 0 : 1)  ->  planVersion.current.version + 1
+#    exit 1   tests 32, pass 29, fail 3
+#    not ok - a Reset before a quarter catalog loads keeps its Undo, and Undo gives the saved plan back
+#    not ok - the banner Reset of unreadable saved data before a quarter catalog loads keeps its Undo, and Undo puts the saved text back
+#    not ok - after a Reset before a quarter catalog loads, the next plan change still withdraws the Undo
+#
+# 5. components/app-provider.tsx: no plan change counts as an edit (a wrong fix that keeps every Undo alive).
+#    planVersion.current.version + (calendarSwaps.has(plan) ? 0 : 1)  ->  planVersion.current.version + 0
+#    exit 1   tests 32, pass 31, fail 1
+#    not ok - after a Reset before a quarter catalog loads, the next plan change still withdraws the Undo
+#
+# 6. lib/target-path.ts SEASON: "Winter" does not parse (the term names before #76, review item TL342-2).
+#    /^(Winter|Spring|Summer|Fall)\s+(\d{4})$/i  ->  /^(Spring|Summer|Fall)\s+(\d{4})$/i
+#    exit 1   tests 32, pass 29, fail 3
+#    not ok - a quarter catalog creates the next quarters when the plan runs out of terms
+#    not ok - a quarter catalog delays a bottleneck course by one quarter
+#    not ok - a Winter term name now reads in a semester catalog too, and the academic term after it is Spring
+#
+# Result: 3 of 3 mutations of the fix round red. All mutations: 6 of 6 red.

@@ -2,9 +2,10 @@
 
 import { createContext, isValidElement, useContext, useEffect, useId, useLayoutEffect, useReducer, useRef, useState, type ReactNode } from "react";
 import { ArrowUpRight, LoaderCircle, X } from "lucide-react";
+import { catalogWords } from "@/lib/catalog-words";
 import { isPlaceholderCourse } from "@/lib/course-pages";
 import type { Course } from "@/lib/types";
-import { useRoutes } from "./app-provider";
+import { useApp, useRoutes } from "./app-provider";
 
 export function PageHeading({ eyebrow, title, description, actions }: { eyebrow?: string; title: string; description: ReactNode; actions?: ReactNode }) {
   return <header className="page-heading"><div>{eyebrow && <p className="eyebrow"><span />{eyebrow}</p>}<h1>{title}</h1><p className="page-description">{description}</p></div>{actions && <div className="heading-actions">{actions}</div>}</header>;
@@ -220,8 +221,9 @@ export function creditLabel(course: Pick<Course, "credits" | "maxCredits" | "des
 }
 
 export function CreditSelect({ course, value, onChange, id }: { course: Course; value: number; onChange: (value: number) => void; id?: string }) {
-  if (course.maxCredits === undefined || course.maxCredits === course.credits) return <span className="credit-value">{creditLabel(course)} credits</span>;
-  return <label className="credit-select" htmlFor={id}>{"Credits "}<select id={id} aria-label={`Credits for ${course.code}`} value={value} onChange={(event) => onChange(Number(event.target.value))}>{Array.from({ length: course.maxCredits - course.credits + 1 }, (_, index) => course.credits + index).map((credits) => <option key={credits} value={credits}>{credits}</option>)}</select></label>;
+  const { credits: unit, Credits } = catalogWords(useApp().catalog);
+  if (course.maxCredits === undefined || course.maxCredits === course.credits) return <span className="credit-value">{creditLabel(course)} {unit}</span>;
+  return <label className="credit-select" htmlFor={id}>{`${Credits} `}<select id={id} aria-label={`${Credits} for ${course.code}`} value={value} onChange={(event) => onChange(Number(event.target.value))}>{Array.from({ length: course.maxCredits - course.credits + 1 }, (_, index) => course.credits + index).map((credits) => <option key={credits} value={credits}>{credits}</option>)}</select></label>;
 }
 
 /** A link to an official page. The host must be a host of the catalog's own sources, else the text says it is unavailable. */

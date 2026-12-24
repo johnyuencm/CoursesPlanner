@@ -17,6 +17,7 @@ import { analyzeResolvedCriticalPath } from "@/lib/critical-path";
 import { requirementView } from "@/lib/requirements-v2";
 import { catalogCodeGrammar } from "@/lib/course-code";
 import { readCatalogValue, writeCatalogValue } from "@/lib/catalog-key";
+import { catalogWords } from "@/lib/catalog-words";
 import { PERSONA_PROMPT, buildPathwayOverlay, overlayNodeCopy } from "@/lib/pathway-overlay";
 import { programPathways } from "@/lib/pathways";
 import { getEligibility } from "@/lib/validation";
@@ -105,7 +106,7 @@ function PersonaWorkspace({ defaults }: { defaults: Pathway[] }) {
   const prior = useMemo(() => new Set([...plan.completedCourses, ...plan.waivedCourses]), [plan.completedCourses, plan.waivedCourses]);
   const overlay = useMemo(() => {
     if (!catalog) return null;
-    const analysis = analyzeResolvedCriticalPath(null, selected.id, pathways, catalog.courses, plan);
+    const analysis = analyzeResolvedCriticalPath(null, selected.id, pathways, catalog.courses, plan, catalog.termCalendar);
     return buildPathwayOverlay({
       persona: selected,
       coreCourses: requirementView(catalog.requirements).core,
@@ -113,6 +114,7 @@ function PersonaWorkspace({ defaults }: { defaults: Pathway[] }) {
     });
   }, [catalog, selected, pathways, plan]);
   if (!catalog) return <><PageHeading title={PERSONA_PROMPT} description={HEADING_COPY} /><CatalogState quiet /></>;
+  const words = catalogWords(catalog);
 
   const replaceSelected = (change: (pathway: Pathway) => Pathway) => setPathways((current) => current.map((pathway) => pathway.id === selected.id ? change(pathway) : pathway));
   const save = () => {
@@ -169,7 +171,7 @@ function PersonaWorkspace({ defaults }: { defaults: Pathway[] }) {
             const course = courseMap.get(code);
             const badge = course ? requirementBadge(course) : null;
             const overlayMark = overlayNodeCopy(code, overlay);
-            return <article className={`pathway-course ${!course ? "missing" : ""}`} key={code}><button className="pathway-course-main" onClick={() => openCourse(code)}><strong>{code}{overlayMark.starred ? <span className="graph-critical-mark" aria-label="Dependency-critical">★</span> : null}</strong><span>{course?.title ?? "Not found in current catalog"}</span><small>{course ? `${creditLabel(course)} credits` : "Recommendation retained, details unverified"}</small></button><div>{overlayMark.label ? <span className="graph-overlay-role">{overlayMark.label}</span> : null}{badge && <span className={badge.className}>{badge.label}</span>}{recorded.has(code) ? <span className="status-label"><Check size={14} /> Recorded</span> : course ? <button className="button button-small button-add" onClick={() => openPicker(undefined, code)}><Plus size={14} /> Plan</button> : <button className="text-button" onClick={() => openCourse(code)}>Review</button>}</div></article>;
+            return <article className={`pathway-course ${!course ? "missing" : ""}`} key={code}><button className="pathway-course-main" onClick={() => openCourse(code)}><strong>{code}{overlayMark.starred ? <span className="graph-critical-mark" aria-label="Dependency-critical">★</span> : null}</strong><span>{course?.title ?? "Not found in current catalog"}</span><small>{course ? `${creditLabel(course)} ${words.credits}` : "Recommendation retained, details unverified"}</small></button><div>{overlayMark.label ? <span className="graph-overlay-role">{overlayMark.label}</span> : null}{badge && <span className={badge.className}>{badge.label}</span>}{recorded.has(code) ? <span className="status-label"><Check size={14} /> Recorded</span> : course ? <button className="button button-small button-add" onClick={() => openPicker(undefined, code)}><Plus size={14} /> Plan</button> : <button className="text-button" onClick={() => openCourse(code)}>Review</button>}</div></article>;
           })}</div>}
         </section>)}</div>
         {editing && <div className="pathway-edit-actions"><button className="button button-secondary" onClick={() => replaceSelected((pathway) => ({ ...pathway, groups: [...pathway.groups, { label: "New group", courses: [] }] }))}><Plus size={15} /> Add recommendation group</button><button className="text-button" onClick={reset}><RotateCcw size={14} /> Restore all defaults</button></div>}
@@ -190,7 +192,7 @@ function PersonaWorkspace({ defaults }: { defaults: Pathway[] }) {
         <section className="rail-card">
           <h3>Next recommended courses</h3>
           <p>Prerequisite eligible from completed and waived history. Offerings are not verified.</p>
-          {eligibleNext.length ? eligibleNext.map((course) => <article className="next-course-row" key={course.code}><button onClick={() => openCourse(course.code)}><strong>{course.code}</strong><span>{course.title}</span></button><span>{creditLabel(course)} cr</span><button className="button button-small button-add" onClick={() => openPicker(undefined, course.code)}><Plus size={14} /></button></article>) : <p className="muted">No remaining recommended courses are prerequisite eligible yet.</p>}
+          {eligibleNext.length ? eligibleNext.map((course) => <article className="next-course-row" key={course.code}><button onClick={() => openCourse(course.code)}><strong>{course.code}</strong><span>{course.title}</span></button><span>{creditLabel(course)} {words.cr}</span><button className="button button-small button-add" onClick={() => openPicker(undefined, course.code)}><Plus size={14} /></button></article>) : <p className="muted">No remaining recommended courses are prerequisite eligible yet.</p>}
         </section>
       </aside>
     </div>

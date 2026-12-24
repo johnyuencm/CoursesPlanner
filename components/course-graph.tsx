@@ -46,6 +46,7 @@ import {
 } from "@/lib/graph";
 import type { Course, ProgramRoadmap, StudentPlan } from "@/lib/types";
 import { consumeExploreFocus } from "@/lib/catalog-view";
+import { catalogWords } from "@/lib/catalog-words";
 import { catalogCodeGrammar } from "@/lib/course-code";
 import { programPathways } from "@/lib/pathways";
 import { parseExploreFocus } from "@/lib/routes";
@@ -227,6 +228,8 @@ function GraphWorkspace({ roadmap, requestedFocus = null, held = false }: { road
   const courses = useMemo(() => resolveGraphCourses(catalog, roadmap), [catalog, roadmap]);
   const programCodes = useMemo(() => resolveProgramScope(catalog, roadmap), [catalog, roadmap]);
   const programLabel = roadmapProgramLabel(roadmap, catalog);
+  // The map shows the roadmap's courses when it has one, so their numbers are in the roadmap's unit (#76).
+  const words = catalogWords(roadmap ?? catalog);
   const urlFocus = overrideActive ? null : requestedFocus;
   const initialFocusCode = roadmap ? (roadmapFocusCourse(roadmap) || "CS 5010") : (urlFocus ?? workspaceSelection.focusCode);
   const initialSelectedCode = roadmap ? initialFocusCode : (urlFocus ?? workspaceSelection.selectedCode);
@@ -268,7 +271,7 @@ function GraphWorkspace({ roadmap, requestedFocus = null, held = false }: { road
   const criticalPath = useMemo(
     () =>
       catalog && !overrideActive
-        ? analyzeResolvedCriticalPath(courseTargetCode, careerTargetId, pathways, catalog.courses, plan)
+        ? analyzeResolvedCriticalPath(courseTargetCode, careerTargetId, pathways, catalog.courses, plan, catalog.termCalendar)
         : null,
     [catalog, overrideActive, courseTargetCode, careerTargetId, pathways, plan],
   );
@@ -353,7 +356,7 @@ function GraphWorkspace({ roadmap, requestedFocus = null, held = false }: { road
           statusClass: status.className,
           core: course?.requirementType === "core",
           locked,
-          credits: course ? `${creditLabel(course)} cr` : "Unknown credits",
+          credits: course ? `${creditLabel(course)} ${words.cr}` : `Unknown ${words.credits}`,
           prerequisites: nodeRequirementCopy(course, "prerequisites"),
           corequisites: nodeRequirementCopy(course, "corequisites"),
           emphasized,
@@ -469,7 +472,7 @@ function GraphWorkspace({ roadmap, requestedFocus = null, held = false }: { road
     const edges = [...prerequisiteEdges, ...corequisiteEdges];
     const courseNodes = nodes.filter((node): node is GraphNode => node.type === "course");
     return { nodes, edges, courseNodes };
-  }, [scene, neighborhood, selectedCode, selectedRelationship, courseMap, facts, bottleneckCodes, overlay]);
+  }, [scene, neighborhood, selectedCode, selectedRelationship, courseMap, facts, bottleneckCodes, overlay, words.cr, words.credits]);
   const found = useMemo(
     () => mapFind.query(courses, search, programCodes),
     [courses, search, programCodes],
@@ -726,6 +729,7 @@ function GraphWorkspace({ roadmap, requestedFocus = null, held = false }: { road
     eligibility: selectedEligibility.status,
     missing: route ? selectedEligibility.missing.filter((code) => route.has(code)) : selectedEligibility.missing,
     firstAcademicTermName,
+    credits: words.credits,
   });
   const pathway = pathwayRelevance(selectedCode, pathways, careerTargetId);
   const selectedOverlay = overlayNodeCopy(selectedCode, overlay);
@@ -928,7 +932,7 @@ function GraphWorkspace({ roadmap, requestedFocus = null, held = false }: { road
           </div>
           <button type="button" className="button button-secondary" onClick={clearLineFocus}><X size={15} /> Exit line focus</button>
           {!overrideActive && (plan.semesters.length ? <div className="line-focus-plan">
-            <label className="field-label" htmlFor="line-focus-semester">Add this line to a semester</label>
+            <label className="field-label" htmlFor="line-focus-semester">Add this line to a {words.term}</label>
             <div className="input-action-row">
               <select id="line-focus-semester" value={lineSemester} onChange={(event) => setLineSemesterId(event.target.value)}>
                 {plan.semesters.map((term) => <option key={term.id} value={term.id}>{term.name}{term.type === "coop" ? " (co-op)" : ""}</option>)}
@@ -936,7 +940,7 @@ function GraphWorkspace({ roadmap, requestedFocus = null, held = false }: { road
               <button type="button" className="button button-primary" disabled={!hydrated || !lineItems.length || !lineSemester} onClick={() => { if (lineSemester) addCourses(selectedRelationship.codes, lineSemester); }}><CalendarPlus size={15} /> Add {lineItems.length === 1 ? "1 course" : `${lineItems.length} courses`}</button>
             </div>
             <p className="muted small-text">{lineItems.length ? `Will add ${lineItems.map((item) => item.code).join(", ")}.` : "Every course on this line is already in your plan or history, or is an external catalog reference."}</p>
-          </div> : <p className="muted small-text">Create a semester on Plan before you add this line.</p>)}
+          </div> : <p className="muted small-text">Create a {words.term} on Plan before you add this line.</p>)}
         </div> : null}
         <div className="inspector-heading-meta">
           <span className={badge.className}>{badge.label}</span>
@@ -945,7 +949,7 @@ function GraphWorkspace({ roadmap, requestedFocus = null, held = false }: { road
         </div>
         <h2>{selectedCode}{selectedOverlay.starred ? <span className="graph-critical-mark" aria-label="Dependency-critical">★</span> : null}</h2>
         <p className="inspector-course-title">{selected?.title ?? "External course reference"}</p>
-        <p className="muted small-text">{selected ? `${creditLabel(selected)} credits` : "Credits unknown"}</p>
+        <p className="muted small-text">{selected ? `${creditLabel(selected)} ${words.credits}` : `${words.Credits} unknown`}</p>
         {selected?.description ? <p className="inspector-description">{selected.description}</p> : <p className="muted small-text">No catalog description is cached for this code.</p>}
         <dl className="inspector-facts">
           <div>
@@ -999,14 +1003,14 @@ function GraphWorkspace({ roadmap, requestedFocus = null, held = false }: { road
         {overrideActive ? null : <div className="inspector-actions">
           <SetAsTargetButton code={selectedCode} />
           {!recorded.has(selectedCode) && selected && selected.requirementType !== "external" && plan.semesters.length ? <div className="inspector-add-plan">
-            <label className="field-label" htmlFor="inspector-add-semester">Add to a semester</label>
+            <label className="field-label" htmlFor="inspector-add-semester">Add to a {words.term}</label>
             <div className="input-action-row">
               <select id="inspector-add-semester" value={lineSemester} onChange={(event) => setLineSemesterId(event.target.value)}>
                 {plan.semesters.map((term) => <option key={term.id} value={term.id}>{term.name}{term.type === "coop" ? " (co-op)" : ""}</option>)}
               </select>
               <button type="button" className="button button-primary" disabled={!hydrated || !lineSemester} onClick={() => { if (lineSemester) addCourses([selectedCode], lineSemester); }}><Plus size={15} /> Add to {plan.semesters.find((term) => term.id === lineSemester)?.name ?? "plan"}</button>
             </div>
-            <button type="button" className="text-button" onClick={() => openPicker(lineSemester || undefined, selectedCode)}>Choose credits or a new term</button>
+            <button type="button" className="text-button" onClick={() => openPicker(lineSemester || undefined, selectedCode)}>Choose {words.credits} or a new term</button>
           </div> : !recorded.has(selectedCode) && selected && selected.requirementType !== "external" ? <button className="button button-primary" onClick={() => openPicker(undefined, selectedCode)}><Plus size={15} /> Add to plan</button> : recorded.has(selectedCode) ? <p className="muted small-text">{completed.has(selectedCode) ? "In your completed history." : waived.has(selectedCode) ? "Waived on this plan." : `Planned in ${plannedByCode.get(selectedCode)?.name ?? "your plan"}.`}{planned.has(selectedCode) ? <> <Link className="text-link" href={routes.plan}>View in Plan</Link></> : null}</p> : null}
           <button className="button button-secondary" onClick={() => openCourse(selectedCode)}>Full course details <ArrowRight size={14} /></button>
         </div>}

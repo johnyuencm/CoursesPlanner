@@ -1182,10 +1182,12 @@ export function earliestTakeTerm(input: {
   eligibility: "eligible" | "locked" | "uncertain";
   missing: readonly string[];
   firstAcademicTermName?: string | null;
+  /** The catalog's word for credits (#76). */
+  credits?: string;
 }): { label: string; detail: string } {
   if (input.completed) return { label: "Already completed", detail: "This course is in your completed history." };
   if (input.waived) {
-    return { label: "Waived", detail: "The requirement is waived. Offerings and credits are not implied." };
+    return { label: "Waived", detail: `The requirement is waived. Offerings and ${input.credits ?? "credits"} are not implied.` };
   }
   if (input.plannedTermName) {
     return { label: input.plannedTermName, detail: "Already on your plan. Catalog offerings are not verified." };

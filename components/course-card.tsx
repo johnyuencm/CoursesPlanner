@@ -5,6 +5,7 @@ import { ArrowRight, Check, Plus, Share2 } from "lucide-react";
 import type { Course, StudentPlan } from "@/lib/types";
 import type { CourseDependencyStats } from "@/lib/catalog-view";
 import { catalogTakeStatus, courseDependencyStats } from "@/lib/catalog-view";
+import { catalogWords } from "@/lib/catalog-words";
 import { isPlaceholderCourse } from "@/lib/course-pages";
 import { programPathways } from "@/lib/pathways";
 import { useApp, useRoutes } from "./app-provider";
@@ -64,7 +65,7 @@ export function CourseDependencyFields({
 }
 
 export function CourseCard({ course, compact = false }: { course: Course; compact?: boolean }) {
-  const { plan, openCourse, openPicker, hydrated, setWorkspaceSelection, careerTargetId, catalogKey } = useApp();
+  const { catalog, plan, openCourse, openPicker, hydrated, setWorkspaceSelection, careerTargetId, catalogKey } = useApp();
   const pathways = programPathways(catalogKey);
   const completed = plan.completedCourses.includes(course.code);
   const waived = plan.waivedCourses.includes(course.code);
@@ -84,12 +85,12 @@ export function CourseCard({ course, compact = false }: { course: Course; compac
     {!compact && <CourseDependencyFields stats={stats} graphHref={graphHref} onViewGraph={focusExplore} paths={pathways.length > 0} />}
     {!compact && <div className="course-relationships"><div><span className="relationship-label">Prerequisites</span><div className="relationship-chips">{course.prerequisiteCodes.length || course.prerequisites.type !== "none" ? <RequirementChips expression={course.prerequisites} /> : <span className="muted">{course.prerequisites.type === "none" ? "None" : "Needs review"}</span>}</div></div><div><span className="relationship-label">Unlocks</span><div className="relationship-chips">{course.unlocks.length ? <><CodeLinks codes={course.unlocks} limit={2} />{course.unlocks.length > 2 && <button className="text-button" onClick={() => openCourse(course.code)}>+{course.unlocks.length - 2}</button>}</> : <span className="muted">None listed</span>}</div></div></div>}
     {course.corequisiteCodes.length > 0 && <p className="coreq-note">Corequisite links <CodeLinks codes={course.corequisiteCodes} /></p>}
-    <div className="course-card-credits"><span className="credits">{creditLabel(course)} credits</span></div>
+    <div className="course-card-credits"><span className="credits">{creditLabel(course)} {catalogWords(catalog).credits}</span></div>
     {!compact && <div className="course-card-footer"><button className="button button-secondary button-small" onClick={() => openCourse(course.code)}>Details</button>{completed || waived ? <span className="status-label"><Check size={14} />{waived ? "Waived" : "Completed"}</span> : planned ? <button className="text-button" onClick={() => openCourse(course.code)}>In your plan</button> : <button className="button button-primary button-small" disabled={!hydrated} onClick={() => openPicker(undefined, course.code)}><Plus size={14} /> Add to Plan</button>}<SetAsTargetButton code={course.code} compact /></div>}
   </article>;
 }
 
 export function CourseRow({ course, onAdd }: { course: Course; onAdd?: () => void }) {
-  const { openCourse } = useApp();
-  return <div className="course-row"><button className="course-row-title" onClick={() => openCourse(course.code)}><strong>{course.code}</strong><span>{course.title}</span></button><span className="credits">{creditLabel(course)} cr</span><button className="icon-button" aria-label={onAdd ? `Add ${course.code} to plan` : `View ${course.code}`} onClick={onAdd ?? (() => openCourse(course.code))}>{onAdd ? <Plus size={17} /> : <ArrowRight size={17} />}</button></div>;
+  const { catalog, openCourse } = useApp();
+  return <div className="course-row"><button className="course-row-title" onClick={() => openCourse(course.code)}><strong>{course.code}</strong><span>{course.title}</span></button><span className="credits">{creditLabel(course)} {catalogWords(catalog).cr}</span><button className="icon-button" aria-label={onAdd ? `Add ${course.code} to plan` : `View ${course.code}`} onClick={onAdd ?? (() => openCourse(course.code))}>{onAdd ? <Plus size={17} /> : <ArrowRight size={17} />}</button></div>;
 }

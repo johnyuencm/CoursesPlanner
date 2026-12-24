@@ -15,6 +15,7 @@ import {
   requirementText,
   transitiveUnlocks,
 } from "@/lib/course-pages";
+import { catalogWords } from "@/lib/catalog-words";
 import { programPathways } from "@/lib/pathways";
 import { simplifyRequirement } from "@/lib/requirement-logic";
 import { DESCRIPTION_MAX, clip, pageTitle, readProgram, type ProgramParams } from "@/lib/program-page";
@@ -52,7 +53,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!course) return {};
   return {
     title: pageTitle(`${course.code} ${course.title}`, shortName),
-    description: clip(`${course.code} ${course.title} (${creditsLabel(course)}) in ${shortName}: ${requirementLabel(course, catalog).toLowerCase()}. ${unlockCount(course.code, catalog)}`, DESCRIPTION_MAX),
+    description: clip(`${course.code} ${course.title} (${creditsLabel(course, catalog)}) in ${shortName}: ${requirementLabel(course, catalog).toLowerCase()}. ${unlockCount(course.code, catalog)}`, DESCRIPTION_MAX),
     alternates: { canonical: routes.course(code) },
   };
 }
@@ -94,7 +95,7 @@ export default async function CoursePage({ params }: Props) {
     <PageHeading
       eyebrow={requirementLabel(course, catalog)}
       title={`${course.code} · ${course.title}`}
-      description={`${creditsLabel(course)}. ${unlockSummary(course.code, catalog)}`}
+      description={`${creditsLabel(course, catalog)}. ${unlockSummary(course.code, catalog)}`}
       actions={<Link className="text-link" href={routes.exploreFocus(course.code)}>See it on the course map</Link>}
     />
 
@@ -131,9 +132,9 @@ export default async function CoursePage({ params }: Props) {
       <h2>Catalog description</h2>
       <p>{course.description}</p>
       <p className="muted">From the {catalog.requirements.catalogYear} {catalog.university ?? "official"} catalog. <a href={course.officialUrl} rel="noopener">Official course page</a>.
-        Semester offerings are not in the catalog, so check section times with the university.</p>
+        {catalogWords(catalog).Term} offerings are not in the catalog, so check section times with the university.</p>
     </section>
 
-    <p className="muted">This planner is an advising aid, not an official degree audit. <Link href={routes.courses}>See all courses</Link> or <Link href={routes.plan}>plan your semesters</Link>.</p>
+    <p className="muted">This planner is an advising aid, not an official degree audit. <Link href={routes.courses}>See all courses</Link> or <Link href={routes.plan}>plan your {catalogWords(catalog).terms}</Link>.</p>
   </article>;
 }

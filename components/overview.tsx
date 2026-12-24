@@ -5,6 +5,7 @@ import { ArrowUpRight, GraduationCap, KeyRound, Share2, Target } from "lucide-re
 import { useApp, useRoutes } from "@/components/app-provider";
 import { CatalogState } from "@/components/catalog-state";
 import { OfficialLink, PageHeading } from "@/components/ui";
+import { catalogWords } from "@/lib/catalog-words";
 import { overviewSnapshot } from "@/lib/overview";
 import { programPathways } from "@/lib/pathways";
 import { targetPathSnapshot } from "@/lib/target-path";
@@ -18,7 +19,7 @@ export function Overview() {
   />;
   if (!catalog || !progress) return <div className="overview-stack">{heading}<CatalogState quiet /></div>;
   const selectedTarget = programPathways(catalogKey).find((pathway) => pathway.id === careerTargetId) ?? null;
-  const path = courseTargetCode ? targetPathSnapshot(courseTargetCode, catalog.courses, plan) : null;
+  const path = courseTargetCode ? targetPathSnapshot(courseTargetCode, catalog.courses, plan, catalog.termCalendar) : null;
   const snapshot = overviewSnapshot({
     catalog,
     plan,
@@ -35,7 +36,7 @@ export function Overview() {
       {heading}
       <section className="status-card-row four" aria-label="Plan snapshot">
         <article className="status-card">
-          <span className="status-kicker"><GraduationCap size={15} /> Credits</span>
+          <span className="status-kicker"><GraduationCap size={15} /> {catalogWords(catalog).Credits}</span>
           <strong>{snapshot.credits.current}{snapshot.credits.required !== null && ` / ${snapshot.credits.required}`}</strong>
           <p className="muted">Modeled from your local plan. Not an official degree audit.</p>
         </article>

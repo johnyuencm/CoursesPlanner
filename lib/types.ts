@@ -114,6 +114,8 @@ export interface DegreeProgressV2 {
   notes: string[];
 }
 
+export type TermCalendar = "semester" | "quarter";
+
 export interface Catalog {
   id?: string;
   university?: string;
@@ -121,6 +123,10 @@ export interface Catalog {
   /** Short name of the college and program for page titles, for example "NEU MSCS Seattle" (#117). */
   shortName?: string;
   adapter?: string;
+  /** Unit of every credit number in the snapshot. Absent: semester hours (#76). */
+  creditUnit?: "semester-hours" | "quarter-units" | "mit-units";
+  /** Absent: semesters (#76). */
+  termCalendar?: TermCalendar;
   courses: Course[];
   requirements: DegreeRequirementV2;
   lastUpdated: string;
@@ -161,6 +167,10 @@ export interface ProgramRoadmap {
   /** `Catalog.shortName`. The crawl copies it from `crawl.shortNames` in catalog-service/universities.json. */
   shortName?: string;
   adapter: string;
+  /** `Catalog.creditUnit`. */
+  creditUnit?: Catalog["creditUnit"];
+  /** `Catalog.termCalendar`. */
+  termCalendar?: TermCalendar;
   officialUrl: string;
   programCourseCodes: string[];
   courses: Course[];

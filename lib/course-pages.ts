@@ -1,3 +1,4 @@
+import { catalogWords } from "./catalog-words";
 import { catalogCodeGrammar } from "./course-code";
 import { programPathways } from "./pathways";
 import { simplifyRequirement } from "./requirement-logic";
@@ -158,7 +159,9 @@ export function unmetRequirements(expr: RequirementExpression, have: ReadonlySet
   return children.reduce((best, child) => (child.length < best.length ? child : best));
 }
 
-export function creditsLabel(course: Course): string {
+/** "4 credits", "1–4 units": the course's credit number in the catalog's own unit (#76). */
+export function creditsLabel(course: Course, catalog: Pick<Catalog, "creditUnit">): string {
   const credits = course.maxCredits && course.maxCredits !== course.credits ? `${course.credits}–${course.maxCredits}` : `${course.credits}`;
-  return `${credits} credit${course.credits === 1 && !course.maxCredits ? "" : "s"}`;
+  const words = catalogWords(catalog);
+  return `${credits} ${course.credits === 1 && !course.maxCredits ? words.credit : words.credits}`;
 }

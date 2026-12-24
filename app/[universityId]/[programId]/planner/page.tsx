@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import PlannerBoard from "@/components/planner-board";
 import { DegreeRules } from "@/components/program-summary";
+import { catalogWords } from "@/lib/catalog-words";
 import { readProgram, type ProgramParams } from "@/lib/program-page";
 import { requirementTier } from "@/lib/requirements-v2";
 import { PLAN_CHECK_LIST } from "@/lib/validation";
@@ -21,13 +22,14 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function PlannerPage({ params }: Props) {
   const { catalog, routes } = await readProgram(params);
+  const words = catalogWords(catalog);
   return <>
     <PlannerBoard />
     <div className="static-page course-index">
       <section aria-labelledby="planner-about-title">
         <h2 id="planner-about-title">How the planner works</h2>
-        <p>Add courses to semesters. The planner checks {PLAN_CHECK_LIST}.
-          {requirementTier(catalog.requirements, catalog.courses) === "audit" && " It also counts your credits against the degree rules below."} Your plan stays in this browser. Nothing goes to a server.</p>
+        <p>Add courses to {words.terms}. The planner checks {PLAN_CHECK_LIST}.
+          {requirementTier(catalog.requirements, catalog.courses) === "audit" && ` It also counts your ${words.credits} against the degree rules below.`} Your plan stays in this browser. Nothing goes to a server.</p>
       </section>
       <DegreeRules catalog={catalog} routes={routes} />
     </div>

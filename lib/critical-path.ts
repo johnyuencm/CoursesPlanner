@@ -1,4 +1,4 @@
-import type { Course, Pathway, StudentPlan } from "./types";
+import type { Course, Pathway, StudentPlan, TermCalendar } from "./types";
 import {
   earliestFeasibleTerm,
   nextAcademicTermName,
@@ -107,7 +107,7 @@ function termRank(name: string | null | undefined): number {
   if (!name) return Number.POSITIVE_INFINITY;
   const parsed = parseTermName(name);
   if (!parsed) return Number.POSITIVE_INFINITY;
-  const season = parsed.season === "Spring" ? 0 : parsed.season === "Summer" ? 1 : 2;
+  const season = ["Winter", "Spring", "Summer", "Fall"].indexOf(parsed.season);
   return parsed.year * 10 + season;
 }
 
@@ -180,8 +180,9 @@ function planWithDelayedCourse(
   code: string,
   fromTermName: string,
   courses: readonly Course[],
+  calendar: TermCalendar,
 ): StudentPlan | null {
-  const delayedName = nextAcademicTermName(fromTermName);
+  const delayedName = nextAcademicTermName(fromTermName, calendar);
   if (!delayedName || delayedName === fromTermName || !laterTerm(fromTermName, delayedName)) return null;
   const credits = courses.find((course) => course.code === code)?.credits;
   const stripped: StudentPlan = {
@@ -216,6 +217,7 @@ function delayImpactsFor(
   baseline: TargetPathSnapshot,
   courses: readonly Course[],
   plan: StudentPlan,
+  calendar: TermCalendar,
 ): DelayImpact[] {
   const fromTerm = baseline.earliest.termName;
   if (!fromTerm || baseline.earliest.reason !== "ok") return [];
@@ -225,9 +227,9 @@ function delayImpactsFor(
     if (delayedCode === targetCode || history.has(delayedCode)) continue;
     const currentTerm = snapshotTermOf(delayedCode, baseline, plan);
     if (!currentTerm) continue;
-    const delayedPlan = planWithDelayedCourse(plan, delayedCode, currentTerm, courses);
+    const delayedPlan = planWithDelayedCourse(plan, delayedCode, currentTerm, courses, calendar);
     if (!delayedPlan) continue;
-    const next = earliestFeasibleTerm(prerequisitePathToTarget(targetCode, courses, delayedPlan), courses, delayedPlan);
+    const next = earliestFeasibleTerm(prerequisitePathToTarget(targetCode, courses, delayedPlan), courses, delayedPlan, calendar);
     if (next.reason !== "ok" || !next.termName || !laterTerm(fromTerm, next.termName)) continue;
     impacts.push({
       delayedCode,
@@ -297,9 +299,10 @@ export function analyzeCriticalPath(
     label: targets.length === 1 ? (targets[0] ?? "") : `${targets.length} targets`,
     source: targets.length ? "course" : "none",
   },
+  calendar: TermCalendar = "semester",
 ): CriticalPathAnalysis {
   if (!targets.length) return emptyAnalysis("no-target", { ...resolved, codes: [], source: resolved.source === "none" ? "none" : resolved.source, label: resolved.label });
-  const snapshots = targets.map((code) => ({ code, snapshot: targetPathSnapshot(code, courses, plan) }));
+  const snapshots = targets.map((code) => ({ code, snapshot: targetPathSnapshot(code, courses, plan, calendar) }));
   const schedulable = snapshots.filter(
     (item) => item.snapshot.path.status === "ok" && item.snapshot.earliest.reason === "ok",
   );
@@ -318,7 +321,7 @@ export function analyzeCriticalPath(
   }));
   ranked.sort(compareCandidates);
   const winner = ranked[0]!;
-  const delayImpacts = delayImpactsFor(winner.chain, winner.code, winner.snapshot, courses, plan);
+  const delayImpacts = delayImpactsFor(winner.chain, winner.code, winner.snapshot, courses, plan, calendar);
   const bottleneckNodes = winner.chain.map((code) => {
     const existing = winner.snapshot.path.nodes.find((node) => node.code === code);
     if (existing) return existing;
@@ -346,7 +349,8 @@ export function analyzeResolvedCriticalPath(
   pathways: readonly Pathway[],
   courses: readonly Course[],
   plan: StudentPlan,
+  calendar: TermCalendar = "semester",
 ): CriticalPathAnalysis {
   const resolved = resolveTargetSet(courseTargetCode, careerTargetId, pathways);
-  return analyzeCriticalPath(resolved.codes, courses, plan, resolved);
+  return analyzeCriticalPath(resolved.codes, courses, plan, resolved, calendar);
 }
