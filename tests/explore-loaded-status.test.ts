@@ -253,6 +253,28 @@ test("when the catalog load fails, only the alert speaks, and after Try again on
   assert.deepEqual(speaking().map((element) => element.textContent), [MESSAGE], "only one status region speaks, and it says that the map loaded");
 });
 
+test("after Try again, the Explore box stays at least 500 ms, also when the catalog answers fast (#331, TL327-3)", async (t) => {
+  // The provider sends the raw error to the console (#145). Keep the test output clean.
+  t.mock.method(console, "error", () => {});
+  const tick = useClock(t);
+  await loadMapCodeFirst(t);
+  animateLoadingBoxes(t, tick.clock);
+  const root = newRoot(t);
+  await act(async () => root.render(page("test/explore-loaded-status/fast-retry", "first visit")));
+  await act(async () => fail());
+  await tick(1000);
+  const tryAgain = [...document.elements()].find((element) => element.nodeName === "BUTTON" && element.textContent.includes("Try again"));
+  assert.ok(tryAgain, "the failure card offers Try again");
+  await act(async () => tryAgain.click());
+  await tick(120);
+  await act(async () => answer());
+  assert.ok(!mapShows() && loadingBox(), "the map waits, because the box showed only 120 ms ago");
+  await tick(379);
+  assert.ok(!mapShows(), "1 ms before the box showed for 500 ms, the map still waits");
+  await tick(1);
+  assert.ok(mapShows(), "the map lands 500 ms after Try again");
+});
+
 test("a load that ends within the delay shows and says nothing, also when the map lands (#212)", async (t) => {
   // The map code is here. A new provider (another program) loads the catalog, and it lands within the delay.
   const tick = useClock(t);

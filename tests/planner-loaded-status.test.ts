@@ -276,3 +276,49 @@ test("a load that ends in the same render as the delay says nothing (#212)", asy
   assert.equal(speaking().length, 0, "the board lands with no message, because the user heard no loading state");
   await act(async () => root.unmount());
 });
+
+test("while the box holds after the load, the backup panel says the same: the catalog loads (#331, TL327-2)", async (t) => {
+  const { document, landed, tick, answer } = await mountBoard(t, "test/loaded-status/held-backup", true);
+  const panel = () => document.body.textContent;
+  await tick(350);
+  await answer();
+  assert.ok(!landed(), "the board waits, because the box showed only 50 ms ago");
+  assert.ok(panel().includes("Wait for the catalog to finish loading before restoring."), "the backup panel says that the catalog loads, as the box does");
+  await tick(450);
+  assert.ok(landed() && !panel().includes("Wait for the catalog"), "then the board and its backup panel show the loaded state");
+});
+
+test("while the box holds after a failed load, the backup panel does not show the outage yet (#331, TL327-2)", async (t) => {
+  // The provider sends the raw error to the console (#145). Keep the test output clean.
+  t.mock.method(console, "error", () => {});
+  const { document, tick, fail } = await mountBoard(t, "test/loaded-status/held-backup-outage", true);
+  const outage = () => [...document.elements()].some((element) => element.getAttribute("class")?.includes("planner-backup-outage"));
+  await tick(350);
+  await fail();
+  assert.ok(!outage(), "the box stays, so the panel does not show the outage reason");
+  await tick(450);
+  assert.ok(outage(), "with the failure card, the panel shows the outage");
+});
+
+test("a box that shows before the status clock ends also says its text, when it holds (#331, UA327-2)", async (t) => {
+  // A slow phone: the page hydrates after the box of the server HTML started its fade-in. So the box shows before the 300 ms of the status clock.
+  const { speaking, landed, loadingBox, tick, answer } = await mountBoard(t, "test/loaded-status/held-silent", true);
+  loadingBox()!.getAnimations()[0].startTime = -400;
+  await tick(50);
+  await answer();
+  assert.ok(!landed() && loadingBox(), "the box holds the board");
+  assert.deepEqual(speaking().map((element) => element.textContent), [LOADING_SAID], "the box shows, so its status says its text");
+  await tick(350);
+  assert.ok(landed(), "the board lands when the box showed for 500 ms");
+  assert.deepEqual(speaking().map((element) => element.textContent), ["Course map loaded."], "and one status region says that the board loaded");
+});
+
+test("a box whose fade-in did not start yet holds nothing (#331, TL327-3)", async (t) => {
+  // A browser gives a new animation no start time until its first frame.
+  const { speaking, landed, loadingBox, tick, answer } = await mountBoard(t, "test/loaded-status/pending-start", true);
+  loadingBox()!.getAnimations()[0].startTime = null;
+  await tick(100);
+  await answer();
+  assert.ok(landed(), "the box did not show, so the board lands at once (#212)");
+  assert.equal(speaking().length, 0, "and nothing is said");
+});

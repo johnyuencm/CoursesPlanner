@@ -82,7 +82,7 @@ export function useSlowLoad(waiting: boolean) {
     const timer = window.setTimeout(() => setSlow(true), LOADING_DELAY);
     return () => window.clearTimeout(timer);
   }, [waiting]);
-  return { slow, shown, setShown, fade, onScreen, again };
+  return { slow, setSlow, shown, setShown, fade, onScreen, again };
 }
 
 type SlowLoad = ReturnType<typeof useSlowLoad>;
@@ -91,8 +91,9 @@ type SlowLoad = ReturnType<typeof useSlowLoad>;
  * True while the loading box of this clock has shown for less than MIN_SHOW ms (#249). The view then keeps the box, also when its content or the failure card is ready.
  * The box shows when its fade-in starts, or at once after Try again. A box that did not show yet holds nothing, so a fast load still shows nothing (#212).
  * It reads the animation, not the status clock: on a slow phone the page hydrates after the fade-in of the server HTML started.
+ * A box that holds shows, so it also sets `slow`: the status then says its text, also when the status clock did not end (#331).
  */
-export function useBoxHold({ onScreen, again }: Partial<SlowLoad>) {
+export function useBoxHold({ onScreen, again, setSlow }: Partial<SlowLoad>) {
   const [, wake] = useReducer((count: number) => count + 1, 0);
   const start = onScreen?.current?.startTime;
   const until = typeof start === "number" ? Math.max(start + LOADING_DELAY, again?.current ?? 0) + MIN_SHOW : 0;
@@ -104,6 +105,7 @@ export function useBoxHold({ onScreen, again }: Partial<SlowLoad>) {
   // It then keeps the deps of that render but runs no effect, so deps [held, until] could leave the box held with no timer (live walk, #249).
   useEffect(() => {
     if (!held) return;
+    setSlow?.(true);
     // A browser drops the fraction of the delay. Round it up, or the timer can wake the view while the box is still held.
     const timer = window.setTimeout(wake, Math.ceil(until - performance.now()));
     return () => window.clearTimeout(timer);
