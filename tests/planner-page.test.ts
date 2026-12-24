@@ -68,7 +68,9 @@ test("the Audit-tier planner (MSCS Seattle) keeps its degree audit text (#126)",
     "What this audit cannot verify",
     "It also counts your credits against the degree rules below.",
     "You can still add this course and resolve the audit warnings.",
-    "The planner saves the plan only in your browser. The planner checks prerequisites and degree rules.",
+    // Before #214: "The planner checks prerequisites and degree rules.", a shorter list than the plan checks, which run on every tier.
+    // The whole description is 160 characters, so a search result or link preview does not cut it.
+    "The planner saves the plan only in your browser. It runs plan checks and a degree audit.",
   ]) assert.ok(text.includes(kept), `"${kept}" is missing`);
 });
 
@@ -90,9 +92,9 @@ test("the Map-tier planner shows plan checks and never says it gives a degree au
     "Plan checks that need attention.",
     "CS 2100: prerequisite",
     "CS 2100: corequisite",
-    "CS 2100: duplicate",
-    "ZZ 9999: unknown",
-    "CS 5001: credits",
+    "CS 2100: duplicate course",
+    "ZZ 9999: course not in the catalog",
+    "CS 5001: credit value",
   ]) assert.ok(text.includes(shown), `"${shown}" is missing`);
 });
 
@@ -112,9 +114,19 @@ test("each text that lists the plan checks lists all of them, on both tiers (#14
   }
   for (const shown of [
     `Requirements (map tier) No degree audit The model does not cover every catalog rule. Plan checks: ${checks}.`,
-    `Arrange semesters. The planner checks ${checks} as you go.`,
     `The planner saves the plan only in your browser. The planner checks ${checks}.`,
   ]) assert.ok(map.includes(shown), `Map tier: "${shown}" is missing`);
+});
+
+test("the Map heading is short, and on the board only the status card and the rail list the plan checks (#214 N-c)", async () => {
+  // Before #214 the Map heading also listed every check: 142 characters, 4 lines at 390 px, and the same list 3 times on one screen.
+  const checks = "prerequisites, corequisites, duplicate courses, courses not in the catalog, and credit values";
+  const board = await loadedBoard(MAP_KEY, firstTermPlan([]));
+  assert.equal(board.match(/<p class="page-description">(.*?)<\/p>/)?.[1], "Arrange semesters. Plan checks run as you go.");
+  const text = plainText(board);
+  assert.equal(text.split(checks).length - 1, 2, "the board lists the plan checks 2 times, not 3");
+  assert.ok(text.includes(`Plan checks: ${checks}.`), "the status card names every check");
+  assert.ok(text.includes(`Checked: ${checks}.`), "the rail of an empty plan names every check");
 });
 
 test("every planner description keeps the browser-only sentence in its first 160 characters (#141)", async () => {
@@ -330,12 +342,28 @@ test("the Plan validity card text matches the plan state, on both tiers (#141)",
     },
     {
       auditSatisfied: "No blocking issues Modeled requirements are satisfied.",
-      auditOpen: "No blocking issues No plan check issues found. Some degree requirements are still open.",
+      // "Met", as on the Requirement groups met card and in GLOSSARY.md. "Open" can mean open for enrollment (#214 N-a).
+      auditOpen: "No blocking issues No plan check issues found. Some degree requirements are not met yet.",
       auditIssues: "5 issues Resolve the plan check issues.",
       mapOpen: "No blocking issues No plan check issues found.",
       mapIssues: "5 issues Resolve the plan check issues.",
     },
   );
+});
+
+test("each issue rail label names its plan check in the singular, never the kind id, on both tiers (#214 N-b)", async () => {
+  // Before #214 the rail showed the kind id, for example "ZZ 9999: unknown", but the plan check list says "courses not in the catalog".
+  for (const key of [DEFAULT_CATALOG_KEY, MAP_KEY]) {
+    const html = await loadedBoard(key, PLAN_WITH_ISSUES);
+    const labels = [...html.matchAll(/<div class="audit-issue [^"]*">.*?<strong>(.*?)<\/strong>/g)].map((match) => match[1]);
+    assert.deepEqual(labels, [
+      "CS 5001: credit value",
+      "CS 2100: prerequisite",
+      "CS 2100: corequisite",
+      "CS 2100: duplicate course",
+      "ZZ 9999: course not in the catalog",
+    ], `${key}: one label for each kind of plan issue`);
+  }
 });
 
 /** The plan card pill and warning line of `code`, and its prerequisite message in the issue rail. */
