@@ -330,7 +330,8 @@ test("the Plan validity card text matches the plan state, on both tiers (#141)",
     },
     {
       auditSatisfied: "No blocking issues Modeled requirements are satisfied.",
-      auditOpen: "No blocking issues No plan check issues found. Some degree requirements are still open.",
+      // "Met", as on the Requirement groups met card and in GLOSSARY.md. "Open" can mean open for enrollment (#214 N-a).
+      auditOpen: "No blocking issues No plan check issues found. Some degree requirements are not met yet.",
       auditIssues: "5 issues Resolve the plan check issues.",
       mapOpen: "No blocking issues No plan check issues found.",
       mapIssues: "5 issues Resolve the plan check issues.",
