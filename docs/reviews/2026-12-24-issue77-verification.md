@@ -102,3 +102,4 @@ No page errors or console errors. The server ran in its own process group and wa
 
 - The refusal names the catalog key of the other program, not its name. The name of another program is not loaded on this page.
 - A catalog year longer than 100 characters, or with spaces at its ends, fails the edition check. All producers now write `YYYY-YYYY` (the scraper pattern and `catalogYearOf`).
+- A backup can name a valid catalog key that this site does not publish, for example after a program is removed. Restore refuses it with the same message, which tells the student to open that program. Download cannot make such a file today: a program page exists only for a key in `CATALOGS` (`readProgram` in `lib/program-page.ts`).
