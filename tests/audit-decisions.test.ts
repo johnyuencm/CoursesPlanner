@@ -151,13 +151,14 @@ test("the bundle loop prints STOP only when the Worker bundle folder is missing 
   assert.ok(block, "no guard line between B= and the loop, or no loop that ends at EOF");
   // Run the guard and the loop in bash. A check of its words passed with "test -z", which is silent on a missing folder (PR #333 review, TP333-1).
   // After a STOP line, 13 "bundle 0" lines with no error looked like a pass (PR #333 review, UA333-1).
+  const script = block[1];
   const root = mkdtempSync(path.join(tmpdir(), "bundle-guard-"));
   try {
     mkdirSync(path.join(root, "empty"));
     mkdirSync(path.join(root, "full"));
     writeFileSync(path.join(root, "full", "index.js"), "");
     for (const [folder, stop] of Object.entries({ missing: true, empty: true, full: false })) {
-      const run = spawnSync("bash", ["-c", block[1]], { cwd: root, env: { ...process.env, B: path.join(root, folder) }, encoding: "utf8" });
+      const run = spawnSync("bash", ["-c", script], { cwd: root, env: { ...process.env, B: path.join(root, folder) }, encoding: "utf8" });
       assert.equal(run.error, undefined, "bash did not start");
       assert.equal(run.stdout.includes("STOP"), stop, `for a ${folder} bundle folder the guard must${stop ? "" : " not"} print STOP. It printed "${run.stdout.trim()}"`);
       const counts = run.stdout.split("\n").filter((line) => / \| bundle \d+$/.test(line)).length;
