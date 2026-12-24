@@ -163,13 +163,14 @@ test("the bundle loop prints STOP only when the Worker bundle folder is missing 
       assert.equal(run.stdout.includes("STOP"), stop, `for a ${folder} bundle folder the guard must${stop ? "" : " not"} print STOP. It printed "${run.stdout.trim()}"`);
       const counts = run.stdout.split("\n").filter((line) => / \| bundle \d+$/.test(line)).length;
       assert.equal(counts, stop ? 0 : loopLines().length, `for a ${folder} bundle folder the loop must print ${stop ? "no count line" : "a count line for each package"}`);
-      if (stop) assert.match(run.stdout, /STOP.*npm run build/, "the STOP line tells the reader to check npm run build");
+      if (stop) assert.match(run.stdout, /STOP.*Check that npm run build exited 0\./, 'the STOP line must say "Check that npm run build exited 0."');
     }
   } finally {
     rmSync(root, { recursive: true, force: true });
   }
-  const loop = steps(section("Recheck")).find((step) => /control count/.test(step)) ?? "";
-  assert.match(loop, /STOP/, "the loop step says what a STOP line means");
+  const loop = steps(section("Recheck")).find((step) => /control count/.test(step));
+  assert.ok(loop, 'no Recheck step says "control count". Step 4 must say "Each control count must be above 0."');
+  assert.match(loop, /STOP/, 'the step with "control count" must say what a STOP line means: "A `STOP` line means that the build wrote no Worker bundle at `$B`."');
 });
 
 test("the owner answers are a step after the accept gate, not part of the step for each finding (review 2026-12-24 0131, CR329-1)", () => {
@@ -229,18 +230,34 @@ test("the owner issue closes only after the pull request that applies the answer
   // Step 7 said to close the owner issue when "this file shows it". So an agent could close it before the
   // change was on master (#325 re-check, N1). Since PR #333 the close bullet is in step 7 (TP333-4).
   const rule = /closes? the owner issue only after the pull request that applies the answers merges/i;
-  const answers = steps(section("Recheck")).find((step) => /owner answers/.test(step)) ?? "";
-  assert.match(answers, rule, "the owner answers step closes the owner issue only after the merge");
-  assert.match(section("Owner steps"), rule, "Owner steps close the owner issue only after the merge");
+  const write = '"... closes the owner issue only after the pull request that applies the answers merges."';
+  const answers = steps(section("Recheck")).find((step) => /owner answers/.test(step));
+  assert.ok(answers, 'no Recheck step says "owner answers". Step 7 must start "Read the owner answers on the owner issue"');
+  assert.match(answers, rule, `the owner answers step must say ${write}`);
+  const owner = section("Owner steps");
+  assert.match(owner, rule, `Owner steps must say ${write}`);
+  // #328 fix round 1, L1: a second sentence that closes the owner issue at another time must fail (mutant M-A).
+  for (const [where, text] of [["the owner answers step", answers], ["Owner steps", owner]]) {
+    const early = text.split(/(?<=\.)\s+|\n/).filter((line) => /\bclos\w*\b[^.]*\bowner issue\b|\bowner issue\b[^.]*\bclos/i.test(line) && !/after the merge|only after the pull request that applies the answers merges/i.test(line));
+    assert.deepEqual(early, [], `${where} must close the owner issue only after the merge. Remove or change: ${early.map((line) => `"${line.trim()}"`).join(", ")}`);
+  }
+  // The merge of PR #329 closed #324 from a close phrase that the record text suggested (RCA 2026-12-24).
+  const keyword = /\b(?:close[sd]?|fix(?:e[sd])?|resolve[sd]?):?\s+\[?(?:[\w.-]+\/[\w.-]+)?#\d+/i.exec(doc);
+  assert.equal(keyword, null, `the record must not have a closing keyword phrase, such as "${keyword?.[0]}". Write "the owner issue", or "#N" with no close word before it`);
 });
 
 test("each Owner step that starts the recheck now replaces the whole start sentence of the #321 body (#328, N2)", () => {
   // Owner steps said to change "Start on 2027-01-23" to "Start now". Then the #321 body read
   // "Start now, or earlier at the next bump ..." (#325 re-check, N2).
-  const lines = section("Owner steps").split("\n").filter((line) => line.includes('"Start now'));
-  assert.ok(lines.length > 0, "Owner steps say how to start the recheck now");
+  const owner = section("Owner steps");
+  const write = '"replace the whole sentence that starts with "Start on YYYY-MM-DD" with "Start now.""';
+  // #328 fix round 1, L1: select each line with Start now, also with no quote before it (mutant M-D).
+  const lines = owner.split("\n").filter((line) => /Start now/i.test(line));
+  assert.ok(lines.length > 0, `Owner steps must say how to start the recheck now: ${write}`);
   const rule = /replace the whole sentence that starts with "Start on \d{4}-\d{2}-\d{2}" with "Start now\."/;
   for (const line of lines) assert.match(line, rule, `this line must replace the whole start sentence: ${line.trim()}`);
+  const old = /change "Start on[^"]*"|date of today/i.exec(owner);
+  assert.equal(old, null, `Owner steps must not keep the old edit "${old?.[0]}". Write ${write}`);
 });
 
 test("each state in Issue states has an exit to another state, and each row names an actor of the list (#328, RCA 2026-12-24)", () => {
