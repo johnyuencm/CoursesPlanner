@@ -1,0 +1,278 @@
+PASS 390x844 Map with issues: keyboard on "Review plan checks" puts focus on the rail heading
+PASS 390x844 Map with issues: keyboard: the rail heading shows the focus ring
+PASS 390x844 Map with issues: keyboard: the rail heading shows below the top bar (heading 412..433, top bar 179, free space to 780, viewport 844)
+PASS 390x844 Map with issues: keyboard: the first issue shows in full (audit-issue error 466..596, scrollY 2149, rail scroll 0)
+PASS 390x844 Map with issues: click on "Review plan checks" puts focus on the rail heading
+PASS 390x844 Map with issues: click: the rail heading shows below the top bar (heading 412..433, top bar 179, free space to 780, viewport 844)
+PASS 390x844 Map with issues: click: the first issue shows in full (audit-issue error 466..596, scrollY 2149, rail scroll 0)
+PASS 390x844 Map with issues: no page errors
+PASS 390x844 Map empty plan: keyboard on "Review plan checks" puts focus on the rail heading
+PASS 390x844 Map empty plan: keyboard: the rail heading shows the focus ring
+PASS 390x844 Map empty plan: keyboard: the rail heading shows below the top bar (heading 411..432, top bar 179, free space to 780, viewport 844)
+PASS 390x844 Map empty plan: keyboard: the "Checked" message shows in full (audit-clear 465..517, scrollY 1379, rail scroll 0)
+PASS 390x844 Map empty plan: click on "Review plan checks" puts focus on the rail heading
+PASS 390x844 Map empty plan: click: the rail heading shows below the top bar (heading 411..432, top bar 179, free space to 780, viewport 844)
+PASS 390x844 Map empty plan: click: the "Checked" message shows in full (audit-clear 465..517, scrollY 1379, rail scroll 0)
+PASS 390x844 Map empty plan: no page errors
+PASS 390x844 Audit with issues: keyboard on "Review audit" puts focus on the rail heading
+PASS 390x844 Audit with issues: keyboard: the rail heading shows the focus ring
+PASS 390x844 Audit with issues: keyboard: the rail heading shows below the top bar (heading 411..432, top bar 179, free space to 780, viewport 844)
+PASS 390x844 Audit with issues: keyboard: the first issue shows in full (audit-issue error 465..595, scrollY 2091, rail scroll 0)
+PASS 390x844 Audit with issues: click on "Review audit" puts focus on the rail heading
+PASS 390x844 Audit with issues: click: the rail heading shows below the top bar (heading 411..432, top bar 179, free space to 780, viewport 844)
+PASS 390x844 Audit with issues: click: the first issue shows in full (audit-issue error 465..595, scrollY 2091, rail scroll 0)
+PASS 390x844 Audit with issues: no page errors
+PASS 390x844 Audit empty plan: keyboard on "Review audit" puts focus on the rail heading
+PASS 390x844 Audit empty plan: keyboard: the rail heading shows the focus ring
+PASS 390x844 Audit empty plan: keyboard: the rail heading shows below the top bar (heading 412..433, top bar 179, free space to 780, viewport 844)
+PASS 390x844 Audit empty plan: keyboard: the "Checked" message shows in full (audit-clear 466..518, scrollY 1337, rail scroll 0)
+PASS 390x844 Audit empty plan: click on "Review audit" puts focus on the rail heading
+PASS 390x844 Audit empty plan: click: the rail heading shows below the top bar (heading 412..433, top bar 179, free space to 780, viewport 844)
+PASS 390x844 Audit empty plan: click: the "Checked" message shows in full (audit-clear 466..518, scrollY 1337, rail scroll 0)
+PASS 390x844 Audit empty plan: no page errors
+PASS 390x844 reduced motion Map with issues: keyboard on "Review plan checks" puts focus on the rail heading
+PASS 390x844 reduced motion Map with issues: keyboard: the rail heading shows the focus ring
+PASS 390x844 reduced motion Map with issues: keyboard: the rail heading shows below the top bar (heading 412..433, top bar 179, free space to 780, viewport 844)
+PASS 390x844 reduced motion Map with issues: keyboard: the first issue shows in full (audit-issue error 466..596, scrollY 2149, rail scroll 0)
+PASS 390x844 reduced motion Map with issues: click on "Review plan checks" puts focus on the rail heading
+PASS 390x844 reduced motion Map with issues: click: the rail heading shows below the top bar (heading 412..433, top bar 179, free space to 780, viewport 844)
+PASS 390x844 reduced motion Map with issues: click: the first issue shows in full (audit-issue error 466..596, scrollY 2149, rail scroll 0)
+PASS 390x844 reduced motion Map with issues: no page errors
+PASS 390x844 reduced motion Map empty plan: keyboard on "Review plan checks" puts focus on the rail heading
+PASS 390x844 reduced motion Map empty plan: keyboard: the rail heading shows the focus ring
+PASS 390x844 reduced motion Map empty plan: keyboard: the rail heading shows below the top bar (heading 411..432, top bar 179, free space to 780, viewport 844)
+PASS 390x844 reduced motion Map empty plan: keyboard: the "Checked" message shows in full (audit-clear 465..517, scrollY 1379, rail scroll 0)
+PASS 390x844 reduced motion Map empty plan: click on "Review plan checks" puts focus on the rail heading
+PASS 390x844 reduced motion Map empty plan: click: the rail heading shows below the top bar (heading 411..432, top bar 179, free space to 780, viewport 844)
+PASS 390x844 reduced motion Map empty plan: click: the "Checked" message shows in full (audit-clear 465..517, scrollY 1379, rail scroll 0)
+PASS 390x844 reduced motion Map empty plan: no page errors
+PASS 390x844 reduced motion Audit with issues: keyboard on "Review audit" puts focus on the rail heading
+PASS 390x844 reduced motion Audit with issues: keyboard: the rail heading shows the focus ring
+PASS 390x844 reduced motion Audit with issues: keyboard: the rail heading shows below the top bar (heading 411..432, top bar 179, free space to 780, viewport 844)
+PASS 390x844 reduced motion Audit with issues: keyboard: the first issue shows in full (audit-issue error 465..595, scrollY 2091, rail scroll 0)
+PASS 390x844 reduced motion Audit with issues: click on "Review audit" puts focus on the rail heading
+PASS 390x844 reduced motion Audit with issues: click: the rail heading shows below the top bar (heading 411..432, top bar 179, free space to 780, viewport 844)
+PASS 390x844 reduced motion Audit with issues: click: the first issue shows in full (audit-issue error 465..595, scrollY 2091, rail scroll 0)
+PASS 390x844 reduced motion Audit with issues: no page errors
+PASS 390x844 reduced motion Audit empty plan: keyboard on "Review audit" puts focus on the rail heading
+PASS 390x844 reduced motion Audit empty plan: keyboard: the rail heading shows the focus ring
+PASS 390x844 reduced motion Audit empty plan: keyboard: the rail heading shows below the top bar (heading 412..433, top bar 179, free space to 780, viewport 844)
+PASS 390x844 reduced motion Audit empty plan: keyboard: the "Checked" message shows in full (audit-clear 466..518, scrollY 1337, rail scroll 0)
+PASS 390x844 reduced motion Audit empty plan: click on "Review audit" puts focus on the rail heading
+PASS 390x844 reduced motion Audit empty plan: click: the rail heading shows below the top bar (heading 412..433, top bar 179, free space to 780, viewport 844)
+PASS 390x844 reduced motion Audit empty plan: click: the "Checked" message shows in full (audit-clear 466..518, scrollY 1337, rail scroll 0)
+PASS 390x844 reduced motion Audit empty plan: no page errors
+PASS 844x390 Map with issues: keyboard on "Review plan checks" puts focus on the rail heading
+PASS 844x390 Map with issues: keyboard: the rail heading shows the focus ring
+PASS 844x390 Map with issues: keyboard: the rail heading shows below the top bar (heading 184..205, top bar 179, free space to 326, viewport 390)
+PASS 844x390 Map with issues: keyboard: the top part of the first issue shows (the heading and it need more than the 147 px free space) (audit-issue error 238..352, scrollY 1895, rail scroll 0, top bar 179, free space to 326, viewport 390)
+PASS 844x390 Map with issues: click on "Review plan checks" puts focus on the rail heading
+PASS 844x390 Map with issues: click: the rail heading shows below the top bar (heading 184..205, top bar 179, free space to 326, viewport 390)
+PASS 844x390 Map with issues: click: the top part of the first issue shows (the heading and it need more than the 147 px free space) (audit-issue error 238..352, scrollY 1895, rail scroll 0, top bar 179, free space to 326, viewport 390)
+PASS 844x390 Map with issues: no page errors
+PASS 844x390 Map empty plan: keyboard on "Review plan checks" puts focus on the rail heading
+PASS 844x390 Map empty plan: keyboard: the rail heading shows the focus ring
+PASS 844x390 Map empty plan: keyboard: the rail heading shows below the top bar (heading 184..206, top bar 179, free space to 326, viewport 390)
+PASS 844x390 Map empty plan: keyboard: the "Checked" message shows in full (audit-clear 239..257, scrollY 1145, rail scroll 0)
+PASS 844x390 Map empty plan: click on "Review plan checks" puts focus on the rail heading
+PASS 844x390 Map empty plan: click: the rail heading shows below the top bar (heading 184..206, top bar 179, free space to 326, viewport 390)
+PASS 844x390 Map empty plan: click: the "Checked" message shows in full (audit-clear 239..257, scrollY 1145, rail scroll 0)
+PASS 844x390 Map empty plan: no page errors
+PASS 844x390 Audit with issues: keyboard on "Review audit" puts focus on the rail heading
+PASS 844x390 Audit with issues: keyboard: the rail heading shows the focus ring
+PASS 844x390 Audit with issues: keyboard: the rail heading shows below the top bar (heading 184..206, top bar 179, free space to 326, viewport 390)
+PASS 844x390 Audit with issues: keyboard: the top part of the first issue shows (the heading and it need more than the 147 px free space) (audit-issue error 239..353, scrollY 1860, rail scroll 0, top bar 179, free space to 326, viewport 390)
+PASS 844x390 Audit with issues: click on "Review audit" puts focus on the rail heading
+PASS 844x390 Audit with issues: click: the rail heading shows below the top bar (heading 184..206, top bar 179, free space to 326, viewport 390)
+PASS 844x390 Audit with issues: click: the top part of the first issue shows (the heading and it need more than the 147 px free space) (audit-issue error 239..353, scrollY 1860, rail scroll 0, top bar 179, free space to 326, viewport 390)
+PASS 844x390 Audit with issues: no page errors
+PASS 844x390 Audit empty plan: keyboard on "Review audit" puts focus on the rail heading
+PASS 844x390 Audit empty plan: keyboard: the rail heading shows the focus ring
+PASS 844x390 Audit empty plan: keyboard: the rail heading shows below the top bar (heading 184..205, top bar 179, free space to 326, viewport 390)
+PASS 844x390 Audit empty plan: keyboard: the "Checked" message shows in full (audit-clear 238..256, scrollY 1128, rail scroll 0)
+PASS 844x390 Audit empty plan: click on "Review audit" puts focus on the rail heading
+PASS 844x390 Audit empty plan: click: the rail heading shows below the top bar (heading 184..205, top bar 179, free space to 326, viewport 390)
+PASS 844x390 Audit empty plan: click: the "Checked" message shows in full (audit-clear 238..256, scrollY 1128, rail scroll 0)
+PASS 844x390 Audit empty plan: no page errors
+PASS 1000x800 Map with issues: keyboard on "Review plan checks" puts focus on the rail heading
+PASS 1000x800 Map with issues: keyboard: the rail heading shows the focus ring
+PASS 1000x800 Map with issues: keyboard: the rail heading shows below the top bar (heading 389..411, top bar 94, free space to 800, viewport 800)
+PASS 1000x800 Map with issues: keyboard: the first issue shows in full (audit-issue error 444..538, scrollY 1377, rail scroll 0)
+PASS 1000x800 Map with issues: click on "Review plan checks" puts focus on the rail heading
+PASS 1000x800 Map with issues: click: the rail heading shows below the top bar (heading 389..411, top bar 94, free space to 800, viewport 800)
+PASS 1000x800 Map with issues: click: the first issue shows in full (audit-issue error 444..538, scrollY 1377, rail scroll 0)
+PASS 1000x800 Map with issues, rail scrolled to its end: keyboard on "Review plan checks" puts focus on the rail heading
+PASS 1000x800 Map with issues, rail scrolled to its end: keyboard: the rail heading shows the focus ring
+PASS 1000x800 Map with issues, rail scrolled to its end: keyboard: the rail heading shows below the top bar (heading 389..411, top bar 94, free space to 800, viewport 800)
+PASS 1000x800 Map with issues, rail scrolled to its end: keyboard: the first issue shows in full (audit-issue error 444..538, scrollY 1377, rail scroll 0)
+PASS 1000x800 Map with issues, rail scrolled to its end: click on "Review plan checks" puts focus on the rail heading
+PASS 1000x800 Map with issues, rail scrolled to its end: click: the rail heading shows below the top bar (heading 389..411, top bar 94, free space to 800, viewport 800)
+PASS 1000x800 Map with issues, rail scrolled to its end: click: the first issue shows in full (audit-issue error 444..538, scrollY 1377, rail scroll 0)
+PASS 1000x800 Map with issues: no page errors
+PASS 1000x800 Map empty plan: keyboard on "Review plan checks" puts focus on the rail heading
+PASS 1000x800 Map empty plan: keyboard: the rail heading shows the focus ring
+PASS 1000x800 Map empty plan: keyboard: the rail heading shows below the top bar (heading 389..411, top bar 94, free space to 800, viewport 800)
+PASS 1000x800 Map empty plan: keyboard: the "Checked" message shows in full (audit-clear 444..462, scrollY 771, rail scroll 0)
+PASS 1000x800 Map empty plan: click on "Review plan checks" puts focus on the rail heading
+PASS 1000x800 Map empty plan: click: the rail heading shows below the top bar (heading 389..411, top bar 94, free space to 800, viewport 800)
+PASS 1000x800 Map empty plan: click: the "Checked" message shows in full (audit-clear 444..462, scrollY 771, rail scroll 0)
+PASS 1000x800 Map empty plan, rail scrolled to its end: keyboard on "Review plan checks" puts focus on the rail heading
+PASS 1000x800 Map empty plan, rail scrolled to its end: keyboard: the rail heading shows the focus ring
+PASS 1000x800 Map empty plan, rail scrolled to its end: keyboard: the rail heading shows below the top bar (heading 389..411, top bar 94, free space to 800, viewport 800)
+PASS 1000x800 Map empty plan, rail scrolled to its end: keyboard: the "Checked" message shows in full (audit-clear 444..462, scrollY 771, rail scroll 0)
+PASS 1000x800 Map empty plan, rail scrolled to its end: click on "Review plan checks" puts focus on the rail heading
+PASS 1000x800 Map empty plan, rail scrolled to its end: click: the rail heading shows below the top bar (heading 389..411, top bar 94, free space to 800, viewport 800)
+PASS 1000x800 Map empty plan, rail scrolled to its end: click: the "Checked" message shows in full (audit-clear 444..462, scrollY 771, rail scroll 0)
+PASS 1000x800 Map empty plan: no page errors
+PASS 1000x800 Audit with issues: keyboard on "Review audit" puts focus on the rail heading
+PASS 1000x800 Audit with issues: keyboard: the rail heading shows the focus ring
+PASS 1000x800 Audit with issues: keyboard: the rail heading shows below the top bar (heading 389..411, top bar 94, free space to 800, viewport 800)
+PASS 1000x800 Audit with issues: keyboard: the first issue shows in full (audit-issue error 444..537, scrollY 1325, rail scroll 0)
+PASS 1000x800 Audit with issues: click on "Review audit" puts focus on the rail heading
+PASS 1000x800 Audit with issues: click: the rail heading shows below the top bar (heading 389..411, top bar 94, free space to 800, viewport 800)
+PASS 1000x800 Audit with issues: click: the first issue shows in full (audit-issue error 444..537, scrollY 1325, rail scroll 0)
+PASS 1000x800 Audit with issues, rail scrolled to its end: keyboard on "Review audit" puts focus on the rail heading
+PASS 1000x800 Audit with issues, rail scrolled to its end: keyboard: the rail heading shows the focus ring
+PASS 1000x800 Audit with issues, rail scrolled to its end: keyboard: the rail heading shows below the top bar (heading 389..411, top bar 94, free space to 800, viewport 800)
+PASS 1000x800 Audit with issues, rail scrolled to its end: keyboard: the first issue shows in full (audit-issue error 444..537, scrollY 1325, rail scroll 0)
+PASS 1000x800 Audit with issues, rail scrolled to its end: click on "Review audit" puts focus on the rail heading
+PASS 1000x800 Audit with issues, rail scrolled to its end: click: the rail heading shows below the top bar (heading 389..411, top bar 94, free space to 800, viewport 800)
+PASS 1000x800 Audit with issues, rail scrolled to its end: click: the first issue shows in full (audit-issue error 444..537, scrollY 1325, rail scroll 0)
+PASS 1000x800 Audit with issues: no page errors
+PASS 1000x800 Audit empty plan: keyboard on "Review audit" puts focus on the rail heading
+PASS 1000x800 Audit empty plan: keyboard: the rail heading shows the focus ring
+PASS 1000x800 Audit empty plan: keyboard: the rail heading shows below the top bar (heading 390..411, top bar 94, free space to 800, viewport 800)
+PASS 1000x800 Audit empty plan: keyboard: the "Checked" message shows in full (audit-clear 444..462, scrollY 736, rail scroll 0)
+PASS 1000x800 Audit empty plan: click on "Review audit" puts focus on the rail heading
+PASS 1000x800 Audit empty plan: click: the rail heading shows below the top bar (heading 390..411, top bar 94, free space to 800, viewport 800)
+PASS 1000x800 Audit empty plan: click: the "Checked" message shows in full (audit-clear 444..462, scrollY 736, rail scroll 0)
+PASS 1000x800 Audit empty plan, rail scrolled to its end: keyboard on "Review audit" puts focus on the rail heading
+PASS 1000x800 Audit empty plan, rail scrolled to its end: keyboard: the rail heading shows the focus ring
+PASS 1000x800 Audit empty plan, rail scrolled to its end: keyboard: the rail heading shows below the top bar (heading 390..411, top bar 94, free space to 800, viewport 800)
+PASS 1000x800 Audit empty plan, rail scrolled to its end: keyboard: the "Checked" message shows in full (audit-clear 444..462, scrollY 736, rail scroll 0)
+PASS 1000x800 Audit empty plan, rail scrolled to its end: click on "Review audit" puts focus on the rail heading
+PASS 1000x800 Audit empty plan, rail scrolled to its end: click: the rail heading shows below the top bar (heading 390..411, top bar 94, free space to 800, viewport 800)
+PASS 1000x800 Audit empty plan, rail scrolled to its end: click: the "Checked" message shows in full (audit-clear 444..462, scrollY 736, rail scroll 0)
+PASS 1000x800 Audit empty plan: no page errors
+PASS 1280x800 Map with issues: keyboard on "Review plan checks" puts focus on the rail heading
+PASS 1280x800 Map with issues: keyboard: the rail heading shows the focus ring
+PASS 1280x800 Map with issues: keyboard: the rail heading shows below the top bar (heading 390..411, top bar 65, free space to 800, viewport 800)
+PASS 1280x800 Map with issues: keyboard: the first issue shows in full (audit-issue error 444..554, scrollY 230, rail scroll 0)
+PASS 1280x800 Map with issues: click on "Review plan checks" puts focus on the rail heading
+PASS 1280x800 Map with issues: click: the rail heading shows below the top bar (heading 390..411, top bar 65, free space to 800, viewport 800)
+PASS 1280x800 Map with issues: click: the first issue shows in full (audit-issue error 444..554, scrollY 230, rail scroll 0)
+PASS 1280x800 Map with issues, rail scrolled to its end: keyboard on "Review plan checks" puts focus on the rail heading
+PASS 1280x800 Map with issues, rail scrolled to its end: keyboard: the rail heading shows the focus ring
+PASS 1280x800 Map with issues, rail scrolled to its end: keyboard: the rail heading shows below the top bar (heading 390..411, top bar 65, free space to 800, viewport 800)
+PASS 1280x800 Map with issues, rail scrolled to its end: keyboard: the first issue shows in full (audit-issue error 444..554, scrollY 230, rail scroll 0)
+PASS 1280x800 Map with issues, rail scrolled to its end: click on "Review plan checks" puts focus on the rail heading
+PASS 1280x800 Map with issues, rail scrolled to its end: click: the rail heading shows below the top bar (heading 390..411, top bar 65, free space to 800, viewport 800)
+PASS 1280x800 Map with issues, rail scrolled to its end: click: the first issue shows in full (audit-issue error 444..554, scrollY 230, rail scroll 0)
+PASS 1280x800 Map with issues: no page errors
+PASS 1280x800 Map empty plan: keyboard on "Review plan checks" puts focus on the rail heading
+PASS 1280x800 Map empty plan: keyboard: the rail heading shows the focus ring
+PASS 1280x800 Map empty plan: keyboard: the rail heading shows below the top bar (heading 390..411, top bar 65, free space to 800, viewport 800)
+PASS 1280x800 Map empty plan: keyboard: the "Checked" message shows in full (audit-clear 444..514, scrollY 230, rail scroll 0)
+PASS 1280x800 Map empty plan: click on "Review plan checks" puts focus on the rail heading
+PASS 1280x800 Map empty plan: click: the rail heading shows below the top bar (heading 390..411, top bar 65, free space to 800, viewport 800)
+PASS 1280x800 Map empty plan: click: the "Checked" message shows in full (audit-clear 444..514, scrollY 230, rail scroll 0)
+PASS 1280x800 Map empty plan, rail scrolled to its end: keyboard on "Review plan checks" puts focus on the rail heading
+PASS 1280x800 Map empty plan, rail scrolled to its end: keyboard: the rail heading shows the focus ring
+PASS 1280x800 Map empty plan, rail scrolled to its end: keyboard: the rail heading shows below the top bar (heading 390..411, top bar 65, free space to 800, viewport 800)
+PASS 1280x800 Map empty plan, rail scrolled to its end: keyboard: the "Checked" message shows in full (audit-clear 444..514, scrollY 230, rail scroll 0)
+PASS 1280x800 Map empty plan, rail scrolled to its end: click on "Review plan checks" puts focus on the rail heading
+PASS 1280x800 Map empty plan, rail scrolled to its end: click: the rail heading shows below the top bar (heading 390..411, top bar 65, free space to 800, viewport 800)
+PASS 1280x800 Map empty plan, rail scrolled to its end: click: the "Checked" message shows in full (audit-clear 444..514, scrollY 230, rail scroll 0)
+PASS 1280x800 Map empty plan: no page errors
+PASS 1280x800 Audit with issues: keyboard on "Review audit" puts focus on the rail heading
+PASS 1280x800 Audit with issues: keyboard: the rail heading shows the focus ring
+PASS 1280x800 Audit with issues: keyboard: the rail heading shows below the top bar (heading 390..411, top bar 65, free space to 800, viewport 800)
+PASS 1280x800 Audit with issues: keyboard: the first issue shows in full (audit-issue error 444..554, scrollY 178, rail scroll 0)
+PASS 1280x800 Audit with issues: click on "Review audit" puts focus on the rail heading
+PASS 1280x800 Audit with issues: click: the rail heading shows below the top bar (heading 390..411, top bar 65, free space to 800, viewport 800)
+PASS 1280x800 Audit with issues: click: the first issue shows in full (audit-issue error 444..554, scrollY 178, rail scroll 0)
+PASS 1280x800 Audit with issues, rail scrolled to its end: keyboard on "Review audit" puts focus on the rail heading
+PASS 1280x800 Audit with issues, rail scrolled to its end: keyboard: the rail heading shows the focus ring
+PASS 1280x800 Audit with issues, rail scrolled to its end: keyboard: the rail heading shows below the top bar (heading 390..411, top bar 65, free space to 800, viewport 800)
+PASS 1280x800 Audit with issues, rail scrolled to its end: keyboard: the first issue shows in full (audit-issue error 444..554, scrollY 178, rail scroll 0)
+PASS 1280x800 Audit with issues, rail scrolled to its end: click on "Review audit" puts focus on the rail heading
+PASS 1280x800 Audit with issues, rail scrolled to its end: click: the rail heading shows below the top bar (heading 390..411, top bar 65, free space to 800, viewport 800)
+PASS 1280x800 Audit with issues, rail scrolled to its end: click: the first issue shows in full (audit-issue error 444..554, scrollY 178, rail scroll 0)
+PASS 1280x800 Audit with issues: no page errors
+PASS 1280x800 Audit empty plan: keyboard on "Review audit" puts focus on the rail heading
+PASS 1280x800 Audit empty plan: keyboard: the rail heading shows the focus ring
+PASS 1280x800 Audit empty plan: keyboard: the rail heading shows below the top bar (heading 390..411, top bar 65, free space to 800, viewport 800)
+PASS 1280x800 Audit empty plan: keyboard: the "Checked" message shows in full (audit-clear 444..514, scrollY 230, rail scroll 0)
+PASS 1280x800 Audit empty plan: click on "Review audit" puts focus on the rail heading
+PASS 1280x800 Audit empty plan: click: the rail heading shows below the top bar (heading 390..411, top bar 65, free space to 800, viewport 800)
+PASS 1280x800 Audit empty plan: click: the "Checked" message shows in full (audit-clear 444..514, scrollY 230, rail scroll 0)
+PASS 1280x800 Audit empty plan, rail scrolled to its end: keyboard on "Review audit" puts focus on the rail heading
+PASS 1280x800 Audit empty plan, rail scrolled to its end: keyboard: the rail heading shows the focus ring
+PASS 1280x800 Audit empty plan, rail scrolled to its end: keyboard: the rail heading shows below the top bar (heading 390..411, top bar 65, free space to 800, viewport 800)
+PASS 1280x800 Audit empty plan, rail scrolled to its end: keyboard: the "Checked" message shows in full (audit-clear 444..514, scrollY 230, rail scroll 0)
+PASS 1280x800 Audit empty plan, rail scrolled to its end: click on "Review audit" puts focus on the rail heading
+PASS 1280x800 Audit empty plan, rail scrolled to its end: click: the rail heading shows below the top bar (heading 390..411, top bar 65, free space to 800, viewport 800)
+PASS 1280x800 Audit empty plan, rail scrolled to its end: click: the "Checked" message shows in full (audit-clear 444..514, scrollY 230, rail scroll 0)
+PASS 1280x800 Audit empty plan: no page errors
+PASS 1280x700 Map with issues: keyboard on "Review plan checks" puts focus on the rail heading
+PASS 1280x700 Map with issues: keyboard: the rail heading shows the focus ring
+PASS 1280x700 Map with issues: keyboard: the rail heading shows below the top bar (heading 340..361, top bar 65, free space to 700, viewport 700)
+PASS 1280x700 Map with issues: keyboard: the first issue shows in full (audit-issue error 394..504, scrollY 280, rail scroll 0)
+PASS 1280x700 Map with issues: click on "Review plan checks" puts focus on the rail heading
+PASS 1280x700 Map with issues: click: the rail heading shows below the top bar (heading 340..361, top bar 65, free space to 700, viewport 700)
+PASS 1280x700 Map with issues: click: the first issue shows in full (audit-issue error 394..504, scrollY 280, rail scroll 0)
+PASS 1280x700 Map with issues, rail scrolled to its end: keyboard on "Review plan checks" puts focus on the rail heading
+PASS 1280x700 Map with issues, rail scrolled to its end: keyboard: the rail heading shows the focus ring
+PASS 1280x700 Map with issues, rail scrolled to its end: keyboard: the rail heading shows below the top bar (heading 340..361, top bar 65, free space to 700, viewport 700)
+PASS 1280x700 Map with issues, rail scrolled to its end: keyboard: the first issue shows in full (audit-issue error 394..504, scrollY 280, rail scroll 0)
+PASS 1280x700 Map with issues, rail scrolled to its end: click on "Review plan checks" puts focus on the rail heading
+PASS 1280x700 Map with issues, rail scrolled to its end: click: the rail heading shows below the top bar (heading 340..361, top bar 65, free space to 700, viewport 700)
+PASS 1280x700 Map with issues, rail scrolled to its end: click: the first issue shows in full (audit-issue error 394..504, scrollY 280, rail scroll 0)
+PASS 1280x700 Map with issues: no page errors
+PASS 1280x700 Map empty plan: keyboard on "Review plan checks" puts focus on the rail heading
+PASS 1280x700 Map empty plan: keyboard: the rail heading shows the focus ring
+PASS 1280x700 Map empty plan: keyboard: the rail heading shows below the top bar (heading 340..361, top bar 65, free space to 700, viewport 700)
+PASS 1280x700 Map empty plan: keyboard: the "Checked" message shows in full (audit-clear 394..464, scrollY 280, rail scroll 0)
+PASS 1280x700 Map empty plan: click on "Review plan checks" puts focus on the rail heading
+PASS 1280x700 Map empty plan: click: the rail heading shows below the top bar (heading 340..361, top bar 65, free space to 700, viewport 700)
+PASS 1280x700 Map empty plan: click: the "Checked" message shows in full (audit-clear 394..464, scrollY 280, rail scroll 0)
+PASS 1280x700 Map empty plan, rail scrolled to its end: keyboard on "Review plan checks" puts focus on the rail heading
+PASS 1280x700 Map empty plan, rail scrolled to its end: keyboard: the rail heading shows the focus ring
+PASS 1280x700 Map empty plan, rail scrolled to its end: keyboard: the rail heading shows below the top bar (heading 340..361, top bar 65, free space to 700, viewport 700)
+PASS 1280x700 Map empty plan, rail scrolled to its end: keyboard: the "Checked" message shows in full (audit-clear 394..464, scrollY 280, rail scroll 0)
+PASS 1280x700 Map empty plan, rail scrolled to its end: click on "Review plan checks" puts focus on the rail heading
+PASS 1280x700 Map empty plan, rail scrolled to its end: click: the rail heading shows below the top bar (heading 340..361, top bar 65, free space to 700, viewport 700)
+PASS 1280x700 Map empty plan, rail scrolled to its end: click: the "Checked" message shows in full (audit-clear 394..464, scrollY 280, rail scroll 0)
+PASS 1280x700 Map empty plan: no page errors
+PASS 1280x700 Audit with issues: keyboard on "Review audit" puts focus on the rail heading
+PASS 1280x700 Audit with issues: keyboard: the rail heading shows the focus ring
+PASS 1280x700 Audit with issues: keyboard: the rail heading shows below the top bar (heading 340..361, top bar 65, free space to 700, viewport 700)
+PASS 1280x700 Audit with issues: keyboard: the first issue shows in full (audit-issue error 394..504, scrollY 228, rail scroll 0)
+PASS 1280x700 Audit with issues: click on "Review audit" puts focus on the rail heading
+PASS 1280x700 Audit with issues: click: the rail heading shows below the top bar (heading 340..361, top bar 65, free space to 700, viewport 700)
+PASS 1280x700 Audit with issues: click: the first issue shows in full (audit-issue error 394..504, scrollY 228, rail scroll 0)
+PASS 1280x700 Audit with issues, rail scrolled to its end: keyboard on "Review audit" puts focus on the rail heading
+PASS 1280x700 Audit with issues, rail scrolled to its end: keyboard: the rail heading shows the focus ring
+PASS 1280x700 Audit with issues, rail scrolled to its end: keyboard: the rail heading shows below the top bar (heading 340..361, top bar 65, free space to 700, viewport 700)
+PASS 1280x700 Audit with issues, rail scrolled to its end: keyboard: the first issue shows in full (audit-issue error 394..504, scrollY 228, rail scroll 0)
+PASS 1280x700 Audit with issues, rail scrolled to its end: click on "Review audit" puts focus on the rail heading
+PASS 1280x700 Audit with issues, rail scrolled to its end: click: the rail heading shows below the top bar (heading 340..361, top bar 65, free space to 700, viewport 700)
+PASS 1280x700 Audit with issues, rail scrolled to its end: click: the first issue shows in full (audit-issue error 394..504, scrollY 228, rail scroll 0)
+PASS 1280x700 Audit with issues: no page errors
+PASS 1280x700 Audit empty plan: keyboard on "Review audit" puts focus on the rail heading
+PASS 1280x700 Audit empty plan: keyboard: the rail heading shows the focus ring
+PASS 1280x700 Audit empty plan: keyboard: the rail heading shows below the top bar (heading 340..361, top bar 65, free space to 700, viewport 700)
+PASS 1280x700 Audit empty plan: keyboard: the "Checked" message shows in full (audit-clear 394..464, scrollY 280, rail scroll 0)
+PASS 1280x700 Audit empty plan: click on "Review audit" puts focus on the rail heading
+PASS 1280x700 Audit empty plan: click: the rail heading shows below the top bar (heading 340..361, top bar 65, free space to 700, viewport 700)
+PASS 1280x700 Audit empty plan: click: the "Checked" message shows in full (audit-clear 394..464, scrollY 280, rail scroll 0)
+PASS 1280x700 Audit empty plan, rail scrolled to its end: keyboard on "Review audit" puts focus on the rail heading
+PASS 1280x700 Audit empty plan, rail scrolled to its end: keyboard: the rail heading shows the focus ring
+PASS 1280x700 Audit empty plan, rail scrolled to its end: keyboard: the rail heading shows below the top bar (heading 340..361, top bar 65, free space to 700, viewport 700)
+PASS 1280x700 Audit empty plan, rail scrolled to its end: keyboard: the "Checked" message shows in full (audit-clear 394..464, scrollY 280, rail scroll 0)
+PASS 1280x700 Audit empty plan, rail scrolled to its end: click on "Review audit" puts focus on the rail heading
+PASS 1280x700 Audit empty plan, rail scrolled to its end: click: the rail heading shows below the top bar (heading 340..361, top bar 65, free space to 700, viewport 700)
+PASS 1280x700 Audit empty plan, rail scrolled to its end: click: the "Checked" message shows in full (audit-clear 394..464, scrollY 280, rail scroll 0)
+PASS 1280x700 Audit empty plan: no page errors
+276 PASS, 0 FAIL
+live walk exit: 0

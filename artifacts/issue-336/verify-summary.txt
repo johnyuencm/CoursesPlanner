@@ -1,0 +1,41 @@
+Verify record for #336 (plan check buttons scroll the rail heading into view), branch claude/336-plan-check-scroll.
+Source head before the records commit: 7b71243c (fix: 5be66d16). Base: origin/master 5ddaadb9.
+Steps from .github/workflows/ci.yml, run locally (GitHub Actions does not run: billing).
+Node v22.23.5 and npm 10.9.9 on this machine. CI uses Node 24. package.json engines allow ^22.23.0.
+
+Step                     Exit  Result                                   Log
+npm ci                   0     installed                                verify-npm-ci.log
+npm run typecheck        0     tsc --noEmit clean                       verify-typecheck.log
+npm test                 0     545 tests, 545 pass, 0 fail              verify-test.log
+npm run build            0     vite build, "Build complete."            verify-build.log
+                               No SecurityFatalError.
+The change adds 4 tests (tests/set-target-focus.test.ts: 20 -> 24). Base: 541.
+Red first: the 4 new tests failed on the base code ("focus goes to the rail heading, not to ASIDE").
+
+Mutation check: node artifacts/issue-336/mutation.cjs http://127.0.0.1:8893 (exit 0, mutation.log)
+  M1 the old bug: the press focuses the whole rail      unit: CAUGHT, 4 tests fail   live walk: CAUGHT, 204 FAIL lines
+  M2 the fix idea of the issue: block "start"           unit: CAUGHT, 4 tests fail   live walk: CAUGHT, 112 FAIL lines
+     (390x844: heading 0..21 px under the 179 px top bar; first issue 54..184 px)
+  M3 a plain focus() on the heading                     unit: CAUGHT, 4 tests fail   live walk: CAUGHT, 28 FAIL lines
+     (1280x800, rail scrolled to its end: heading -201..-180 px, above the screen)
+  The live part ran on the dev server (vite dev). The script restores the file. git diff --exit-code on components: exit 0.
+
+Live walk on the production runtime: vite preview with workerd, Playwright chromium.
+  NODE_PATH="$(npm root -g)" node artifacts/issue-336/live-walk.cjs http://127.0.0.1:8892
+  Final run: 276 PASS, 0 FAIL, exit 0 (live-walk.log).
+  Sizes 390x844 (also with reduced motion), 844x390, 1000x800, 1280x800, 1280x700. Map and Audit. Plan with issues and empty plan.
+  Keyboard (Tab to the button, Enter) and pointer (click). At 1000 px and wider, also with the rail scrolled to its end first.
+  390x844 after the press: heading 412..433 px, first issue 466..596 px (top bar 179 px, phone nav bar from 780 px).
+  1280x800 after the press: heading 390..411 px, first issue 444..554 px.
+  A keyboard press shows the focus ring on the heading. No page errors.
+  844x390: the top bar (179 px) and the phone nav bar (64 px) leave 147 px. The heading and the first issue need 168 px.
+    The heading shows 5 px below the top bar, and the top part of the first issue shows. No scroll position can show both in full.
+Base code, same walk on the dev server: 60 PASS, 216 FAIL, exit 1 (live-walk-base.log).
+  390x844: heading -514..-493 px, first issue -460..-330 px, as in UA335-2.
+  12 of the FAIL lines are "no page errors": the dev server logs a React warning for the two CS 2100 cards with the same key.
+  A production build does not log it. Seen, not changed: SemesterColumn keys the plan cards by course code.
+
+Only Chromium is in this image (no Firefox or WebKit). The fix calls scrollIntoView({ block: "center" }),
+so it does not depend on the alignment that each engine uses for its own focus scroll.
+The dev server and the preview stopped by process group (vite and workerd).
+The build output (dist .vinext .next .cloudflare next-env.d.ts) is deleted.
