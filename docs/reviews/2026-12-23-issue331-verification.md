@@ -55,7 +55,7 @@ On the head, the fast load has most opacity 0 at both widths in the 2 runs.
 The late map code case has 2 boxes, opacity `[1,1]`.
 
 The base and head runs above are from this worktree on the same machine.
-The head runs used code head `a6be47e` or its parent tree. The later commits change only `tests/`.
+The product code in the head runs is the product code of `9953117`.
 
 #249 walk W4 and W5 (`2026-12-23-issue249-live-walk.cjs`, 2 runs): 110 of 110 checks pass in each run.
 
