@@ -16,6 +16,7 @@ import {
   createPlanBackupDownload,
   emptyPlan,
   loadPlan,
+  planForCalendar,
   planStorageKey,
   previewChainInsert,
   recordedCourseCodes,
@@ -24,6 +25,7 @@ import {
   suggestedPrerequisiteFix,
   type PlanBackupDownload,
 } from "@/lib/plan";
+import { catalogWords } from "@/lib/catalog-words";
 import { planAfterStorageEvent } from "@/lib/cross-tab-plan";
 import {
   CATALOG_KEY_PREFERENCE,
@@ -98,6 +100,8 @@ let noticeId = 0;
 
 /** What an undo needs to put back: the plan and, when saving was blocked, the unreadable saved text. */
 type PlanSnapshot = { plan: StudentPlan; blocked: boolean; raw: string | null; error: string | null };
+/** The default plans that the calendar swap made (#76). The swap is not an edit, so it keeps a live Undo, for example of a Reset before the catalog loads. */
+const calendarSwaps = new WeakSet<StudentPlan>();
 
 /** Exported for tests: AppProvider loads the catalog in an effect, which a server render never runs. */
 export const AppContext = createContext<AppContextValue | null>(null);
@@ -195,7 +199,7 @@ export function useAppContextValue(catalogKey: string = DEFAULT_CATALOG_KEY): Ap
   const [notice, setNotice] = useState<Notice | null>(null);
   // Count plan changes during render, so an Undo for an old plan state can be withdrawn (StrictMode-safe: a second render sees the same plan).
   const planVersion = useRef({ plan, version: 0 });
-  if (planVersion.current.plan !== plan) planVersion.current = { plan, version: planVersion.current.version + 1 };
+  if (planVersion.current.plan !== plan) planVersion.current = { plan, version: planVersion.current.version + (calendarSwaps.has(plan) ? 0 : 1) };
   // An Undo that would roll back later edits is withdrawn; the message stays.
   const stale = notice?.action && notice.planVersion !== undefined && planVersion.current.version > notice.planVersion;
   const liveNotice = useMemo(() => stale && notice ? { ...notice, action: undefined, focusAction: false } : notice, [notice, stale]);
@@ -300,6 +304,15 @@ export function useAppContextValue(catalogKey: string = DEFAULT_CATALOG_KEY): Ap
     }
     setHydrated(true);
   }, [catalogKey]);
+  // The default plan follows the catalog's term calendar once both are known (#76). A changed plan stays as it is.
+  useEffect(() => {
+    if (!catalog || !hydrated) return;
+    setPlan((current) => {
+      const next = planForCalendar(current, catalog.termCalendar);
+      if (next !== current) calendarSwaps.add(next);
+      return next;
+    });
+  }, [catalog, hydrated]);
   // Two tabs sharing this plan would otherwise overwrite each other silently
   // (CR2). Reload the plan this tab is showing when another tab writes it, but
   // never overwrite data that is currently unreadable.
@@ -403,13 +416,13 @@ export function useAppContextValue(catalogKey: string = DEFAULT_CATALOG_KEY): Ap
   }, [announce, catalogKey]);
   const resetPlan = useCallback(() => {
     const before = snapshotRef.current;
-    setPlan(emptyPlan());
+    setPlan(emptyPlan(catalog?.termCalendar));
     setStorageBlocked(false);
     setBlockedRawStorage(null);
     setPersistence("saved");
     setStorageError(null);
     announce("Plan reset. No courses are planned, completed or waived.", { undoesPlanChange: true, focusAction: true, action: { label: "Undo", run: () => restoreSnapshot(before, "Reset undone. Your plan is back.") } });
-  }, [announce, restoreSnapshot]);
+  }, [announce, restoreSnapshot, catalog]);
   const exportPlanBackup = useCallback(
     () => createPlanBackupDownload({
       blocked: storageBlocked,
@@ -454,8 +467,9 @@ export function useAppContextValue(catalogKey: string = DEFAULT_CATALOG_KEY): Ap
         semesters: current.semesters.map((semester) => ({ ...semester, courses: status === "none" ? semester.courses : semester.courses.filter((item) => item.code !== code) })),
       };
     });
+    const words = catalogWords(catalog);
     if (status === "none") announce(`${code} is no longer marked completed or waived.`);
-    else announce(`${code} marked ${status}. ${status === "waived" ? "Waivers do not earn credits." : "Removed from planned semesters to avoid double counting."}`, { undoesPlanChange: true, action: { label: "Undo", run: () => restoreSnapshot({ ...before, blocked: false }, `${code} is back to its earlier status.`) } });
+    else announce(`${code} marked ${status}. ${status === "waived" ? `Waivers do not earn ${words.credits}.` : `Removed from planned ${words.terms} to avoid double counting.`}`, { undoesPlanChange: true, action: { label: "Undo", run: () => restoreSnapshot({ ...before, blocked: false }, `${code} is back to its earlier status.`) } });
   }, [catalog, announce, restoreSnapshot]);
   const addCourse = useCallback((code: string, semesterId: string, credits: number, includeCorequisite = false) => {
     const selectedCourse = catalog?.courses.find((course) => course.code === code);

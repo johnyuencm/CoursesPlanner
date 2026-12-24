@@ -1,5 +1,6 @@
 import { catalogCodeGrammar } from "./course-code";
-import type { Course, RequirementExpression, Semester, StudentPlan } from "./types";
+import { catalogWords } from "./catalog-words";
+import type { Course, RequirementExpression, Semester, StudentPlan, TermCalendar } from "./types";
 
 export type TargetPathRole = "completed" | "waived" | "planned" | "remaining" | "target";
 
@@ -367,20 +368,24 @@ export function prerequisitePathToTarget(
   };
 }
 
-const SEASON = /^(Fall|Spring|Summer)\s+(\d{4})$/i;
+// shortcut: quarter terms are named Fall, not Autumn; accept Autumn when a snapshot with Autumn offerings ships (T21 #84).
+const SEASON = /^(Winter|Spring|Summer|Fall)\s+(\d{4})$/i;
+type Season = "Winter" | "Spring" | "Summer" | "Fall";
 
-export function parseTermName(name: string): { season: "Fall" | "Spring" | "Summer"; year: number } | null {
+export function parseTermName(name: string): { season: Season; year: number } | null {
   const match = SEASON.exec(name.trim());
   if (!match) return null;
-  const season = `${match[1][0].toUpperCase()}${match[1].slice(1).toLowerCase()}` as "Fall" | "Spring" | "Summer";
+  const season = `${match[1][0].toUpperCase()}${match[1].slice(1).toLowerCase()}` as Season;
   return { season, year: Number(match[2]) };
 }
 
-export function nextAcademicTermName(name: string): string {
+/** The academic term after `name` in the catalog's calendar. Summer is not an academic term (#76). */
+export function nextAcademicTermName(name: string, calendar: TermCalendar = "semester"): string {
   const parsed = parseTermName(name);
   if (!parsed) return name;
-  if (parsed.season === "Fall") return `Spring ${parsed.year + 1}`;
-  return `Fall ${parsed.season === "Spring" ? parsed.year : parsed.year}`;
+  if (parsed.season === "Fall") return `${calendar === "quarter" ? "Winter" : "Spring"} ${parsed.year + 1}`;
+  if (parsed.season === "Winter") return `Spring ${parsed.year}`;
+  return `Fall ${parsed.year}`;
 }
 
 export function termMatchesOffering(termName: string, offerings?: readonly string[]): boolean {
@@ -420,11 +425,11 @@ function remainingLabel(count: number): string {
   return `${count} prerequisite${count === 1 ? "" : "s"} remaining`;
 }
 
-function summarize(reason: EarliestTerm["reason"], remainingCount: number, termName: string | null, recordedLabel?: string): string {
+function summarize(reason: EarliestTerm["reason"], remainingCount: number, termName: string | null, recordedLabel?: string, calendar?: TermCalendar): string {
   if (reason === "unknown-course") return "That course is not in this catalog.";
   if (reason === "cyclic") return "This prerequisite path has a cycle and cannot be scheduled.";
   if (reason === "missing-data") return "Path includes courses missing from this catalog.";
-  if (reason === "no-academic-term") return "Add an academic term to estimate an earliest semester.";
+  if (reason === "no-academic-term") return `Add an academic term to estimate an earliest ${catalogWords({ termCalendar: calendar }).term}.`;
   if (reason === "no-matching-offering") return `${remainingLabel(remainingCount)} · no matching term offering`;
   if (reason === "cannot-place-before-target") {
     return termName
@@ -442,6 +447,7 @@ export function earliestFeasibleTerm(
   path: TargetPath,
   courses: readonly Course[],
   plan: StudentPlan,
+  calendar: TermCalendar = "semester",
 ): EarliestTerm {
   const remainingCount = path.remainingCodes.length;
   const fail = (reason: EarliestTerm["reason"], termName: string | null = null, usedOfferings = false): EarliestTerm => ({
@@ -449,7 +455,7 @@ export function earliestFeasibleTerm(
     termName,
     semesterId: null,
     reason,
-    summary: summarize(reason, remainingCount, termName),
+    summary: summarize(reason, remainingCount, termName, undefined, calendar),
     placements: [],
     usedOfferings,
   });
@@ -505,7 +511,7 @@ export function earliestFeasibleTerm(
     if (existing) return { name: existing.name, id: existing.id };
     const extra = index - academic.length + 1;
     let name = academic[academic.length - 1]?.name ?? "Fall 2026";
-    for (let step = 0; step < extra; step++) name = nextAcademicTermName(name);
+    for (let step = 0; step < extra; step++) name = nextAcademicTermName(name, calendar);
     return { name, id: null };
   };
 
@@ -616,9 +622,10 @@ export function targetPathSnapshot(
   targetCode: string,
   courses: readonly Course[],
   plan: StudentPlan,
+  calendar: TermCalendar = "semester",
 ): TargetPathSnapshot {
   const path = prerequisitePathToTarget(targetCode, courses, plan);
-  return { path, earliest: earliestFeasibleTerm(path, courses, plan) };
+  return { path, earliest: earliestFeasibleTerm(path, courses, plan, calendar) };
 }
 
 /**

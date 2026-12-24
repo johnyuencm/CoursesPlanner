@@ -1,3 +1,4 @@
+import { type CatalogWords, catalogWords } from "./catalog-words";
 import { simplifyRequirement } from "./requirement-logic";
 import type {
   Catalog,
@@ -290,6 +291,7 @@ export function auditPlanCourses(plan: StudentPlan, catalog: Catalog, degreeCode
   const courseByCode = new Map(catalog.courses.map((course) => [course.code, course]));
   const issues: PlanIssue[] = [];
   const counted: CountedCourse[] = [];
+  const words = catalogWords(catalog);
 
   const addIssue = (
     kind: PlanIssue["kind"],
@@ -323,7 +325,7 @@ export function auditPlanCourses(plan: StudentPlan, catalog: Catalog, degreeCode
 
   for (const code of Object.keys(plan.completedCredits)) {
     if (!completedSet.has(code)) {
-      addIssue("credits", "error", code, `Completed credits were recorded for ${code}, but the course is not completed.`, [code]);
+      addIssue("credits", "error", code, `Completed ${words.credits} were recorded for ${code}, but the course is not completed.`, [code]);
     }
   }
 
@@ -361,7 +363,7 @@ export function auditPlanCourses(plan: StudentPlan, catalog: Catalog, degreeCode
           "credits",
           "error",
           course.code,
-          `${course.code} credits must be between ${minimum} and ${maximum}.`,
+          `${course.code} ${words.credits} must be between ${minimum} and ${maximum}.`,
           [course.code],
           semesterId,
         );
@@ -374,7 +376,7 @@ export function auditPlanCourses(plan: StudentPlan, catalog: Catalog, degreeCode
         "credits",
         "error",
         course.code,
-        `${course.code} is fixed at ${minimum} credits; the ${String(selected)}-credit override was ignored.`,
+        `${course.code} is fixed at ${minimum} ${words.credits}; the ${String(selected)}-${words.credit} override was ignored.`,
         [course.code],
         semesterId,
       );
@@ -476,14 +478,14 @@ export function sumCredits(courses: CountedCourse[], source?: CountedCourse["sou
     .reduce((sum, course) => sum + course.credits, 0);
 }
 
-export function auditNotes(minimumGpa: number | undefined, uncertainties: string[], warnings: string[]): string[] {
+export function auditNotes(minimumGpa: number | undefined, uncertainties: string[], warnings: string[], words: CatalogWords): string[] {
   return unique([
     "Course completion is the student's attestation that applicable minimum-grade requirements were met.",
     minimumGpa === undefined
       ? "Grade floors and advisor or department approvals require an official university audit and are not verified here."
       : `The ${minimumGpa} minimum GPA, grade floors, and advisor or department approvals require an official university audit and are not verified here.`,
-    "Course offerings and semester availability are unknown and are not verified by this planner.",
-    "Waivers satisfy only the named course requirement or prerequisite; they award no credits and do not count toward breadth or electives.",
+    `Course offerings and ${words.term} availability are unknown and are not verified by this planner.`,
+    `Waivers satisfy only the named course requirement or prerequisite; they award no ${words.credits} and do not count toward breadth or electives.`,
     ...uncertainties,
     ...warnings,
   ]);

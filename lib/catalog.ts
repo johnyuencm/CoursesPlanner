@@ -29,6 +29,18 @@ const ROADMAP_STATUSES = new Set<RoadmapStatus>([
   "error",
 ]);
 const PROGRAM_KINDS = new Set(["degree", "major", "minor", "certificate", "other"]);
+const CREDIT_UNITS = new Set<unknown>(["semester-hours", "quarter-units", "mit-units"]);
+const TERM_CALENDARS = new Set<unknown>(["semester", "quarter"]);
+
+/** Optional snapshot fields of #76. Absent means semester hours and semesters. */
+function validateUnitAndCalendar(value: Record<string, unknown>, label: string): void {
+  if (value.creditUnit !== undefined && !CREDIT_UNITS.has(value.creditUnit)) {
+    throw new Error(`${label} creditUnit is invalid`);
+  }
+  if (value.termCalendar !== undefined && !TERM_CALENDARS.has(value.termCalendar)) {
+    throw new Error(`${label} termCalendar is invalid`);
+  }
+}
 
 export function isRoadmapCourseCode(value: unknown): value is string {
   return (
@@ -206,6 +218,7 @@ export function validateCatalog(value: unknown, grammar?: CourseCodeGrammar): as
       throw new Error(`Catalog ${field} is invalid`);
     }
   }
+  validateUnitAndCalendar(value, "Catalog");
   if (typeof value.id === "string" && !/^[a-z0-9][a-z0-9-]{0,80}$/.test(value.id)) {
     throw new Error("Catalog id is invalid");
   }
@@ -393,6 +406,7 @@ export function validateProgramRoadmap(
   if (value.shortName !== undefined && (typeof value.shortName !== "string" || !value.shortName.trim())) {
     throw new Error("Program roadmap shortName is invalid");
   }
+  validateUnitAndCalendar(value, "Program roadmap");
   if (!validTimestamp(value.lastUpdated)) {
     throw new Error("Program roadmap lastUpdated is invalid");
   }

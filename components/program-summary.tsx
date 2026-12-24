@@ -2,6 +2,7 @@
 // interactive client views still load the catalog. Every fact comes from the catalog or config/pathways.json.
 import Link from "next/link";
 import pathwayConfig from "@/config/pathways.json";
+import { catalogWords } from "@/lib/catalog-words";
 import { courseSlug, creditsLabel, publicCourses, transitiveUnlocks } from "@/lib/course-pages";
 import { requirementView } from "@/lib/requirements-v2";
 import type { ProgramRoutes } from "@/lib/routes";
@@ -23,6 +24,7 @@ export function DegreeRules({ catalog, routes }: { catalog: Catalog; routes: Pro
   const { totalCredits, core, breadthGroups, electiveGroups } = requirementView(rules);
   const link = courseLinker(catalog, routes);
   const byCode = new Map(catalog.courses.map((course) => [course.code, course]));
+  const { credits } = catalogWords(catalog);
   if (rules.root.kind === "unmodeled") {
     // Map tier: a roadmap with no rule groups (lib/program-catalog.ts).
     const listed = catalog.courses.filter((course) => course.requirementType === "program").length;
@@ -35,19 +37,19 @@ export function DegreeRules({ catalog, routes }: { catalog: Catalog; routes: Pro
   }
   return <section className="summary-section" aria-labelledby="degree-rules-title">
     <h2 id="degree-rules-title">{rules.name}: degree rules</h2>
-    <p>The {rules.catalogYear} {catalog.university ?? "official"} catalog asks for {totalCredits ?? "a set number of"} credits{rules.minimumGpa !== undefined && <> and a minimum {rules.minimumGpa.toFixed(1)} GPA</>}.
+    <p>The {rules.catalogYear} {catalog.university ?? "official"} catalog asks for {totalCredits ?? "a set number of"} {credits}{rules.minimumGpa !== undefined && <> and a minimum {rules.minimumGpa.toFixed(1)} GPA</>}.
       This map models those rules from the official catalog. It is not an official degree audit.</p>
     {core.length > 0 && <><h3>Required core courses</h3>
     <ul className="static-list">{core.map((code) => <li key={code}>{link(code)}
-      {byCode.get(code) && <small>{creditsLabel(byCode.get(code)!)}</small>}</li>)}</ul></>}
+      {byCode.get(code) && <small>{creditsLabel(byCode.get(code)!, catalog)}</small>}</li>)}</ul></>}
     {breadthGroups.map((breadth) => <div key={breadth.id}><h3>{breadth.label}</h3>
-    <p>Take {breadth.count} courses ({breadth.credits} credits) from at least {breadth.minAreas} of these {breadth.areas.length} areas.</p>
+    <p>Take {breadth.count} courses ({breadth.credits} {credits}) from at least {breadth.minAreas} of these {breadth.areas.length} areas.</p>
     {breadth.areas.map((category) => <details key={category.id}>
       <summary>{category.name} ({category.courses.length} courses)</summary>
       <ul className="static-list">{category.courses.map((code) => <li key={code}>{link(code)}</li>)}</ul>
     </details>)}</div>)}
     {electiveGroups.map((electives) => <div key={electives.id}><h3>{electives.label}</h3>
-    <p>Complete {electives.credits} credits from the listed courses.
+    <p>Complete {electives.credits} {credits} from the listed courses.
       The catalog lists {electives.courses.length} courses that can count here.</p></div>)}
     <p>The <Link href={routes.courses}>course index</Link> shows how each course counts. <a href={rules.officialUrl} rel="noopener">Official program requirements</a>.</p>
   </section>;

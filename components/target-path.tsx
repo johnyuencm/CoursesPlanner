@@ -6,6 +6,7 @@ import { CalendarPlus, CircleAlert, Lock, Route, Target, TriangleAlert } from "l
 import pathwayConfig from "@/config/pathways.json";
 import { analyzeCriticalPath, analyzeResolvedCriticalPath, type CriticalPathAnalysis } from "@/lib/critical-path";
 import { previewChainInsert, type ChainInsertPreview } from "@/lib/plan";
+import { catalogWords, type CatalogWords } from "@/lib/catalog-words";
 import { catalogCodeGrammar } from "@/lib/course-code";
 import { matchCourseTarget, targetPathSnapshot } from "@/lib/target-path";
 import type { Pathway } from "@/lib/types";
@@ -83,6 +84,7 @@ export function PrerequisiteChainView({
   applyEnabled,
   extraHeading,
   extraFooter,
+  words = catalogWords(),
 }: {
   preview: ChainInsertPreview;
   compact?: boolean;
@@ -92,6 +94,8 @@ export function PrerequisiteChainView({
   applyEnabled: boolean;
   extraHeading?: ReactNode;
   extraFooter?: ReactNode;
+  /** The catalog's words for its unit (#76). */
+  words?: CatalogWords;
 }) {
   const submit = (event: FormEvent) => {
     event.preventDefault();
@@ -143,7 +147,7 @@ export function PrerequisiteChainView({
             <li key={load.termName} className={load.overload ? "overload" : undefined}>
               <strong>{load.termName}</strong>
               <span>{load.addedCodes.join(", ")}</span>
-              <span className="muted">{load.totalCredits} cr{load.created ? ", new term" : ""}{load.overload ? ", overload" : ""}</span>
+              <span className="muted">{load.totalCredits} {words.cr}{load.created ? ", new term" : ""}{load.overload ? ", overload" : ""}</span>
             </li>
           ))}
         </ul>
@@ -240,7 +244,7 @@ export function CriticalPathCard({ compact = false }: { compact?: boolean }) {
   const analysis = useMemo(
     () =>
       catalog
-        ? analyzeResolvedCriticalPath(courseTargetCode, careerTargetId, pathways, catalog.courses, plan)
+        ? analyzeResolvedCriticalPath(courseTargetCode, careerTargetId, pathways, catalog.courses, plan, catalog.termCalendar)
         : null,
     [catalog, courseTargetCode, careerTargetId, plan],
   );
@@ -269,7 +273,7 @@ export function TargetPathCard({ compact = false }: { compact?: boolean }) {
   const { catalog, plan, courseTargetCode, setCourseTargetCode, addPrerequisiteChain, openCourse, hydrated, announce } = useApp();
   const routes = useRoutes();
   const snapshot = useMemo(
-    () => (catalog && courseTargetCode ? targetPathSnapshot(courseTargetCode, catalog.courses, plan) : null),
+    () => (catalog && courseTargetCode ? targetPathSnapshot(courseTargetCode, catalog.courses, plan, catalog.termCalendar) : null),
     [catalog, courseTargetCode, plan],
   );
   const preview = useMemo(
@@ -279,7 +283,7 @@ export function TargetPathCard({ compact = false }: { compact?: boolean }) {
   const delayCopy = useMemo(
     () =>
       catalog && courseTargetCode
-        ? analyzeCriticalPath([courseTargetCode], catalog.courses, plan).headline
+        ? analyzeCriticalPath([courseTargetCode], catalog.courses, plan, undefined, catalog.termCalendar).headline
         : null,
     [catalog, courseTargetCode, plan],
   );
@@ -310,6 +314,7 @@ export function TargetPathCard({ compact = false }: { compact?: boolean }) {
         onSelectCode={openCourse}
         onApply={() => addPrerequisiteChain(courseTargetCode)}
         applyEnabled={hydrated}
+        words={catalogWords(catalog)}
         extraHeading={<button type="button" className="text-button" onClick={() => { setCourseTargetCode(null); announce(`${courseTargetCode} is no longer your target.`, { keepUndo: true }); }}>Clear target</button>}
         extraFooter={<Link className="text-link" href={routes.targetPath}>Open in Plan</Link>}
       />
@@ -348,6 +353,7 @@ export function WhyBlockedCard({
         onSelectCode={openCourse}
         onApply={() => addPrerequisiteChain(code)}
         applyEnabled={hydrated}
+        words={catalogWords(catalog)}
       />
     </section>
   );

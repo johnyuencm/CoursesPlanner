@@ -1,0 +1,28 @@
+# #76 verification at 9b78f4d3 (branch claude/76-quarter-calendars-credit-units, base origin/master 1d76a76e), 2026-12-24.
+# Fix round after the review of 901a71b6. The commit after 9b78f4d3 changes only artifacts/issue-76/.
+# CI does not run (GitHub Actions billing), so these are the local CI steps. CI uses Node 24.
+# The steps are the steps of .github/workflows/ci.yml. Each command ran in the worktree with its output in a file,
+# so each exit code is the code of the command itself.
+# Node v22.23.5, npm 10.9.9
+npm ci                                    exit 0   (package.json and package-lock.json not changed: git diff --quiet origin/master exit 0)
+npm run typecheck                         exit 0
+npm test                                  exit 0   # tests 589 # pass 589 # fail 0 # skipped 0
+npm run build                             exit 0   "Build complete." No SecurityFatalError.
+live walk on the build (vite preview)     exit 0   96 of 96 checks pass (artifacts/issue-76/live-walk.log)
+# Node v24.24.0 (npx -y node@24), with the npm 10.9.9, tsc, tsx and vite of the same install
+npm ci                                    exit 0   (node@24 <npm>/bin/npm-cli.js ci)
+tsc --noEmit (npm run typecheck)          exit 0   (node@24 ./node_modules/typescript/bin/tsc --noEmit)
+tsx --test (npm test)                     exit 0   tests 589, pass 589, fail 0, skipped 0 (node@24 ./node_modules/tsx/dist/cli.mjs --test tests/*.test.ts)
+vite build (npm run build)                exit 0   "Build complete." No SecurityFatalError. (node@24 ./node_modules/vite/bin/vite.js build)
+# After the builds
+build output                              deleted: dist .vinext .next .cloudflare next-env.d.ts (none of them was there before the builds)
+git diff --check origin/master...HEAD     exit 0 at 9b78f4d3, and exit 0 again at the head of the commit with this log
+# Tests and proof
+tests/quarter-calendar.test.ts            32 tests, all pass: 28 before the fix round and 4 new. 585 + 4 = 589. No earlier test changed.
+new tests                                 3 for the Reset before the catalog loads (TL342-1), 1 for the Winter term name (TL342-2)
+red before green                          without the fix, the 3 Reset tests fail at the Undo check: "+ undefined - 'Undo'" (exit 1); with the fix, exit 0
+Winter test                               it pins behavior that #76 already had, so it passed at once; mutation 6 shows that it can fail
+mutations                                 6 of 6 red (artifacts/issue-76/mutation.log: 3 earlier and 3 in the fix round)
+base walk at 901a71b6                     exit 1, 92 of 96: the 4 new Reset checks fail (artifacts/issue-76/live-walk.log)
+earlier record                            d0e3d9ec: npm test 585 of 585, live walk 82 of 82 (git history of this file)
+not run                                   wrangler, cf:build, cf:deploy, opennextjs-cloudflare build (not allowed in this run)

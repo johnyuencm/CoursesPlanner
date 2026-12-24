@@ -1,10 +1,11 @@
-import type { Catalog, Course, Eligibility, PlannedCourse, PlanIssue, Semester, StudentPlan } from "./types";
+import type { Catalog, Course, Eligibility, PlannedCourse, PlanIssue, Semester, StudentPlan, TermCalendar } from "./types";
 import type { TargetPathNode, TermPlacement } from "./target-path";
 import { targetPathSnapshot, termSlug } from "./target-path";
 import { validatePlan } from "./requirements-v2";
 import { getEligibility } from "./validation";
 import { type CourseCodeGrammar, catalogCodeGrammar } from "./course-code";
 import { catalogStorageKey, readCatalogValue, writeCatalogValue } from "./catalog-key";
+import { catalogWords } from "./catalog-words";
 
 /** LocalStorage key of the plan for one catalog key (plan storage v2, #69). */
 export const planStorageKey = (catalogKey: string) => catalogStorageKey("plan", catalogKey);
@@ -16,6 +17,10 @@ export const MAX_SEMESTERS = 32;
 export const MAX_COURSES_PER_SEMESTER = 32;
 /** Typical full-time MSCS load; adding past this is an overload warning, not a hard block. */
 export const TYPICAL_TERM_LOAD_CREDITS = 8;
+// shortcut: the MSCS load as the same hours of work a week in each unit (a semester hour or a quarter unit is about 3, an MIT unit 1),
+// not each program's own load; read the load from the snapshot when a producer has it (T16 #80, T21 #84).
+const TYPICAL_TERM_LOAD: Record<NonNullable<Catalog["creditUnit"]>, number> = { "semester-hours": TYPICAL_TERM_LOAD_CREDITS, "quarter-units": 8, "mit-units": 24 };
+// shortcut: 32 fits semester hours and quarter units, not a variable MIT subject above 32 units; raise it when an MIT snapshot ships (T16 #80).
 const MAX_CREDITS_PER_COURSE = 32;
 const MAX_TEXT_LENGTH = 100;
 const SEMESTER_ID = /^[A-Za-z0-9][A-Za-z0-9._:-]{0,99}$/;
@@ -256,7 +261,7 @@ export function previewChainInsert(
   const eligibility = course
     ? getEligibility(course, history)
     : { status: "locked" as const, missing: [code], reasons: [`${code} is not in this catalog.`] };
-  const snapshot = targetPathSnapshot(code, courses, plan);
+  const snapshot = targetPathSnapshot(code, courses, plan, catalog?.termCalendar);
   const remainingCodes = snapshot.path.remainingCodes;
   const reusedCodes = snapshot.path.nodes
     .filter((node) => node.role === "completed" || node.role === "waived" || node.role === "planned")
@@ -308,6 +313,7 @@ export function previewChainInsert(
     } else {
       addedCodes = applied.added;
       createdTerms = applied.createdTerms;
+      const typicalLoad = TYPICAL_TERM_LOAD[catalog?.creditUnit ?? "semester-hours"];
       const byTerm = new Map<string, string[]>();
       for (const placement of snapshot.earliest.placements) {
         if (!applied.added.includes(placement.code)) continue;
@@ -331,7 +337,7 @@ export function previewChainInsert(
           0,
         );
         const totalCredits = existingCredits + addedCredits;
-        const overload = (existing?.type ?? "academic") === "academic" && totalCredits > TYPICAL_TERM_LOAD_CREDITS;
+        const overload = (existing?.type ?? "academic") === "academic" && totalCredits > typicalLoad;
         termLoads.push({
           termName,
           semesterId: existing?.id ?? placement?.semesterId ?? null,
@@ -346,7 +352,7 @@ export function previewChainInsert(
           conflicts.push({
             severity: "warning",
             kind: "overload",
-            message: `${termName} would be ${totalCredits} credits after adding ${codes.join(", ")} (typical load is ${TYPICAL_TERM_LOAD_CREDITS}).`,
+            message: `${termName} would be ${totalCredits} ${catalogWords(catalog).credits} after adding ${codes.join(", ")} (typical load is ${typicalLoad}).`,
           });
         }
       }
@@ -533,7 +539,10 @@ export function addableProgramCodes(courses: Iterable<{ code: string; requiremen
   return [...courses].filter((course) => course.requirementType !== "external").map((course) => course.code);
 }
 
-export function emptyPlan(): StudentPlan {
+/** The default plan of the catalog's term calendar. A quarter plan adds Winter terms over the same two years (#76). */
+export function emptyPlan(calendar: TermCalendar = "semester"): StudentPlan {
+  const winter = (year: number): Semester[] =>
+    calendar === "quarter" ? [{ id: `winter-${year}`, name: `Winter ${year}`, type: "academic", courses: [] }] : [];
   return {
     version: 1,
     completedCourses: [],
@@ -541,12 +550,20 @@ export function emptyPlan(): StudentPlan {
     completedCredits: {},
     semesters: [
       { id: "fall-2026", name: "Fall 2026", type: "academic", courses: [] },
+      ...winter(2027),
       { id: "spring-2027", name: "Spring 2027", type: "academic", courses: [] },
       { id: "summer-2027-coop", name: "Summer 2027 Co-op", type: "coop", courses: [] },
       { id: "fall-2027", name: "Fall 2027", type: "academic", courses: [] },
+      ...winter(2028),
       { id: "spring-2028", name: "Spring 2028", type: "academic", courses: [] },
     ],
   };
+}
+
+/** An untouched default plan follows the catalog's term calendar (#76). A plan with any change stays the same object. */
+export function planForCalendar(plan: StudentPlan, calendar: TermCalendar = "semester"): StudentPlan {
+  const other = emptyPlan(calendar === "quarter" ? "semester" : "quarter");
+  return JSON.stringify(plan) === JSON.stringify(other) ? emptyPlan(calendar) : plan;
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {
