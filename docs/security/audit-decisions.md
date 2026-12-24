@@ -152,7 +152,7 @@ curl -s -X POST -H 'content-type: application/json' \
 
 ## Owner steps
 
-[#324](https://github.com/johnyuencm/CoursesPlanner/issues/324) tracks the open owner items. These steps say how to answer them, and what each answer starts.
+[#324](https://github.com/johnyuencm/CoursesPlanner/issues/324), the owner issue, tracks the open owner items. These steps say how to answer them, and what each answer starts.
 
 1. Write each answer as a comment on #324. Name the item and the answer, for example "`parse5` row: confirm". A ticked box alone does not record an answer.
 2. The owner does not need to edit this file. The next recheck ([#321](https://github.com/johnyuencm/CoursesPlanner/issues/321)) reads the comments and updates this file ([Recheck](#recheck), step 7).
