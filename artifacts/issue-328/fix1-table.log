@@ -1,0 +1,51 @@
+# Fix round 1, slice Issue states (test 16). node v22.23.5
+
+## RED 1: new test 16 on the record of 12872e5 (no Issue states section)
+$ tsx --test --test-reporter=tap tests/audit-decisions.test.ts
+exit=1
+not ok 16 - each state in Issue states has an exit to another state, and each row names an actor of the list (\#328, RCA 2026-12-24)
+  error: 'no "## Issue states" section'
+# tests 16
+# pass 15
+# fail 1
+
+## RED 2: a table where the state Stopped has no exit row
+exit=1
+not ok 16 - each state in Issue states has an exit to another state, and each row names an actor of the list (\#328, RCA 2026-12-24)
+  error: 'the state "Stopped" must have an exit: a row that starts in "Stopped" and ends in another state'
+# tests 16
+# pass 15
+# fail 1
+
+## RED 3: the whole table, but Owner steps and Recheck do not link to it yet
+exit=1
+not ok 16 - each state in Issue states has an exit to another state, and each row names an actor of the list (\#328, RCA 2026-12-24)
+  error: 'Owner steps must link to the table: "[Issue states](#issue-states)"'
+# tests 16
+# pass 15
+# fail 1
+
+## GREEN: the table, the links, and the steps that point to it
+$ npx tsc --noEmit -p .
+exit=0
+$ tsx --test --test-reporter=tap tests/audit-decisions.test.ts
+exit=0
+ok 1 - the recheck runs the build, the bundle loop and the vinext check before the accept gate (\
+ok 2 - each line of the Worker bundle loop has a string from the package code and a control count
+ok 3 - the open owner items link to the Decisions table and do not repeat a status (\#242)
+ok 4 - each package of a Decisions row that says No has a line in the bundle loop, or Evidence sa
+ok 5 - the recorded loop output has the loop lines, each with control above 0 and bundle 0 (\#242
+ok 6 - the loop greps the Worker bundle that the Scope line names (\#242)
+ok 7 - each Decisions row that accepts a finding says No for the Worker bundle (\#325)
+ok 8 - the bundle loop prints STOP only when the Worker bundle folder is missing or empty, and th
+ok 9 - the owner answers are a step after the accept gate, not part of the step for each finding 
+ok 10 - a reject replaces the whole Decision cell, and a finding that stays after npm audit fix go
+ok 11 - the stop, the version bump, the owner reject and the old bundle are covered (review 2026-1
+ok 12 - section() skips heading lines in a fenced code block (\#328, N3)
+ok 13 - a stop in the accept step skips each later step, and each later step says so (\#328, TP333
+ok 14 - the owner issue closes only after the pull request that applies the answers merges (\#328,
+ok 15 - each Owner step that starts the recheck now replaces the whole start sentence of the \#321
+ok 16 - each state in Issue states has an exit to another state, and each row names an actor of th
+# tests 16
+# pass 16
+# fail 0

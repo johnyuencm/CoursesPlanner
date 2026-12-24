@@ -242,3 +242,23 @@ test("each Owner step that starts the recheck now replaces the whole start sente
   const rule = /replace the whole sentence that starts with "Start on \d{4}-\d{2}-\d{2}" with "Start now\."/;
   for (const line of lines) assert.match(line, rule, `this line must replace the whole start sentence: ${line.trim()}`);
 });
+
+test("each state in Issue states has an exit to another state, and each row names an actor of the list (#328, RCA 2026-12-24)", () => {
+  // Each review round found one more state with no next step: how to start early (UA325-1), then what to do after
+  // a stop (UA328-1). The table puts each state and its exits in one place (docs/reviews/2026-12-24-rca-audit-record-loop.md).
+  const text = section("Issue states");
+  const actors = new Set([...text.matchAll(/^- \*\*([^*]+):\*\* /gm)].map(([, name]) => name));
+  assert.ok(actors.size > 0, 'Issue states must list each actor in a bullet "- **Name:** what it is"');
+  const table = text.split("\n").filter((line) => line.startsWith("|") && !line.startsWith("|---"));
+  const [header, ...rows] = table.map((line) => line.split("|").slice(1, -1).map((cell) => cell.trim()));
+  assert.deepEqual(header, ["State", "Event", "Actor", "Issue action", "Next state"], "the Issue states table must have the columns State, Event, Actor, Issue action and Next state");
+  for (const [state, event, actor, action] of rows) {
+    assert.ok(event && action, `the row of "${state}" must have an event and an issue action`);
+    assert.ok(actors.has(actor), `the row "${state}: ${event}" must name an actor of the list (${[...actors].join(", ")}), not "${actor}"`);
+  }
+  const states = new Set(rows.flatMap(([state, , , , next]) => [state, next]));
+  for (const state of ["Waiting", "Owner answered", "Recheck running", "Stopped", "Answers PR open", "Merged"]) assert.ok(states.has(state), `the table must have the state "${state}"`);
+  for (const state of states) assert.ok(rows.some(([from, , , , to]) => from === state && to !== state), `the state "${state}" must have an exit: a row that starts in "${state}" and ends in another state`);
+  assert.match(section("Owner steps"), /\(#issue-states\)/, 'Owner steps must link to the table: "[Issue states](#issue-states)"');
+  assert.match(section("Recheck"), /\(#issue-states\)/, 'Recheck must link to the table: "[Issue states](#issue-states)"');
+});

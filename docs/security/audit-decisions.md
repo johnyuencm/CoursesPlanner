@@ -78,7 +78,7 @@ npm audit --omit=dev
 rm -rf .cloudflare/output
 npm run build
 B=.cloudflare/output/v1/workers/default/bundle
-test -n "$(ls -A "$B" 2>/dev/null)" || { echo "STOP: no Worker bundle at $B. Check that npm run build exited 0. docs/deploy.md says where the build writes the bundle."; false; } &&
+test -n "$(ls -A "$B" 2>/dev/null)" || { echo "STOP: no Worker bundle at $B. Check that npm run build exited 0. docs/deploy.md says where the build writes the bundle. If the cause is local, fix it and do Recheck step 4 again, one time only. Else stop at Recheck step 6."; false; } &&
 while IFS='|' read -r pkg s; do
   printf '%s | %s | control %s | bundle %s\n' "$pkg" "$s" \
     "$(grep -rlF -- "$s" "node_modules/$pkg" | wc -l)" "$(grep -rlF -- "$s" "$B" | wc -l)"
@@ -152,7 +152,7 @@ curl -s -X POST -H 'content-type: application/json' \
 
 ## Owner steps
 
-[#324](https://github.com/johnyuencm/CoursesPlanner/issues/324), the owner issue, tracks the open owner items. These steps say how to answer them, and what each answer starts.
+[#324](https://github.com/johnyuencm/CoursesPlanner/issues/324), the owner issue, tracks the open owner items. These steps say how to answer them, and what each answer starts. [Issue states](#issue-states) gives each state of #324 and #321, and who acts next.
 
 1. Write each answer as a comment on #324. Name the item and the answer, for example "`parse5` row: confirm". A ticked box alone does not record an answer.
 2. The owner does not need to edit this file. The next recheck ([#321](https://github.com/johnyuencm/CoursesPlanner/issues/321)) reads the comments and updates this file ([Recheck](#recheck), step 7).
@@ -160,7 +160,7 @@ curl -s -X POST -H 'content-type: application/json' \
    - Reject: the agent replaces the whole Decision cell with "Rejected by the owner on YYYY-MM-DD", a link to the comment and the fix issue. The row must not still say "Accepted by an agent". It also opens a fix issue with the label `ready-for-agent`.
    - A "yes" to an optional override (`fflate` or `parse5`): the agent opens a fix issue with the label `ready-for-agent`, as for a reject. The fix issue starts from the "Owner option (not done)" bullet of [Why `fflate` stays](#why-fflate-stays) or [Why `domutils` and `parse5` stay](#why-domutils-and-parse5-stay). A "no" changes nothing.
    - The agent writes the answer about the rule "local operator tools only" in the **Owner decision** line.
-   - When each item has an answer, the agent removes the label `ready-for-human`. It closes the owner issue only after the pull request that applies the answers merges ([Recheck](#recheck), step 7).
+   - When each item has an answer, the merge routine closes the owner issue only after the pull request that applies the answers merges. Its close comment links the merged change. The label `ready-for-human` stays until then ([Issue states](#issue-states)).
    - To start the recheck before 2027-01-23, edit the #321 body: replace the whole sentence that starts with "Start on 2027-01-23" with "Start now." A comment on #321 does not start it.
    - The pull-tickets routine reads the open issues and their bodies. Its next run can then take #321. A run takes at most 2 tickets, so other tickets can come first.
 3. A reject of the rule "local operator tools only" is also a reject of the `css-what`, `domutils` and `parse5` rows. The fix issue starts from these facts:
@@ -174,7 +174,7 @@ curl -s -X POST -H 'content-type: application/json' \
 
 Recheck on 2027-01-23, or at the next bump of `vinext`, `@vinext/cloudflare`, `wrangler` or `cheerio`, whichever is first.
 
-[#321](https://github.com/johnyuencm/CoursesPlanner/issues/321) tracks the next recheck.
+[#321](https://github.com/johnyuencm/CoursesPlanner/issues/321) tracks the next recheck. [Issue states](#issue-states) gives each state of #321 and #324, and who acts next.
 
 Do the steps in this order. Step 6 uses the results of steps 4 and 5.
 
@@ -192,17 +192,39 @@ Do the steps in this order. Step 6 uses the results of steps 4 and 5.
 3. Add each package of a new finding to the loop in [Evidence](#evidence). Use a string from the package code, not the package name.
    - A bundle often has no package names. So a zero count for a name is weak proof.
 4. Run `rm -rf .cloudflare/output`, then `npm run build`, then the loop in [Evidence](#evidence). The build must exit 0. Each control count must be above 0. Each bundle count must be 0.
-   - A `STOP` line means that the build wrote no Worker bundle at `$B`. Then the loop prints no counts, and the step fails.
+   - A `STOP` line means that the build wrote no Worker bundle at `$B`. Then the loop prints no counts, and the step fails. Step 6 says when you can do this step again.
 5. Do the [vinext advisories](#vinext-advisories) check. The pass result is `{}`.
 6. For each finding that has no non-major fix:
    - Accept the finding only when step 4 and step 5 pass. Add or update its row in [Decisions](#decisions).
    - The owner decision names only `ws`, `fflate` and `terser`. For another package, write "Owner to confirm" in its row.
    - Keep "Confirmed by the owner on YYYY-MM-DD" in a row while its advisories stay the same. Do not change it back to "Owner to confirm". If the row gets a new advisory, write "Owner to confirm" again.
    - Keep "Rejected by the owner on YYYY-MM-DD" and its links in a row while the finding stays. Do not accept that row again.
-   - If step 4 or step 5 fails, stop, also when no finding needs this step. Open an owner issue with the advisory, the chain and the output of steps 4 and 5. A stop skips steps 7 and 8.
+   - If step 4 or step 5 fails, stop, also when no finding needs this step. If the cause is local, first fix it and do the failed step again, one time only. A local cause is, for example, no `npm ci` or a network error. On a stop, do the issue actions of the row that goes to Stopped in [Issue states](#issue-states). These actions put the advisory, the chain and the output of steps 4 and 5 in a stop issue. A stop skips steps 7 and 8.
 7. Read the owner answers on the owner issue (now #324), also when no finding is left. Skip this step when step 6 stopped the recheck.
    - Update the rows and the **Owner decision** line from the answers, as [Owner steps](#owner-steps) says.
-   - When each owner item has an answer, remove the label `ready-for-human` from the owner issue. Ask in the pull request body to close the owner issue after the merge.
-   - Close the owner issue only after the pull request that applies the answers merges to `master`. Close it with a comment that links the merged change.
+   - When each owner item has an answer, ask in the pull request body to close the owner issue after the merge. Keep the label `ready-for-human` on the owner issue until then, so that a pull-tickets run does not take it.
+   - The merge routine closes the owner issue only after the pull request that applies the answers merges to `master`. Its close comment links the merged change ([Issue states](#issue-states)).
 8. Update this file: the date, the base, the result, the table, the evidence and the next recheck date. Skip this step when step 6 stopped the recheck.
    - The next recheck date is one month after this recheck. Open a new recheck issue for that date, and link it in this file.
+   - Then open the pull request. Do the issue actions of the row that goes to Answers PR open in [Issue states](#issue-states).
+
+## Issue states
+
+This table gives each state of the recheck issue, now [#321](https://github.com/johnyuencm/CoursesPlanner/issues/321), and of the owner issue, now [#324](https://github.com/johnyuencm/CoursesPlanner/issues/324). A stop issue is an issue that [Recheck](#recheck) step 6 opens when the recheck stops. Each state has at least one exit: a row that goes to another state. The steps in [Owner steps](#owner-steps) and [Recheck](#recheck) follow this table.
+
+- **Owner:** the repository owner, a person.
+- **Recheck agent:** the agent that does the [Recheck](#recheck) steps. It is a pull-tickets run that takes the recheck issue, or the agent that bumps a package that Recheck names.
+- **Merge routine:** the merge-branches-to-master run that merges the pull request. It reads the pull request body. If a person merges the pull request, that person does the actions of the merge routine.
+
+| State | Event | Actor | Issue action | Next state |
+|---|---|---|---|---|
+| Waiting | Each owner item has an answer in a comment on the owner issue ([Owner steps](#owner-steps)). | Owner | No change to the labels. The owner issue keeps `ready-for-human`, so a pull-tickets run does not take it. | Owner answered |
+| Waiting | The start date in the recheck issue body comes, the body says "Start now.", or an agent bumps a package that [Recheck](#recheck) names. | Recheck agent | Assign the recheck issue to the run. | Recheck running |
+| Owner answered | The start date in the recheck issue body comes, the body says "Start now.", or an agent bumps a package that [Recheck](#recheck) names. | Recheck agent | Assign the recheck issue to the run. The answers wait for step 7. | Recheck running |
+| Recheck running | Step 4 or step 5 fails from a local cause, for example no `npm ci` or a network error. | Recheck agent | No issue action. Fix the cause and do the failed step again, one time only. | Recheck running |
+| Recheck running | Step 4 or step 5 fails again, or from a cause that is not local. | Recheck agent | Stop at step 6. Write the advisory, the chain and the output of steps 4 and 5 on the stop issue. If a stop issue is open, write them in a comment on it. Else open a stop issue with them and the label `ready-for-human`. On the recheck issue, write a comment that links the stop issue. Replace the label `ready-for-agent` with `ready-for-human` on the recheck issue. On the owner issue, write a comment that links the stop issue. The comment says: answer the stop issue first, and the next recheck applies your answers. | Stopped |
+| Recheck running | Step 4 and step 5 pass. | Recheck agent | Do steps 6 to 8. Open the pull request, and ask in its body for the actions of the Merged row. Write a comment that links the pull request on the recheck issue and on the owner issue. | Answers PR open |
+| Stopped | The owner writes a fix or a decision on the stop issue. | Owner | Replace the label `ready-for-human` with `ready-for-agent` on the recheck issue. Keep the stop issue open until a recheck passes. | Waiting |
+| Answers PR open | The review of the pull request passes. | Merge routine | Merge the pull request to `master`. | Merged |
+| Answers PR open | The owner closes the pull request without a merge. | Owner | Write the reason in a comment on the recheck issue. Close the new recheck issue that step 8 opened. | Waiting |
+| Merged | The merge routine reads the pull request body after the merge. | Merge routine | Write a comment that links the merged change on the owner issue, on the recheck issue and on an open stop issue. Close the recheck issue and the stop issue. Close the owner issue only when each owner item has an answer. | Waiting |
