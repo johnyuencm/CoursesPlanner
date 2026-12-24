@@ -1,0 +1,60 @@
+# #353 verify on the PR head (the steps of .github/workflows/ci.yml, run locally: GitHub Actions does not run for this repo).
+# The head below is the code head. The records commit after it changes only docs/.
+
+== verify on head 8d57d858, node v24.22.3, npm 11.19.1, 2026-12-24T19:05:24Z
+npm ci exit=0
+npm run typecheck exit=0
+npm test exit=0
+npm run build exit=0
+npm test: ℹ tests 608 ℹ pass 608 ℹ fail 0
+build: 0 SecurityFatalError lines; last line: Build complete.
+
+== verify on head 8d57d858, node v22.23.5, npm 10.9.9, 2026-12-24T19:06:16Z
+npm ci exit=0
+npm run typecheck exit=0
+npm test exit=0
+npm run build exit=0
+npm test: # tests 608 # pass 608 # fail 0
+build: 0 SecurityFatalError lines; last line: Build complete.
+
+== script checks
+node --check docs/reviews/2026-12-24-issue77-live-walk.cjs exit=0
+bash -n docs/reviews/2026-12-24-issue353-mutants.sh exit=0
+git diff --check 2fcb2e04 HEAD exit=0
+
+== journal index check: each entry file has a line in docs/JOURNAL.md, and each line names a file that exists
+# check: for f in docs/journal/entries/*; do b=$(basename "$f"); grep -qF "(journal/entries/$b)" docs/JOURNAL.md || echo "MISSING $b"; done
+#        grep -oE "\(journal/entries/[^)]+\)" docs/JOURNAL.md | tr -d "()" | sed "s#^journal/#docs/journal/#" | while read p; do [ -f "$p" ] || echo "DANGLING $p"; done
+### journal check, base 2fcb2e04 (git show 2fcb2e04:docs/JOURNAL.md)
+MISSING 2026-12-16-pull-tickets-run-2152.md
+MISSING 2026-12-17-pull-tickets-run-1852.md
+MISSING 2026-12-17-pull-tickets-run-2152.md
+MISSING 2026-12-17-review-fixes-0131.md
+MISSING 2026-12-18-review-fixes-0131.md
+MISSING 2026-12-20-pull-tickets-run-1852.md
+MISSING 2026-12-20-pull-tickets-run-2152.md
+MISSING 2026-12-21-pull-tickets-run-1852.md
+MISSING 2026-12-21-pull-tickets-run-2152.md
+MISSING 2026-12-21-review-fixes-0131.md
+MISSING 2026-12-22-review-fixes-1654.md
+MISSING 2026-12-23-past-commits-review-0131.md
+MISSING 2026-12-23-past-commits-review-1654.md
+MISSING 2026-12-23-pull-tickets-run-1852.md
+MISSING 2026-12-23-pull-tickets-run-2152.md
+MISSING 2026-12-23-review-fixes-0131.md
+MISSING 2026-12-24-merge-run-0852.md
+MISSING 2026-12-24-merge-run-pr342.md
+MISSING 2026-12-24-merge-run-pr343.md
+MISSING 2026-12-24-review-fixes-0131.md
+MISSING 2026-12-24-review-fixes-0504.md
+result: 21 lines
+### journal check, head 8d57d858
+result: 0 lines
+### mutation J1: drop the 2026-12-24-merge-run-pr343.md line
+MISSING 2026-12-24-merge-run-pr343.md
+### mutation J2: typo 2026-12-18-review-fixes-0131.md -> 2026-12-18-review-fix-0131.md
+MISSING 2026-12-18-review-fixes-0131.md
+DANGLING docs/journal/entries/2026-12-18-review-fix-0131.md
+
+### journal check with the #353 entry and its index line (records commit)
+result: 0 lines (93 entry files)

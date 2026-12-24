@@ -1,0 +1,53 @@
+# #353 mutant runs: docs/reviews/2026-12-24-issue353-mutants.sh <PORT> <mutation>
+# Same server as docs/reviews/2026-12-24-issue353-live-walk.log. Script at 1773a8be. Node 24.22.3.
+# Each run copies the walk to a temp folder, applies one change, and runs the copy. A wrong fix must give exit 2 in some runs.
+#
+# Totals (runs: exit 0 / exit 2):
+#   none (the fix):          11 runs: 11 / 0
+#   no-listener (no fix):     5 runs:  1 / 4   (the 2 RED runs in the live walk log: 0 / 2)
+#   late-listener:            6 runs:  2 / 4
+#   long-timeout (60 s):      6 runs:  4 / 2   (a failed run waits the full 60 s: the event never comes)
+# The bug is a race, so a wrong fix can pass one run. The fix passed 11 of 11 runs here and 4 of 4 runs in the live walk log.
+
+change for no-listener (git diff --no-index -U0 of the copy, from the script output):
+  -  // Keep file chooser interception on for the whole walk: a listener added with a fast key press can come too late (#353).
+  -  page.on('filechooser', () => {});
+change for late-listener (git diff --no-index -U0 of the copy, from the script output):
+  -  // Keep file chooser interception on for the whole walk: a listener added with a fast key press can come too late (#353).
+  -  page.on('filechooser', () => {});
+  +  page.on('filechooser', () => {});
+change for long-timeout (git diff --no-index -U0 of the copy, from the script output):
+  -  // Keep file chooser interception on for the whole walk: a listener added with a fast key press can come too late (#353).
+  -  page.on('filechooser', () => {});
+  -  const [chooser] = await Promise.all([page.waitForEvent('filechooser'), page.keyboard.press('Enter')]);
+  +  const [chooser] = await Promise.all([page.waitForEvent('filechooser', { timeout: 60000 }), page.keyboard.press('Enter')]);
+
+Runs (UTC start | exit and wall time | PASS lines | error or result):
+18:52:26Z mutation none | script exit=0 | PASS 36 of 36 | All checks passed
+18:52:29Z mutation late-listener | script exit=2 | PASS 22 of 36 | ERROR page.waitForEvent: Timeout 30000ms exceeded while waiting for event "filechooser"
+18:53:02Z mutation long-timeout | script exit=0 | PASS 36 of 36 | All checks passed
+18:54:26Z mutation none run 1 | script exit=0, wall 3s | PASS 36 of 36 | All checks passed
+18:54:29Z mutation none run 2 | script exit=0, wall 3s | PASS 36 of 36 | All checks passed
+18:54:32Z mutation none run 3 | script exit=0, wall 3s | PASS 36 of 36 | All checks passed
+18:54:35Z mutation none run 4 | script exit=0, wall 3s | PASS 36 of 36 | All checks passed
+18:54:38Z mutation none run 5 | script exit=0, wall 4s | PASS 36 of 36 | All checks passed
+18:54:42Z mutation none run 6 | script exit=0, wall 3s | PASS 36 of 36 | All checks passed
+18:54:45Z mutation none run 7 | script exit=0, wall 3s | PASS 36 of 36 | All checks passed
+18:54:48Z mutation none run 8 | script exit=0, wall 3s | PASS 36 of 36 | All checks passed
+18:54:51Z mutation none run 9 | script exit=0, wall 3s | PASS 36 of 36 | All checks passed
+18:54:54Z mutation none run 10 | script exit=0, wall 3s | PASS 36 of 36 | All checks passed
+18:54:57Z mutation no-listener run 1 | script exit=2, wall 31s | PASS 4 of 36 | ERROR page.waitForEvent: Timeout 30000ms exceeded while waiting for event "filechooser"
+18:55:28Z mutation no-listener run 2 | script exit=2, wall 33s | PASS 22 of 36 | ERROR page.waitForEvent: Timeout 30000ms exceeded while waiting for event "filechooser"
+18:56:01Z mutation no-listener run 3 | script exit=2, wall 33s | PASS 22 of 36 | ERROR page.waitForEvent: Timeout 30000ms exceeded while waiting for event "filechooser"
+18:56:34Z mutation no-listener run 4 | script exit=0, wall 3s | PASS 36 of 36 | All checks passed
+18:56:37Z mutation no-listener run 5 | script exit=2, wall 33s | PASS 22 of 36 | ERROR page.waitForEvent: Timeout 30000ms exceeded while waiting for event "filechooser"
+18:57:21Z mutation late-listener run 1 | script exit=2, wall 32s | PASS 22 of 36 | ERROR page.waitForEvent: Timeout 30000ms exceeded while waiting for event "filechooser"
+18:57:53Z mutation late-listener run 2 | script exit=2, wall 32s | PASS 4 of 36 | ERROR page.waitForEvent: Timeout 30000ms exceeded while waiting for event "filechooser"
+18:58:25Z mutation late-listener run 3 | script exit=0, wall 3s | PASS 36 of 36 | All checks passed
+18:58:28Z mutation late-listener run 4 | script exit=2, wall 32s | PASS 22 of 36 | ERROR page.waitForEvent: Timeout 30000ms exceeded while waiting for event "filechooser"
+18:59:00Z mutation late-listener run 5 | script exit=0, wall 3s | PASS 36 of 36 | All checks passed
+18:59:08Z mutation long-timeout run 1 | script exit=0, wall 3s | PASS 36 of 36 | All checks passed
+18:59:11Z mutation long-timeout run 2 | script exit=0, wall 3s | PASS 36 of 36 | All checks passed
+18:59:14Z mutation long-timeout run 3 | script exit=2, wall 62s | PASS 4 of 36 | ERROR page.waitForEvent: Timeout 60000ms exceeded while waiting for event "filechooser"
+19:00:16Z mutation long-timeout run 4 | script exit=0, wall 3s | PASS 36 of 36 | All checks passed
+19:00:19Z mutation long-timeout run 5 | script exit=2, wall 63s | PASS 22 of 36 | ERROR page.waitForEvent: Timeout 60000ms exceeded while waiting for event "filechooser"
