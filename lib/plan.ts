@@ -1,4 +1,4 @@
-import type { Catalog, Course, Eligibility, PlannedCourse, PlanIssue, Semester, StudentPlan } from "./types";
+import type { Catalog, Course, Eligibility, PlannedCourse, PlanIssue, Semester, StudentPlan, TermCalendar } from "./types";
 import type { TargetPathNode, TermPlacement } from "./target-path";
 import { targetPathSnapshot, termSlug } from "./target-path";
 import { validatePlan } from "./requirements-v2";
@@ -256,7 +256,7 @@ export function previewChainInsert(
   const eligibility = course
     ? getEligibility(course, history)
     : { status: "locked" as const, missing: [code], reasons: [`${code} is not in this catalog.`] };
-  const snapshot = targetPathSnapshot(code, courses, plan);
+  const snapshot = targetPathSnapshot(code, courses, plan, catalog?.termCalendar);
   const remainingCodes = snapshot.path.remainingCodes;
   const reusedCodes = snapshot.path.nodes
     .filter((node) => node.role === "completed" || node.role === "waived" || node.role === "planned")
@@ -533,7 +533,10 @@ export function addableProgramCodes(courses: Iterable<{ code: string; requiremen
   return [...courses].filter((course) => course.requirementType !== "external").map((course) => course.code);
 }
 
-export function emptyPlan(): StudentPlan {
+/** The default plan of the catalog's term calendar. A quarter plan adds Winter terms over the same two years (#76). */
+export function emptyPlan(calendar: TermCalendar = "semester"): StudentPlan {
+  const winter = (year: number): Semester[] =>
+    calendar === "quarter" ? [{ id: `winter-${year}`, name: `Winter ${year}`, type: "academic", courses: [] }] : [];
   return {
     version: 1,
     completedCourses: [],
@@ -541,9 +544,11 @@ export function emptyPlan(): StudentPlan {
     completedCredits: {},
     semesters: [
       { id: "fall-2026", name: "Fall 2026", type: "academic", courses: [] },
+      ...winter(2027),
       { id: "spring-2027", name: "Spring 2027", type: "academic", courses: [] },
       { id: "summer-2027-coop", name: "Summer 2027 Co-op", type: "coop", courses: [] },
       { id: "fall-2027", name: "Fall 2027", type: "academic", courses: [] },
+      ...winter(2028),
       { id: "spring-2028", name: "Spring 2028", type: "academic", courses: [] },
     ],
   };
