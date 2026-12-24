@@ -33,6 +33,7 @@ import {
   readCatalogValue,
   writeCatalogValue,
 } from "@/lib/catalog-key";
+import { programPathways } from "@/lib/pathways";
 import { programRoutes } from "@/lib/routes";
 import { requirementTier, validatePlan } from "@/lib/requirements-v2";
 import { courseRequirementIssue, PLAN_CHECKS, requirementIssueHeadline } from "@/lib/validation";
@@ -340,7 +341,8 @@ export function useAppContextValue(catalogKey: string = DEFAULT_CATALOG_KEY): Ap
     const key = catalogKey;
     try {
       const saved = readCatalogValue(window.localStorage, "career-target", key);
-      if (saved) setCareerTargetIdState(saved);
+      // Before #73 every program offered the default program's paths, so a saved target can name a path this program does not have.
+      if (saved && programPathways(key).some((pathway) => pathway.id === saved)) setCareerTargetIdState(saved);
     } catch {
       /* Career target is optional; plan persistence is separate. */
     }

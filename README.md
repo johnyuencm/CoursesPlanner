@@ -150,7 +150,7 @@ Never run an unbounded crawl: `--crawl-roadmaps` requires `--limit=<1..100>`. `-
 | `lib/catalog.ts` | Normalized catalog trust-boundary validation and disk loading |
 | `lib/plan.ts` | LocalStorage plan validation and corruption recovery |
 | `lib/validation.ts` | Eligibility, dependency closure, and degree-progress validation |
-| `config/pathways.json` | Default persona course sets (recommendation only) |
+| `config/pathways.json` | Persona course sets of the default program (recommendation only). `lib/pathways.ts` maps each catalog key to its pathway file. A program with no file shows an empty Paths page (#73) |
 | `data/raw/` | Cached official HTML and research fixtures |
 | `tests/` | Parser, catalog-service, validation, and persistence tests |
 | `docs/` | Doc index, operator notes, journal, wiki, specs, research and review records. Start at [`docs/README.md`](docs/README.md) |

@@ -12,7 +12,6 @@ import {
   Save,
   TriangleAlert,
 } from "lucide-react";
-import pathwayConfig from "@/config/pathways.json";
 import type { Course, Pathway } from "@/lib/types";
 import { analyzeResolvedCriticalPath } from "@/lib/critical-path";
 import { requirementView } from "@/lib/requirements-v2";
@@ -20,11 +19,12 @@ import { catalogCodeGrammar } from "@/lib/course-code";
 import { readCatalogValue, writeCatalogValue } from "@/lib/catalog-key";
 import { catalogWords } from "@/lib/catalog-words";
 import { PERSONA_PROMPT, buildPathwayOverlay, overlayNodeCopy } from "@/lib/pathway-overlay";
+import { programPathways } from "@/lib/pathways";
 import { getEligibility } from "@/lib/validation";
 import { useApp, useRoutes } from "@/components/app-provider";
 import { CatalogState } from "@/components/catalog-state";
 import { requirementBadge } from "@/components/course-card";
-import { PageHeading, creditLabel } from "@/components/ui";
+import { EmptyState, PageHeading, creditLabel } from "@/components/ui";
 
 function validPathways(value: unknown, catalogKey: string): value is Pathway[] {
   const codePattern = catalogCodeGrammar(null, catalogKey).pattern;
@@ -47,10 +47,26 @@ function validPathways(value: unknown, catalogKey: string): value is Pathway[] {
   });
 }
 
-const defaults = pathwayConfig as Pathway[];
 const HEADING_COPY = "Pick a persona. Core, recommended and dependency-critical ★ courses overlay the Explore map; everything else fades. These never change official degree rules.";
 
+/** The paths of this program. A program with no pathway file gets an empty state, never the paths of another program (#73). */
 export function PathwaysWorkspace() {
+  const defaults = programPathways(useApp().catalogKey);
+  return defaults.length ? <PersonaWorkspace defaults={defaults} /> : <NoPathways />;
+}
+
+/** It needs no catalog, so it shows at once. Edits saved under this key stay in storage, but they are copies of the paths of another program. */
+function NoPathways() {
+  const routes = useRoutes();
+  return <>
+    <PageHeading title="Paths" description="A path is a suggested set of courses for one career goal. It never changes the degree requirements." />
+    <EmptyState icon={<Compass size={25} />} title="No suggested paths for this program yet" action={<Link className="button button-primary" href={routes.explore}>Open the course map</Link>}>
+      The course map shows what each course unlocks, so you can plan without a path.
+    </EmptyState>
+  </>;
+}
+
+function PersonaWorkspace({ defaults }: { defaults: Pathway[] }) {
   const { catalogKey, catalog, progress, openCourse, openPicker, plan, announce, notice, careerTargetId, setCareerTargetId, hydrated } = useApp();
   // The reset Undo belongs to this page: leaving Paths withdraws it, so it can never act on a page that is gone.
   const resetNotice = useRef<number | null>(null);

@@ -5,7 +5,6 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { Handle, MarkerType, Position, type Edge, type Node, type NodeProps } from "@xyflow/react";
 import { ArrowLeft, ArrowRight, CalendarPlus, ChevronDown, ChevronUp, Crosshair, Info, List, Maximize2, Minimize2, Network, Plus, RotateCcw, Search, X, ZoomIn, ZoomOut } from "lucide-react";
-import pathwayConfig from "@/config/pathways.json";
 import {
   clampGraphZoom,
   compactGraphStatusLabel,
@@ -45,10 +44,11 @@ import {
   type GraphViewSnapshot,
   type RelationshipSelection,
 } from "@/lib/graph";
-import type { Course, Pathway, ProgramRoadmap, StudentPlan } from "@/lib/types";
+import type { Course, ProgramRoadmap, StudentPlan } from "@/lib/types";
 import { consumeExploreFocus } from "@/lib/catalog-view";
 import { catalogWords } from "@/lib/catalog-words";
 import { catalogCodeGrammar } from "@/lib/course-code";
+import { programPathways } from "@/lib/pathways";
 import { parseExploreFocus } from "@/lib/routes";
 import { isPlaceholderCourse } from "@/lib/course-pages";
 import { expressionLabel, getEligibility } from "@/lib/validation";
@@ -75,8 +75,6 @@ import { TargetPathCard, SetAsTargetButton, WhyBlockedCard, CriticalPathCard } f
 import { RequirementTree } from "./requirement-tree";
 import { QuietStatus, SlowLoadContext, creditLabel, useBoxHold } from "./ui";
 import { GraphCanvas } from "./graph-canvas";
-
-const pathways = pathwayConfig as Pathway[];
 
 type GraphData = {
   code: string;
@@ -221,7 +219,8 @@ export function GraphInspectorActions({
 }
 
 function GraphWorkspace({ roadmap, requestedFocus = null, held = false }: { roadmap: ProgramRoadmap | null; requestedFocus?: string | null; held?: boolean }) {
-  const { catalog: appCatalog, openCourse, openPicker, plan, addCourses, hydrated, careerTargetId, courseTargetCode, workspaceSelection, setWorkspaceSelection, announce } = useApp();
+  const { catalogKey, catalog: appCatalog, openCourse, openPicker, plan, addCourses, hydrated, careerTargetId, courseTargetCode, workspaceSelection, setWorkspaceSelection, announce } = useApp();
+  const pathways = programPathways(catalogKey);
   // While the loading box holds (useBoxHold, #249), the map acts as if the catalog did not come yet. Its effects then run when it lands, as before.
   const catalog = held ? null : appCatalog;
   const routes = useRoutes();
@@ -274,7 +273,7 @@ function GraphWorkspace({ roadmap, requestedFocus = null, held = false }: { road
       catalog && !overrideActive
         ? analyzeResolvedCriticalPath(courseTargetCode, careerTargetId, pathways, catalog.courses, plan, catalog.termCalendar)
         : null,
-    [catalog, overrideActive, courseTargetCode, careerTargetId, plan],
+    [catalog, overrideActive, courseTargetCode, careerTargetId, pathways, plan],
   );
   const bottleneckCodes = criticalPathOn && criticalPath?.status === "ok" ? criticalPath.bottleneck : null;
   const overlay = useMemo(() => {
@@ -285,7 +284,7 @@ function GraphWorkspace({ roadmap, requestedFocus = null, held = false }: { road
       coreCourses: requirementView(catalog.requirements).core,
       bottleneck: criticalPath?.status === "ok" ? criticalPath.bottleneck : [],
     });
-  }, [overrideActive, catalog, overlayOn, careerTargetId, criticalPath]);
+  }, [overrideActive, catalog, overlayOn, careerTargetId, pathways, criticalPath]);
   useEffect(() => {
     if (overrideActive || !careerTargetId) return;
     setOverlayOn(true);
@@ -961,10 +960,11 @@ function GraphWorkspace({ roadmap, requestedFocus = null, held = false }: { road
             <dt>Earliest take term</dt>
             <dd>{takeTerm.label}<span className="muted small-text">{takeTerm.detail}</span></dd>
           </div>
-          <div>
+          {/* A program with no pathway file has no path to be relevant to (#73). */}
+          {pathways.length > 0 && <div>
             <dt>Pathway relevance</dt>
             <dd>{pathway.summary}</dd>
-          </div>
+          </div>}
           {overlay ? <div>
             <dt>Persona overlay</dt>
             <dd>{selectedOverlay.label || `Faded — outside ${overlay.personaName}`}</dd>

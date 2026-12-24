@@ -56,7 +56,9 @@ for (const [page, view, title, loaded] of pages) test(`after Try again on ${page
 
   const root = createRoot(document.body.appendChild(document.createElement("div")) as unknown as Element);
   // The board calls useRouter(), which needs a mounted app router, and Courses reads the URL query. Nothing here navigates.
-  const provider = createElement(AppProvider, { catalogKey: `test/retry-focus-${pages.findIndex((entry) => entry[0] === page)}`, children: createElement("main", null, view) });
+  // Only MSCS Seattle has paths (#73). The test before Paths loads another key, so this provider still asks for its catalog.
+  const catalogKey = page === "Paths" ? DEFAULT_CATALOG_KEY : `test/retry-focus-${pages.findIndex((entry) => entry[0] === page)}`;
+  const provider = createElement(AppProvider, { catalogKey, children: createElement("main", null, view) });
   const routed = createElement(SearchParamsContext.Provider, { value: new URLSearchParams() }, provider);
   await act(async () => root.render(createElement(AppRouterContext.Provider, { value: {} as never }, routed)));
   await act(async () => request?.reject(failure));

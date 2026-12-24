@@ -1,0 +1,89 @@
+Verify record for #73 (pathways per program), branch claude/73-pathways-per-program.
+Source head before the records commit: a624a2ba (fix: 500a651f, 2be6f63a, 1f84f458; docs: 0747dd5c). Base: origin/master 1d76a76e.
+Steps from .github/workflows/ci.yml, run locally (GitHub Actions does not run: billing).
+Node v22.23.5 and npm 10.9.9 on this machine. CI uses Node 24. package.json engines allow ^22.23.0.
+
+Step                     Exit  Result                                   Log
+npm ci                   0     installed                                verify-npm-ci.log
+npm run typecheck        0     tsc --noEmit clean                       verify-typecheck.log
+npm test                 0     565 tests, 565 pass, 0 fail              verify-test.log
+npm run build            0     vite build, "Build complete."            verify-build.log
+                               No SecurityFatalError.
+Base: 557 tests. The change adds 12 tests and removes 4:
+  +11 tests/program-pathways.test.ts (new file).
+  +1  tests/pathways-page.test.ts: the Map-tier Paths page with no pathway file shows the empty state (#138 text check kept).
+  -4  tests/published-programs.test.ts: "path pages stay out of the sitemap and get noindex until #73" (one per Map-tier program).
+      tests/program-pathways.test.ts now checks the same sitemap facts, and the course pages of those programs.
+Red first: the lookup test failed with ERR_MODULE_NOT_FOUND (lib/pathways), the server tests showed the paths of MSCS Seattle
+on Map-tier pages, and the 4 client tests failed with "no empty state", "career target: systems" and "the card counts paths".
+Four older tests used a test catalog key and expected paths. They now use the key of MSCS Seattle, the only program with paths:
+  tests/catalog-retry-focus.test.ts (Paths row), tests/explore-loaded-status.test.ts (career target),
+  tests/set-target-focus.test.ts (#290), tests/pathways-page.test.ts (#138 Map-tier text, with the Map-tier catalog).
+
+Mutation check: node artifacts/issue-73/mutation.cjs (exit 0, mutation.log)
+  M1 the old bug: every program gets the paths of MSCS Seattle   CAUGHT, 11 of 14 tests fail
+  M2 a saved career target is restored with no check              CAUGHT, 1 test fails
+  M3 the course card keeps Required by with no paths              CAUGHT, 1 test fails
+  M4 the map keeps Pathway relevance with no paths                CAUGHT, 1 test fails
+  M5 every program lists the path pages of MSCS Seattle           CAUGHT, 4 tests fail
+  M6 the sitemap keeps Paths for a program with no paths          CAUGHT, 4 tests fail
+  The script restores each file. git diff --exit-code on lib, components, app: exit 0.
+
+Live walk on the production runtime: vite preview with workerd, Playwright chromium.
+  NODE_PATH="$(npm root -g)" node artifacts/issue-73/live-walk.cjs http://127.0.0.1:8873
+  Final run: 97 PASS, 0 FAIL, exit 0 (live-walk.log).
+  Sizes 390x844 and 1440x900. Keyboard (Tab, Enter) and pointer (click).
+  Map-tier (Boston MSCS): Paths shows the empty state at once (no loading box), noindex, no Become control,
+    no persona text of MSCS Seattle, no side scroll, nothing covers it. "Open the course map" opens Explore by Enter and by click.
+    /pathways/systems answers 404. /courses/cs-5500 has no "Paths that use it". Course cards have no "Required by".
+    A career target and edited paths saved under this key before #73 do not show (Paths, map overlay, Pathway relevance).
+  MSCS Seattle: five personas and the Become control stay. Enter and click on a persona set the career target,
+    and the Become control follows. /pathways/systems answers 200. cs-5335 lists its paths. Cards keep "Required by".
+  Sitemap: the five path pages of MSCS Seattle, no Paths page of the Map-tier program, its course pages stay.
+  No page errors. Screenshots: map-paths-390x844.png, map-paths-1440x900.png, seattle-paths-390x844.png, seattle-paths-1440x900.png.
+  The first run had 4 FAIL lines from 2 script bugs, not product bugs: the text "Systems" also matched the description of
+  Machine Learning ("data-driven systems"), and the map help text names the persona overlay on every map.
+  The script now matches the persona name only, and checks the overlay toggle, its legend and the summary words.
+The preview stopped by process group (npm, vite and workerd).
+The build output (dist .vinext .next .cloudflare next-env.d.ts) is deleted.
+
+Merge of master (#342), 2026-12-24.
+Merge commit 55f2aaa7 joins head acef801d and origin/master 369b21ba (PR #342, merged as cdf951b7, for #76).
+It is an explicit merge commit. No rebase, no squash, no force push.
+Six files had conflicts. Each resolution keeps the #73 change and the #76 change:
+  app/[universityId]/[programId]/courses/[code]/page.tsx  Imports: keep catalogWords (#76) and programPathways (#73).
+  components/course-card.tsx      useApp() also gives catalogKey (#73). pathways = programPathways(catalogKey).
+  components/course-dialogs.tsx   The detail meta says {words.credits} (#76). CourseDependencyFields gets paths (#73).
+  components/overview.tsx         The career target comes from programPathways(catalogKey) (#73).
+                                  targetPathSnapshot gets catalog.termCalendar (#76).
+  components/program-summary.tsx  Keep the catalogWords import (#76). Remove the config/pathways.json import (#73).
+  lib/course-pages.ts             Same as components/program-summary.tsx.
+Git merged the other shared files with no conflict. A check of each file shows both changes:
+  course-graph.tsx and target-path.tsx (programPathways and termCalendar), app-provider.tsx (calendarSwaps, Undo
+  and the career target check), pathways-workspace.tsx, pathways/[id]/page.tsx (creditsLabel(course, catalog)).
+catalogWords check: the #73 change adds no user text with "semester", "term", "credit" or "unit".
+  Only two import lines have these words. Thus no new catalogWords change was necessary.
+
+Step (Node v22.23.5, npm 10.9.9)  Exit  Result
+npm ci                            0     installed
+npm run typecheck                 0     tsc --noEmit clean
+npm test                          0     597 tests, 597 pass, 0 fail, 0 skipped
+npm run build                     0     "Build complete." No SecurityFatalError.
+Step (Node v24.24.0, npm 10.9.9)  Exit  Result
+npm ci                            0     installed
+npm run typecheck                 0     tsc --noEmit clean
+npm test                          0     597 tests, 597 pass, 0 fail, 0 skipped
+npm run build                     0     "Build complete." No SecurityFatalError.
+Tests: master 589 (artifacts/issue-76/verify-head.log) + 565 (#73) - 557 (base 1d76a76e) = 597. The merge changes no test.
+git diff --check origin/master...HEAD: exit 2. All its lines are in two raw logs of acef801d:
+  verify-build.log (trailing spaces) and verify-typecheck.log (blank line at EOF). The merge does not touch them.
+  git diff --check origin/master...HEAD -- . ':!artifacts': exit 0.
+Mutation check (Node 22): exit 0. M1 to M6 are CAUGHT, with the same fail counts as above. Restore check: exit 0.
+Live walks on vite preview with workerd (Node 22 build, port 8873):
+  artifacts/issue-73/live-walk.cjs: 97 PASS, 0 FAIL, exit 0. The check lines are the same as in live-walk.log.
+    The screenshots have the same bytes as before.
+  artifacts/issue-76/live-walk.cjs: "96 of 96 checks pass.", exit 0. The check lines are the same as in its live-walk.log.
+  HTTP: Boston MSCS /pathways 200 "noindex, follow", /pathways/systems 404. MSCS Seattle: both pages 200.
+  Sitemap: 5 Seattle path pages, 1 Seattle Paths page, 0 Boston Paths or path pages, 62 Boston course pages.
+No script fix and no product fix was necessary. The preview stopped by process group. Port 8873 is free.
+The build output (dist .vinext .next .cloudflare next-env.d.ts) is deleted after each build.

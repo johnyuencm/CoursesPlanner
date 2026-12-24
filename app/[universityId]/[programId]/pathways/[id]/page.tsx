@@ -1,29 +1,26 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import pathwayConfig from "@/config/pathways.json";
 import { PageHeading } from "@/components/ui";
-import { courseSlug, creditsLabel, pathwayRobots, publicCourses, requirementLabel, requirementText, unmetRequirements } from "@/lib/course-pages";
+import { courseSlug, creditsLabel, publicCourses, requirementLabel, requirementText, unmetRequirements } from "@/lib/course-pages";
+import { programPathways } from "@/lib/pathways";
 import { pageTitle, readProgram, type ProgramParams } from "@/lib/program-page";
-import type { Pathway } from "@/lib/types";
-
-const pathways = pathwayConfig as Pathway[];
 
 type Props = { params: Promise<ProgramParams & { id: string }> };
 
 export const dynamicParams = false;
 
-export function generateStaticParams() {
-  return pathways.map((pathway) => ({ id: pathway.id }));
+/** Only the paths of this program get a page (#73). A program with no pathway file has none. */
+export function generateStaticParams({ params }: { params: ProgramParams }) {
+  return programPathways(`${params.universityId}/${params.programId}`).map((pathway) => ({ id: pathway.id }));
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { id } = await params;
-  const { catalog, name, shortName, routes } = await readProgram(params);
-  const pathway = pathways.find((item) => item.id === id);
+  const { key, name, shortName, routes } = await readProgram(params);
+  const pathway = programPathways(key).find((item) => item.id === id);
   if (!pathway) return {};
   return {
-    ...pathwayRobots(catalog),
     title: pageTitle(`${pathway.name} path`, shortName),
     description: `${pathway.description} Courses for the ${pathway.name} path in the ${name} program, with prerequisites and how each one counts.`,
     alternates: { canonical: routes.pathway(id) },
@@ -32,9 +29,10 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function PathwayPage({ params }: Props) {
   const { id } = await params;
+  const { key, catalog, routes } = await readProgram(params);
+  const pathways = programPathways(key);
   const pathway = pathways.find((item) => item.id === id);
   if (!pathway) notFound();
-  const { catalog, routes } = await readProgram(params);
   const byCode = new Map(catalog.courses.map((course) => [course.code, course]));
   const pageCodes = new Set(publicCourses(catalog).map((course) => course.code));
   const inPath = new Set(pathway.groups.flatMap((group) => group.courses));

@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Fragment, type ReactNode } from "react";
-import pathwayConfig from "@/config/pathways.json";
 import { PageHeading } from "@/components/ui";
 import {
   courseBySlug,
@@ -17,11 +16,10 @@ import {
   transitiveUnlocks,
 } from "@/lib/course-pages";
 import { catalogWords } from "@/lib/catalog-words";
+import { programPathways } from "@/lib/pathways";
 import { simplifyRequirement } from "@/lib/requirement-logic";
 import { DESCRIPTION_MAX, clip, pageTitle, readProgram, type ProgramParams } from "@/lib/program-page";
-import type { Catalog, Pathway, RequirementExpression } from "@/lib/types";
-
-const pathways = pathwayConfig as Pathway[];
+import type { Catalog, RequirementExpression } from "@/lib/types";
 
 type Props = { params: Promise<ProgramParams & { code: string }> };
 
@@ -62,7 +60,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function CoursePage({ params }: Props) {
   const { code } = await params;
-  const { catalog, routes } = await readProgram(params);
+  const { key, catalog, routes } = await readProgram(params);
   const course = courseBySlug(catalog, code);
   if (!course) notFound();
   const byCode = new Map(catalog.courses.map((item) => [item.code, item]));
@@ -88,7 +86,7 @@ export default async function CoursePage({ params }: Props) {
   const rows = prerequisites.type === "all" ? prerequisites.items : [prerequisites];
   const chain = shortestPrerequisiteChain(course.code, catalog.courses);
   const downstream = transitiveUnlocks(course.code, catalog.courses).filter((item) => !course.unlocks.includes(item));
-  const usedBy = pathwaysFor(course.code, pathways);
+  const usedBy = pathwaysFor(course.code, programPathways(key));
   const hasCoreq = course.corequisites.type !== "none" && course.corequisiteText.trim();
   // A course that another course names as a corequisite goes in the same term, so it is not free to take late.
   const pairedWith = catalog.courses.filter((item) => item.corequisiteCodes.includes(course.code)).map((item) => item.code);

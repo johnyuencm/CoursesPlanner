@@ -1,14 +1,12 @@
 // Server-rendered program facts. Crawlers and first paint see real text while the
-// interactive client views still load the catalog. Every fact comes from the catalog or config/pathways.json.
+// interactive client views still load the catalog. Every fact comes from the catalog or the pathway file of the program.
 import Link from "next/link";
-import pathwayConfig from "@/config/pathways.json";
 import { catalogWords } from "@/lib/catalog-words";
 import { courseSlug, creditsLabel, publicCourses, transitiveUnlocks } from "@/lib/course-pages";
+import { programPathways } from "@/lib/pathways";
 import { requirementView } from "@/lib/requirements-v2";
 import type { ProgramRoutes } from "@/lib/routes";
-import type { Catalog, Pathway } from "@/lib/types";
-
-const pathways = pathwayConfig as Pathway[];
+import type { Catalog } from "@/lib/types";
 
 function courseLinker(catalog: Catalog, routes: ProgramRoutes) {
   const byCode = new Map(catalog.courses.map((course) => [course.code, course]));
@@ -71,7 +69,10 @@ export function UnlockLeaders({ catalog, routes, limit }: { catalog: Catalog; ro
   </section>;
 }
 
-export function PathwayList({ catalog, routes }: { catalog: Catalog; routes: ProgramRoutes }) {
+/** The paths of one program. A program with no pathway file lists none (#73). */
+export function PathwayList({ catalogKey, catalog, routes }: { catalogKey: string; catalog: Catalog; routes: ProgramRoutes }) {
+  const pathways = programPathways(catalogKey);
+  if (!pathways.length) return null;
   const link = courseLinker(catalog, routes);
   return <section className="summary-section" aria-labelledby="pathway-list-title">
     <h2 id="pathway-list-title">Paths</h2>
