@@ -4,6 +4,8 @@ This file is the index. A short line stays here. A longer note lives in [`journa
 
 ## 2026-12-24
 
+- [Merge run 17:07 UTC](journal/entries/2026-12-24-merge-run-pr349.md) — merged #349 (#77).
+- [#77](journal/entries/2026-12-24-issue77-plan-backup-program.md): a plan backup names its program and catalog edition.
 - [Merge run 03:52 UTC](journal/entries/2026-12-24-merge-run-0352.md) — merged #333 (#334 review fixes).
 - [Merge run 03:33 UTC](journal/entries/2026-12-24-merge-run-0333.md) — merged #337 (#336).
 - [Merge run 02:40 UTC](journal/entries/2026-12-24-merge-run-0240.md) — merged #335 (#214).
