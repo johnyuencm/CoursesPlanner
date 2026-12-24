@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>CoursesPlanner architecture review 2026-12-24 1340</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="https://cdn.tailwindcss.com"></script>
+<script type="module">import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs"; mermaid.initialize({ startOnLoad: true });</script>
+</head>
+<body class="bg-stone-50 text-slate-900"><main class="max-w-4xl mx-auto p-6 space-y-8">
+<header><h1 class="text-2xl font-bold">Architecture review: range 5ee43da..323f9a0</h1>
+<p>Scope: the files that the range changed. The repository has no CONTEXT.md and no docs/adr. The words come from GLOSSARY.md.</p></header>
+
+<section class="bg-white rounded-lg shadow p-5 space-y-3">
+<h2 class="text-xl font-semibold">1. Take the term calendar from the catalog <span class="text-xs bg-amber-100 rounded px-2 py-1">Worth exploring</span></h2>
+<p><b>Files:</b> lib/target-path.ts, lib/critical-path.ts, lib/plan.ts, components/target-path.tsx, components/course-graph.tsx, components/overview.tsx, components/pathways-workspace.tsx.</p>
+<p><b>Problem:</b> five functions take <code>calendar = "semester"</code> as a last optional argument. Each caller passes courses and calendar apart. A caller that omits it gets semester terms, and the typecheck passes.</p>
+<p><b>Solution:</b> pass the catalog as one input, or make the calendar required.</p>
+<p><b>Benefits:</b> locality for the calendar rule. The typecheck finds a missed caller.</p>
+<div class="grid md:grid-cols-2 gap-4">
+<div><h3 class="font-semibold">Before</h3><pre class="mermaid">flowchart LR
+ C[caller] -->|courses| F[path function]
+ C -->|plan| F
+ C -.->|calendar, can be omitted| F</pre></div>
+<div><h3 class="font-semibold">After</h3><pre class="mermaid">flowchart LR
+ C[caller] -->|catalog| F[path function]
+ C -->|plan| F</pre></div>
+</div></section>
+
+<section class="bg-white rounded-lg shadow p-5 space-y-3">
+<h2 class="text-xl font-semibold">2. One module for "the paths of this program" <span class="text-xs bg-slate-200 rounded px-2 py-1">Speculative</span></h2>
+<p><b>Files:</b> lib/pathways.ts, components/app-shell.tsx, course-card.tsx, course-dialogs.tsx, course-graph.tsx.</p>
+<p><b>Problem:</b> each view calls <code>programPathways</code> and then hides its own part for an empty list.</p>
+<p><b>Solution:</b> do the registry work of issue 344 first. Then decide if the views need more than the list.</p>
+<p><b>Benefits:</b> one place for the empty case. The leverage is small with one pathway file.</p>
+<div class="grid md:grid-cols-2 gap-4">
+<div><h3 class="font-semibold">Before</h3><pre class="mermaid">flowchart LR
+ V1[view] --> P[programPathways]
+ V2[view] --> P
+ V1 --> G1[own empty check]
+ V2 --> G2[own empty check]</pre></div>
+<div><h3 class="font-semibold">After</h3><pre class="mermaid">flowchart LR
+ V1[view] --> P[program paths]
+ V2[view] --> P
+ P --> E[one empty rule]</pre></div>
+</div></section>
+
+<section class="bg-white rounded-lg shadow p-5"><h2 class="text-xl font-semibold">Top recommendation</h2>
+<p>Candidate 1, before the first quarter snapshot ships. It is not Strong, so this run did not implement it. Issue 346 tracks it.</p></section>
+</main></body></html>
