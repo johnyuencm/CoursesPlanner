@@ -229,3 +229,12 @@ test("the owner issue closes only after the pull request that applies the answer
   assert.match(answers, rule, "the owner answers step closes the owner issue only after the merge");
   assert.match(section("Owner steps"), rule, "Owner steps close the owner issue only after the merge");
 });
+
+test("each Owner step that starts the recheck now replaces the whole start sentence of the #321 body (#328, N2)", () => {
+  // Owner steps said to change "Start on 2027-01-23" to "Start now". Then the #321 body read
+  // "Start now, or earlier at the next bump ..." (#325 re-check, N2).
+  const lines = section("Owner steps").split("\n").filter((line) => line.includes('"Start now'));
+  assert.ok(lines.length > 0, "Owner steps say how to start the recheck now");
+  const rule = /replace the whole sentence that starts with "Start on \d{4}-\d{2}-\d{2}" with "Start now\."/;
+  for (const line of lines) assert.match(line, rule, `this line must replace the whole start sentence: ${line.trim()}`);
+});

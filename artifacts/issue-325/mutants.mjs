@@ -46,6 +46,9 @@ const mutants = [
   // #328, N1 and TP333-4: the old close bullets, which let an agent close the owner issue before the merge.
   ["step 7: close before the merge", [["answer, remove the label `ready-for-human` from the owner issue. Ask in the pull request body to close the owner issue after the merge.\n   - Close the owner issue only after the pull request that applies the answers merges to `master`. Close it with a comment that links the merged change.", "answer and this file shows it, remove the label `ready-for-human` from the owner issue. Then close the owner issue with a comment that links the change."]]],
   ["owner steps: close before the merge", [["`ready-for-human`. It closes the owner issue only after the pull request that applies the answers merges (", "`ready-for-human` and closes #324 ("]]],
+  // #328, N2: the old edits of the #321 body, which left "Start now, or earlier at the next bump ...".
+  ["owner steps: Start now in the sentence", [['replace the whole sentence that starts with "Start on 2027-01-23" with "Start now." A comment', 'change "Start on 2027-01-23" to "Start now", or to the date of today. A comment']]],
+  ["owner step 4: Start now in the sentence", [['body. Also replace the whole sentence that starts with "Start on 2027-01-23" with "Start now." The next', 'body, and change "Start on 2027-01-23" to "Start now". The next']]],
   // #328, N3: a "## " shell comment in an Evidence code block is not a heading. A right record: the tests must pass.
   ["Evidence: \"## \" comment in the bash block", [["```bash\nnpm ci\n", "```bash\n## Install, audit and build\nnpm ci\n"]], 0],
 ];

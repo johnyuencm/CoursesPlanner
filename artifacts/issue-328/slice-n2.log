@@ -1,0 +1,16 @@
+# Slice N2 RED: new test 15 on the record of e8ab78b (Owner steps change "Start on 2027-01-23" to "Start now"). node v22.23.5
+$ npx tsx --test --test-reporter=tap tests/audit-decisions.test.ts
+exit=1
+not ok 15 - each Owner step that starts the recheck now replaces the whole start sentence of the \#321 body (\#328, N2)
+# tests 15
+# pass 14
+# fail 1
+  error: 'this line must replace the whole start sentence: - To start the recheck before 2027-01-23, edit the #321 body: change "Start on 2027-01-23" to "Start now", or to the date of today. A comment on #321 does not start it.'
+
+# Slice N2 GREEN: test file on the working tree (both Owner steps lines replace the whole start sentence)
+$ npx tsx --test --test-reporter=tap tests/audit-decisions.test.ts
+ok 15 - each Owner step that starts the recheck now replaces the whole start sentence of the \#321 body (\#328, N2)
+# tests 15
+# pass 15
+# fail 0
+exit=0

@@ -161,14 +161,14 @@ curl -s -X POST -H 'content-type: application/json' \
    - A "yes" to an optional override (`fflate` or `parse5`): the agent opens a fix issue with the label `ready-for-agent`, as for a reject. The fix issue starts from the "Owner option (not done)" bullet of [Why `fflate` stays](#why-fflate-stays) or [Why `domutils` and `parse5` stay](#why-domutils-and-parse5-stay). A "no" changes nothing.
    - The agent writes the answer about the rule "local operator tools only" in the **Owner decision** line.
    - When each item has an answer, the agent removes the label `ready-for-human`. It closes the owner issue only after the pull request that applies the answers merges ([Recheck](#recheck), step 7).
-   - To start the recheck before 2027-01-23, edit the #321 body: change "Start on 2027-01-23" to "Start now", or to the date of today. A comment on #321 does not start it.
+   - To start the recheck before 2027-01-23, edit the #321 body: replace the whole sentence that starts with "Start on 2027-01-23" with "Start now." A comment on #321 does not start it.
    - The pull-tickets routine reads the open issues and their bodies. Its next run can then take #321. A run takes at most 2 tickets, so other tickets can come first.
 3. A reject of the rule "local operator tools only" is also a reject of the `css-what`, `domutils` and `parse5` rows. The fix issue starts from these facts:
    - The `parse5` override clears the 3 `parse5` findings ([Why `domutils` and `parse5` stay](#why-domutils-and-parse5-stay)).
    - No fixed `domutils` version works with `cheerio` 1.2.0. The latest `cheerio-select` does not allow the fixed `css-what` 8.1.0.
    - So the fix issue must replace `cheerio` in the local operator tools, or wait for a `cheerio` release that allows the fixed versions.
 4. The pass result of the vinext advisory page ([vinext advisories](#vinext-advisories)): no advisory lists the `vinext` or `@vinext/cloudflare` version of the **Base** line as affected.
-   - If an advisory lists one of these versions, write its GHSA ID in the #321 body, and change "Start on 2027-01-23" to "Start now". The next pull-tickets run can then do the recheck, with that advisory as a new finding.
+   - If an advisory lists one of these versions, write its GHSA ID in the #321 body. Also replace the whole sentence that starts with "Start on 2027-01-23" with "Start now." The next pull-tickets run can then do the recheck, with that advisory as a new finding.
 
 ## Recheck
 
