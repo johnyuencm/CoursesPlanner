@@ -219,6 +219,27 @@ test("a backup of an older catalog edition restores with a warning that rules ma
   assert.deepEqual(parsePlanBackup(older, { key: KEY, edition: null }), { plan, warning: null });
 });
 
+test("a backup file from before #77 has only the plan, so it restores in any program with a note to check the program (#77)", () => {
+  const plan: StudentPlan = { ...emptyPlan(), completedCourses: ["CS 5010"], completedCredits: { "CS 5010": 4 } };
+  const legacy = JSON.stringify(plan);
+  const note = "This backup does not name its program or catalog edition. Check that the plan is for this program.";
+  assert.deepEqual(parsePlanBackup(legacy, BACKUP), { plan, warning: note });
+  assert.deepEqual(parsePlanBackup(legacy, { key: "northeastern/cybersecurity-ms-429a5fa183", edition: "2026-2027" }), { plan, warning: note });
+  assert.deepEqual(parsePlanBackup(legacy, { key: KEY, edition: null }), { plan, warning: note });
+});
+
+test("a backup made while the catalog was not loaded names no edition, so its restore says that rules may have changed (#77)", () => {
+  const plan: StudentPlan = { ...emptyPlan(), completedCourses: ["CS 5010"], completedCredits: { "CS 5010": 4 } };
+  const text = serializePlanBackup(plan, { key: KEY, edition: null });
+  assert.equal(JSON.parse(text).catalogKey, KEY);
+  assert.equal("edition" in JSON.parse(text), false);
+  assert.deepEqual(parsePlanBackup(text, BACKUP), {
+    plan,
+    warning: "This backup does not name its catalog edition. This program uses the 2026-2027 catalog, so some rules may have changed.",
+  });
+  assert.deepEqual(parsePlanBackup(text, { key: KEY, edition: null }), { plan, warning: null });
+});
+
 test("blocked storage export downloads raw recovery data instead of an empty plan backup", () => {
   const emptyBackup = serializePlanBackup(emptyPlan(), BACKUP);
   const corruptStored = "{not-json";

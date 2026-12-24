@@ -816,10 +816,12 @@ export function parsePlanBackup(text: string, catalog: BackupCatalog): { plan: S
     throw new Error(`This backup is for another program (${backupKey}). Open that program, then restore the backup there.`);
   }
   const plan = parsePlan(migratePlan(data), catalogCodeGrammar(null, catalog.key));
+  // A file from before #77 has only the plan. Since #69 it can be the plan of any program.
+  if (backupKey === undefined) return { plan, warning: "This backup does not name its program or catalog edition. Check that the plan is for this program." };
   const edition = isRecord(data) ? data.edition : undefined;
-  const warning = catalog.edition && edition !== catalog.edition
-    ? `This backup was made for the ${edition} catalog. This program uses the ${catalog.edition} catalog, so some rules may have changed.`
-    : null;
+  const warning = !catalog.edition || edition === catalog.edition ? null
+    : edition === undefined ? `This backup does not name its catalog edition. This program uses the ${catalog.edition} catalog, so some rules may have changed.`
+      : `This backup was made for the ${edition} catalog. This program uses the ${catalog.edition} catalog, so some rules may have changed.`;
   return { plan, warning };
 }
 
