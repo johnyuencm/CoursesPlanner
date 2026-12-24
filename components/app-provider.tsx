@@ -16,6 +16,7 @@ import {
   createPlanBackupDownload,
   emptyPlan,
   loadPlan,
+  planForCalendar,
   planStorageKey,
   previewChainInsert,
   recordedCourseCodes,
@@ -301,6 +302,10 @@ export function useAppContextValue(catalogKey: string = DEFAULT_CATALOG_KEY): Ap
     }
     setHydrated(true);
   }, [catalogKey]);
+  // The default plan follows the catalog's term calendar once both are known (#76). A changed plan stays as it is.
+  useEffect(() => {
+    if (catalog && hydrated) setPlan((current) => planForCalendar(current, catalog.termCalendar));
+  }, [catalog, hydrated]);
   // Two tabs sharing this plan would otherwise overwrite each other silently
   // (CR2). Reload the plan this tab is showing when another tab writes it, but
   // never overwrite data that is currently unreadable.
@@ -404,13 +409,13 @@ export function useAppContextValue(catalogKey: string = DEFAULT_CATALOG_KEY): Ap
   }, [announce, catalogKey]);
   const resetPlan = useCallback(() => {
     const before = snapshotRef.current;
-    setPlan(emptyPlan());
+    setPlan(emptyPlan(catalog?.termCalendar));
     setStorageBlocked(false);
     setBlockedRawStorage(null);
     setPersistence("saved");
     setStorageError(null);
     announce("Plan reset. No courses are planned, completed or waived.", { undoesPlanChange: true, focusAction: true, action: { label: "Undo", run: () => restoreSnapshot(before, "Reset undone. Your plan is back.") } });
-  }, [announce, restoreSnapshot]);
+  }, [announce, restoreSnapshot, catalog]);
   const exportPlanBackup = useCallback(
     () => createPlanBackupDownload({
       blocked: storageBlocked,

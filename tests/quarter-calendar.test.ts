@@ -24,7 +24,7 @@ import { validateCatalog, validateProgramRoadmap } from "../lib/catalog";
 import { DEFAULT_CATALOG_KEY, catalogStorageKey } from "../lib/catalog-key";
 import { creditsLabel } from "../lib/course-pages";
 import { analyzeCriticalPath, analyzeResolvedCriticalPath } from "../lib/critical-path";
-import { emptyPlan, previewChainInsert } from "../lib/plan";
+import { emptyPlan, planForCalendar, previewChainInsert } from "../lib/plan";
 import { roadmapCatalog } from "../lib/program-catalog";
 import { validatePlan } from "../lib/requirements-v2";
 import { programRoutes } from "../lib/routes";
@@ -399,6 +399,7 @@ async function settle(done: () => boolean) {
 /**
  * The app state of the provider for `key` once `catalog` has loaded, with `saved` as the plan in browser storage.
  * fetch and the browser storage are the system boundary. Each key loads once per test run (the tab keeps a catalog per key).
+ * A test that reads or writes the stored plan needs a published key: the storage checks course codes with the key's grammar.
  */
 async function loadedApp(t: TestContext, key: string, catalog: Catalog, saved?: StudentPlan) {
   const stored = new Map<string, string>(saved ? [[catalogStorageKey("plan", key), JSON.stringify(saved)]] : []);
@@ -437,5 +438,62 @@ test("the course status messages of MSCS Seattle keep semesters and credits", as
   assert.equal(app.current.notice?.message, "CS 5010 marked completed. Removed from planned semesters to avoid double counting.");
   await act(async () => app.current.setCourseStatus("CS 5800", "waived"));
   assert.equal(app.current.notice?.message, "CS 5800 marked waived. Waivers do not earn credits.");
+  await unmount();
+});
+
+test("an untouched default plan follows the catalog's term calendar, and a changed plan stays as it is", () => {
+  assert.deepEqual(planForCalendar(emptyPlan(), "quarter"), emptyPlan("quarter"));
+  assert.deepEqual(planForCalendar(emptyPlan("quarter"), "semester"), emptyPlan());
+  // A plan that already fits stays the same object, so React does not render again.
+  const semester = emptyPlan();
+  assert.equal(planForCalendar(semester, undefined), semester, "MSCS Seattle names no calendar");
+  assert.equal(planForCalendar(semester, "semester"), semester);
+  const quarter = emptyPlan("quarter");
+  assert.equal(planForCalendar(quarter, "quarter"), quarter);
+  const base = emptyPlan();
+  const changed: StudentPlan[] = [
+    { ...base, completedCourses: ["CS 5800"], completedCredits: { "CS 5800": 4 } },
+    { ...base, waivedCourses: ["CS 5004"] },
+    { ...base, semesters: base.semesters.map((term, index) => (index === 0 ? { ...term, courses: [{ code: "CS 5010" }] } : term)) },
+    { ...base, semesters: base.semesters.map((term, index) => (index === 0 ? { ...term, name: "Autumn 2026" } : term)) },
+    { ...base, semesters: base.semesters.slice(1) },
+    { ...base, semesters: [] },
+  ];
+  for (const plan of changed) assert.equal(planForCalendar(plan, "quarter"), plan, JSON.stringify(plan));
+});
+
+test("a new visitor of a quarter catalog gets the quarter default plan, and the browser saves it", async (t) => {
+  const { app, stored, unmount } = await loadedApp(t, DEFAULT_CATALOG_KEY, quarterCatalog());
+  assert.deepEqual(app.current.plan, emptyPlan("quarter"));
+  assert.deepEqual(JSON.parse(stored.get(catalogStorageKey("plan", DEFAULT_CATALOG_KEY)) ?? "null"), emptyPlan("quarter"));
+  await unmount();
+});
+
+test("a saved default semester plan becomes the quarter default plan in a quarter catalog", async (t) => {
+  const { app, unmount } = await loadedApp(t, "northeastern/computer-science-mscs-976b977119", quarterCatalog(), emptyPlan());
+  assert.deepEqual(app.current.plan, emptyPlan("quarter"));
+  await unmount();
+});
+
+test("a saved plan with a change stays as it is in a quarter catalog", async (t) => {
+  const saved = uiPlan(emptyPlan().semesters);
+  const { app, unmount } = await loadedApp(t, "northeastern/computer-science-mscs-align-a4f8db6b17", quarterCatalog(), saved);
+  assert.deepEqual(app.current.plan, saved);
+  await unmount();
+});
+
+test("MSCS Seattle keeps its semester default plan", async (t) => {
+  const { app, unmount } = await loadedApp(t, "test/semester-new", mscs());
+  assert.deepEqual(app.current.plan, emptyPlan());
+  await unmount();
+});
+
+test("Reset gives the quarter default plan in a quarter catalog, and Undo gives the plan back", async (t) => {
+  const saved = uiPlan(emptyPlan("quarter").semesters);
+  const { app, unmount } = await loadedApp(t, "northeastern/cybersecurity-ms-429a5fa183", quarterCatalog(), saved);
+  await act(async () => app.current.resetPlan());
+  assert.deepEqual(app.current.plan, emptyPlan("quarter"));
+  await act(async () => app.current.notice?.action?.run());
+  assert.deepEqual(app.current.plan, saved);
   await unmount();
 });

@@ -559,6 +559,12 @@ export function emptyPlan(calendar: TermCalendar = "semester"): StudentPlan {
   };
 }
 
+/** An untouched default plan follows the catalog's term calendar (#76). A plan with any change stays the same object. */
+export function planForCalendar(plan: StudentPlan, calendar: TermCalendar = "semester"): StudentPlan {
+  const other = emptyPlan(calendar === "quarter" ? "semester" : "quarter");
+  return JSON.stringify(plan) === JSON.stringify(other) ? emptyPlan(calendar) : plan;
+}
+
 function isRecord(value: unknown): value is Record<string, unknown> {
   if (typeof value !== "object" || value === null || Array.isArray(value)) return false;
   const prototype = Object.getPrototypeOf(value);
