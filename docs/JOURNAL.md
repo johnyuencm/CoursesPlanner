@@ -4,6 +4,7 @@ This file is the index. A short line stays here. A longer note lives in [`journa
 
 ## 2026-12-24
 
+- [#353](journal/entries/2026-12-24-issue353-walk-race-journal-index.md): the #77 walk waits for the file chooser safely, and the journal index is complete.
 - [Merge run 18:26 UTC](journal/entries/2026-12-24-merge-run-pr348.md) — merged #348 (L2 of #347).
 - [PR #348 verify](journal/entries/2026-12-24-pr348-verify.md): a later Explore view renders the map once.
 - [Review fixes 13:40](journal/entries/2026-12-24-review-fixes-1340.md): the Explore map takes code that lands before the effect.
