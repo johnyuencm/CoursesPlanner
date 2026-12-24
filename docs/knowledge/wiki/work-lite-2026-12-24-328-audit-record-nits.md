@@ -90,3 +90,8 @@ stateDiagram-v2
   - No test pins the retry words of the `STOP` line. Test 8 pins only "Check that npm run build exited 0.".
   - The table does not stop a second pull-tickets run that takes #321 while the answers pull request is open.
   - No real `npm run build` ran.
+
+## Re-check of fix round 1
+
+- Re-check PASS-WITH-NITS at `688ba99` (`docs/reviews/2026-12-24-328-recheck-fix1.md`). The table, test 16, the 5 fixed lows and the notes file all pass.
+- 4 new lows went to the #321 notes (items 6 to 9). The #321 body now holds all 9 items.

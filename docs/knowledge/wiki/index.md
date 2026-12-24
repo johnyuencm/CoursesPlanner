@@ -2,6 +2,7 @@
 
 Newest record first. The date is the date in the file name.
 
+- [[work-lite-2026-12-24-simplefp-250-rivian-net-income]] — [SImpleFP net income: NetIncomeLoss wins over ProfitLoss (SImpleFP#250).](work-lite-2026-12-24-simplefp-250-rivian-net-income.md)
 - [[work-lite-2026-12-24-328-audit-record-nits]] — [Audit record closes the owner issue only after the merge, replaces the whole #321 start sentence and prints no counts after STOP; section() skips code blocks; fix round 1 adds the Issue states table (#328).](work-lite-2026-12-24-328-audit-record-nits.md)
 - [[work-lite-2026-12-23-tbpro-828-quick-add-amount-error]] — [Quick-add refusal shows only while the amount is the refused one (TravelBuddy-Pro#828).](work-lite-2026-12-23-tbpro-828-quick-add-amount-error.md)
 - [[work-lite-2026-12-23-hermes-77-cnbc-offline-stub]] — [Hermes sae tests reuse the zscore offline CNBC guards (Hermes#77).](work-lite-2026-12-23-hermes-77-cnbc-offline-stub.md)
