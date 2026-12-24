@@ -18,3 +18,9 @@ A program whose degree rules are all modeled, so the planner gives a **Degree au
 **Map tier**:
 A program whose degree rules are not all modeled. The planner gives the prerequisite map and the **Plan checks**, but no **Degree audit**.
 _Avoid_: audit, in any text for a Map tier program
+
+**Term calendar**:
+How a program divides its academic year into terms: semesters or quarters. A catalog snapshot names it in `termCalendar`. With no term calendar, the planner uses semesters. A quarter plan has a Winter term between Fall and Spring.
+
+**Credit unit**:
+The unit of every credit number in a catalog snapshot: semester hours, quarter units or MIT units. A catalog snapshot names it in `creditUnit`. With no credit unit, the planner uses semester hours. Pages say "credits" for semester hours and "units" for quarter units and MIT units.

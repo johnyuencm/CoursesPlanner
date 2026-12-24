@@ -368,7 +368,7 @@ export function prerequisitePathToTarget(
   };
 }
 
-// shortcut: quarter terms are named Fall, not Autumn; accept Autumn when a snapshot with Autumn offerings ships (T21).
+// shortcut: quarter terms are named Fall, not Autumn; accept Autumn when a snapshot with Autumn offerings ships (T21 #84).
 const SEASON = /^(Winter|Spring|Summer|Fall)\s+(\d{4})$/i;
 type Season = "Winter" | "Spring" | "Summer" | "Fall";
 
