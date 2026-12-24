@@ -9,15 +9,25 @@ import test from "node:test";
 
 const doc = readFileSync(path.join(process.cwd(), "docs", "security", "audit-decisions.md"), "utf8");
 
-/** The text of one section, without its heading. Level 2 is a "## " section, level 3 a "### " section. */
-function section(heading: string, level = 2): string {
+/**
+ * The text of one section, without its heading. Level 2 is a "## " section, level 3 a "### " section.
+ * A line in a fenced code block is not a heading, for example a "## " shell comment (#328, N3).
+ */
+function section(heading: string, level = 2, text = doc): string {
   const mark = `${"#".repeat(level)} ${heading}`;
-  const start = doc.indexOf(`\n${mark}\n`);
+  const lines = text.split("\n");
+  let start = -1;
+  let fenced = false;
+  for (const [i, line] of lines.entries()) {
+    // shortcut: a fence is a line that starts with ```, the only form in this record; add ~~~ if the record uses it.
+    if (line.startsWith("```")) fenced = !fenced;
+    else if (fenced) continue;
+    else if (start === -1 && line === mark) start = i + 1;
+    // The next heading of level 2 up to this level ends the section.
+    else if (start !== -1 && new RegExp(`^#{2,${level}} `).test(line)) return lines.slice(start, i).join("\n");
+  }
   assert.notEqual(start, -1, `no "${mark}" section`);
-  const rest = doc.slice(start + mark.length + 2);
-  // The next heading of level 2 up to this level ends the section.
-  const end = rest.search(new RegExp(`\\n#{2,${level}} `));
-  return end === -1 ? rest : rest.slice(0, end);
+  return lines.slice(start).join("\n");
 }
 
 /** The top-level steps of the first numbered list in a text. A step keeps its indented lines. */
@@ -191,4 +201,10 @@ test("the stop, the version bump, the owner reject and the old bundle are covere
   const clean = block.indexOf("\nrm -rf .cloudflare/output\n");
   assert.ok(clean !== -1 && clean < block.indexOf("\nnpm run build\n"), "AD-4: the old build output goes before the build");
   assert.match(step(/control count/), /The build must exit 0/, "AD-4: a failed build fails the step");
+});
+
+test("section() skips heading lines in a fenced code block (#328, N3)", () => {
+  // A "## " shell comment in an Evidence code block ended the section. Then test 4 asked for a bullet that was there (#325 re-check, N3).
+  const text = ["## A", "```bash", "### Evidence", "```", "### Evidence", "```bash", "## not a heading", "### not a heading", "```", "- kept", "## B", "- not kept"].join("\n");
+  assert.equal(section("Evidence", 3, text), "```bash\n## not a heading\n### not a heading\n```\n- kept");
 });

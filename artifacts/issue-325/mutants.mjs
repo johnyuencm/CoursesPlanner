@@ -2,7 +2,9 @@
 // Same method as docs/reviews/2026-12-23-issue242-mutants.mjs. Run from a CoursesPlanner checkout after npm ci:
 //   node artifacts/issue-325/mutants.mjs
 // The script exports HEAD to one new temp folder and edits only that copy. It never writes to the checkout.
-// Exit 0: the tests pass on "none" and fail on each mutant. Exit 1: a result is wrong. Exit 2: a mutation does not apply.
+// A right record (want 0) is a record that the tests must pass, for example after an edit that keeps each rule (#328).
+// Exit 0: the tests pass on "none" and on each right record, and fail on each mutant. Exit 1: a result is wrong.
+// Exit 2: a mutation does not apply.
 import { execFileSync, spawnSync } from "node:child_process";
 import { mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -14,9 +16,10 @@ const repo = execFileSync("git", ["rev-parse", "--show-toplevel"], { encoding: "
 const tsx = path.join(repo, "node_modules", ".bin", "tsx");
 
 const accept = "Accepted by an agent on 2026-12-23 as local operator tools only. Owner to confirm. See [Why `domutils` and `parse5` stay](#why-domutils-and-parse5-stay). | ";
-// [name, [[old text, new text], ...]]. Each old text must be in the file exactly once when its edit applies.
+// [name, [[old text, new text], ...], want]. Each old text must be in the file exactly once when its edit applies.
+// want is the test exit: 1 (the default) for a mutant, 0 for "none" and a right record.
 const mutants = [
-  ["none", []],
+  ["none", [], 0],
   // UA323-1, first wrong record: the domutils row still names htmlparser2 in its chain.
   ["htmlparser2 out of the loop and output", [["htmlparser2|.write() after done!\n", ""], ["htmlparser2 | .write() after done! | control 3 | bundle 0\n", ""]]],
   // UA323-1, second wrong record: "Yes" for the Worker bundle next to "Accepted by an agent".
@@ -36,6 +39,8 @@ const mutants = [
   ["step 7: no skip after a stop", [[" Skip this step when step 6 stopped the recheck.", ""]]],
   ["step 7: no \"also when no finding\"", [[", also when no finding is left", ""]]],
   ["reject: no \"must not still say\"", [[' The row must not still say "Accepted by an agent".', ""]]],
+  // #328, N3: a "## " shell comment in an Evidence code block is not a heading. A right record: the tests must pass.
+  ["Evidence: \"## \" comment in the bash block", [["```bash\nnpm ci\n", "```bash\n## Install, audit and build\nnpm ci\n"]], 0],
 ];
 
 const dir = mkdtempSync(path.join(tmpdir(), "issue325-mutants-"));
@@ -45,7 +50,7 @@ const head = execFileSync("git", ["rev-parse", "--short", "HEAD"], { cwd: repo, 
 console.log(`# HEAD ${head}, copy in a new temp folder, node ${process.version}`);
 
 let wrong = 0;
-for (const [name, edits] of mutants) {
+for (const [name, edits, want = 1] of mutants) {
   let text = original;
   for (const [from, to] of edits) {
     const count = text.split(from).length - 1;
@@ -57,7 +62,6 @@ for (const [name, edits] of mutants) {
   }
   writeFileSync(path.join(dir, DOC), text);
   const run = spawnSync(tsx, ["--test", "--test-reporter=tap", TEST], { cwd: dir, encoding: "utf8" });
-  const want = name === "none" ? 0 : 1;
   const ok = run.status === want;
   if (!ok) wrong++;
   console.log(`${name.padEnd(40)} RESULT: ${ok ? "PASS" : "FAIL"} (want test exit ${want}; test exit=${run.status})`);
