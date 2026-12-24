@@ -118,10 +118,10 @@ export function PlanBackup({ keepFocus = false, held = false }: { keepFocus?: bo
     reading.current = true;
     setIsReading(true);
     try {
-      const { plan: candidate } = parsePlanBackup(await file.text(), backupCatalog(catalogKey, catalog));
+      const { plan: candidate, warning } = parsePlanBackup(await file.text(), backupCatalog(catalogKey, catalog));
       if (!mounted.current) return;
       // No confirm dialog: the restore toast has Undo, which puts the earlier plan back.
-      if (restorePlanBackup(candidate)) setMessage("");
+      if (restorePlanBackup(candidate, warning)) setMessage("");
       else setMessage("Backup could not be restored because this browser could not save it. Your current plan is unchanged.");
     } catch (error) {
       if (mounted.current) setMessage(`Backup could not be restored: ${errorMessage(error)} Your current plan is unchanged.`);
