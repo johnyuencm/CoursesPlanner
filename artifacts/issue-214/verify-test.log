@@ -1,0 +1,3262 @@
+
+> neu-mscs-course-planner@1.0.0 test
+> tsx --test tests/*.test.ts
+
+TAP version 13
+# Subtest: the shared AppContext value keeps its identity across a render that changes nothing (CR8)
+ok 1 - the shared AppContext value keeps its identity across a render that changes nothing (CR8)
+  ---
+  duration_ms: 3.911561
+  type: 'test'
+  ...
+# Subtest: a catalog load stays busy, not failed, until its request fails; then it stops with the error and logs it (\#140, \#145)
+ok 2 - a catalog load stays busy, not failed, until its request fails; then it stops with the error and logs it (\#140, \#145)
+  ---
+  duration_ms: 25.746026
+  type: 'test'
+  ...
+# Subtest: after a refresh fails, a warning toast says so in plain words and offers Try again; the last catalog stays, and the raw error goes to the console (\#149, \#162)
+ok 3 - after a refresh fails, a warning toast says so in plain words and offers Try again; the last catalog stays, and the raw error goes to the console (\#149, \#162)
+  ---
+  duration_ms: 44.511767
+  type: 'test'
+  ...
+# Subtest: after a refresh works, a toast says so and the page shows no banner (\#162)
+ok 4 - after a refresh works, a toast says so and the page shows no banner (\#162)
+  ---
+  duration_ms: 25.041859
+  type: 'test'
+  ...
+# Subtest: a failed refresh moves focus to Try again only when focus stayed where it was when the refresh started (\#162)
+ok 5 - a failed refresh moves focus to Try again only when focus stayed where it was when the refresh started (\#162)
+  ---
+  duration_ms: 7.249525
+  type: 'test'
+  ...
+# Subtest: a refresh that ends while an Undo toast shows keeps the Undo: keepUndo puts the refresh message in front of the Undo message (\#162)
+ok 6 - a refresh that ends while an Undo toast shows keeps the Undo: keepUndo puts the refresh message in front of the Undo message (\#162)
+  ---
+  duration_ms: 30.680925
+  type: 'test'
+  ...
+# Subtest: keepUndo keeps the live toast only when its action undoes a plan change; Try again or an Undo outside the plan is replaced (\#290)
+ok 7 - keepUndo keeps the live toast only when its action undoes a plan change; Try again or an Undo outside the plan is replaced (\#290)
+  ---
+  duration_ms: 6.625669
+  type: 'test'
+  ...
+# Subtest: Try again sends nothing while its refresh runs, so presses do not stack refresh requests (\#162)
+ok 8 - Try again sends nothing while its refresh runs, so presses do not stack refresh requests (\#162)
+  ---
+  duration_ms: 3.563284
+  type: 'test'
+  ...
+# Subtest: Refresh catalog moves focus to the plan menu button, so focus does not drop to <body> while the button is disabled (\#162)
+ok 9 - Refresh catalog moves focus to the plan menu button, so focus does not drop to <body> while the button is disabled (\#162)
+  ---
+  duration_ms: 37.507413
+  type: 'test'
+  ...
+# Subtest: after Try again fails again, focus is on the new Try again; a toast that comes while its refresh runs does not take focus (\#162)
+ok 10 - after Try again fails again, focus is on the new Try again; a toast that comes while its refresh runs does not take focus (\#162)
+  ---
+  duration_ms: 76.156359
+  type: 'test'
+  ...
+# Subtest: a refresh failure kept under an Undo is a warning in the alert region, names the way to try again, and keeps focus on Undo (\#162)
+ok 11 - a refresh failure kept under an Undo is a warning in the alert region, names the way to try again, and keeps focus on Undo (\#162)
+  ---
+  duration_ms: 48.901935
+  type: 'test'
+  ...
+# Subtest: after Undo, focus goes to Dismiss on the toast that confirms it, not to <body>
+ok 12 - after Undo, focus goes to Dismiss on the toast that confirms it, not to <body>
+  ---
+  duration_ms: 24.096207
+  type: 'test'
+  ...
+# Subtest: Escape in the toast dismisses it, and focus goes back to where it came from, not to <body> (\#291)
+ok 13 - Escape in the toast dismisses it, and focus goes back to where it came from, not to <body> (\#291)
+  ---
+  duration_ms: 22.338809
+  type: 'test'
+  ...
+# Subtest: Dismiss notification puts focus back where it came from, not on <body> (\#291)
+ok 14 - Dismiss notification puts focus back where it came from, not on <body> (\#291)
+  ---
+  duration_ms: 23.890422
+  type: 'test'
+  ...
+# Subtest: when focus cannot go back, Escape and Dismiss put it on the page heading, not on <body> (\#291)
+ok 15 - when focus cannot go back, Escape and Dismiss put it on the page heading, not on <body> (\#291)
+  ---
+  duration_ms: 31.344068
+  type: 'test'
+  ...
+# Subtest: after Undo, Dismiss puts focus back where it was before the toast, not on the page heading (\#291)
+ok 16 - after Undo, Dismiss puts focus back where it was before the toast, not on the page heading (\#291)
+  ---
+  duration_ms: 18.274437
+  type: 'test'
+  ...
+# Subtest: after focus leaves the toast for the page, Escape does not send it back to an old place (review 2026-12-23 0131, CR305-1)
+ok 17 - after focus leaves the toast for the page, Escape does not send it back to an old place (review 2026-12-23 0131, CR305-1)
+  ---
+  duration_ms: 22.606245
+  type: 'test'
+  ...
+# Subtest: a click on Dismiss that does not focus it leaves focus where it is (\#291)
+ok 18 - a click on Dismiss that does not focus it leaves focus where it is (\#291)
+  ---
+  duration_ms: 13.230475
+  type: 'test'
+  ...
+# Subtest: a click or a tap on Dismiss that focuses it puts focus back where it came from, and never on the page heading (\#303)
+ok 19 - a click or a tap on Dismiss that focuses it puts focus back where it came from, and never on the page heading (\#303)
+  ---
+  duration_ms: 25.978445
+  type: 'test'
+  ...
+# Subtest: on a scrolled page, the page heading that gets focus after Escape or Enter on Dismiss scrolls into view (\#303)
+ok 20 - on a scrolled page, the page heading that gets focus after Escape or Enter on Dismiss scrolls into view (\#303)
+  ---
+  duration_ms: 25.741413
+  type: 'test'
+  ...
+# Subtest: Escape in the toast prevents its default, so an open dialog does not close too (\#291)
+ok 21 - Escape in the toast prevents its default, so an open dialog does not close too (\#291)
+  ---
+  duration_ms: 27.540309
+  type: 'test'
+  ...
+# Subtest: the recheck runs the build, the bundle loop and the vinext check before the accept gate (\#242)
+ok 22 - the recheck runs the build, the bundle loop and the vinext check before the accept gate (\#242)
+  ---
+  duration_ms: 0.94759
+  type: 'test'
+  ...
+# Subtest: each line of the Worker bundle loop has a string from the package code and a control count (\#242)
+ok 23 - each line of the Worker bundle loop has a string from the package code and a control count (\#242)
+  ---
+  duration_ms: 0.282853
+  type: 'test'
+  ...
+# Subtest: the open owner items link to the Decisions table and do not repeat a status (\#242)
+ok 24 - the open owner items link to the Decisions table and do not repeat a status (\#242)
+  ---
+  duration_ms: 0.156687
+  type: 'test'
+  ...
+# Subtest: each package of a Decisions row that says No has a line in the bundle loop, or Evidence says why it has none (\#242, \#325)
+ok 25 - each package of a Decisions row that says No has a line in the bundle loop, or Evidence says why it has none (\#242, \#325)
+  ---
+  duration_ms: 0.373829
+  type: 'test'
+  ...
+# Subtest: the recorded loop output has the loop lines, each with control above 0 and bundle 0 (\#242)
+ok 26 - the recorded loop output has the loop lines, each with control above 0 and bundle 0 (\#242)
+  ---
+  duration_ms: 0.74378
+  type: 'test'
+  ...
+# Subtest: the loop greps the Worker bundle that the Scope line names (\#242)
+ok 27 - the loop greps the Worker bundle that the Scope line names (\#242)
+  ---
+  duration_ms: 0.118541
+  type: 'test'
+  ...
+# Subtest: each Decisions row that accepts a finding says No for the Worker bundle (\#325)
+ok 28 - each Decisions row that accepts a finding says No for the Worker bundle (\#325)
+  ---
+  duration_ms: 0.225986
+  type: 'test'
+  ...
+# Subtest: while the catalog loads, Overview, Courses and Paths hold the place of the view with a loading box, above the page text (\#162)
+ok 29 - while the catalog loads, Overview, Courses and Paths hold the place of the view with a loading box, above the page text (\#162)
+  ---
+  duration_ms: 44.66651
+  type: 'test'
+  ...
+# Subtest: while the catalog or the map code loads, Explore holds one screen with its loading box, above the page text (\#162)
+ok 30 - while the catalog or the map code loads, Explore holds one screen with its loading box, above the page text (\#162)
+  ---
+  duration_ms: 8.036141
+  type: 'test'
+  ...
+# Subtest: the placeholder is one screen tall, but not on Overview, and with no JS a page with static text shows that text at once (\#162)
+ok 31 - the placeholder is one screen tall, but not on Overview, and with no JS a page with static text shows that text at once (\#162)
+  ---
+  duration_ms: 0.38873
+  type: 'test'
+  ...
+# Subtest: a failed load keeps the box of the loading view, so the page text below does not move up (review 2026-12-22 1654)
+ok 32 - a failed load keeps the box of the loading view, so the page text below does not move up (review 2026-12-22 1654)
+  ---
+  duration_ms: 3.15496
+  type: 'test'
+  ...
+# Subtest: after Try again on the planner, focus moves to the page heading and stays there while the catalog loads, fails again and then lands (\#145, \#149)
+ok 33 - after Try again on the planner, focus moves to the page heading and stays there while the catalog loads, fails again and then lands (\#145, \#149)
+  ---
+  duration_ms: 1189.147471
+  type: 'test'
+  ...
+# Subtest: after Try again on Courses, focus moves to the page heading and stays there while the catalog loads, fails again and then lands (\#145, \#149)
+ok 34 - after Try again on Courses, focus moves to the page heading and stays there while the catalog loads, fails again and then lands (\#145, \#149)
+  ---
+  duration_ms: 1167.116243
+  type: 'test'
+  ...
+# Subtest: after Try again on Explore, focus moves to the page heading and stays there while the catalog loads, fails again and then lands (\#145, \#149)
+ok 35 - after Try again on Explore, focus moves to the page heading and stays there while the catalog loads, fails again and then lands (\#145, \#149)
+  ---
+  duration_ms: 1135.293789
+  type: 'test'
+  ...
+# Subtest: after Try again on Paths, focus moves to the page heading and stays there while the catalog loads, fails again and then lands (\#145, \#149)
+ok 36 - after Try again on Paths, focus moves to the page heading and stays there while the catalog loads, fails again and then lands (\#145, \#149)
+  ---
+  duration_ms: 1126.21816
+  type: 'test'
+  ...
+# Subtest: after Try again on the overview, focus moves to the page heading and stays there while the catalog loads, fails again and then lands (\#145, \#149)
+ok 37 - after Try again on the overview, focus moves to the page heading and stays there while the catalog loads, fails again and then lands (\#145, \#149)
+  ---
+  duration_ms: 1117.948429
+  type: 'test'
+  ...
+# Subtest: GET /api/catalog returns the cached catalog without a refresh token
+ok 38 - GET /api/catalog returns the cached catalog without a refresh token
+  ---
+  duration_ms: 9.679836
+  type: 'test'
+  ...
+# Subtest: GET /api/catalog reports refreshAvailable=false when the UI cannot refresh (CR3)
+ok 39 - GET /api/catalog reports refreshAvailable=false when the UI cannot refresh (CR3)
+  ---
+  duration_ms: 5.46981
+  type: 'test'
+  ...
+# Subtest: unauthenticated POST /api/catalog without a refresh token is 401
+ok 40 - unauthenticated POST /api/catalog without a refresh token is 401
+  ---
+  duration_ms: 2.459159
+  type: 'test'
+  ...
+# Subtest: POST /api/catalog without a configured token is 401 outside development
+ok 41 - POST /api/catalog without a configured token is 401 outside development
+  ---
+  duration_ms: 0.635433
+  type: 'test'
+  ...
+# Subtest: cross-site POST /api/catalog is still 403
+ok 42 - cross-site POST /api/catalog is still 403
+  ---
+  duration_ms: 0.617044
+  type: 'test'
+  ...
+# Subtest: GET /api/catalog?key= serves the snapshot of that catalog key; an old id is an alias (\#69)
+ok 43 - GET /api/catalog?key= serves the snapshot of that catalog key; an old id is an alias (\#69)
+  ---
+  duration_ms: 3.634926
+  type: 'test'
+  ...
+# Subtest: GET /api/catalog with an unknown key is 404 (\#69)
+ok 44 - GET /api/catalog with an unknown key is 404 (\#69)
+  ---
+  duration_ms: 8.198094
+  type: 'test'
+  ...
+# Subtest: GET /api/catalog keeps one memoized body for any number of user keys (\#69 review)
+ok 45 - GET /api/catalog keeps one memoized body for any number of user keys (\#69 review)
+  ---
+  duration_ms: 28.596368
+  type: 'test'
+  ...
+# Subtest: the default catalog key is a published program and matches data/catalog.json (\#69)
+ok 46 - the default catalog key is a published program and matches data/catalog.json (\#69)
+  ---
+  duration_ms: 0.979049
+  type: 'test'
+  ...
+# Subtest: registry loads the enabled Northeastern source and ignores example templates
+ok 47 - registry loads the enabled Northeastern source and ignores example templates
+  ---
+  duration_ms: 6.906939
+  type: 'test'
+  ...
+# Subtest: university directory loads the approved 20 US and 20 world entries
+ok 48 - university directory loads the approved 20 US and 20 world entries
+  ---
+  duration_ms: 2.670153
+  type: 'test'
+  ...
+# Subtest: production university directory rejects incomplete and sparse regions
+ok 49 - production university directory rejects incomplete and sparse regions
+  ---
+  duration_ms: 3.734216
+  type: 'test'
+  ...
+# Subtest: university directory sorts US before world and skips metadata-only entries
+ok 50 - university directory sorts US before world and skips metadata-only entries
+  ---
+  duration_ms: 0.189208
+  type: 'test'
+  ...
+# Subtest: KNOWN_ADAPTER_IDS stays in sync with the adapter registry
+ok 51 - KNOWN_ADAPTER_IDS stays in sync with the adapter registry
+  ---
+  duration_ms: 0.142179
+  type: 'test'
+  ...
+# Subtest: university directory rejects an unknown crawl adapter (A2 regression)
+ok 52 - university directory rejects an unknown crawl adapter (A2 regression)
+  ---
+  duration_ms: 0.177273
+  type: 'test'
+  ...
+# Subtest: crawl path rejects an unknown adapter even when built in memory (A2 regression)
+ok 53 - crawl path rejects an unknown adapter even when built in memory (A2 regression)
+  ---
+  duration_ms: 0.479974
+  type: 'test'
+  ...
+# Subtest: enabled universities require supported adapter and discovery crawl config
+ok 54 - enabled universities require supported adapter and discovery crawl config
+  ---
+  duration_ms: 0.161984
+  type: 'test'
+  ...
+# Subtest: university directory keeps platform fields and rejects unknown platforms
+ok 55 - university directory keeps platform fields and rejects unknown platforms
+  ---
+  duration_ms: 0.23812
+  type: 'test'
+  ...
+# Subtest: university crawl URLs must use allowed origins
+ok 56 - university crawl URLs must use allowed origins
+  ---
+  duration_ms: 0.39818
+  type: 'test'
+  ...
+# Subtest: university directory rejects duplicate IDs
+ok 57 - university directory rejects duplicate IDs
+  ---
+  duration_ms: 0.141986
+  type: 'test'
+  ...
+# Subtest: university directory rejects duplicate priorities within a region
+ok 58 - university directory rejects duplicate priorities within a region
+  ---
+  duration_ms: 0.081471
+  type: 'test'
+  ...
+# Subtest: university directory validates metadata fields
+    # Subtest: ID
+    ok 1 - ID
+      ---
+      duration_ms: 0.071651
+      type: 'test'
+      ...
+    # Subtest: HTTPS catalog URL
+    ok 2 - HTTPS catalog URL
+      ---
+      duration_ms: 0.060749
+      type: 'test'
+      ...
+    # Subtest: support status
+    ok 3 - support status
+      ---
+      duration_ms: 0.04999
+      type: 'test'
+      ...
+    # Subtest: regional priority range
+    ok 4 - regional priority range
+      ---
+      duration_ms: 0.043873
+      type: 'test'
+      ...
+    1..4
+ok 59 - university directory validates metadata fields
+  ---
+  duration_ms: 0.432735
+  type: 'test'
+  ...
+# Subtest: crawler refuses robots-disallowed catalog search paths
+ok 60 - crawler refuses robots-disallowed catalog search paths
+  ---
+  duration_ms: 3.624541
+  type: 'test'
+  ...
+# Subtest: conditional GET 304 keeps the cached body
+ok 61 - conditional GET 304 keeps the cached body
+  ---
+  duration_ms: 1.633481
+  type: 'test'
+  ...
+# Subtest: scheduler refreshes a due source once per poll interval
+ok 62 - scheduler refreshes a due source once per poll interval
+  ---
+  duration_ms: 3.574789
+  type: 'test'
+  ...
+# Subtest: scheduler ignores a malformed status file instead of trusting the cast (CR7)
+ok 63 - scheduler ignores a malformed status file instead of trusting the cast (CR7)
+  ---
+  duration_ms: 4.001862
+  type: 'test'
+  ...
+# Subtest: 304 catalog check keeps lastUpdated and records If-None-Match
+ok 64 - 304 catalog check keeps lastUpdated and records If-None-Match
+  ---
+  duration_ms: 150.746004
+  type: 'test'
+  ...
+# Subtest: two registered sources refresh independently from the same fixtures
+ok 65 - two registered sources refresh independently from the same fixtures
+  ---
+  duration_ms: 111.329121
+  type: 'test'
+  ...
+# Subtest: catalog service HTTP handlers list sources and universities without changing refresh behavior
+ok 66 - catalog service HTTP handlers list sources and universities without changing refresh behavior
+  ---
+  duration_ms: 14.033942
+  type: 'test'
+  ...
+# Subtest: catalog service refuses cross-site refresh and maps 5xx errors to safe text (CR4, CR5)
+ok 67 - catalog service refuses cross-site refresh and maps 5xx errors to safe text (CR4, CR5)
+  ---
+  duration_ms: 1.029509
+  type: 'test'
+  ...
+# Subtest: dependency stats lead with prereqs, unlocks, required-by pathways, and terms
+ok 68 - dependency stats lead with prereqs, unlocks, required-by pathways, and terms
+  ---
+  duration_ms: 7.798651
+  type: 'test'
+  ...
+# Subtest: catalog cards render dependency fields and an Explore focus link
+ok 69 - catalog cards render dependency fields and an Explore focus link
+  ---
+  duration_ms: 8.105186
+  type: 'test'
+  ...
+# Subtest: I can take now and Blocked filters use completed/waived plan history
+ok 70 - I can take now and Blocked filters use completed/waived plan history
+  ---
+  duration_ms: 3.465774
+  type: 'test'
+  ...
+# Subtest: No prereqs, Area, and Unlocks > N filters compose with plan+catalog state
+ok 71 - No prereqs, Area, and Unlocks > N filters compose with plan+catalog state
+  ---
+  duration_ms: 2.472128
+  type: 'test'
+  ...
+# Subtest: Explore focus deep-link parses course codes and is consumed once
+ok 72 - Explore focus deep-link parses course codes and is consumed once
+  ---
+  duration_ms: 0.383043
+  type: 'test'
+  ...
+# Subtest: Northeastern grammar round-trips real fixture codes: display -> canonical -> slug
+ok 73 - Northeastern grammar round-trips real fixture codes: display -> canonical -> slug
+  ---
+  duration_ms: 0.955568
+  type: 'test'
+  ...
+# Subtest: Northeastern grammar gives today's results for every packaged course code
+ok 74 - Northeastern grammar gives today's results for every packaged course code
+  ---
+  duration_ms: 2.462296
+  type: 'test'
+  ...
+# Subtest: Northeastern normalizer matches the explore-focus parser on loose and invalid input
+ok 75 - Northeastern normalizer matches the explore-focus parser on loose and invalid input
+  ---
+  duration_ms: 0.13657
+  type: 'test'
+  ...
+# Subtest: each adapter declares the grammar that the lookup returns
+ok 76 - each adapter declares the grammar that the lookup returns
+  ---
+  duration_ms: 0.374153
+  type: 'test'
+  ...
+# Subtest: no registered grammar pattern has the g or y flag
+ok 77 - no registered grammar pattern has the g or y flag
+  ---
+  duration_ms: 0.257595
+  type: 'test'
+  ...
+# Subtest: dotted and dashed codes work through the grammar interface
+ok 78 - dotted and dashed codes work through the grammar interface
+  ---
+  duration_ms: 0.26017
+  type: 'test'
+  ...
+# Subtest: catalog trust boundary uses the catalog's grammar: 6.1210 and 15-122 pass with a matching grammar
+ok 79 - catalog trust boundary uses the catalog's grammar: 6.1210 and 15-122 pass with a matching grammar
+  ---
+  duration_ms: 0.699739
+  type: 'test'
+  ...
+# Subtest: plan validation, explore focus and target matching take the active grammar
+ok 80 - plan validation, explore focus and target matching take the active grammar
+  ---
+  duration_ms: 0.774532
+  type: 'test'
+  ...
+# Subtest: target matching strictness: codes outside the catalog must be canonical after case and space cleanup
+ok 81 - target matching strictness: codes outside the catalog must be canonical after case and space cleanup
+  ---
+  duration_ms: 0.290067
+  type: 'test'
+  ...
+# Subtest: textPattern finds codes in free text and subjectPattern checks subject keys
+ok 82 - textPattern finds codes in free text and subjectPattern checks subject keys
+  ---
+  duration_ms: 0.627304
+  type: 'test'
+  ...
+# Subtest: grammar lookup ignores inherited keys, and the adapter id list has one source
+ok 83 - grammar lookup ignores inherited keys, and the adapter id list has one source
+  ---
+  duration_ms: 0.200428
+  type: 'test'
+  ...
+# Subtest: no hardcoded course-code pattern outside lib/course-code.ts
+ok 84 - no hardcoded course-code pattern outside lib/course-code.ts
+  ---
+  duration_ms: 2.114015
+  type: 'test'
+  ...
+# Subtest: the course grid has 2 columns up to 1379 px, so no card footer wraps to 3 rows (\#246)
+ok 85 - the course grid has 2 columns up to 1379 px, so no card footer wraps to 3 rows (\#246)
+  ---
+  duration_ms: 47.913491
+  type: 'test'
+  ...
+# Subtest: a brace in a CSS string does not open or close a rule for the column reader (review 2026-12-18 0131, F1)
+ok 86 - a brace in a CSS string does not open or close a rule for the column reader (review 2026-12-18 0131, F1)
+  ---
+  duration_ms: 0.244197
+  type: 'test'
+  ...
+# Subtest: course slugs are URL-safe and round-trip through the packaged catalog
+ok 87 - course slugs are URL-safe and round-trip through the packaged catalog
+  ---
+  duration_ms: 9.169729
+  type: 'test'
+  ...
+# Subtest: worker.ts decides 404 from the small build-time page index, not the catalog (\#110)
+ok 88 - worker.ts decides 404 from the small build-time page index, not the catalog (\#110)
+  ---
+  duration_ms: 27.336125
+  type: 'test'
+  ...
+# Subtest: unknown programs and course slugs go to the 404 route miss; real pages do not
+ok 89 - unknown programs and course slugs go to the 404 route miss; real pages do not
+  ---
+  duration_ms: 1.65394
+  type: 'test'
+  ...
+# Subtest: each catalog key in the manifest allowlist has program pages
+ok 90 - each catalog key in the manifest allowlist has program pages
+  ---
+  duration_ms: 1.162229
+  type: 'test'
+  ...
+# Subtest: placeholder courses (no catalog text) get no page
+ok 91 - placeholder courses (no catalog text) get no page
+  ---
+  duration_ms: 0.860176
+  type: 'test'
+  ...
+# Subtest: unlocks follow links forward and stop at cycles
+ok 92 - unlocks follow links forward and stop at cycles
+  ---
+  duration_ms: 0.174101
+  type: 'test'
+  ...
+# Subtest: the shortest chain takes the long branch of an 'and' and the short branch of an 'or'
+ok 93 - the shortest chain takes the long branch of an 'and' and the short branch of an 'or'
+  ---
+  duration_ms: 0.34923
+  type: 'test'
+  ...
+# Subtest: prerequisite text keeps and/or, and unmet groups respect 'or'
+ok 94 - prerequisite text keeps and/or, and unmet groups respect 'or'
+  ---
+  duration_ms: 0.431907
+  type: 'test'
+  ...
+# Subtest: prerequisite text drops the final period of an unverified clause, so a path page sentence ends in one period (\#139)
+ok 95 - prerequisite text drops the final period of an unverified clause, so a path page sentence ends in one period (\#139)
+  ---
+  duration_ms: 0.226131
+  type: 'test'
+  ...
+# Subtest: paths and requirement labels come from the packaged config and catalog
+ok 96 - paths and requirement labels come from the packaged config and catalog
+  ---
+  duration_ms: 0.533227
+  type: 'test'
+  ...
+# Subtest: an unknown clause is never treated as met (B3, \#67)
+ok 97 - an unknown clause is never treated as met (B3, \#67)
+  ---
+  duration_ms: 0.198664
+  type: 'test'
+  ...
+# Subtest: course page shows the and/or structure of prerequisites (B2, \#66)
+ok 98 - course page shows the and/or structure of prerequisites (B2, \#66)
+  ---
+  duration_ms: 12.156509
+  type: 'test'
+  ...
+# Subtest: the sitemap and canonical URLs use the program paths (\#71)
+ok 99 - the sitemap and canonical URLs use the program paths (\#71)
+  ---
+  duration_ms: 5.312358
+  type: 'test'
+  ...
+# Subtest: unknown program and course paths get a static 404 from worker.ts, with no vinext render (\#110)
+ok 100 - unknown program and course paths get a static 404 from worker.ts, with no vinext render (\#110)
+  ---
+  duration_ms: 28.772504
+  type: 'test'
+  ...
+# Subtest: the static 404 says the same words as app/global-not-found.tsx (\#110)
+ok 101 - the static 404 says the same words as app/global-not-found.tsx (\#110)
+  ---
+  duration_ms: 14.251436
+  type: 'test'
+  ...
+# Subtest: the old Northeastern adapter id is an alias of the generic CourseLeaf adapter
+ok 102 - the old Northeastern adapter id is an alias of the generic CourseLeaf adapter
+  ---
+  duration_ms: 138.040755
+  type: 'test'
+  ...
+# Subtest: a CourseLeaf config is validated at load
+ok 103 - a CourseLeaf config is validated at load
+  ---
+  duration_ms: 1.27021
+  type: 'test'
+  ...
+# Subtest: a new college needs only a config when its layout differs in selectors and credit unit
+ok 104 - a new college needs only a config when its layout differs in selectors and credit unit
+  ---
+  duration_ms: 19.699613
+  type: 'test'
+  ...
+# Subtest: critical path view shows bottleneck chain and delay-impact copy for CS 6510
+ok 105 - critical path view shows bottleneck chain and delay-impact copy for CS 6510
+  ---
+  duration_ms: 13.620028
+  type: 'test'
+  ...
+# Subtest: critical path view for General Software Engineer uses the multi-course CS 6510 bottleneck
+ok 106 - critical path view for General Software Engineer uses the multi-course CS 6510 bottleneck
+  ---
+  duration_ms: 1.624477
+  type: 'test'
+  ...
+# Subtest: critical path view asks for a target when none is set
+ok 107 - critical path view asks for a target when none is set
+  ---
+  duration_ms: 0.486048
+  type: 'test'
+  ...
+# Subtest: delayImpactCopy matches the product sentence shape
+ok 108 - delayImpactCopy matches the product sentence shape
+  ---
+  duration_ms: 0.61911
+  type: 'test'
+  ...
+# Subtest: synthetic CS 5800 → CS 7180 delay matches the ticket copy
+ok 109 - synthetic CS 5800 → CS 7180 delay matches the ticket copy
+  ---
+  duration_ms: 7.339506
+  type: 'test'
+  ...
+# Subtest: NEU MSCS CS 6510 bottleneck is CS 5010 → CS 5500 → CS 6510 and delaying CS 5010 slips a term
+ok 110 - NEU MSCS CS 6510 bottleneck is CS 5010 → CS 5500 → CS 6510 and delaying CS 5010 slips a term
+  ---
+  duration_ms: 2.260363
+  type: 'test'
+  ...
+# Subtest: General Software Engineer pathway uses the CS 6510 chain as the multi-course bottleneck
+ok 111 - General Software Engineer pathway uses the CS 6510 chain as the multi-course bottleneck
+  ---
+  duration_ms: 1.047474
+  type: 'test'
+  ...
+# Subtest: Machine Learning pathway bottleneck is CS 5800 unlocking CS 6140
+ok 112 - Machine Learning pathway bottleneck is CS 5800 unlocking CS 6140
+  ---
+  duration_ms: 0.705919
+  type: 'test'
+  ...
+# Subtest: a course target wins over a career pathway when both are set
+ok 113 - a course target wins over a career pathway when both are set
+  ---
+  duration_ms: 0.73273
+  type: 'test'
+  ...
+# Subtest: completed CS 5010 shortens the CS 6510 bottleneck
+ok 114 - completed CS 5010 shortens the CS 6510 bottleneck
+  ---
+  duration_ms: 0.512159
+  type: 'test'
+  ...
+# Subtest: planned CS 5010 stays on the bottleneck because delaying it still slips CS 6510
+ok 115 - planned CS 5010 stays on the bottleneck because delaying it still slips CS 6510
+  ---
+  duration_ms: 0.421908
+  type: 'test'
+  ...
+# Subtest: no target set is an explicit empty state
+ok 116 - no target set is an explicit empty state
+  ---
+  duration_ms: 0.48795
+  type: 'test'
+  ...
+# Subtest: unknown target course does not invent a bottleneck
+ok 117 - unknown target course does not invent a bottleneck
+  ---
+  duration_ms: 0.295203
+  type: 'test'
+  ...
+# Subtest: a course with no remaining prerequisites has a one-node chain and no delay copy
+ok 118 - a course with no remaining prerequisites has a one-node chain and no delay copy
+  ---
+  duration_ms: 0.192335
+  type: 'test'
+  ...
+# Subtest: already completed target is already-recorded, not a delay scenario
+ok 119 - already completed target is already-recorded, not a delay scenario
+  ---
+  duration_ms: 0.104942
+  type: 'test'
+  ...
+# Subtest: pathwayCourseCodes keeps first-seen group order without duplicates
+ok 120 - pathwayCourseCodes keeps first-seen group order without duplicates
+  ---
+  duration_ms: 0.052248
+  type: 'test'
+  ...
+# Subtest: isBottleneckEdge is true only for consecutive chain pairs
+ok 121 - isBottleneckEdge is true only for consecutive chain pairs
+  ---
+  duration_ms: 0.135149
+  type: 'test'
+  ...
+# Subtest: a storage event from another tab updates the plan (CR2)
+ok 122 - a storage event from another tab updates the plan (CR2)
+  ---
+  duration_ms: 1.177582
+  type: 'test'
+  ...
+# Subtest: rewriting the same plan does not change state, so the listener cannot loop (CR2)
+ok 123 - rewriting the same plan does not change state, so the listener cannot loop (CR2)
+  ---
+  duration_ms: 0.189435
+  type: 'test'
+  ...
+# Subtest: unrelated, cleared, or unreadable storage events leave the plan untouched (CR2)
+ok 124 - unrelated, cleared, or unreadable storage events leave the plan untouched (CR2)
+  ---
+  duration_ms: 0.107595
+  type: 'test'
+  ...
+# Subtest: only the plan of this tab's catalog key syncs; a v1 removal and other programs do not (\#69)
+ok 125 - only the plan of this tab's catalog key syncs; a v1 removal and other programs do not (\#69)
+  ---
+  duration_ms: 0.097238
+  type: 'test'
+  ...
+# Subtest: a v1 write from a tab that still runs the v1 code syncs into a migrated tab (\#69 review)
+ok 126 - a v1 write from a tab that still runs the v1 code syncs into a migrated tab (\#69 review)
+  ---
+  duration_ms: 0.210632
+  type: 'test'
+  ...
+# Subtest: the \#147 clip finder gives the selector of each rule that clips overflow
+ok 127 - the \#147 clip finder gives the selector of each rule that clips overflow
+  ---
+  duration_ms: 4.338814
+  type: 'test'
+  ...
+# Subtest: the \#147 clip finder reads Tailwind classes and inline styles
+ok 128 - the \#147 clip finder reads Tailwind classes and inline styles
+  ---
+  duration_ms: 0.283352
+  type: 'test'
+  ...
+# Subtest: when the Explore map lands after a load, one polite status says so once, also when only the map code loads (\#211)
+ok 129 - when the Explore map lands after a load, one polite status says so once, also when only the map code loads (\#211)
+  ---
+  duration_ms: 378.527252
+  type: 'test'
+  ...
+# Subtest: when the catalog lands after the map code, one polite status says so once (\#211)
+ok 130 - when the catalog lands after the map code, one polite status says so once (\#211)
+  ---
+  duration_ms: 96.561847
+  type: 'test'
+  ...
+# Subtest: when the catalog lands less than 500 ms after the box showed, the map waits until then (\#249)
+ok 131 - when the catalog lands less than 500 ms after the box showed, the map waits until then (\#249)
+  ---
+  duration_ms: 104.924807
+  type: 'test'
+  ...
+# Subtest: when the catalog load fails, only the alert speaks, and after Try again one polite status says so once (\#211)
+ok 132 - when the catalog load fails, only the alert speaks, and after Try again one polite status says so once (\#211)
+  ---
+  duration_ms: 82.650683
+  type: 'test'
+  ...
+# Subtest: a load that ends within the delay shows and says nothing, also when the map lands (\#212)
+ok 133 - a load that ends within the delay shows and says nothing, also when the map lands (\#212)
+  ---
+  duration_ms: 91.116384
+  type: 'test'
+  ...
+# Subtest: a fast load says nothing also when the delay ends just after the map lands (\#212)
+ok 134 - a fast load says nothing also when the delay ends just after the map lands (\#212)
+  ---
+  duration_ms: 244.304073
+  type: 'test'
+  ...
+# Subtest: a load that ends in the same render as the delay says nothing (\#212)
+ok 135 - a load that ends in the same render as the delay says nothing (\#212)
+  ---
+  duration_ms: 243.804561
+  type: 'test'
+  ...
+# Subtest: with a career target, the map summary does not speak when the map lands (review 2026-12-15 0131)
+ok 136 - with a career target, the map summary does not speak when the map lands (review 2026-12-15 0131)
+  ---
+  duration_ms: 77.174281
+  type: 'test'
+  ...
+# Subtest: for a program without CS 5010, the map summary does not speak when the map lands, and speaks after a user change (review 2026-12-15 0131)
+ok 137 - for a program without CS 5010, the map summary does not speak when the map lands, and speaks after a user change (review 2026-12-15 0131)
+  ---
+  duration_ms: 77.965641
+  type: 'test'
+  ...
+# Subtest: the zoom readout shows the zoom when the map lands, does not speak, and speaks the zoom that the user chooses (\#233)
+ok 138 - the zoom readout shows the zoom when the map lands, does not speak, and speaks the zoom that the user chooses (\#233)
+  ---
+  duration_ms: 51.164281
+  type: 'test'
+  ...
+# Subtest: the find status is in the page, empty, before a search, and speaks the result of the search that the user types (\#233)
+ok 139 - the find status is in the page, empty, before a search, and speaks the result of the search that the user types (\#233)
+  ---
+  duration_ms: 52.151574
+  type: 'test'
+  ...
+# Subtest: the find status speaks the result once the typing stops, not a count for each key, and a search with no match says so (\#255)
+ok 140 - the find status speaks the result once the typing stops, not a count for each key, and a search with no match says so (\#255)
+  ---
+  duration_ms: 84.656411
+  type: 'test'
+  ...
+# Subtest: a new search that settles on the same words as the last one still speaks (review 2026-12-21 0131 F1)
+ok 141 - a new search that settles on the same words as the last one still speaks (review 2026-12-21 0131 F1)
+  ---
+  duration_ms: 56.802824
+  type: 'test'
+  ...
+# Subtest: Enter and the find buttons speak the new position at once: only typing waits for the settle (\#255)
+ok 142 - Enter and the find buttons speak the new position at once: only typing waits for the settle (\#255)
+  ---
+  duration_ms: 307.921119
+  type: 'test'
+  ...
+# Subtest: the full screen status is in the page, empty, and speaks when the browser blocks full screen (\#233)
+ok 143 - the full screen status is in the page, empty, and speaks when the browser blocks full screen (\#233)
+  ---
+  duration_ms: 66.09221
+  type: 'test'
+  ...
+# Subtest: while the map code loads, Explore shows what the map shows while the catalog loads, so the heading does not move in later (\#149)
+ok 144 - while the map code loads, Explore shows what the map shows while the catalog loads, so the heading does not move in later (\#149)
+  ---
+  duration_ms: 12.672233
+  type: 'test'
+  ...
+# Subtest: the Explore page has its heading and loading box in the server HTML: no part of it reads the URL there (\#162)
+ok 145 - the Explore page has its heading and loading box in the server HTML: no part of it reads the URL there (\#162)
+  ---
+  duration_ms: 14.41158
+  type: 'test'
+  ...
+# Subtest: with no JavaScript, Explore keeps its heading, and says only that the map needs JavaScript (\#249)
+ok 146 - with no JavaScript, Explore keeps its heading, and says only that the map needs JavaScript (\#249)
+  ---
+  duration_ms: 8.87698
+  type: 'test'
+  ...
+# Subtest: the program map stays light when the OS is in dark mode (@xyflow/react 13, 2026-12-11 review)
+ok 147 - the program map stays light when the OS is in dark mode (@xyflow/react 13, 2026-12-11 review)
+  ---
+  duration_ms: 18.303856
+  type: 'test'
+  ...
+# Subtest: the XYFlow layer comes after the Tailwind layers, so preflight does not reset its borders and spacing (2026-12-11 review)
+ok 148 - the XYFlow layer comes after the Tailwind layers, so preflight does not reset its borders and spacing (2026-12-11 review)
+  ---
+  duration_ms: 0.663456
+  type: 'test'
+  ...
+# Subtest: zoom out preserves the pre-shrink center even when DOM layout clamps scrolling
+ok 149 - zoom out preserves the pre-shrink center even when DOM layout clamps scrolling
+  ---
+  duration_ms: 0.511411
+  type: 'test'
+  ...
+# Subtest: prerequisite trace follows every ancestor, excludes descendants and corequisites, and terminates on cycles
+ok 150 - prerequisite trace follows every ancestor, excludes descendants and corequisites, and terminates on cycles
+  ---
+  duration_ms: 85.816899
+  type: 'test'
+  ...
+# Subtest: a directed course chain keeps ancestors and unlocks but excludes sibling prerequisites of downstream courses
+ok 151 - a directed course chain keeps ancestors and unlocks but excludes sibling prerequisites of downstream courses
+  ---
+  duration_ms: 0.191285
+  type: 'test'
+  ...
+# Subtest: relationship selection distinguishes an exact branch from an incoming bus
+ok 152 - relationship selection distinguishes an exact branch from an incoming bus
+  ---
+  duration_ms: 0.315856
+  type: 'test'
+  ...
+# Subtest: relationship control groups expose deterministic bus controls before exact branches
+ok 153 - relationship control groups expose deterministic bus controls before exact branches
+  ---
+  duration_ms: 0.231082
+  type: 'test'
+  ...
+# Subtest: relationship helpers accept unlock arrows that omit corequisite
+ok 154 - relationship helpers accept unlock arrows that omit corequisite
+  ---
+  duration_ms: 0.1776
+  type: 'test'
+  ...
+# Subtest: prerequisite bus owner is the lexicographically least source
+ok 155 - prerequisite bus owner is the lexicographically least source
+  ---
+  duration_ms: 0.187012
+  type: 'test'
+  ...
+# Subtest: prerequisite bus bounds span short and long entry Y
+ok 156 - prerequisite bus bounds span short and long entry Y
+  ---
+  duration_ms: 0.122272
+  type: 'test'
+  ...
+# Subtest: destination bus colors are stable and distinct across destinations
+ok 157 - destination bus colors are stable and distinct across destinations
+  ---
+  duration_ms: 0.12262
+  type: 'test'
+  ...
+# Subtest: incoming connectors share a destination junction using only straight segments
+ok 158 - incoming connectors share a destination junction using only straight segments
+  ---
+  duration_ms: 0.26674
+  type: 'test'
+  ...
+# Subtest: branch hit regions stop outside the shared bus hit region for short and long entries
+ok 159 - branch hit regions stop outside the shared bus hit region for short and long entries
+  ---
+  duration_ms: 0.498051
+  type: 'test'
+  ...
+# Subtest: long connectors cross intervening columns in row gutters, never through course cards
+ok 160 - long connectors cross intervening columns in row gutters, never through course cards
+  ---
+  duration_ms: 60.415254
+  type: 'test'
+  ...
+# Subtest: entire-program map includes isolated official MSCS Seattle courses and their direct prerequisites
+ok 161 - entire-program map includes isolated official MSCS Seattle courses and their direct prerequisites
+  ---
+  duration_ms: 32.816561
+  type: 'test'
+  ...
+# Subtest: immediate neighborhood of CS 5500 stays local while entire-program scope keeps isolated cores
+ok 162 - immediate neighborhood of CS 5500 stays local while entire-program scope keeps isolated cores
+  ---
+  duration_ms: 40.917207
+  type: 'test'
+  ...
+# Subtest: entire-program scope honors an explicit program code set over requirements-derived codes
+ok 163 - entire-program scope honors an explicit program code set over requirements-derived codes
+  ---
+  duration_ms: 32.279135
+  type: 'test'
+  ...
+# Subtest: program grid prefers a canvas-filling packing over a short wide strip
+ok 164 - program grid prefers a canvas-filling packing over a short wide strip
+  ---
+  duration_ms: 0.673005
+  type: 'test'
+  ...
+# Subtest: program flow puts prerequisites to the left of the courses they unlock
+ok 165 - program flow puts prerequisites to the left of the courses they unlock
+  ---
+  duration_ms: 33.402698
+  type: 'test'
+  ...
+# Subtest: a sole prerequisite sits on the same row immediately left of the course that names it
+ok 166 - a sole prerequisite sits on the same row immediately left of the course that names it
+  ---
+  duration_ms: 0.171347
+  type: 'test'
+  ...
+# Subtest: a course unlocked by two neighbors sits in that source band
+ok 167 - a course unlocked by two neighbors sits in that source band
+  ---
+  duration_ms: 33.195951
+  type: 'test'
+  ...
+# Subtest: a course with five same-column sources sits on the median source row
+ok 168 - a course with five same-column sources sits on the median source row
+  ---
+  duration_ms: 0.283366
+  type: 'test'
+  ...
+# Subtest: adjacent-column connectors join on a short bus instead of a row gutter
+ok 169 - adjacent-column connectors join on a short bus instead of a row gutter
+  ---
+  duration_ms: 0.056263
+  type: 'test'
+  ...
+# Subtest: unlock arrows omit corequisites, off-map edges, and unselected chains
+ok 170 - unlock arrows omit corequisites, off-map edges, and unselected chains
+  ---
+  duration_ms: 0.14679
+  type: 'test'
+  ...
+# Subtest: unlock arrows keep unselected on-map prerequisites muted
+ok 171 - unlock arrows keep unselected on-map prerequisites muted
+  ---
+  duration_ms: 0.069817
+  type: 'test'
+  ...
+# Subtest: unlinked codes with no parsed prerequisite sit in the no-prereq band, not the connected roots
+ok 172 - unlinked codes with no parsed prerequisite sit in the no-prereq band, not the connected roots
+  ---
+  duration_ms: 36.366564
+  type: 'test'
+  ...
+# Subtest: a corequisite partner is linked even when it has no prerequisite of its own
+ok 173 - a corequisite partner is linked even when it has no prerequisite of its own
+  ---
+  duration_ms: 34.141881
+  type: 'test'
+  ...
+# Subtest: layout keeps CS 5011 in the skill tree beside CS 5010 instead of the no-prereq band
+ok 174 - layout keeps CS 5011 in the skill tree beside CS 5010 instead of the no-prereq band
+  ---
+  duration_ms: 35.679005
+  type: 'test'
+  ...
+# Subtest: an exclusive coreq pair with no outgoing unlocks occupies consecutive rows in the same column
+ok 175 - an exclusive coreq pair with no outgoing unlocks occupies consecutive rows in the same column
+  ---
+  duration_ms: 0.190081
+  type: 'test'
+  ...
+# Subtest: CS 5500 neighborhood lays out left to right through the skill tree
+ok 176 - CS 5500 neighborhood lays out left to right through the skill tree
+  ---
+  duration_ms: 63.936475
+  type: 'test'
+  ...
+# Subtest: corequisite partners share the earlier prerequisite rank
+ok 177 - corequisite partners share the earlier prerequisite rank
+  ---
+  duration_ms: 0.169993
+  type: 'test'
+  ...
+# Subtest: layout stacks the no-prereq band below the connected flow and unlinked courses below that
+ok 178 - layout stacks the no-prereq band below the connected flow and unlinked courses below that
+  ---
+  duration_ms: 42.802151
+  type: 'test'
+  ...
+# Subtest: mapFind matches compacted codes and titles and prefers courses on the map
+ok 179 - mapFind matches compacted codes and titles and prefers courses on the map
+  ---
+  duration_ms: 0.465723
+  type: 'test'
+  ...
+# Subtest: mapFind on the MSCS snapshot locates CS 5500 and PHYS 5116
+ok 180 - mapFind on the MSCS snapshot locates CS 5500 and PHYS 5116
+  ---
+  duration_ms: 28.630792
+  type: 'test'
+  ...
+# Subtest: mapFind cycles matches and auto-locates only for a unique hit or a long needle
+ok 181 - mapFind cycles matches and auto-locates only for a unique hit or a long needle
+  ---
+  duration_ms: 0.316013
+  type: 'test'
+  ...
+# Subtest: mapFind reveals off-map courses by switching to the immediate neighborhood
+ok 182 - mapFind reveals off-map courses by switching to the immediate neighborhood
+  ---
+  duration_ms: 0.108555
+  type: 'test'
+  ...
+# Subtest: inspector relationship chips inspect on-map courses and locate off-map unlocks
+ok 183 - inspector relationship chips inspect on-map courses and locate off-map unlocks
+  ---
+  duration_ms: 31.166514
+  type: 'test'
+  ...
+# Subtest: graph find skips a native dialog even when it has no role attribute
+ok 184 - graph find skips a native dialog even when it has no role attribute
+  ---
+  duration_ms: 0.323754
+  type: 'test'
+  ...
+# Subtest: graph find skips a role=dialog ancestor used by the course-details modal
+ok 185 - graph find skips a role=dialog ancestor used by the course-details modal
+  ---
+  duration_ms: 0.067427
+  type: 'test'
+  ...
+# Subtest: Escape clears map find when it has text and the canvas is focused
+ok 186 - Escape clears map find when it has text and the canvas is focused
+  ---
+  duration_ms: 0.219279
+  type: 'test'
+  ...
+# Subtest: Escape does not steal dialog close when map find has text
+ok 187 - Escape does not steal dialog close when map find has text
+  ---
+  duration_ms: 0.059558
+  type: 'test'
+  ...
+# Subtest: Escape does not clear map find from the header catalog search
+ok 188 - Escape does not clear map find from the header catalog search
+  ---
+  duration_ms: 0.072169
+  type: 'test'
+  ...
+# Subtest: Escape does not clear map find from the Show depth select
+ok 189 - Escape does not clear map find from the Show depth select
+  ---
+  duration_ms: 0.051005
+  type: 'test'
+  ...
+# Subtest: Escape still clears map find from graph find UI and the map panel
+ok 190 - Escape still clears map find from graph find UI and the map panel
+  ---
+  duration_ms: 0.055581
+  type: 'test'
+  ...
+# Subtest: compact graph cards shorten Prerequisite eligible without clipping other statuses
+ok 191 - compact graph cards shorten Prerequisite eligible without clipping other statuses
+  ---
+  duration_ms: 0.084315
+  type: 'test'
+  ...
+# Subtest: a pending Fit survives Table to Map and is consumed once across remounts
+ok 192 - a pending Fit survives Table to Map and is consumed once across remounts
+  ---
+  duration_ms: 0.104112
+  type: 'test'
+  ...
+# Subtest: fit zoom uses the limiting dimension and can go below manual zoom minimum
+ok 193 - fit zoom uses the limiting dimension and can go below manual zoom minimum
+  ---
+  duration_ms: 0.046285
+  type: 'test'
+  ...
+# Subtest: zoom readout reports actual fit scale while manual zoom remains bounded
+ok 194 - zoom readout reports actual fit scale while manual zoom remains bounded
+  ---
+  duration_ms: 0.070889
+  type: 'test'
+  ...
+# Subtest: manual graph zoom preserves the viewport center
+ok 195 - manual graph zoom preserves the viewport center
+  ---
+  duration_ms: 0.084303
+  type: 'test'
+  ...
+# Subtest: selected course reveal uses the current zoomed card geometry
+ok 196 - selected course reveal uses the current zoomed card geometry
+  ---
+  duration_ms: 0.133849
+  type: 'test'
+  ...
+# Subtest: mapScene seats CS 5011 beside CS 5010 and draws no corequisite arrows
+ok 197 - mapScene seats CS 5011 beside CS 5010 and draws no corequisite arrows
+  ---
+  duration_ms: 33.272269
+  type: 'test'
+  ...
+# Subtest: mapScene neighborhood of CS 5500 is four courses left to right
+ok 198 - mapScene neighborhood of CS 5500 is four courses left to right
+  ---
+  duration_ms: 29.806733
+  type: 'test'
+  ...
+# Subtest: mapScene highlights only directed prerequisite chains, not corequisite neighbors
+ok 199 - mapScene highlights only directed prerequisite chains, not corequisite neighbors
+  ---
+  duration_ms: 45.483122
+  type: 'test'
+  ...
+# Subtest: dimmed course cards stack above selected edges so line-focus does not steal clicks
+ok 200 - dimmed course cards stack above selected edges so line-focus does not steal clicks
+  ---
+  duration_ms: 0.116082
+  type: 'test'
+  ...
+# Subtest: Escape clears line focus from the inspector and empty map, not from find text or fullscreen
+ok 201 - Escape clears line focus from the inspector and empty map, not from find text or fullscreen
+  ---
+  duration_ms: 0.176433
+  type: 'test'
+  ...
+# Subtest: double-click enters This course's connections and remembers the previous view
+ok 202 - double-click enters This course's connections and remembers the previous view
+  ---
+  duration_ms: 0.214491
+  type: 'test'
+  ...
+# Subtest: Escape restores a drilled-in graph view after line focus, not over find or fullscreen
+ok 203 - Escape restores a drilled-in graph view after line focus, not over find or fullscreen
+  ---
+  duration_ms: 0.120788
+  type: 'test'
+  ...
+# Subtest: graph navigation restores locate-origin focus and inspect-origin Show depth
+ok 204 - graph navigation restores locate-origin focus and inspect-origin Show depth
+  ---
+  duration_ms: 0.140888
+  type: 'test'
+  ...
+# Subtest: graph navigation records Focus map here when selectedCode is unchanged
+ok 205 - graph navigation records Focus map here when selectedCode is unchanged
+  ---
+  duration_ms: 0.052842
+  type: 'test'
+  ...
+# Subtest: course focus neighborhood is immediate prerequisites and unlocks, not the full chain
+ok 206 - course focus neighborhood is immediate prerequisites and unlocks, not the full chain
+  ---
+  duration_ms: 0.074264
+  type: 'test'
+  ...
+# Subtest: unlocks scope walks descendants and omits sibling prerequisites of downstream courses
+ok 207 - unlocks scope walks descendants and omits sibling prerequisites of downstream courses
+  ---
+  duration_ms: 31.44778
+  type: 'test'
+  ...
+# Subtest: mapScene isolates CS 5500 to its immediate neighborhood even on the program map
+ok 208 - mapScene isolates CS 5500 to its immediate neighborhood even on the program map
+  ---
+  duration_ms: 33.753408
+  type: 'test'
+  ...
+# Subtest: CS 5010 course-chain scene keeps CS 5011 as a visible corequisite partner
+ok 209 - CS 5010 course-chain scene keeps CS 5011 as a visible corequisite partner
+  ---
+  duration_ms: 32.348244
+  type: 'test'
+  ...
+# Subtest: CS 5800 focus lists its catalog unlocks and no prerequisites
+ok 210 - CS 5800 focus lists its catalog unlocks and no prerequisites
+  ---
+  duration_ms: 34.957706
+  type: 'test'
+  ...
+# Subtest: graph focus status uses Completed, In progress, Available, Planned, and Blocked
+ok 211 - graph focus status uses Completed, In progress, Available, Planned, and Blocked
+  ---
+  duration_ms: 0.173351
+  type: 'test'
+  ...
+# Subtest: prerequisite checks mark completed history and sort codes
+ok 212 - prerequisite checks mark completed history and sort codes
+  ---
+  duration_ms: 0.113595
+  type: 'test'
+  ...
+# Subtest: earliest take term prefers plan placement, then first academic term, then blockers
+ok 213 - earliest take term prefers plan placement, then first academic term, then blockers
+  ---
+  duration_ms: 0.09893
+  type: 'test'
+  ...
+# Subtest: pathway relevance prefers the current career target
+ok 214 - pathway relevance prefers the current career target
+  ---
+  duration_ms: 0.226521
+  type: 'test'
+  ...
+# Subtest: workspace selection parses saved graph/plan context and ignores junk
+ok 215 - workspace selection parses saved graph/plan context and ignores junk
+  ---
+  duration_ms: 0.112701
+  type: 'test'
+  ...
+# Subtest: Only my planned keep intersects the program map with recorded courses plus the current selection
+ok 216 - Only my planned keep intersects the program map with recorded courses plus the current selection
+  ---
+  duration_ms: 32.477165
+  type: 'test'
+  ...
+# Subtest: primary nav is Explore, Plan, Courses, Paths under the program path
+ok 217 - primary nav is Explore, Plan, Courses, Paths under the program path
+  ---
+  duration_ms: 1.047666
+  type: 'test'
+  ...
+# Subtest: old top-level URLs redirect to the default program (\#71); / is the picker (\#72)
+ok 218 - old top-level URLs redirect to the default program (\#71); / is the picker (\#72)
+  ---
+  duration_ms: 0.172538
+  type: 'test'
+  ...
+# Subtest: an old path with a trailing slash maps to the new path in one hop (\#72)
+ok 219 - an old path with a trailing slash maps to the new path in one hop (\#72)
+  ---
+  duration_ms: 0.190164
+  type: 'test'
+  ...
+# Subtest: / is the program picker: published programs with tier and catalog year, other colleges not supported yet (\#72)
+ok 220 - / is the program picker: published programs with tier and catalog year, other colleges not supported yet (\#72)
+  ---
+  duration_ms: 51.977374
+  type: 'test'
+  ...
+# Subtest: picker search matches every word of the query
+ok 221 - picker search matches every word of the query
+  ---
+  duration_ms: 0.162214
+  type: 'test'
+  ...
+# Subtest: program pages name the college and program; no hardcoded NEU MSCS branding (\#72)
+ok 222 - program pages name the college and program; no hardcoded NEU MSCS branding (\#72)
+  ---
+  duration_ms: 156.673796
+  type: 'test'
+  ...
+# Subtest: degree rules list every breadth and elective group, with the snapshot's college name (\#72)
+ok 223 - degree rules list every breadth and elective group, with the snapshot's college name (\#72)
+  ---
+  duration_ms: 2.236083
+  type: 'test'
+  ...
+# Subtest: target path panel is anchored on Plan
+ok 224 - target path panel is anchored on Plan
+  ---
+  duration_ms: 0.136996
+  type: 'test'
+  ...
+# Subtest: critical path panel is anchored on Plan
+ok 225 - critical path panel is anchored on Plan
+  ---
+  duration_ms: 0.161624
+  type: 'test'
+  ...
+# Subtest: Courses View dependency graph deep-links into Explore focus
+ok 226 - Courses View dependency graph deep-links into Explore focus
+  ---
+  duration_ms: 0.322686
+  type: 'test'
+  ...
+# Subtest: slim overview reports credits, target, critical prereq, and next unlock
+ok 227 - slim overview reports credits, target, critical prereq, and next unlock
+  ---
+  duration_ms: 1.917297
+  type: 'test'
+  ...
+# Subtest: the committed snapshot ships a ready Northeastern program
+ok 228 - the committed snapshot ships a ready Northeastern program
+  ---
+  duration_ms: 22.518564
+  type: 'test'
+  ...
+# Subtest: the committed roadmap validates and preserves the cached source date
+ok 229 - the committed roadmap validates and preserves the cached source date
+  ---
+  duration_ms: 6.047862
+  type: 'test'
+  ...
+# Subtest: the route serves the committed directory and roadmap with 200
+ok 230 - the route serves the committed directory and roadmap with 200
+  ---
+  duration_ms: 14.569259
+  type: 'test'
+  ...
+# Subtest: the committed program is published to the Worker, and the route has no crawler
+ok 231 - the committed program is published to the Worker, and the route has no crawler
+  ---
+  duration_ms: 0.283693
+  type: 'test'
+  ...
+# Subtest: the default catalog is the tracked data/catalog.json, never an ignored local refresh copy (\#123)
+ok 232 - the default catalog is the tracked data/catalog.json, never an ignored local refresh copy (\#123)
+  ---
+  duration_ms: 1.057133
+  type: 'test'
+  ...
+# Subtest: persona prompt is the product question
+ok 233 - persona prompt is the product question
+  ---
+  duration_ms: 0.446502
+  type: 'test'
+  ...
+# Subtest: NEU MSCS Seattle ships at least three curated personas
+ok 234 - NEU MSCS Seattle ships at least three curated personas
+  ---
+  duration_ms: 0.173823
+  type: 'test'
+  ...
+# Subtest: Machine Learning overlay keeps CORE, RECOMMENDED, and CS 5800 as critical ★
+ok 235 - Machine Learning overlay keeps CORE, RECOMMENDED, and CS 5800 as critical ★
+  ---
+  duration_ms: 8.365108
+  type: 'test'
+  ...
+# Subtest: overlay fades neighborhood-only courses unless line focus or bottleneck wins
+ok 236 - overlay fades neighborhood-only courses unless line focus or bottleneck wins
+  ---
+  duration_ms: 0.098518
+  type: 'test'
+  ...
+# Subtest: no persona means no overlay, so Explore neighborhood dimming stays intact
+ok 237 - no persona means no overlay, so Explore neighborhood dimming stays intact
+  ---
+  duration_ms: 1.161162
+  type: 'test'
+  ...
+# Subtest: the Audit-tier Paths page (MSCS Seattle) keeps its degree audit text (\#138)
+ok 238 - the Audit-tier Paths page (MSCS Seattle) keeps its degree audit text (\#138)
+  ---
+  duration_ms: 37.093486
+  type: 'test'
+  ...
+# Subtest: the Map-tier Paths page never says it gives a degree audit (\#138)
+ok 239 - the Map-tier Paths page never says it gives a degree audit (\#138)
+  ---
+  duration_ms: 32.72115
+  type: 'test'
+  ...
+# Subtest: emptyPlan starts in Fall 2026 with five fresh terms and one co-op
+ok 240 - emptyPlan starts in Fall 2026 with five fresh terms and one co-op
+  ---
+  duration_ms: 2.044782
+  type: 'test'
+  ...
+# Subtest: parsePlan accepts valid version-1 data and preserves well-formed unknown catalog codes
+ok 241 - parsePlan accepts valid version-1 data and preserves well-formed unknown catalog codes
+  ---
+  duration_ms: 0.488736
+  type: 'test'
+  ...
+# Subtest: parsePlan rejects malformed versions, course codes, credit values, and semester fields
+ok 242 - parsePlan rejects malformed versions, course codes, credit values, and semester fields
+  ---
+  duration_ms: 0.467362
+  type: 'test'
+  ...
+# Subtest: parsePlan bounds arrays and requires unique semester IDs
+ok 243 - parsePlan bounds arrays and requires unique semester IDs
+  ---
+  duration_ms: 0.24234
+  type: 'test'
+  ...
+# Subtest: loadPlan returns parsed storage without writing or replacing it
+ok 244 - loadPlan returns parsed storage without writing or replacing it
+  ---
+  duration_ms: 0.23759
+  type: 'test'
+  ...
+# Subtest: loadPlan and parsePlanBackup route through migratePlan (D4)
+ok 245 - loadPlan and parsePlanBackup route through migratePlan (D4)
+  ---
+  duration_ms: 0.216339
+  type: 'test'
+  ...
+# Subtest: loadPlan safely recovers from absent, corrupt, and unavailable storage
+ok 246 - loadPlan safely recovers from absent, corrupt, and unavailable storage
+  ---
+  duration_ms: 0.22848
+  type: 'test'
+  ...
+# Subtest: plan backup round-trips every version-1 plan field, including empty terms and unknown courses
+ok 247 - plan backup round-trips every version-1 plan field, including empty terms and unknown courses
+  ---
+  duration_ms: 0.197866
+  type: 'test'
+  ...
+# Subtest: blocked storage export downloads raw recovery data instead of an empty plan backup
+ok 248 - blocked storage export downloads raw recovery data instead of an empty plan backup
+  ---
+  duration_ms: 0.336145
+  type: 'test'
+  ...
+# Subtest: healthy persistence still exports a validated in-memory plan backup
+ok 249 - healthy persistence still exports a validated in-memory plan backup
+  ---
+  duration_ms: 0.232536
+  type: 'test'
+  ...
+# Subtest: catalog loading is not an outage and keeps Restore disabled without an ack card
+ok 250 - catalog loading is not an outage and keeps Restore disabled without an ack card
+  ---
+  duration_ms: 0.09521
+  type: 'test'
+  ...
+# Subtest: catalog-outage restore stays gated until the current plan is acknowledged
+ok 251 - catalog-outage restore stays gated until the current plan is acknowledged
+  ---
+  duration_ms: 0.051123
+  type: 'test'
+  ...
+# Subtest: plan summary lists terms and recorded courses for outage restore visibility
+ok 252 - plan summary lists terms and recorded courses for outage restore visibility
+  ---
+  duration_ms: 0.241682
+  type: 'test'
+  ...
+# Subtest: backup parsing rejects invalid JSON and oversized text before a restore can begin
+ok 253 - backup parsing rejects invalid JSON and oversized text before a restore can begin
+  ---
+  duration_ms: 1.488203
+  type: 'test'
+  ...
+# Subtest: restore writes the validated replacement before returning it to the UI
+ok 254 - restore writes the validated replacement before returning it to the UI
+  ---
+  duration_ms: 0.322448
+  type: 'test'
+  ...
+# Subtest: a v1 plan migrates to its catalog key with no loss and the same audit (\#69)
+ok 255 - a v1 plan migrates to its catalog key with no loss and the same audit (\#69)
+  ---
+  duration_ms: 7.092954
+  type: 'test'
+  ...
+# Subtest: the v1 plan stays when the v2 save fails or does not read back (\#69)
+ok 256 - the v1 plan stays when the v2 save fails or does not read back (\#69)
+  ---
+  duration_ms: 0.15158
+  type: 'test'
+  ...
+# Subtest: a corrupt v1 plan keeps the recovery behaviour: no write, raw text kept (\#69)
+ok 257 - a corrupt v1 plan keeps the recovery behaviour: no write, raw text kept (\#69)
+  ---
+  duration_ms: 0.073215
+  type: 'test'
+  ...
+# Subtest: a v1 plan beside a v2 plan is newer, so it wins and the next save migrates it (\#69 review)
+ok 258 - a v1 plan beside a v2 plan is newer, so it wins and the next save migrates it (\#69 review)
+  ---
+  duration_ms: 0.1114
+  type: 'test'
+  ...
+# Subtest: an old page that writes v1 after the migration loses no edit (\#69 review)
+ok 259 - an old page that writes v1 after the migration loses no edit (\#69 review)
+  ---
+  duration_ms: 0.107809
+  type: 'test'
+  ...
+# Subtest: a corrupt v1 plan beside a v2 plan blocks the load and keeps both texts (\#69 review)
+ok 260 - a corrupt v1 plan beside a v2 plan blocks the load and keeps both texts (\#69 review)
+  ---
+  duration_ms: 0.065135
+  type: 'test'
+  ...
+# Subtest: an oversized v1 plan blocks the load and is not written (\#69 review)
+ok 261 - an oversized v1 plan blocks the load and is not written (\#69 review)
+  ---
+  duration_ms: 0.16617
+  type: 'test'
+  ...
+# Subtest: every v1 preference migrates without loss: v1 is removed only after the v2 read-back (\#69 review)
+ok 262 - every v1 preference migrates without loss: v1 is removed only after the v2 read-back (\#69 review)
+  ---
+  duration_ms: 0.266193
+  type: 'test'
+  ...
+# Subtest: per-program preferences fall back to v1 and drop it on the next write or reset (\#69)
+ok 263 - per-program preferences fall back to v1 and drop it on the next write or reset (\#69)
+  ---
+  duration_ms: 0.059516
+  type: 'test'
+  ...
+# Subtest: the remembered catalog key accepts known keys and old ids only (\#69)
+ok 264 - the remembered catalog key accepts known keys and old ids only (\#69)
+  ---
+  duration_ms: 0.182614
+  type: 'test'
+  ...
+# Subtest: addableLineCourses keeps program courses and skips externals, unknowns, and recorded codes
+ok 265 - addableLineCourses keeps program courses and skips externals, unknowns, and recorded codes
+  ---
+  duration_ms: 0.097479
+  type: 'test'
+  ...
+# Subtest: appendCoursesToSemester inserts remaining line courses and refuses a missing or full term
+ok 266 - appendCoursesToSemester inserts remaining line courses and refuses a missing or full term
+  ---
+  duration_ms: 0.218419
+  type: 'test'
+  ...
+# Subtest: moveCourseToSemester relocates a course and refuses missing or full terms
+ok 267 - moveCourseToSemester relocates a course and refuses missing or full terms
+  ---
+  duration_ms: 0.178906
+  type: 'test'
+  ...
+# Subtest: suggestedPrerequisiteFix moves a later hard prereq earlier
+ok 268 - suggestedPrerequisiteFix moves a later hard prereq earlier
+  ---
+  duration_ms: 1.169645
+  type: 'test'
+  ...
+# Subtest: suggestedPrerequisiteFix adds a missing hard prereq to the previous academic term
+ok 269 - suggestedPrerequisiteFix adds a missing hard prereq to the previous academic term
+  ---
+  duration_ms: 0.520795
+  type: 'test'
+  ...
+# Subtest: known catalog hard prerequisites cannot silently satisfy a plan
+ok 270 - known catalog hard prerequisites cannot silently satisfy a plan
+  ---
+  duration_ms: 0.365656
+  type: 'test'
+  ...
+# Subtest: a blocked course in the first academic term has no earlier-semester Apply suggestion
+ok 271 - a blocked course in the first academic term has no earlier-semester Apply suggestion
+  ---
+  duration_ms: 0.231794
+  type: 'test'
+  ...
+# Subtest: queued Apply and move keep both mutations when each helper uses the latest plan
+ok 272 - queued Apply and move keep both mutations when each helper uses the latest plan
+  ---
+  duration_ms: 0.370856
+  type: 'test'
+  ...
+# Subtest: queued Apply helpers keep both independent adds instead of the stale last write
+ok 273 - queued Apply helpers keep both independent adds instead of the stale last write
+  ---
+  duration_ms: 0.565864
+  type: 'test'
+  ...
+# Subtest: planner-board Apply and move pass the setPlan current plan into helpers
+ok 274 - planner-board Apply and move pass the setPlan current plan into helpers
+  ---
+  duration_ms: 0.223284
+  type: 'test'
+  ...
+# Subtest: suggestedPrerequisiteFix does not suggest Apply into a full term
+ok 275 - suggestedPrerequisiteFix does not suggest Apply into a full term
+  ---
+  duration_ms: 0.266196
+  type: 'test'
+  ...
+# Subtest: focus on Download backup stays on Download backup when the board lands, also in the first painted frame (\#147)
+ok 276 - focus on Download backup stays on Download backup when the board lands, also in the first painted frame (\#147)
+  ---
+  duration_ms: 61.67719
+  type: 'test'
+  ...
+# Subtest: after a slow load, the loading state speaks once the delay ends, and when the board lands, one polite status says so once (\#153, \#212)
+ok 277 - after a slow load, the loading state speaks once the delay ends, and when the board lands, one polite status says so once (\#153, \#212)
+  ---
+  duration_ms: 105.047977
+  type: 'test'
+  ...
+# Subtest: once the loading box shows, it stays at least 500 ms, so a catalog that lands just after the delay does not flash it (\#249)
+ok 278 - once the loading box shows, it stays at least 500 ms, so a catalog that lands just after the delay does not flash it (\#249)
+  ---
+  duration_ms: 49.216543
+  type: 'test'
+  ...
+# Subtest: a load that fails after the box shows keeps the box at least 500 ms, then shows the failure card (\#249)
+ok 279 - a load that fails after the box shows keeps the box at least 500 ms, then shows the failure card (\#249)
+  ---
+  duration_ms: 27.419715
+  type: 'test'
+  ...
+# Subtest: a load that ends within the delay shows and says nothing, also when the board lands (\#212)
+ok 280 - a load that ends within the delay shows and says nothing, also when the board lands (\#212)
+  ---
+  duration_ms: 55.321983
+  type: 'test'
+  ...
+# Subtest: after a failed load, Try again shows the loading state at once, and the board says that it loaded (\#145, \#212)
+ok 281 - after a failed load, Try again shows the loading state at once, and the board says that it loaded (\#145, \#212)
+  ---
+  duration_ms: 30.435357
+  type: 'test'
+  ...
+# Subtest: after Try again, the box shows at once and stays at least 500 ms, also when the catalog answers fast (\#249)
+ok 282 - after Try again, the box shows at once and stays at least 500 ms, also when the catalog answers fast (\#249)
+  ---
+  duration_ms: 50.446647
+  type: 'test'
+  ...
+# Subtest: after a load that fails once the box showed, Try again keeps the box at least 500 ms, then the board lands (\#249, live walk)
+ok 283 - after a load that fails once the box showed, Try again keeps the box at least 500 ms, then the board lands (\#249, live walk)
+  ---
+  duration_ms: 59.127921
+  type: 'test'
+  ...
+# Subtest: a box that replaces a box of the same wait keeps the first start time, so it does not replay the fade-in (\#238)
+ok 284 - a box that replaces a box of the same wait keeps the first start time, so it does not replay the fade-in (\#238)
+  ---
+  duration_ms: 27.110705
+  type: 'test'
+  ...
+# Subtest: a load that ends in the same render as the delay says nothing (\#212)
+ok 285 - a load that ends in the same render as the delay says nothing (\#212)
+  ---
+  duration_ms: 106.340904
+  type: 'test'
+  ...
+# Subtest: the Audit-tier planner (MSCS Seattle) keeps its degree audit text (\#126)
+ok 286 - the Audit-tier planner (MSCS Seattle) keeps its degree audit text (\#126)
+  ---
+  duration_ms: 79.571893
+  type: 'test'
+  ...
+# Subtest: the Map-tier planner shows plan checks and never says it gives a degree audit (\#126)
+ok 287 - the Map-tier planner shows plan checks and never says it gives a degree audit (\#126)
+  ---
+  duration_ms: 48.240915
+  type: 'test'
+  ...
+# Subtest: each text that lists the plan checks lists all of them, on both tiers (\#141)
+ok 288 - each text that lists the plan checks lists all of them, on both tiers (\#141)
+  ---
+  duration_ms: 53.480788
+  type: 'test'
+  ...
+# Subtest: the Map heading is short, and on the board only the status card and the rail list the plan checks (\#214 N-c)
+ok 289 - the Map heading is short, and on the board only the status card and the rail list the plan checks (\#214 N-c)
+  ---
+  duration_ms: 6.673123
+  type: 'test'
+  ...
+# Subtest: every planner description keeps the browser-only sentence in its first 160 characters (\#141)
+ok 290 - every planner description keeps the browser-only sentence in its first 160 characters (\#141)
+  ---
+  duration_ms: 9.322132
+  type: 'test'
+  ...
+# Subtest: the prerequisite chain toast points to the live audit only on an Audit-tier program (\#126)
+ok 291 - the prerequisite chain toast points to the live audit only on an Audit-tier program (\#126)
+  ---
+  duration_ms: 0.421176
+  type: 'test'
+  ...
+# Subtest: while the catalog loads, the planner HTML has the loading text, which shows after the delay, and a silent status, not the unavailable text (\#140, \#212, \#226)
+ok 292 - while the catalog loads, the planner HTML has the loading text, which shows after the delay, and a silent status, not the unavailable text (\#140, \#212, \#226)
+  ---
+  duration_ms: 4.943124
+  type: 'test'
+  ...
+# Subtest: with no JavaScript, the loading box says that the course map needs JavaScript, and links to the course index (\#238)
+ok 293 - with no JavaScript, the loading box says that the course map needs JavaScript, and links to the course index (\#238)
+  ---
+  duration_ms: 1.970264
+  type: 'test'
+  ...
+# Subtest: with no JavaScript, the planner says only what is true: no loading text, and the heading and the backup panel say what needs JavaScript (\#249)
+ok 294 - with no JavaScript, the planner says only what is true: no loading text, and the heading and the backup panel say what needs JavaScript (\#249)
+  ---
+  duration_ms: 12.923702
+  type: 'test'
+  ...
+# Subtest: after the request fails, the planner says so once, and only the failure card speaks, as an alert (\#140, \#145)
+ok 295 - after the request fails, the planner says so once, and only the failure card speaks, as an alert (\#140, \#145)
+  ---
+  duration_ms: 2.761569
+  type: 'test'
+  ...
+# Subtest: the failure card says what failed and what to do in one plain sentence, not the raw error (\#145)
+ok 296 - the failure card says what failed and what to do in one plain sentence, not the raw error (\#145)
+  ---
+  duration_ms: 2.050564
+  type: 'test'
+  ...
+# Subtest: after a failure, Try again comes before the backup panel, so a phone shows it without scrolling (\#145)
+ok 297 - after a failure, Try again comes before the backup panel, so a phone shows it without scrolling (\#145)
+  ---
+  duration_ms: 1.953729
+  type: 'test'
+  ...
+# Subtest: the reason Restore backup is off is visible text that describes the button, not only a tooltip (\#145)
+ok 298 - the reason Restore backup is off is visible text that describes the button, not only a tooltip (\#145)
+  ---
+  duration_ms: 6.348808
+  type: 'test'
+  ...
+# Subtest: a disabled Restore backup always shows its reason, in every load state of the plan and the catalog (\#149)
+ok 299 - a disabled Restore backup always shows its reason, in every load state of the plan and the catalog (\#149)
+  ---
+  duration_ms: 11.394992
+  type: 'test'
+  ...
+# Subtest: while the catalog loads, a placeholder one screen tall holds the place of the board (\#144)
+ok 300 - while the catalog loads, a placeholder one screen tall holds the place of the board (\#144)
+  ---
+  duration_ms: 9.106825
+  type: 'test'
+  ...
+# Subtest: the Plan validity card text matches the plan state, on both tiers (\#141)
+ok 301 - the Plan validity card text matches the plan state, on both tiers (\#141)
+  ---
+  duration_ms: 30.57661
+  type: 'test'
+  ...
+# Subtest: each issue rail label names its plan check in the singular, never the kind id, on both tiers (\#214 N-b)
+ok 302 - each issue rail label names its plan check in the singular, never the kind id, on both tiers (\#214 N-b)
+  ---
+  duration_ms: 7.597625
+  type: 'test'
+  ...
+# Subtest: the plan card and the issue rail use the same words for an unmet and an unverified prerequisite (\#166)
+ok 303 - the plan card and the issue rail use the same words for an unmet and an unverified prerequisite (\#166)
+  ---
+  duration_ms: 3.921759
+  type: 'test'
+  ...
+# Subtest: a course that the catalog lacks shows unknown credits on the plan card and in the picker, not 0 credits (\#173)
+ok 304 - a course that the catalog lacks shows unknown credits on the plan card and in the picker, not 0 credits (\#173)
+  ---
+  duration_ms: 6.182375
+  type: 'test'
+  ...
+# Subtest: an unverified prerequisite names a next step on the plan card and in the issue rail, under a heading for review (\#173)
+ok 305 - an unverified prerequisite names a next step on the plan card and in the issue rail, under a heading for review (\#173)
+  ---
+  duration_ms: 9.01972
+  type: 'test'
+  ...
+# Subtest: the add notice uses the issue rail's words for an unmet and an unverified prerequisite (\#166)
+ok 306 - the add notice uses the issue rail's words for an unmet and an unverified prerequisite (\#166)
+  ---
+  duration_ms: 0.270879
+  type: 'test'
+  ...
+# Subtest: the course picker uses the issue rail's words for an unmet and an unverified prerequisite (\#172)
+ok 307 - the course picker uses the issue rail's words for an unmet and an unverified prerequisite (\#172)
+  ---
+  duration_ms: 1.517763
+  type: 'test'
+  ...
+# Subtest: a course with an unverified prerequisite and an unmet corequisite shows the unmet rule first
+ok 308 - a course with an unverified prerequisite and an unmet corequisite shows the unmet rule first
+  ---
+  duration_ms: 4.688023
+  type: 'test'
+  ...
+# Subtest: the add notice of several courses names an unmet rule before an unverified one of an earlier course
+ok 309 - the add notice of several courses names an unmet rule before an unverified one of an earlier course
+  ---
+  duration_ms: 0.266181
+  type: 'test'
+  ...
+# Subtest: a first-term issue with many courses shows a short list of View buttons and the grade one time (\#166)
+ok 310 - a first-term issue with many courses shows a short list of View buttons and the grade one time (\#166)
+  ---
+  duration_ms: 4.796391
+  type: 'test'
+  ...
+# Subtest: on a phone, no box around the page text clips overflow except html, so Chrome does not count scroll anchoring as layout shift (\#147)
+ok 311 - on a phone, no box around the page text clips overflow except html, so Chrome does not count scroll anchoring as layout shift (\#147)
+  ---
+  duration_ms: 23.123954
+  type: 'test'
+  ...
+# Subtest: Computer Science, MSCS (Boston) is published at Map tier with its courses and prerequisite chain (\#74)
+ok 312 - Computer Science, MSCS (Boston) is published at Map tier with its courses and prerequisite chain (\#74)
+  ---
+  duration_ms: 25.096065
+  type: 'test'
+  ...
+# Subtest: Computer Science, MSCS (Boston) path pages stay out of the sitemap and get noindex until \#73
+ok 313 - Computer Science, MSCS (Boston) path pages stay out of the sitemap and get noindex until \#73
+  ---
+  duration_ms: 288.019192
+  type: 'test'
+  ...
+# Subtest: Computer Science, MSCS (Boston) has a parse report that matches its snapshot (\#74)
+ok 314 - Computer Science, MSCS (Boston) has a parse report that matches its snapshot (\#74)
+  ---
+  duration_ms: 9.665578
+  type: 'test'
+  ...
+# Subtest: Computer Science, MSCS—Align (Boston) is published at Map tier with its courses and prerequisite chain (\#74)
+ok 315 - Computer Science, MSCS—Align (Boston) is published at Map tier with its courses and prerequisite chain (\#74)
+  ---
+  duration_ms: 1.595528
+  type: 'test'
+  ...
+# Subtest: Computer Science, MSCS—Align (Boston) path pages stay out of the sitemap and get noindex until \#73
+ok 316 - Computer Science, MSCS—Align (Boston) path pages stay out of the sitemap and get noindex until \#73
+  ---
+  duration_ms: 5.37051
+  type: 'test'
+  ...
+# Subtest: Computer Science, MSCS—Align (Boston) has a parse report that matches its snapshot (\#74)
+ok 317 - Computer Science, MSCS—Align (Boston) has a parse report that matches its snapshot (\#74)
+  ---
+  duration_ms: 9.372549
+  type: 'test'
+  ...
+# Subtest: Cybersecurity, MS (Boston) is published at Map tier with its courses and prerequisite chain (\#74)
+ok 318 - Cybersecurity, MS (Boston) is published at Map tier with its courses and prerequisite chain (\#74)
+  ---
+  duration_ms: 1.004102
+  type: 'test'
+  ...
+# Subtest: Cybersecurity, MS (Boston) path pages stay out of the sitemap and get noindex until \#73
+ok 319 - Cybersecurity, MS (Boston) path pages stay out of the sitemap and get noindex until \#73
+  ---
+  duration_ms: 3.868712
+  type: 'test'
+  ...
+# Subtest: Cybersecurity, MS (Boston) has a parse report that matches its snapshot (\#74)
+ok 320 - Cybersecurity, MS (Boston) has a parse report that matches its snapshot (\#74)
+  ---
+  duration_ms: 5.758023
+  type: 'test'
+  ...
+# Subtest: Data Science, MS (Portland) is published at Map tier with its courses and prerequisite chain (\#74)
+ok 321 - Data Science, MS (Portland) is published at Map tier with its courses and prerequisite chain (\#74)
+  ---
+  duration_ms: 1.424382
+  type: 'test'
+  ...
+# Subtest: Data Science, MS (Portland) path pages stay out of the sitemap and get noindex until \#73
+ok 322 - Data Science, MS (Portland) path pages stay out of the sitemap and get noindex until \#73
+  ---
+  duration_ms: 6.110827
+  type: 'test'
+  ...
+# Subtest: Data Science, MS (Portland) has a parse report that matches its snapshot (\#74)
+ok 323 - Data Science, MS (Portland) has a parse report that matches its snapshot (\#74)
+  ---
+  duration_ms: 2.234528
+  type: 'test'
+  ...
+# Subtest: the default program keeps its path pages in the sitemap, with no noindex
+ok 324 - the default program keeps its path pages in the sitemap, with no noindex
+  ---
+  duration_ms: 3.048941
+  type: 'test'
+  ...
+# Subtest: each program catalog reads only its committed roadmap, never ignored crawl output (\#123, \#74)
+ok 325 - each program catalog reads only its committed roadmap, never ignored crawl output (\#123, \#74)
+  ---
+  duration_ms: 52.820642
+  type: 'test'
+  ...
+# Subtest: parser keeps AND/OR types for NEU MSCS samples that need compound logic
+ok 326 - parser keeps AND/OR types for NEU MSCS samples that need compound logic
+  ---
+  duration_ms: 1.695866
+  type: 'test'
+  ...
+# Subtest: simplifyRequirement flattens nested OR and duplicate catalog leaves
+ok 327 - simplifyRequirement flattens nested OR and duplicate catalog leaves
+  ---
+  duration_ms: 0.541841
+  type: 'test'
+  ...
+# Subtest: join groups keep OR alternatives off the AND bus for CS 6510
+ok 328 - join groups keep OR alternatives off the AND bus for CS 6510
+  ---
+  duration_ms: 5.542742
+  type: 'test'
+  ...
+# Subtest: catalogRelations carry join metadata for NEU MSCS AND/OR samples
+ok 329 - catalogRelations carry join metadata for NEU MSCS AND/OR samples
+  ---
+  duration_ms: 13.411206
+  type: 'test'
+  ...
+# Subtest: AND and OR incoming groups get separate buses
+ok 330 - AND and OR incoming groups get separate buses
+  ---
+  duration_ms: 14.132368
+  type: 'test'
+  ...
+# Subtest: display helpers do not describe an OR alternative as a sole prerequisite
+ok 331 - display helpers do not describe an OR alternative as a sole prerequisite
+  ---
+  duration_ms: 0.236371
+  type: 'test'
+  ...
+# Subtest: requirement tree and chips render AND/OR instead of a flat required list
+ok 332 - requirement tree and chips render AND/OR instead of a flat required list
+  ---
+  duration_ms: 6.323685
+  type: 'test'
+  ...
+# Subtest: the MSCS Seattle snapshot stores the v2 tree and keeps catalog text
+ok 333 - the MSCS Seattle snapshot stores the v2 tree and keeps catalog text
+  ---
+  duration_ms: 1.157861
+  type: 'test'
+  ...
+# Subtest: v2 gives the recorded v1 audit for 500 seeded plans over the real MSCS Seattle catalog
+ok 334 - v2 gives the recorded v1 audit for 500 seeded plans over the real MSCS Seattle catalog
+  ---
+  duration_ms: 80.289516
+  type: 'test'
+  ...
+# Subtest: choose-courses counts completed and waived slots, and waived courses earn no credit
+ok 335 - choose-courses counts completed and waived slots, and waived courses earn no credit
+  ---
+  duration_ms: 0.243457
+  type: 'test'
+  ...
+# Subtest: choose-credits sums every eligible unused course
+ok 336 - choose-credits sums every eligible unused course
+  ---
+  duration_ms: 0.121819
+  type: 'test'
+  ...
+# Subtest: choose-areas needs N courses across M areas
+ok 337 - choose-areas needs N courses across M areas
+  ---
+  duration_ms: 0.242891
+  type: 'test'
+  ...
+# Subtest: total-credits counts degree courses only
+ok 338 - total-credits counts degree courses only
+  ---
+  duration_ms: 0.149308
+  type: 'test'
+  ...
+# Subtest: all needs every child, and an unmodeled group is never satisfied
+ok 339 - all needs every child, and an unmodeled group is never satisfied
+  ---
+  duration_ms: 0.173879
+  type: 'test'
+  ...
+# Subtest: one course counts toward one group unless the group allows double counting
+ok 340 - one course counts toward one group unless the group allows double counting
+  ---
+  duration_ms: 0.197366
+  type: 'test'
+  ...
+# Subtest: allocation is deterministic for any input order
+ok 341 - allocation is deterministic for any input order
+  ---
+  duration_ms: 2.558677
+  type: 'test'
+  ...
+# Subtest: probe A: a credit group leaves a course for a later group that needs it
+ok 342 - probe A: a credit group leaves a course for a later group that needs it
+  ---
+  duration_ms: 0.359166
+  type: 'test'
+  ...
+# Subtest: probe B: a choose group picks the course that a later group does not need
+ok 343 - probe B: a choose group picks the course that a later group does not need
+  ---
+  duration_ms: 0.193954
+  type: 'test'
+  ...
+# Subtest: allocation never reports a group as satisfied when no allocation can meet both
+ok 344 - allocation never reports a group as satisfied when no allocation can meet both
+  ---
+  duration_ms: 0.158323
+  type: 'test'
+  ...
+# Subtest: allocation searches choose-areas selections so a later group can be met
+ok 345 - allocation searches choose-areas selections so a later group can be met
+  ---
+  duration_ms: 0.110563
+  type: 'test'
+  ...
+# Subtest: allocation meets every group exactly when a brute-force search can, on 400 random trees
+ok 346 - allocation meets every group exactly when a brute-force search can, on 400 random trees
+  ---
+  duration_ms: 82.108548
+  type: 'test'
+  ...
+# Subtest: tier: MSCS Seattle is Audit; an unmodeled group or credits that do not add up give Map
+ok 347 - tier: MSCS Seattle is Audit; an unmodeled group or credits that do not add up give Map
+  ---
+  duration_ms: 2.7827
+  type: 'test'
+  ...
+# Subtest: a Map-tier program still checks prerequisites and term order, without a degree audit
+ok 348 - a Map-tier program still checks prerequisites and term order, without a degree audit
+  ---
+  duration_ms: 0.191639
+  type: 'test'
+  ...
+# Subtest: the Plan audit for MSCS Seattle runs on v2, with the raw catalog rule on each modeled group
+ok 349 - the Plan audit for MSCS Seattle runs on v2, with the raw catalog rule on each modeled group
+  ---
+  duration_ms: 0.236776
+  type: 'test'
+  ...
+# Subtest: probe C: a shared group may use a course that another group also uses
+ok 350 - probe C: a shared group may use a course that another group also uses
+  ---
+  duration_ms: 0.095367
+  type: 'test'
+  ...
+# Subtest: a large credit group leaves a later group its course, and a pigeonhole tree stays fast
+ok 351 - a large credit group leaves a later group its course, and a pigeonhole tree stays fast
+  ---
+  duration_ms: 83.749221
+  type: 'test'
+  ...
+# Subtest: choose-areas 5 of 96 courses stays within the step budget, deterministic and never falsely satisfied
+ok 352 - choose-areas 5 of 96 courses stays within the step budget, deterministic and never falsely satisfied
+  ---
+  duration_ms: 127.365308
+  type: 'test'
+  ...
+# Subtest: choose-areas with many overlapping areas stays within the matching budget
+ok 353 - choose-areas with many overlapping areas stays within the matching budget
+  ---
+  duration_ms: 38.965596
+  type: 'test'
+  ...
+# Subtest: choose-credits over 30+ candidates finds a minimal set within the step budget and leaves later groups their courses
+ok 354 - choose-credits over 30+ candidates finds a minimal set within the step budget and leaves later groups their courses
+  ---
+  duration_ms: 0.889716
+  type: 'test'
+  ...
+# Subtest: the PR \#98 review probes keep their results
+ok 355 - the PR \#98 review probes keep their results
+  ---
+  duration_ms: 1.478146
+  type: 'test'
+  ...
+# Subtest: worst-case random trees stay within the step budget, never claim a false satisfied group and ignore plan order
+ok 356 - worst-case random trees stay within the step budget, never claim a false satisfied group and ignore plan order
+  ---
+  duration_ms: 2544.162108
+  type: 'test'
+  ...
+# Subtest: the catalog trust boundary accepts the v2 snapshot and rejects v1 or broken rule groups
+ok 357 - the catalog trust boundary accepts the v2 snapshot and rejects v1 or broken rule groups
+  ---
+  duration_ms: 12.633126
+  type: 'test'
+  ...
+# Subtest: after Retry loading universities, focus moves to the status line while the list loads, stays there when the retry fails, and moves to the University select when the list lands (\#156, \#220, \#236)
+ok 358 - after Retry loading universities, focus moves to the status line while the list loads, stays there when the retry fails, and moves to the University select when the list lands (\#156, \#220, \#236)
+  ---
+  duration_ms: 57.007864
+  type: 'test'
+  ...
+# Subtest: after Retry loading programs for a lost program list, focus moves to the status line, stays there while the file is lost, and moves to the University select when it is back (\#156, \#220, \#236)
+ok 359 - after Retry loading programs for a lost program list, focus moves to the status line, stays there while the file is lost, and moves to the University select when it is back (\#156, \#220, \#236)
+  ---
+  duration_ms: 58.234046
+  type: 'test'
+  ...
+# Subtest: after Retry loading programs, focus moves to the status line while the programs load, stays there when the retry fails, and moves to the Program select when they land (\#156, \#220, \#236)
+ok 360 - after Retry loading programs, focus moves to the status line while the programs load, stays there when the retry fails, and moves to the Program select when they land (\#156, \#220, \#236)
+  ---
+  duration_ms: 47.235827
+  type: 'test'
+  ...
+# Subtest: after Retry loading roadmap, focus moves to the status line while the roadmap loads, stays there when the retry fails, and moves to the Program select when it lands (\#156, \#220, \#236)
+ok 361 - after Retry loading roadmap, focus moves to the status line while the roadmap loads, stays there when the retry fails, and moves to the Program select when it lands (\#156, \#220, \#236)
+  ---
+  duration_ms: 37.104845
+  type: 'test'
+  ...
+# Subtest: only a retry that fails again says "Still unable": a new choice is a new request, so its first failure says "Unable" (\#236)
+ok 362 - only a retry that fails again says "Still unable": a new choice is a new request, so its first failure says "Unable" (\#236)
+  ---
+  duration_ms: 71.560685
+  type: 'test'
+  ...
+# Subtest: a network failure gives a plain message, not the browser text, and a server answer keeps its reason (\#220)
+ok 363 - a network failure gives a plain message, not the browser text, and a server answer keeps its reason (\#220)
+  ---
+  duration_ms: 17.685595
+  type: 'test'
+  ...
+# Subtest: an answer that is not JSON, such as an HTML error page, gives a plain message, not the parser text, that agrees with its Retry button (\#220, \#224)
+ok 364 - an answer that is not JSON, such as an HTML error page, gives a plain message, not the parser text, that agrees with its Retry button (\#220, \#224)
+  ---
+  duration_ms: 10.151892
+  type: 'test'
+  ...
+# Subtest: a 200 answer with body null gives the unreadable-answer text, not the network text: the server was reached (\#224 U2)
+ok 365 - a 200 answer with body null gives the unreadable-answer text, not the network text: the server was reached (\#224 U2)
+  ---
+  duration_ms: 23.306443
+  type: 'test'
+  ...
+# Subtest: a retry that gets a 200 answer with body null again says "Still unable" and gives the next step (\#236 U2, review 2026-12-16 2152 L3)
+ok 366 - a retry that gets a 200 answer with body null again says "Still unable" and gives the next step (\#236 U2, review 2026-12-16 2152 L3)
+  ---
+  duration_ms: 25.55654
+  type: 'test'
+  ...
+# Subtest: a retry of the university list that lands with a lost program list says "Unable": the cause is new (review 2026-12-16 2152, L1)
+ok 367 - a retry of the university list that lands with a lost program list says "Unable": the cause is new (review 2026-12-16 2152, L1)
+  ---
+  duration_ms: 20.983204
+  type: 'test'
+  ...
+# Subtest: after Retry loading programs, only a university that failed before the retry says "Still unable": a first failure says "Unable" (\#258)
+ok 368 - after Retry loading programs, only a university that failed before the retry says "Still unable": a first failure says "Unable" (\#258)
+  ---
+  duration_ms: 75.217693
+  type: 'test'
+  ...
+# Subtest: after Retry loading programs, a list with only new failures says "Unable" with no next step, also after a retry that did not reach the server (\#258)
+ok 369 - after Retry loading programs, a list with only new failures says "Unable" with no next step, also after a retry that did not reach the server (\#258)
+  ---
+  duration_ms: 63.827761
+  type: 'test'
+  ...
+# Subtest: the answer of an old roadmap request does not reach the map: only the last choice does (review 2026-12-16 2152, L5)
+ok 370 - the answer of an old roadmap request does not reach the map: only the last choice does (review 2026-12-16 2152, L5)
+  ---
+  duration_ms: 73.100499
+  type: 'test'
+  ...
+# Subtest: a 200 roadmap answer with body null gives the unreadable-answer text, not "Showing the selected roadmap." (\#224 U2)
+ok 371 - a 200 roadmap answer with body null gives the unreadable-answer text, not "Showing the selected roadmap." (\#224 U2)
+  ---
+  duration_ms: 30.561244
+  type: 'test'
+  ...
+# Subtest: a connection that drops while the answer downloads gives the network text, not the unreadable-answer text (review 2026-12-16 0131, F1)
+ok 372 - a connection that drops while the answer downloads gives the network text, not the unreadable-answer text (review 2026-12-16 0131, F1)
+  ---
+  duration_ms: 22.524143
+  type: 'test'
+  ...
+# Subtest: a 200 answer {} gives the unreadable-answer text, and the map does not get it (review 2026-12-16 0131, F2)
+ok 373 - a 200 answer {} gives the unreadable-answer text, and the map does not get it (review 2026-12-16 0131, F2)
+  ---
+  duration_ms: 27.779818
+  type: 'test'
+  ...
+# Subtest: an error of the map is not a load error: it does not get the unreadable-answer text, and it stays uncaught for the browser to report (\#236 F1)
+ok 374 - an error of the map is not a load error: it does not get the unreadable-answer text, and it stays uncaught for the browser to report (\#236 F1)
+  ---
+  duration_ms: 25.6173
+  type: 'test'
+  ...
+# Subtest: after Retry loading programs for a lost program list, the status says programs, also when the retry does not reach the server (\#220, \#236)
+ok 375 - after Retry loading programs for a lost program list, the status says programs, also when the retry does not reach the server (\#220, \#236)
+  ---
+  duration_ms: 38.999359
+  type: 'test'
+  ...
+# Subtest: after Back to the current program, focus moves to the University select, also when Back cancels a load (\#156)
+ok 376 - after Back to the current program, focus moves to the University select, also when Back cancels a load (\#156)
+  ---
+  duration_ms: 39.628697
+  type: 'test'
+  ...
+# Subtest: a click on the status line text during a load does not move focus when the load ends: only a retry does (review 2026-12-14 0131, N2)
+ok 377 - a click on the status line text during a load does not move focus when the load ends: only a retry does (review 2026-12-14 0131, N2)
+  ---
+  duration_ms: 24.796542
+  type: 'test'
+  ...
+# Subtest: the status line has a status region that is empty at mount, so the load does not speak, and the region speaks a change that the person causes (\#255)
+ok 378 - the status line has a status region that is empty at mount, so the load does not speak, and the region speaks a change that the person causes (\#255)
+  ---
+  duration_ms: 18.029829
+  type: 'test'
+  ...
+# Subtest: a load error at page load speaks with no user event: an error is news, not a quiet status (\#255, user advocate review M1)
+ok 379 - a load error at page load speaks with no user event: an error is news, not a quiet status (\#255, user advocate review M1)
+  ---
+  duration_ms: 14.422142
+  type: 'test'
+  ...
+# Subtest: a list that lands at page load with a lost program list speaks the error with no user event too (\#186, \#255, user advocate review M1)
+ok 380 - a list that lands at page load with a lost program list speaks the error with no user event too (\#186, \#255, user advocate review M1)
+  ---
+  duration_ms: 20.246217
+  type: 'test'
+  ...
+# Subtest: GET /api/roadmaps lists universities US-first with per-university status
+ok 381 - GET /api/roadmaps lists universities US-first with per-university status
+  ---
+  duration_ms: 20.925004
+  type: 'test'
+  ...
+# Subtest: GET /api/roadmaps?university=<id> returns discovered programs
+ok 382 - GET /api/roadmaps?university=<id> returns discovered programs
+  ---
+  duration_ms: 3.977994
+  type: 'test'
+  ...
+# Subtest: GET /api/roadmaps?university=<id>&program=<id> returns a validated ready roadmap
+ok 383 - GET /api/roadmaps?university=<id>&program=<id> returns a validated ready roadmap
+  ---
+  duration_ms: 6.930329
+  type: 'test'
+  ...
+# Subtest: each roadmap read error has one status and one short text, on the route and the catalog service (\#136)
+ok 384 - each roadmap read error has one status and one short text, on the route and the catalog service (\#136)
+  ---
+  duration_ms: 36.167298
+  type: 'test'
+  ...
+# Subtest: malformed and traversal-shaped ids are 400 before any lookup
+ok 385 - malformed and traversal-shaped ids are 400 before any lookup
+  ---
+  duration_ms: 9.609206
+  type: 'test'
+  ...
+# Subtest: a program id without a university id is 400
+ok 386 - a program id without a university id is 400
+  ---
+  duration_ms: 6.750892
+  type: 'test'
+  ...
+# Subtest: roadmap storage failures return a safe public error
+ok 387 - roadmap storage failures return a safe public error
+  ---
+  duration_ms: 6.613938
+  type: 'test'
+  ...
+# Subtest: groupUniversities splits US before world and preserves order
+ok 388 - groupUniversities splits US before world and preserves order
+  ---
+  duration_ms: 1.16801
+  type: 'test'
+  ...
+# Subtest: university status text and selectability cover every registry state
+ok 389 - university status text and selectability cover every registry state
+  ---
+  duration_ms: 0.205033
+  type: 'test'
+  ...
+# Subtest: program status text and selectability accept only ready programs
+ok 390 - program status text and selectability accept only ready programs
+  ---
+  duration_ms: 0.100239
+  type: 'test'
+  ...
+# Subtest: roadmap overrides course data and program scope, and restores catalog defaults otherwise
+ok 391 - roadmap overrides course data and program scope, and restores catalog defaults otherwise
+  ---
+  duration_ms: 0.321643
+  type: 'test'
+  ...
+# Subtest: resolveProgramScope falls back to programMapCodes for the default catalog
+ok 392 - resolveProgramScope falls back to programMapCodes for the default catalog
+  ---
+  duration_ms: 0.207329
+  type: 'test'
+  ...
+# Subtest: program labels remove generated suffixes and ready programs sort first
+ok 393 - program labels remove generated suffixes and ready programs sort first
+  ---
+  duration_ms: 0.246745
+  type: 'test'
+  ...
+# Subtest: selector render groups universities, prioritizes ready programs, and exposes status guidance
+ok 394 - selector render groups universities, prioritizes ready programs, and exposes status guidance
+  ---
+  duration_ms: 8.982903
+  type: 'test'
+  ...
+# Subtest: selector hides the university control when no university has ready data (D1)
+ok 395 - selector hides the university control when no university has ready data (D1)
+  ---
+  duration_ms: 1.101528
+  type: 'test'
+  ...
+# Subtest: a partly crawled university is selectable once it has a ready program (D1)
+ok 396 - a partly crawled university is selectable once it has a ready program (D1)
+  ---
+  duration_ms: 1.071382
+  type: 'test'
+  ...
+# Subtest: a supported queued university with no ready program is not selectable (D1)
+ok 397 - a supported queued university with no ready program is not selectable (D1)
+  ---
+  duration_ms: 0.225112
+  type: 'test'
+  ...
+# Subtest: a fully ready university is selectable (D1)
+ok 398 - a fully ready university is selectable (D1)
+  ---
+  duration_ms: 0.156485
+  type: 'test'
+  ...
+# Subtest: a partly crawled university lists only its ready programs as openable (D1)
+ok 399 - a partly crawled university lists only its ready programs as openable (D1)
+  ---
+  duration_ms: 1.194467
+  type: 'test'
+  ...
+# Subtest: the real shipped university list has no selectable university without catalogs (D1)
+ok 400 - the real shipped university list has no selectable university without catalogs (D1)
+  ---
+  duration_ms: 16.527105
+  type: 'test'
+  ...
+# Subtest: a lost program list keeps the selector on screen: it opens by itself and gives the cause (\#186)
+ok 401 - a lost program list keeps the selector on screen: it opens by itself and gives the cause (\#186)
+  ---
+  duration_ms: 22.385887
+  type: 'test'
+  ...
+# Subtest: roadmap override hides Northeastern inspector actions
+ok 402 - roadmap override hides Northeastern inspector actions
+  ---
+  duration_ms: 0.982
+  type: 'test'
+  ...
+# Subtest: foreign roadmap does not reuse NEU plan status for overlapping course codes
+ok 403 - foreign roadmap does not reuse NEU plan status for overlapping course codes
+  ---
+  duration_ms: 0.720166
+  type: 'test'
+  ...
+# Subtest: the graph catalog rule shows a nested rule as one flat list, like the plan issues (\#160)
+ok 404 - the graph catalog rule shows a nested rule as one flat list, like the plan issues (\#160)
+  ---
+  duration_ms: 0.210494
+  type: 'test'
+  ...
+# Subtest: the graph shows the rule of an external course that the catalog has, as the planner and the drawer do (\#166)
+ok 405 - the graph shows the rule of an external course that the catalog has, as the planner and the drawer do (\#166)
+  ---
+  duration_ms: 5.545881
+  type: 'test'
+  ...
+# Subtest: the graph inspector shows the rule tree and the prerequisite count of an external course that the catalog has (\#166)
+ok 406 - the graph inspector shows the rule tree and the prerequisite count of an external course that the catalog has (\#166)
+  ---
+  duration_ms: 87.918492
+  type: 'test'
+  ...
+# Subtest: the inspector card of an unverified course says it needs review and names a next step, like its status (\#173)
+ok 407 - the inspector card of an unverified course says it needs review and names a next step, like its status (\#173)
+  ---
+  duration_ms: 59.265678
+  type: 'test'
+  ...
+# Subtest: the graph and the drawer tell a course that the catalog lacks from an outside course with a known rule (\#173)
+ok 408 - the graph and the drawer tell a course that the catalog lacks from an outside course with a known rule (\#173)
+  ---
+  duration_ms: 51.883498
+  type: 'test'
+  ...
+# Subtest: the graph and the drawer show unknown credits for a course that the catalog lacks, not 0 credits (\#173)
+ok 409 - the graph and the drawer show unknown credits for a course that the catalog lacks, not 0 credits (\#173)
+  ---
+  duration_ms: 71.427967
+  type: 'test'
+  ...
+# Subtest: the inspector gives an earliest take term after the route of the path card, not after every OR alternative (\#173)
+ok 410 - the inspector gives an earliest take term after the route of the path card, not after every OR alternative (\#173)
+  ---
+  duration_ms: 54.299507
+  type: 'test'
+  ...
+# Subtest: program roadmap validation accepts bounded international course IDs and complete edges
+ok 411 - program roadmap validation accepts bounded international course IDs and complete edges
+  ---
+  duration_ms: 2.612609
+  type: 'test'
+  ...
+# Subtest: program roadmap validation rejects incomplete references and unlock indexes
+ok 412 - program roadmap validation rejects incomplete references and unlock indexes
+  ---
+  duration_ms: 0.574746
+  type: 'test'
+  ...
+# Subtest: program roadmap validation rejects nonofficial sources and degree requirements
+ok 413 - program roadmap validation rejects nonofficial sources and degree requirements
+  ---
+  duration_ms: 0.250442
+  type: 'test'
+  ...
+# Subtest: discovered programs and persisted crawl status validate queue state
+ok 414 - discovered programs and persisted crawl status validate queue state
+  ---
+  duration_ms: 0.320065
+  type: 'test'
+  ...
+# Subtest: a program list error names the index and the field of the bad program (\#156)
+ok 415 - a program list error names the index and the field of the bad program (\#156)
+  ---
+  duration_ms: 0.896994
+  type: 'test'
+  ...
+# Subtest: a program list error names the top-level field (\#156)
+ok 416 - a program list error names the top-level field (\#156)
+  ---
+  duration_ms: 0.172672
+  type: 'test'
+  ...
+# Subtest: Northeastern adapter discovers official program leaves from the catalog sitemap
+ok 417 - Northeastern adapter discovers official program leaves from the catalog sitemap
+  ---
+  duration_ms: 7.573094
+  type: 'test'
+  ...
+# Subtest: Northeastern adapter extracts program scope and builds a known prerequisite unlock edge
+ok 418 - Northeastern adapter extracts program scope and builds a known prerequisite unlock edge
+  ---
+  duration_ms: 132.4408
+  type: 'test'
+  ...
+# Subtest: roadmap crawl is bounded, resumable, US-first, and reuses university course caches
+ok 419 - roadmap crawl is bounded, resumable, US-first, and reuses university course caches
+  ---
+  duration_ms: 314.832387
+  type: 'test'
+  ...
+# Subtest: the crawl writes the short name from the university config, also after a reset (\#117)
+ok 420 - the crawl writes the short name from the university config, also after a reset (\#117)
+  ---
+  duration_ms: 209.059543
+  type: 'test'
+  ...
+# Subtest: roadmap crawl enforces limits, metadata skips, and robots rules
+ok 421 - roadmap crawl enforces limits, metadata skips, and robots rules
+  ---
+  duration_ms: 7.591157
+  type: 'test'
+  ...
+# Subtest: a discovery error names programs.json and the field that failed (\#156)
+ok 422 - a discovery error names programs.json and the field that failed (\#156)
+  ---
+  duration_ms: 9.992512
+  type: 'test'
+  ...
+# Subtest: parses official MSCS Seattle program requirements from cached HTML
+ok 423 - parses official MSCS Seattle program requirements from cached HTML
+  ---
+  duration_ms: 59.091103
+  type: 'test'
+  ...
+# Subtest: parses reciprocal corequisites and grouped prerequisites from cached bulk CS HTML
+ok 424 - parses reciprocal corequisites and grouped prerequisites from cached bulk CS HTML
+  ---
+  duration_ms: 58.05112
+  type: 'test'
+  ...
+# Subtest: parses letter-grade floors that include a trailing minus
+ok 425 - parses letter-grade floors that include a trailing minus
+  ---
+  duration_ms: 0.201232
+  type: 'test'
+  ...
+# Subtest: a (Graduate)/(Undergraduate) level after a grade belongs to that grade, not a new clause
+ok 426 - a (Graduate)/(Undergraduate) level after a grade belongs to that grade, not a new clause
+  ---
+  duration_ms: 0.216992
+  type: 'test'
+  ...
+# Subtest: a grade floor after the concurrency note belongs to the course before it (\#165)
+ok 427 - a grade floor after the concurrency note belongs to the course before it (\#165)
+  ---
+  duration_ms: 0.256141
+  type: 'test'
+  ...
+# Subtest: a grade floor with no course right before it is dropped, not kept as a requirement (\#165)
+ok 428 - a grade floor with no course right before it is dropped, not kept as a requirement (\#165)
+  ---
+  duration_ms: 0.093604
+  type: 'test'
+  ...
+# Subtest: a grade floor next to an operator stays an unknown node, so the courses around it stay (past-commit review 2026-12-12 N1)
+ok 429 - a grade floor next to an operator stays an unknown node, so the courses around it stay (past-commit review 2026-12-12 N1)
+  ---
+  duration_ms: 0.146209
+  type: 'test'
+  ...
+# Subtest: a kept grade floor is its own unknown node, so the course code after it stays (past-commit review 2026-12-13 N3)
+ok 430 - a kept grade floor is its own unknown node, so the course code after it stays (past-commit review 2026-12-13 N3)
+  ---
+  duration_ms: 0.192738
+  type: 'test'
+  ...
+# Subtest: no committed catalog keeps a grade floor as its own requirement node (\#165)
+ok 431 - no committed catalog keeps a grade floor as its own requirement node (\#165)
+  ---
+  duration_ms: 7.40647
+  type: 'test'
+  ...
+# Subtest: committed catalogs hold what the parser makes from their saved requirement text
+ok 432 - committed catalogs hold what the parser makes from their saved requirement text
+  ---
+  duration_ms: 7.839963
+  type: 'test'
+  ...
+# Subtest: keeps unsupported or malformed requirement clauses explicitly unknown
+ok 433 - keeps unsupported or malformed requirement clauses explicitly unknown
+  ---
+  duration_ms: 0.161858
+  type: 'test'
+  ...
+# Subtest: builds downstream prerequisite unlocks without adding corequisite unlocks
+ok 434 - builds downstream prerequisite unlocks without adding corequisite unlocks
+  ---
+  duration_ms: 48.460788
+  type: 'test'
+  ...
+# Subtest: catalog validation rejects unsafe official links and mismatched relationship indexes
+ok 435 - catalog validation rejects unsafe official links and mismatched relationship indexes
+  ---
+  duration_ms: 40.475814
+  type: 'test'
+  ...
+# Subtest: forced refresh retains usable cached sources when the catalog is offline
+ok 436 - forced refresh retains usable cached sources when the catalog is offline
+  ---
+  duration_ms: 81.166942
+  type: 'test'
+  ...
+# Subtest: after Set as target on a course card, focus stays on the same control, which now says Current target and cannot be pressed (\#243)
+ok 437 - after Set as target on a course card, focus stays on the same control, which now says Current target and cannot be pressed (\#243)
+  ---
+  duration_ms: 39.910789
+  type: 'test'
+  ...
+# Subtest: Current target shows no press or hover effect, also on a keyboard press (review 2026-12-17 0131)
+ok 438 - Current target shows no press or hover effect, also on a keyboard press (review 2026-12-17 0131)
+  ---
+  duration_ms: 0.419298
+  type: 'test'
+  ...
+# Subtest: after Set as target, a screen reader hears that the course is now the target (\#247)
+ok 439 - after Set as target, a screen reader hears that the course is now the target (\#247)
+  ---
+  duration_ms: 27.492229
+  type: 'test'
+  ...
+# Subtest: Current target tells a screen reader where to change the target (\#247)
+ok 440 - Current target tells a screen reader where to change the target (\#247)
+  ---
+  duration_ms: 31.465175
+  type: 'test'
+  ...
+# Subtest: after Clear target, a screen reader hears that the course is no longer the target (\#247)
+ok 441 - after Clear target, a screen reader hears that the course is no longer the target (\#247)
+  ---
+  duration_ms: 63.322181
+  type: 'test'
+  ...
+# Subtest: the My Target field sets the target with no toast, because the field shows the code (\#247 review L2)
+ok 442 - the My Target field sets the target with no toast, because the field shows the code (\#247 review L2)
+  ---
+  duration_ms: 46.553856
+  type: 'test'
+  ...
+# Subtest: after Mark completed, Set as target keeps the Undo, and Undo puts the course back in its semester (\#247 user advocate M1)
+ok 443 - after Mark completed, Set as target keeps the Undo, and Undo puts the course back in its semester (\#247 user advocate M1)
+  ---
+  duration_ms: 115.578587
+  type: 'test'
+  ...
+# Subtest: after Mark completed and Set as target, Clear target keeps the Undo too, and the toast does not stack target sentences (\#247 user advocate M1)
+ok 444 - after Mark completed and Set as target, Clear target keeps the Undo too, and the toast does not stack target sentences (\#247 user advocate M1)
+  ---
+  duration_ms: 69.395982
+  type: 'test'
+  ...
+# Subtest: a later plan change still withdraws the kept Undo, and the next target message then replaces the toast (\#247 user advocate M1)
+ok 445 - a later plan change still withdraws the kept Undo, and the next target message then replaces the toast (\#247 user advocate M1)
+  ---
+  duration_ms: 72.01349
+  type: 'test'
+  ...
+# Subtest: tabbing through an unchanged semester name keeps the Undo of Mark completed, and Undo still works (\#285)
+ok 446 - tabbing through an unchanged semester name keeps the Undo of Mark completed, and Undo still works (\#285)
+  ---
+  duration_ms: 38.223319
+  type: 'test'
+  ...
+# Subtest: a new semester name renames the term, and that plan change withdraws the Undo (\#285)
+ok 447 - a new semester name renames the term, and that plan change withdraws the Undo (\#285)
+  ---
+  duration_ms: 36.474207
+  type: 'test'
+  ...
+# Subtest: a semester name with only added spaces, or a blank one, keeps the old name and the Undo (\#285)
+ok 448 - a semester name with only added spaces, or a blank one, keeps the old name and the Undo (\#285)
+  ---
+  duration_ms: 26.158107
+  type: 'test'
+  ...
+# Subtest: Escape after a new semester name keeps the old name and the Undo, and focus stays on the field (\#298)
+ok 449 - Escape after a new semester name keeps the old name and the Undo, and focus stays on the field (\#298)
+  ---
+  duration_ms: 40.032388
+  type: 'test'
+  ...
+# Subtest: Enter still saves a new semester name, and that plan change withdraws the Undo (\#298)
+ok 450 - Enter still saves a new semester name, and that plan change withdraws the Undo (\#298)
+  ---
+  duration_ms: 61.227234
+  type: 'test'
+  ...
+# Subtest: a keyboard press on "Mark CS 5010 completed" moves focus to Add course of the same term, not to the body (\#304)
+ok 451 - a keyboard press on "Mark CS 5010 completed" moves focus to Add course of the same term, not to the body (\#304)
+  ---
+  duration_ms: 36.858534
+  type: 'test'
+  ...
+# Subtest: a keyboard press on "Mark CS 5010 waived" moves focus to Add course of the same term, not to the body (\#304)
+ok 452 - a keyboard press on "Mark CS 5010 waived" moves focus to Add course of the same term, not to the body (\#304)
+  ---
+  duration_ms: 36.450232
+  type: 'test'
+  ...
+# Subtest: a keyboard press on "Remove CS 5010 from Spring 2027" moves focus to Add course of the same term, not to the body (\#304)
+ok 453 - a keyboard press on "Remove CS 5010 from Spring 2027" moves focus to Add course of the same term, not to the body (\#304)
+  ---
+  duration_ms: 35.332746
+  type: 'test'
+  ...
+# Subtest: a press on Mark completed when the pressed button does not have focus leaves focus where it was (\#304)
+ok 454 - a press on Mark completed when the pressed button does not have focus leaves focus where it was (\#304)
+  ---
+  duration_ms: 23.306714
+  type: 'test'
+  ...
+# Subtest: a mouse click or a tap on a focused Mark completed button moves no focus to Add course (\#304)
+ok 455 - a mouse click or a tap on a focused Mark completed button moves no focus to Add course (\#304)
+  ---
+  duration_ms: 20.700749
+  type: 'test'
+  ...
+# Subtest: on Paths, Set as target replaces the Undo of Restore all defaults, so leaving Paths keeps the target message (\#290)
+ok 456 - on Paths, Set as target replaces the Undo of Restore all defaults, so leaving Paths keeps the target message (\#290)
+  ---
+  duration_ms: 28.677782
+  type: 'test'
+  ...
+# Subtest: every sitemap page has a unique title, program titles use the short name, and 90% fit in 60 characters (\#117)
+ok 457 - every sitemap page has a unique title, program titles use the short name, and 90% fit in 60 characters (\#117)
+  ---
+  duration_ms: 1.241516
+  type: 'test'
+  ...
+# Subtest: clip stops after a whole word and drops a dangling separator or joining word (\#117)
+ok 458 - clip stops after a whole word and drops a dangling separator or joining word (\#117)
+  ---
+  duration_ms: 0.114257
+  type: 'test'
+  ...
+# Subtest: a long or missing short name keeps titles unique, within 60 characters, with the course code (\#117)
+ok 459 - a long or missing short name keeps titles unique, within 60 characters, with the course code (\#117)
+  ---
+  duration_ms: 0.183794
+  type: 'test'
+  ...
+# Subtest: course page descriptions fit in 160 characters, and every description is unique (\#117)
+ok 460 - course page descriptions fit in 160 characters, and every description is unique (\#117)
+  ---
+  duration_ms: 1.033482
+  type: 'test'
+  ...
+# Subtest: the Worker reads a listed snapshot asset that is valid JSON
+ok 461 - the Worker reads a listed snapshot asset that is valid JSON
+  ---
+  duration_ms: 20.989155
+  type: 'test'
+  ...
+# Subtest: an asset body that is not JSON is a failed fetch: the error names the asset, and the next request tries again (\#151, \#155)
+ok 462 - an asset body that is not JSON is a failed fetch: the error names the asset, and the next request tries again (\#151, \#155)
+  ---
+  duration_ms: 2.41519
+  type: 'test'
+  ...
+# Subtest: the build manifest lists every published snapshot, and each listed file ships
+ok 463 - the build manifest lists every published snapshot, and each listed file ships
+  ---
+  duration_ms: 78.969197
+  type: 'test'
+  ...
+# Subtest: the build fails when a published snapshot is missing or invalid
+ok 464 - the build fails when a published snapshot is missing or invalid
+  ---
+  duration_ms: 51.117267
+  type: 'test'
+  ...
+# Subtest: the build reads only tracked files: ignored crawl output, an invalid status file included, changes nothing (\#127)
+ok 465 - the build reads only tracked files: ignored crawl output, an invalid status file included, changes nothing (\#127)
+  ---
+  duration_ms: 64.405518
+  type: 'test'
+  ...
+# Subtest: a roadmap read without programs.json names the missing file, also when the local crawl status says discovery is ready (\#127, \#136)
+ok 466 - a roadmap read without programs.json names the missing file, also when the local crawl status says discovery is ready (\#127, \#136)
+  ---
+  duration_ms: 22.414584
+  type: 'test'
+  ...
+# Subtest: an invalid programs.json names the file in the CLI and the build, with no snapshot prefix (\#151)
+ok 467 - an invalid programs.json names the file in the CLI and the build, with no snapshot prefix (\#151)
+  ---
+  duration_ms: 33.289685
+  type: 'test'
+  ...
+# Subtest: a bad field in programs.json is named, with the file path, in the CLI and the build (\#156)
+ok 468 - a bad field in programs.json is named, with the file path, in the CLI and the build (\#156)
+  ---
+  duration_ms: 43.969715
+  type: 'test'
+  ...
+# Subtest: a lost programs.json of a published university is missing on every app endpoint, not queued, and the list keeps the other universities (\#151, \#186)
+ok 469 - a lost programs.json of a published university is missing on every app endpoint, not queued, and the list keeps the other universities (\#151, \#186)
+  ---
+  duration_ms: 21.634284
+  type: 'test'
+  ...
+# Subtest: production keeps no university list that has an "error" entry, so a restored programs.json shows again (\#186 review)
+ok 470 - production keeps no university list that has an "error" entry, so a restored programs.json shows again (\#186 review)
+  ---
+  duration_ms: 15.244157
+  type: 'test'
+  ...
+# Subtest: the CLI --list-* commands and the catalog service tell a lost list from a queued one, as the app does (\#155)
+ok 471 - the CLI --list-* commands and the catalog service tell a lost list from a queued one, as the app does (\#155)
+  ---
+  duration_ms: 29.068789
+  type: 'test'
+  ...
+# Subtest: only a lost or invalid program list keeps the other universities: any other read error fails the list (\#186)
+ok 472 - only a lost or invalid program list keeps the other universities: any other read error fails the list (\#186)
+  ---
+  duration_ms: 1.279145
+  type: 'test'
+  ...
+# Subtest: a broken data/published.json gives the generic 503, the server log names the file, and the build gives the same text (\#151, \#186)
+ok 473 - a broken data/published.json gives the generic 503, the server log names the file, and the build gives the same text (\#151, \#186)
+  ---
+  duration_ms: 26.022048
+  type: 'test'
+  ...
+# Subtest: the app reads only tracked files: with local crawl output, each roadmap API answer is as from a clean copy (\#127)
+ok 474 - the app reads only tracked files: with local crawl output, each roadmap API answer is as from a clean copy (\#127)
+  ---
+  duration_ms: 122.705793
+  type: 'test'
+  ...
+# Subtest: only the crawler's operator view reads the crawl status, and an invalid status names its file
+ok 475 - only the crawler's operator view reads the crawl status, and an invalid status names its file
+  ---
+  duration_ms: 11.911491
+  type: 'test'
+  ...
+# Subtest: the manifest tier comes from validation: credits that do not add up give the Map tier
+ok 476 - the manifest tier comes from validation: credits that do not add up give the Map tier
+  ---
+  duration_ms: 20.43215
+  type: 'test'
+  ...
+# Subtest: removing a program from the allowlist removes it from the shipped site
+ok 477 - removing a program from the allowlist removes it from the shipped site
+  ---
+  duration_ms: 8.513447
+  type: 'test'
+  ...
+# Subtest: the CLI and readers treat a deleted snapshot folder as missing, not as a module error
+ok 478 - the CLI and readers treat a deleted snapshot folder as missing, not as a module error
+  ---
+  duration_ms: 8.068238
+  type: 'test'
+  ...
+# Subtest: no source file imports a snapshot JSON file into the Worker bundle
+ok 479 - no source file imports a snapshot JSON file into the Worker bundle
+  ---
+  duration_ms: 11.409349
+  type: 'test'
+  ...
+# Subtest: unknown target course is an explicit error, not an empty path
+ok 480 - unknown target course is an explicit error, not an empty path
+  ---
+  duration_ms: 1.545894
+  type: 'test'
+  ...
+# Subtest: cyclic remaining prerequisites do not hang and cannot be scheduled
+ok 481 - cyclic remaining prerequisites do not hang and cannot be scheduled
+  ---
+  duration_ms: 0.53431
+  type: 'test'
+  ...
+# Subtest: NEU MSCS CS 6510 path uses CS 5010 over CS 5004 and reports remaining + earliest Fall 2027
+ok 482 - NEU MSCS CS 6510 path uses CS 5010 over CS 5004 and reports remaining + earliest Fall 2027
+  ---
+  duration_ms: 6.352031
+  type: 'test'
+  ...
+# Subtest: completed CS 5010 shortens the CS 6510 remaining chain
+ok 483 - completed CS 5010 shortens the CS 6510 remaining chain
+  ---
+  duration_ms: 0.368711
+  type: 'test'
+  ...
+# Subtest: planned CS 5010 counts as satisfied for remaining, but delays CS 5500
+ok 484 - planned CS 5010 counts as satisfied for remaining, but delays CS 5500
+  ---
+  duration_ms: 2.963651
+  type: 'test'
+  ...
+# Subtest: coop-planned CS 5010 allows a non-concurrent dependent in the next academic term
+ok 485 - coop-planned CS 5010 allows a non-concurrent dependent in the next academic term
+  ---
+  duration_ms: 0.32887
+  type: 'test'
+  ...
+# Subtest: coop-planned CS 5011 allows concurrent CS 5010 in the next academic term
+ok 486 - coop-planned CS 5011 allows concurrent CS 5010 in the next academic term
+  ---
+  duration_ms: 0.210941
+  type: 'test'
+  ...
+# Subtest: a course with no prerequisites is feasible in the first academic term
+ok 487 - a course with no prerequisites is feasible in the first academic term
+  ---
+  duration_ms: 0.137133
+  type: 'test'
+  ...
+# Subtest: already completed target does not invent a remaining chain
+ok 488 - already completed target does not invent a remaining chain
+  ---
+  duration_ms: 0.226277
+  type: 'test'
+  ...
+# Subtest: completed CS 6510 target stays empty even though it has catalog prerequisites
+ok 489 - completed CS 6510 target stays empty even though it has catalog prerequisites
+  ---
+  duration_ms: 0.313383
+  type: 'test'
+  ...
+# Subtest: planned CS 6510 still expands remaining prerequisites so Add missing chain can backfill
+ok 490 - planned CS 6510 still expands remaining prerequisites so Add missing chain can backfill
+  ---
+  duration_ms: 0.630389
+  type: 'test'
+  ...
+# Subtest: planned CS 6510 in Spring 2027 does not place CS 5500 in the same term
+ok 491 - planned CS 6510 in Spring 2027 does not place CS 5500 in the same term
+  ---
+  duration_ms: 0.267212
+  type: 'test'
+  ...
+# Subtest: waived prerequisite is labeled waived, not completed
+ok 492 - waived prerequisite is labeled waived, not completed
+  ---
+  duration_ms: 0.196993
+  type: 'test'
+  ...
+# Subtest: usedOfferings is path-local, not catalog-global
+ok 493 - usedOfferings is path-local, not catalog-global
+  ---
+  duration_ms: 0.091686
+  type: 'test'
+  ...
+# Subtest: catalog term offerings skip terms that do not match
+ok 494 - catalog term offerings skip terms that do not match
+  ---
+  duration_ms: 0.224385
+  type: 'test'
+  ...
+# Subtest: OR alternatives prefer an already completed branch
+ok 495 - OR alternatives prefer an already completed branch
+  ---
+  duration_ms: 0.13842
+  type: 'test'
+  ...
+# Subtest: no academic terms is an explicit empty state
+ok 496 - no academic terms is an explicit empty state
+  ---
+  duration_ms: 0.113613
+  type: 'test'
+  ...
+# Subtest: applyRemainingPathToPlan inserts remaining courses by earliest term
+ok 497 - applyRemainingPathToPlan inserts remaining courses by earliest term
+  ---
+  duration_ms: 0.338834
+  type: 'test'
+  ...
+# Subtest: applyRemainingPathToPlan fails closed when a term is at capacity
+ok 498 - applyRemainingPathToPlan fails closed when a term is at capacity
+  ---
+  duration_ms: 0.341637
+  type: 'test'
+  ...
+# Subtest: applyRemainingPathToPlan creates a missing academic term
+ok 499 - applyRemainingPathToPlan creates a missing academic term
+  ---
+  duration_ms: 0.189486
+  type: 'test'
+  ...
+# Subtest: applyRemainingPathToPlan fails closed when creating a term would exceed MAX_SEMESTERS
+ok 500 - applyRemainingPathToPlan fails closed when creating a term would exceed MAX_SEMESTERS
+  ---
+  duration_ms: 0.091723
+  type: 'test'
+  ...
+# Subtest: concurrent prerequisite waits for non-concurrent dependencies and stays in the same term
+ok 501 - concurrent prerequisite waits for non-concurrent dependencies and stays in the same term
+  ---
+  duration_ms: 0.219961
+  type: 'test'
+  ...
+# Subtest: concurrent remaining of a planned target may share that term
+ok 502 - concurrent remaining of a planned target may share that term
+  ---
+  duration_ms: 0.118641
+  type: 'test'
+  ...
+# Subtest: concurrent partners with disjoint offerings fail closed instead of splitting terms
+ok 503 - concurrent partners with disjoint offerings fail closed instead of splitting terms
+  ---
+  duration_ms: 0.161733
+  type: 'test'
+  ...
+# Subtest: matchCourseTarget accepts compact and spaced codes
+ok 504 - matchCourseTarget accepts compact and spaced codes
+  ---
+  duration_ms: 0.223504
+  type: 'test'
+  ...
+# Subtest: blocked CS 6510 explains remaining chain, earliest term, and addable placements
+ok 505 - blocked CS 6510 explains remaining chain, earliest term, and addable placements
+  ---
+  duration_ms: 5.40585
+  type: 'test'
+  ...
+# Subtest: previewChainInsert reuses planned prerequisites instead of duplicating them
+ok 506 - previewChainInsert reuses planned prerequisites instead of duplicating them
+  ---
+  duration_ms: 2.741513
+  type: 'test'
+  ...
+# Subtest: planned-but-incomplete chain explains blocked without unused OR alternatives
+ok 507 - planned-but-incomplete chain explains blocked without unused OR alternatives
+  ---
+  duration_ms: 0.823129
+  type: 'test'
+  ...
+# Subtest: an unverified rule stays in the why list next to the remaining courses, without the count (\#173)
+ok 508 - an unverified rule stays in the why list next to the remaining courses, without the count (\#173)
+  ---
+  duration_ms: 0.310361
+  type: 'test'
+  ...
+# Subtest: previewChainInsert surfaces a term overload warning before apply and still allows apply
+ok 509 - previewChainInsert surfaces a term overload warning before apply and still allows apply
+  ---
+  duration_ms: 0.992222
+  type: 'test'
+  ...
+# Subtest: previewChainInsert surfaces a capacity conflict and blocks apply
+ok 510 - previewChainInsert surfaces a capacity conflict and blocks apply
+  ---
+  duration_ms: 0.304622
+  type: 'test'
+  ...
+# Subtest: previewChainInsert reports an unscheduled chain instead of applying
+ok 511 - previewChainInsert reports an unscheduled chain instead of applying
+  ---
+  duration_ms: 0.221175
+  type: 'test'
+  ...
+# Subtest: OR alternatives, AND grouping, grade labels, and unknown propagation
+ok 512 - OR alternatives, AND grouping, grade labels, and unknown propagation
+  ---
+  duration_ms: 1.797109
+  type: 'test'
+  ...
+# Subtest: ordinary prerequisites reject same-term courses but concurrency metadata permits them
+ok 513 - ordinary prerequisites reject same-term courses but concurrency metadata permits them
+  ---
+  duration_ms: 1.247732
+  type: 'test'
+  ...
+# Subtest: getEligibility checks prerequisites only and communicates a separate corequisite note
+ok 514 - getEligibility checks prerequisites only and communicates a separate corequisite note
+  ---
+  duration_ms: 0.187814
+  type: 'test'
+  ...
+# Subtest: an unverified requirement ends in one period, and its plan issue says it one time (\#139, \#160)
+ok 515 - an unverified requirement ends in one period, and its plan issue says it one time (\#139, \#160)
+  ---
+  duration_ms: 8.48882
+  type: 'test'
+  ...
+# Subtest: an OR rule with an unverified alternative names each alternative one time (\#160)
+ok 516 - an OR rule with an unverified alternative names each alternative one time (\#160)
+  ---
+  duration_ms: 0.485815
+  type: 'test'
+  ...
+# Subtest: a nested OR rule shows as one flat list of alternatives (\#160)
+ok 517 - a nested OR rule shows as one flat list of alternatives (\#160)
+  ---
+  duration_ms: 0.495847
+  type: 'test'
+  ...
+# Subtest: a rule whose courses share one grade says the grade one time (\#166)
+ok 518 - a rule whose courses share one grade says the grade one time (\#166)
+  ---
+  duration_ms: 0.602857
+  type: 'test'
+  ...
+# Subtest: an unmet AND rule names the missing parts only when another part is met (\#160)
+ok 519 - an unmet AND rule names the missing parts only when another part is met (\#160)
+  ---
+  duration_ms: 0.612631
+  type: 'test'
+  ...
+# Subtest: a nested corequisite rule shows as one flat list in the eligibility note and the plan issue (\#160)
+ok 520 - a nested corequisite rule shows as one flat list in the eligibility note and the plan issue (\#160)
+  ---
+  duration_ms: 0.640651
+  type: 'test'
+  ...
+# Subtest: an empty OR rule stays locked after the rules are flattened (\#160)
+ok 521 - an empty OR rule stays locked after the rules are flattened (\#160)
+  ---
+  duration_ms: 0.688822
+  type: 'test'
+  ...
+# Subtest: an unverified requirement reason drops the final period and spaces of its catalog text (\#139)
+ok 522 - an unverified requirement reason drops the final period and spaces of its catalog text (\#139)
+  ---
+  duration_ms: 0.253433
+  type: 'test'
+  ...
+# Subtest: dependency closures are cycle safe in both directions
+ok 523 - dependency closures are cycle safe in both directions
+  ---
+  duration_ms: 0.263198
+  type: 'test'
+  ...
+# Subtest: plan ordering enforces earlier prerequisites and accepts same-term corequisites
+ok 524 - plan ordering enforces earlier prerequisites and accepts same-term corequisites
+  ---
+  duration_ms: 1.224924
+  type: 'test'
+  ...
+# Subtest: the plan checks name one check for each kind of issue that the planner raises (\#141)
+ok 525 - the plan checks name one check for each kind of issue that the planner raises (\#141)
+  ---
+  duration_ms: 0.458702
+  type: 'test'
+  ...
+# Subtest: breadth allocation uses three unique courses across category ids and leaves extra breadth for electives
+ok 526 - breadth allocation uses three unique courses across category ids and leaves extra breadth for electives
+  ---
+  duration_ms: 2.109214
+  type: 'test'
+  ...
+# Subtest: breadth diversity cannot count one course twice
+ok 527 - breadth diversity cannot count one course twice
+  ---
+  duration_ms: 0.273492
+  type: 'test'
+  ...
+# Subtest: waived core grants no credit while zero-credit recitation remains satisfied
+ok 528 - waived core grants no credit while zero-credit recitation remains satisfied
+  ---
+  duration_ms: 0.217694
+  type: 'test'
+  ...
+# Subtest: duplicate completed/planned courses count once and fixed overrides cannot inflate credits
+ok 529 - duplicate completed/planned courses count once and fixed overrides cannot inflate credits
+  ---
+  duration_ms: 0.134863
+  type: 'test'
+  ...
+# Subtest: known external and unknown completed prerequisites unlock without earning degree credit
+ok 530 - known external and unknown completed prerequisites unlock without earning degree credit
+  ---
+  duration_ms: 0.234666
+  type: 'test'
+  ...
+# Subtest: variable credits require explicit bounded selections for completed and planned courses
+ok 531 - variable credits require explicit bounded selections for completed and planned courses
+  ---
+  duration_ms: 0.213796
+  type: 'test'
+  ...
+# Subtest: unknown requirement syntax remains an audit blocker
+ok 532 - unknown requirement syntax remains an audit blocker
+  ---
+  duration_ms: 0.214651
+  type: 'test'
+  ...
+# Subtest: withoutFinalPeriod removes final periods and spaces in linear time
+ok 533 - withoutFinalPeriod removes final periods and spaces in linear time
+  ---
+  duration_ms: 0.738043
+  type: 'test'
+  ...
+# Subtest: blocked-course chain view explains why, remaining chain, earliest term, and add action
+ok 534 - blocked-course chain view explains why, remaining chain, earliest term, and add action
+  ---
+  duration_ms: 16.652472
+  type: 'test'
+  ...
+# Subtest: chain view surfaces overload warnings before the apply control
+ok 535 - chain view surfaces overload warnings before the apply control
+  ---
+  duration_ms: 2.710123
+  type: 'test'
+  ...
+# Subtest: unscheduled chain view shows the conflict and hides apply
+ok 536 - unscheduled chain view shows the conflict and hides apply
+  ---
+  duration_ms: 1.341912
+  type: 'test'
+  ...
+# Subtest: chain view of an unverified course asks for review and keeps the add action, the placement and the scheduling error (\#173)
+ok 537 - chain view of an unverified course asks for review and keeps the add action, the placement and the scheduling error (\#173)
+  ---
+  duration_ms: 2.504313
+  type: 'test'
+  ...
+1..537
+# tests 541
+# suites 0
+# pass 541
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 10692.0724
+npm test exit 0
