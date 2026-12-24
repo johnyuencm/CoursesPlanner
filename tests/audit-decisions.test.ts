@@ -208,3 +208,15 @@ test("section() skips heading lines in a fenced code block (#328, N3)", () => {
   const text = ["## A", "```bash", "### Evidence", "```", "### Evidence", "```bash", "## not a heading", "### not a heading", "```", "- kept", "## B", "- not kept"].join("\n");
   assert.equal(section("Evidence", 3, text), "```bash\n## not a heading\n### not a heading\n```\n- kept");
 });
+
+test("a stop in the accept step skips each later step, and each later step says so (#328, TP333-3)", () => {
+  // Step 7 said "Skip this step when step 6 stopped the recheck", and step 8 did not. So after a stop, a reader
+  // could still update this file and open the next recheck issue (PR #333 review, TP333-3).
+  const list = steps(section("Recheck"));
+  const accept = list.findIndex((step) => /\bAccept\b/.test(step));
+  const later = list.map((_, i) => i + 1).slice(accept + 1);
+  const named = /A stop skips steps? ([^.]+)\./.exec(list[accept])?.[1].match(/\d+/g)?.map(Number) ?? [];
+  assert.deepEqual(named, later, `the accept step must say "A stop skips steps ${later.join(" and ")}."`);
+  const skip = `Skip this step when step ${accept + 1} stopped the recheck.`;
+  for (const n of later) assert.ok(list[n - 1].includes(skip), `step ${n} must say "${skip}"`);
+});

@@ -199,9 +199,9 @@ Do the steps in this order. Step 6 uses the results of steps 4 and 5.
    - The owner decision names only `ws`, `fflate` and `terser`. For another package, write "Owner to confirm" in its row.
    - Keep "Confirmed by the owner on YYYY-MM-DD" in a row while its advisories stay the same. Do not change it back to "Owner to confirm". If the row gets a new advisory, write "Owner to confirm" again.
    - Keep "Rejected by the owner on YYYY-MM-DD" and its links in a row while the finding stays. Do not accept that row again.
-   - If step 4 or step 5 fails, stop, also when no finding needs this step. Open an owner issue with the advisory, the chain and the output of steps 4 and 5.
+   - If step 4 or step 5 fails, stop, also when no finding needs this step. Open an owner issue with the advisory, the chain and the output of steps 4 and 5. A stop skips steps 7 and 8.
 7. Read the owner answers on the owner issue (now #324), also when no finding is left. Skip this step when step 6 stopped the recheck.
    - Update the rows and the **Owner decision** line from the answers, as [Owner steps](#owner-steps) says.
    - When each owner item has an answer and this file shows it, remove the label `ready-for-human` from the owner issue. Then close the owner issue with a comment that links the change.
-8. Update this file: the date, the base, the result, the table, the evidence and the next recheck date.
+8. Update this file: the date, the base, the result, the table, the evidence and the next recheck date. Skip this step when step 6 stopped the recheck.
    - The next recheck date is one month after this recheck. Open a new recheck issue for that date, and link it in this file.

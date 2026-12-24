@@ -36,9 +36,13 @@ const mutants = [
   ["bundle guard: || to &&", [['|| echo "STOP', '&& echo "STOP']]],
   ["bundle guard: always STOP", [['|| echo "STOP', '; echo "STOP']]],
   // PR #333 review, item TP333-2: the clauses of the CR329-1 and CR329-2 fixes.
-  ["step 7: no skip after a stop", [[" Skip this step when step 6 stopped the recheck.", ""]]],
+  // #328: step 8 now has the same clause. This old text starts in step 7, so it is in the file once.
+  ["step 7: no skip after a stop", [["no finding is left. Skip this step when step 6 stopped the recheck.", "no finding is left."]]],
   ["step 7: no \"also when no finding\"", [[", also when no finding is left", ""]]],
   ["reject: no \"must not still say\"", [[' The row must not still say "Accepted by an agent".', ""]]],
+  // #328, TP333-3: a stop in step 6 skips steps 7 and 8, and each of them says so.
+  ["step 8: no skip after a stop", [["recheck date. Skip this step when step 6 stopped the recheck.", "recheck date."]]],
+  ["step 6: a stop skips only step 7", [["A stop skips steps 7 and 8.", "A stop skips step 7."]]],
   // #328, N3: a "## " shell comment in an Evidence code block is not a heading. A right record: the tests must pass.
   ["Evidence: \"## \" comment in the bash block", [["```bash\nnpm ci\n", "```bash\n## Install, audit and build\nnpm ci\n"]], 0],
 ];

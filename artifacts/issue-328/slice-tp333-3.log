@@ -1,0 +1,22 @@
+# Slice TP333-3 RED: new test 13 on the record of 8cd9819 (step 6 names no skipped step; step 8 has no skip clause). node v22.23.5
+$ npx tsx --test --test-reporter=tap tests/audit-decisions.test.ts
+exit=1
+not ok 13 - a stop in the accept step skips each later step, and each later step says so (\#328, TP333-3)
+# tests 13
+# pass 12
+# fail 1
+  error: |-
+    the accept step must say "A stop skips steps 7 and 8."
+    + actual - expected
+--
+  expected:
+    0: 7
+    1: 8
+  actual:
+
+# Slice TP333-3 GREEN: step 6 says "A stop skips steps 7 and 8." Step 8 says "Skip this step when step 6 stopped the recheck."
+$ npx tsx --test --test-reporter=tap tests/audit-decisions.test.ts
+exit=0
+# tests 13
+# pass 13
+# fail 0
