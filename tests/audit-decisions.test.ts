@@ -164,6 +164,8 @@ test("the owner answers are a step after the accept gate, not part of the step f
   const answers = list.findIndex((step) => /owner answers/.test(step));
   assert.ok(accept !== -1 && answers > accept, `accept step ${accept + 1}, owner answers step ${answers + 1}`);
   assert.doesNotMatch(list[accept], /owner answers|close the owner issue/i, "the accept step does not read or close the owner issue");
+  assert.match(list[answers], /also when no finding is left/, "a recheck with no finding still reads the owner answers");
+  assert.match(list[answers], new RegExp(`Skip this step when step ${accept + 1} stopped the recheck`), `a stop in step ${accept + 1} skips the owner answers`);
   const cited = [...section("Owner steps").matchAll(/\(#recheck\), step (\d+)/g)].map(([, n]) => Number(n));
   assert.ok(cited.length > 0 && cited.every((n) => n === answers + 1), `Owner steps cite Recheck steps ${cited.join(", ")}, not ${answers + 1}`);
 });
@@ -171,6 +173,7 @@ test("the owner answers are a step after the accept gate, not part of the step f
 test("a reject replaces the whole Decision cell, and a finding that stays after npm audit fix goes to step 6 (review 2026-12-24 0131, CR329-2, CR323-3)", () => {
   const reject = section("Owner steps").split("\n").find((line) => /^\s+- Reject:/.test(line)) ?? "";
   assert.match(reject, /whole Decision cell/, "a rejected row must not still say \"Accepted by an agent\"");
+  assert.match(reject, /must not still say "Accepted by an agent"/, "the reject bullet says that the row must not still say \"Accepted by an agent\"");
   const fix = steps(section("Recheck")).find((step) => /`npm audit fix`/.test(step)) ?? "";
   // npm can show fixAvailable for a fix outside a dependency range; step 6 covered only "no non-major fix" (PR 323 review, CR323-3).
   assert.match(fix, /stays after `npm audit fix`[^.]*\. Step 6 treats it as a finding with no non-major fix/, "step 2 says how step 6 treats a finding that stays after npm audit fix");
