@@ -32,7 +32,7 @@ Ship. The highest severity is LOW. Both findings need conditions that are narrow
 - `components/explore-workspace.tsx` `useMapView`.
 - Failure: the map code lands after the first render of a view and before its effect. The effect returns and does not set the state.
 - Evidence: `tests/explore-map-late-effect.test.ts` failed before the fix. It uses a hidden `Activity` view to make the order. The app has no such view, so in the app the window is very narrow.
-- Fixed in the review-fixes PR of this run (branch `claude/review-fixes-2026-12-24-1340`).
+- Fixed in PR #348.
 
 ### Already covered
 
