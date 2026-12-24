@@ -9,11 +9,12 @@ type Props = { params: Promise<ProgramParams> };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { name, catalog, routes } = await readProgram(params);
-  const checks = requirementTier(catalog.requirements, catalog.courses) === "audit" ? "prerequisites and degree rules" : PLAN_CHECK_LIST;
+  // The Audit text names the plan checks as a group, so that the degree audit fits before the cut (#214).
+  const checks = requirementTier(catalog.requirements, catalog.courses) === "audit" ? "It runs plan checks and a degree audit." : `The planner checks ${PLAN_CHECK_LIST}.`;
   return {
     title: "Build my plan",
     // The browser-only fact comes first: search results and link previews cut at about 160 characters.
-    description: `Plan your ${name} terms. The planner saves the plan only in your browser. The planner checks ${checks}.`,
+    description: `Plan your ${name} terms. The planner saves the plan only in your browser. ${checks}`,
     alternates: { canonical: routes.plan },
   };
 }

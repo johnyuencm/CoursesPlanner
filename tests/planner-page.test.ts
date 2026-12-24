@@ -68,7 +68,9 @@ test("the Audit-tier planner (MSCS Seattle) keeps its degree audit text (#126)",
     "What this audit cannot verify",
     "It also counts your credits against the degree rules below.",
     "You can still add this course and resolve the audit warnings.",
-    "The planner saves the plan only in your browser. The planner checks prerequisites and degree rules.",
+    // Before #214: "The planner checks prerequisites and degree rules.", a shorter list than the plan checks, which run on every tier.
+    // The whole description is 160 characters, so a search result or link preview does not cut it.
+    "The planner saves the plan only in your browser. It runs plan checks and a degree audit.",
   ]) assert.ok(text.includes(kept), `"${kept}" is missing`);
 });
 
