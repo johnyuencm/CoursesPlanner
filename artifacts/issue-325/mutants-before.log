@@ -1,0 +1,8 @@
+# #325 before: the 6 tests of master (3f613c0) on each wrong record. A FAIL here means that the tests pass on that wrong record.
+# HEAD 3f613c0, copy in a new temp folder, node v22.23.5
+none                                     RESULT: PASS (want test exit 0; test exit=0)
+htmlparser2 out of the loop and output   RESULT: FAIL (want test exit 1; test exit=0)
+domutils and parse5 rows say Yes         RESULT: FAIL (want test exit 1; test exit=0)
+satori out of the loop and output        RESULT: FAIL (want test exit 1; test exit=0)
+css-select out of the loop and output    RESULT: FAIL (want test exit 1; test exit=0)
+# runner exit=1

@@ -7,7 +7,7 @@
 - **What changed:** the 8 high findings come from `domutils` and `parse5` advisories that the 2026-12-17 audit did not show. The lockfile has the same versions as on 2026-12-17. `npm audit fix` changes nothing.
 - **History:** on 2026-12-15, 10 moderate findings before and 9 after the `terser` update. On 2026-12-17, the same 9 findings after the `vinext` 1.4.9 bump ([#263](https://github.com/johnyuencm/CoursesPlanner/pull/263)).
 - **Owner decision** (delegated to an agent, 2026-12-05, on harness#262): accept `ws`, `fflate` and `terser` as dev/build only. Recheck on 2027-01-05, or at the next `vinext` or `wrangler` bump, whichever is first. The `vinext` 1.4.9 bump on 2026-12-17 came first. It started this recheck. This record adds `@vinext/cloudflare` and `cheerio` to the triggers; follow the list in [Recheck](#recheck).
-- **Open owner items:** [#324](https://github.com/johnyuencm/CoursesPlanner/issues/324) tracks this list. Confirm or reject the `css-what`, `domutils` and `parse5` rows in [Decisions](#decisions). Confirm or reject the rule "local operator tools only": `cheerio` is in `dependencies` (`package.json`), not in the dev/build class of the owner decision. Add a dated reminder or a scheduled task for the 2027-01-23 recheck ([#321](https://github.com/johnyuencm/CoursesPlanner/issues/321)). Read the GitHub advisory page of `vinext` ([vinext advisories](#vinext-advisories)); it gives agents HTTP 403. Decide on the optional `fflate` and `parse5` overrides ([Why `fflate` stays](#why-fflate-stays), [Why `domutils` and `parse5` stay](#why-domutils-and-parse5-stay)). Add the routine prompt step ([johnyuencm/harness#385](https://github.com/johnyuencm/harness/issues/385)).
+- **Open owner items:** [#324](https://github.com/johnyuencm/CoursesPlanner/issues/324) tracks this list. Answer each item in a comment on #324 ([Owner steps](#owner-steps)). Confirm or reject the `css-what`, `domutils` and `parse5` rows in [Decisions](#decisions). Confirm or reject the rule "local operator tools only": `cheerio` is in `dependencies` (`package.json`), not in the dev/build class of the owner decision. Add a dated reminder or a scheduled task for the 2027-01-23 recheck ([#321](https://github.com/johnyuencm/CoursesPlanner/issues/321)). Read the GitHub advisory page of `vinext` ([vinext advisories](#vinext-advisories)); it gives agents HTTP 403. Decide on the optional `fflate` and `parse5` overrides ([Why `fflate` stays](#why-fflate-stays), [Why `domutils` and `parse5` stay](#why-domutils-and-parse5-stay)). Add the routine prompt step ([johnyuencm/harness#385](https://github.com/johnyuencm/harness/issues/385)).
 - **Next recheck:** 2027-01-23, [#321](https://github.com/johnyuencm/CoursesPlanner/issues/321).
 
 ## Decisions
@@ -47,8 +47,8 @@ flowchart LR
 ### Why `css-what` stays
 
 - The fix is `css-what` 8.1.0. `cheerio-select` 2.1.0 is the latest version, and it asks for `css-what` ^6.1.0 and `css-select` ^5.1.0. `cheerio` 1.2.0 is the latest version. So no non-major fix exists.
-- npm offers only `cheerio` 0.22.0 as a fix. That is a major downgrade.
-- npm shows `fixAvailable: true` for `css-select`. `npm audit fix --dry-run` does not change it, because `css-select` 7.0.0 is outside the `cheerio-select` range.
+- npm 11.19.1 offers only `cheerio` 0.22.0 as a fix. That is a major downgrade.
+- npm 10.9.9 shows `fixAvailable: true` for `css-what`, `css-select` and `cheerio-select`. `npm audit fix --dry-run` changes none of them. The fixed `css-what` 8.1.0 and `css-select` 7.0.0 are outside the ranges of `cheerio-select` 2.1.0.
 - The 2026-12-06 audit did not show `css-what` (harness#262 lists the 10 findings of that day). So the owner decision does not name it. This record applies the same rule: no non-major fix, and not in the Worker.
 - Only local operator tools load `cheerio`: `scraper/parser.ts`, `catalog-service/courseleaf.ts` and `catalog-service/adapters.ts`. They run with `npm run catalog:refresh`, `npm run catalog:serve` and `npm run dev`. The Worker has no crawler (see "Production vs local" in the README).
 - `app/api/catalog/route.ts` imports `@/scraper/refresh` only when `NODE_ENV` is `development`. The production build removes that branch.
@@ -59,7 +59,7 @@ flowchart LR
 - The 2026-12-17 audit of the same lockfile did not show these advisories. The lockfile still has `domutils` 3.2.2 and `parse5` 7.3.0.
 - The first fixed versions are `domutils` 4.1.0 and `parse5` 8.1.1. Both are major versions. The latest `domutils` is 4.1.2.
 - `cheerio` 1.2.0 is the latest version. It asks for `domutils` ^3.2.2, `htmlparser2` ^10.1.0 and `parse5` ^7.3.0. It also asks for `parse5-htmlparser2-tree-adapter` ^7.1.0 and `parse5-parser-stream` ^7.1.2. So no non-major fix exists.
-- npm shows `fixAvailable: true` for `parse5` and its two adapters. `npm audit fix --dry-run` changes none of them, because each fix is outside a `cheerio` range.
+- npm 10.9.9 shows `fixAvailable: true` for `parse5` and its two adapters. `npm audit fix --dry-run` changes none of them, because each fix is outside a `cheerio` range.
 - npm offers only `cheerio` 0.22.0 as a fix for `domutils`. That is a major downgrade. It also installs `domutils` 1.5.1, which is still in the range of 4 of the 6 `domutils` advisories: GHSA-42h4-gpjh-8xhf (high), GHSA-f3vc-4w2g-4762, GHSA-5pwf-qwq7-cwxj and GHSA-pvqx-4ghw-x6gp.
 - `cheerio` loads `domutils`, `htmlparser2` and `parse5`. Only local operator tools load `cheerio` (see [Why `css-what` stays](#why-css-what-stays)). The Worker bundle has none of their strings (see [Evidence](#evidence)).
 - Five `domutils` advisories and the `parse5` advisory need a crafted HTML document: deep nesting, many nodes or bad surrogate pairs. The local crawler parses pages from the catalog site, which is outside this repo.
@@ -117,7 +117,7 @@ parse5-parser-stream | Parser can work only with string streams. | control 2 | b
 
 - Each string is a string literal in the package code, for example an error message. A minifier keeps string literals.
 - The loop has no line for `vinext` and `@vinext/cloudflare`. They are the Worker runtime, so the bundle holds their code. Their finding comes from `@vercel/og`, and the loop checks `@vercel/og`, `satori` and `fflate`.
-- `cheerio-select` has no string that only it uses. It loads `css-select` and `css-what`, and the loop checks both.
+- The loop has no line for `cheerio-select`. `cheerio-select` has no string that only it uses. It loads `css-select` and `css-what`, and the loop checks both.
 - Control for the grep: the `vinext` string `App Route Handler tracing completed without a result` is in 1 of the 153 files in the bundle. So the build keeps such strings. `vinext` is in 55 of the 153 files.
 - Since #269, `dist/server` holds only prerender data. Do not grep it for Worker code.
 - The 2026-12-15 run (on `dist/server`) and the 2026-12-17 run (on the bundle) used an older loop: 14 package names and code strings, with no control count. Each count was 0.
@@ -148,6 +148,26 @@ curl -s -X POST -H 'content-type: application/json' \
 - The "Security advisories" section of [`AGENTS.md`](../../AGENTS.md) points each agent in this repo to this file.
 - Owner action: add this step to the prompt of that routine: "For CoursesPlanner, check advisories for `vinext` and `@vinext/cloudflare`, not only `next`. Follow `docs/security/audit-decisions.md`."
 
+## Owner steps
+
+[#324](https://github.com/johnyuencm/CoursesPlanner/issues/324) tracks the open owner items. These steps say how to answer them, and what each answer starts.
+
+1. Write each answer as a comment on #324. Name the item and the answer, for example "`parse5` row: confirm". A ticked box alone does not record an answer.
+2. The owner does not need to edit this file. The next recheck ([#321](https://github.com/johnyuencm/CoursesPlanner/issues/321)) reads the comments and updates this file ([Recheck](#recheck), step 6).
+   - Confirm: the agent replaces "Owner to confirm" in the row with "Confirmed by the owner on YYYY-MM-DD" and a link to the comment.
+   - Reject: the agent replaces "Owner to confirm" with "Rejected by the owner on YYYY-MM-DD" and a link to the comment. It also opens a fix issue with the label `ready-for-agent`.
+   - A "yes" to an optional override (`fflate` or `parse5`): the agent opens a fix issue with the label `ready-for-agent`, as for a reject. The fix issue starts from the "Owner option (not done)" bullet of [Why `fflate` stays](#why-fflate-stays) or [Why `domutils` and `parse5` stay](#why-domutils-and-parse5-stay). A "no" changes nothing.
+   - The agent writes the answer about the rule "local operator tools only" in the **Owner decision** line.
+   - When each item has an answer, the agent removes the label `ready-for-human` and closes #324 ([Recheck](#recheck), step 6).
+   - To start the recheck before 2027-01-23, edit the #321 body: change "Start on 2027-01-23" to "Start now", or to the date of today. A comment on #321 does not start it.
+   - The pull-tickets routine reads the open issues and their bodies. Its next run can then take #321. A run takes at most 2 tickets, so other tickets can come first.
+3. A reject of the rule "local operator tools only" is also a reject of the `css-what`, `domutils` and `parse5` rows. The fix issue starts from these facts:
+   - The `parse5` override clears the 3 `parse5` findings ([Why `domutils` and `parse5` stay](#why-domutils-and-parse5-stay)).
+   - No fixed `domutils` version works with `cheerio` 1.2.0. The latest `cheerio-select` does not allow the fixed `css-what` 8.1.0.
+   - So the fix issue must replace `cheerio` in the local operator tools, or wait for a `cheerio` release that allows the fixed versions.
+4. The pass result of the vinext advisory page ([vinext advisories](#vinext-advisories)): no advisory lists the `vinext` or `@vinext/cloudflare` version of the **Base** line as affected.
+   - If an advisory lists one of these versions, write its GHSA ID in the #321 body, and change "Start on 2027-01-23" to "Start now". The next pull-tickets run can then do the recheck, with that advisory as a new finding.
+
 ## Recheck
 
 Recheck on 2027-01-23, or at the next bump of `vinext`, `@vinext/cloudflare`, `wrangler` or `cheerio`, whichever is first.
@@ -157,6 +177,10 @@ Recheck on 2027-01-23, or at the next bump of `vinext`, `@vinext/cloudflare`, `w
 Do the steps in this order. Step 6 uses the results of steps 4 and 5.
 
 1. Run `npm ci`, then `npm audit --omit=dev`. Write down each finding: the package, the advisories and the chain.
+   - Use Node 24, as CI does (`.github/workflows/ci.yml`). Write the Node and npm versions in [Evidence](#evidence).
+   - Another Node version in `engines` gives the same findings, because `npm ci` installs the lockfile versions and the advisories come from the registry.
+   - On 2026-12-23, Node 22.23.5 and Node 24.22.3 gave the same 14 findings, with the same advisories.
+   - The npm version can change the fix hints. npm 10.9.9 (Node 22) shows `fixAvailable: true` for 6 packages: `cheerio-select`, `css-select`, `css-what`, `parse5`, `parse5-htmlparser2-tree-adapter` and `parse5-parser-stream`. For the same 6, npm 11.19.1 (Node 24) shows only the `cheerio` 0.22.0 downgrade. With both versions, `npm audit fix --dry-run` changes no package.
 2. Run `npm audit fix`, without `--force`. It installs only versions that the dependency ranges allow. If the lockfile changes, run `npm run typecheck` and `npm test`.
    - Do not run `npm audit fix --force`. On 2026-12-23 it installs `vinext` 0.2.1, `@vinext/cloudflare` 0.2.1 and `cheerio` 0.22.0.
    - It also downgrades `css-what` to 2.1.3, `css-select` to 1.2.0 and `domutils` to 1.5.1. These are major downgrades.
@@ -168,6 +192,9 @@ Do the steps in this order. Step 6 uses the results of steps 4 and 5.
 6. For each finding that has no non-major fix:
    - Accept the finding only when step 4 and step 5 pass. Add or update its row in [Decisions](#decisions).
    - The owner decision names only `ws`, `fflate` and `terser`. For another package, write "Owner to confirm" in its row.
+   - Keep "Confirmed by the owner on YYYY-MM-DD" in a row while its advisories stay the same. Do not change it back to "Owner to confirm". If the row gets a new advisory, write "Owner to confirm" again.
+   - Read the owner answers on the owner issue (now #324). Update the rows and the **Owner decision** line from them, as [Owner steps](#owner-steps) says.
+   - When each owner item has an answer and this file shows it, remove the label `ready-for-human` from the owner issue. Then close the owner issue with a comment that links the change.
    - If step 4 or step 5 fails, stop. Open an owner issue with the advisory, the chain and the output of steps 4 and 5.
 7. Update this file: the date, the base, the result, the table, the evidence and the next recheck date.
    - The next recheck date is one month after this recheck. Open a new recheck issue for that date, and link it in this file.

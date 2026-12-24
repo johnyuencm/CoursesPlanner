@@ -1,0 +1,12 @@
+# #325 fix round 1 (review item L3): npm audit fix --dry-run on npm 10 and npm 11, 2026-12-23 ~22:40 UTC.
+# Lockfile: package.json and package-lock.json of the branch (same as master 3f613c0), copied to a scratch folder.
+# Commands, in each copy:
+#   npm audit fix --dry-run --package-lock-only --omit=dev --json   (row "omit-dev")
+#   npm audit fix --dry-run --package-lock-only --json              (row "dev-tree")
+# Node 22: v22.23.5, npm 10.9.9. Node 24: v24.22.3, npm 11.19.1.
+npm 10.9.9  omit-dev  exit 1  added 0 removed 0 changed 0  after: 14 (6 moderate, 8 high)
+npm 10.9.9  dev-tree  exit 1  added 0 removed 0 changed 0  after: 14 (6 moderate, 8 high)
+npm 11.19.1 omit-dev  exit 1  added 0 removed 0 changed 0  after: 14 (6 moderate, 8 high)
+npm 11.19.1 dev-tree  exit 1  added 0 removed 0 changed 0  after: 14 (6 moderate, 8 high)
+# Both copies of package-lock.json are byte-equal to the branch lockfile after the runs (cmp).
+# So the fixAvailable: true of npm 10.9.9 (6 packages, see audit-node22-node24.log) gives no change.

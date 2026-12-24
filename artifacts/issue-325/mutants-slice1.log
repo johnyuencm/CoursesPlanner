@@ -1,0 +1,14 @@
+# #325 after slice 1 (80483b1): test 4 checks each package of a "No" row. The "Yes" mutant still passes.
+# HEAD 80483b1, copy in a new temp folder, node v22.23.5
+none                                     RESULT: PASS (want test exit 0; test exit=0)
+htmlparser2 out of the loop and output   RESULT: PASS (want test exit 1; test exit=1)
+  not ok 4 - each package of a Decisions row that says No has a line in the bundle loop, or Evidence says why it has none (\#242, \#325)
+    error: 'the domutils row names htmlparser2, but the loop has no line for htmlparser2, and Evidence does not say why'
+domutils and parse5 rows say Yes         RESULT: FAIL (want test exit 1; test exit=0)
+satori out of the loop and output        RESULT: PASS (want test exit 1; test exit=1)
+  not ok 4 - each package of a Decisions row that says No has a line in the bundle loop, or Evidence says why it has none (\#242, \#325)
+    error: 'the fflate row names satori, but the loop has no line for satori, and Evidence does not say why'
+css-select out of the loop and output    RESULT: PASS (want test exit 1; test exit=1)
+  not ok 4 - each package of a Decisions row that says No has a line in the bundle loop, or Evidence says why it has none (\#242, \#325)
+    error: 'the css-what row names css-select, but the loop has no line for css-select, and Evidence does not say why'
+# runner exit=1

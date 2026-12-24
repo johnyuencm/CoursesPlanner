@@ -1,0 +1,19 @@
+# #325 fix round 1: verification at 521a0e8 (branch claude/325-audit-record-lows), 2026-12-23. Node v22.23.5 / npm 10.9.9 unless named.
+# Each command ran in the worktree. Output went to a file, so each exit code is the code of the command itself.
+npm run typecheck                                    exit 0
+npm test                                             exit 0   # tests 522 # pass 522 # fail 0 # cancelled 0 # skipped 0 # todo 0 
+node artifacts/issue-325/mutants.mjs                 exit 0   none green, 6 of 6 mutants red (artifacts/issue-325/mutants-fix1.log)
+node docs/reviews/2026-12-23-issue242-mutants.mjs    exit 0   none green, 9 of 9 mutants of PR #323 red (same log)
+the coordinator chain, in one shell                  exit 0   npm run typecheck && npm test && node artifacts/issue-325/mutants.mjs && node docs/reviews/2026-12-23-issue242-mutants.mjs
+Node 24.22.3 / npm 11.19.1 (the CI version):
+npm run typecheck                                    exit 0
+npm test                                             exit 0   ℹ tests 522 ℹ pass 522 ℹ fail 0 
+node artifacts/issue-325/mutants.mjs                 exit 0   none green, 6 of 6 mutants red (same log)
+Other checks:
+tests/audit-decisions.test.ts                        7 tests, all pass (test 4: free lines only from "### Evidence", new message; test 7: any letter case)
+record anchors                                       8 of 8 in-page links resolve to a heading
+npm audit fix --dry-run (lockfile only)              no change on npm 10.9.9 and on npm 11.19.1 (artifacts/issue-325/audit-fix-dry-run.log)
+npm run build                                        not run: the fix round changes only tests/, docs/ and artifacts/, which the build does not read
+package.json and package-lock.json                   not changed (git diff --quiet origin/master -- package.json package-lock.json exit 0)
+# Correction: verify-head.log and the round 1 wiki text said "10 of 10 mutants" for the #242 runner.
+# It has 10 results: "none" and 9 mutants. All 10 results pass, then and now.

@@ -1,0 +1,55 @@
+# #325 (UA323-3): npm audit --omit=dev on Node 22 and Node 24, 2026-12-23 ~22:05 UTC, worktree at 76c11d9 (lockfile = master 3f613c0).
+# Node 22: v22.23.5, npm 10.9.9. Node 24: v24.22.3, npm 11.19.1 (CI uses node-version 24).
+# Commands: npm audit --omit=dev; npm audit --omit=dev --json; then node artifacts/issue-325/cmp-audit.mjs <node22.json> <node24.json>.
+node22 npm audit --omit=dev  exit 1   14 vulnerabilities (6 moderate, 8 high)
+node24 npm audit --omit=dev  exit 1   14 vulnerabilities (6 moderate, 8 high)
+# cmp-audit (finding, severity, advisory IDs or parent packages):
+A: {"info":0,"low":0,"moderate":6,"high":8,"critical":0,"total":14}
+B: {"info":0,"low":0,"moderate":6,"high":8,"critical":0,"total":14}
+@vercel/og moderate satori
+@vinext/cloudflare moderate vinext
+cheerio high cheerio-select,domutils,htmlparser2,parse5,parse5-htmlparser2-tree-adapter,parse5-parser-stream
+cheerio-select high css-select,css-what,domutils
+css-select high css-what,domutils
+css-what moderate GHSA-2xp8-p559-r942,GHSA-4x64-245j-54h4,GHSA-9j36-46c5-8qff
+domutils high GHSA-42h4-gpjh-8xhf,GHSA-5pwf-qwq7-cwxj,GHSA-67qx-9g9r-35qr,GHSA-f3vc-4w2g-4762,GHSA-pvqx-4ghw-x6gp,GHSA-qx47-vpjg-465w
+fflate moderate GHSA-px8p-9vwx-vf98
+htmlparser2 high domutils
+parse5 high GHSA-wp8c-jm64-5g84
+parse5-htmlparser2-tree-adapter high parse5
+parse5-parser-stream high parse5
+satori moderate fflate
+vinext moderate @vercel/og
+SAME findings and advisories
+# cmp exit=0
+# fixAvailable per finding. Only the fix hints differ: npm 10 says true for 6 packages, npm 11 names the cheerio 0.22.0 downgrade.
+## audit22
+@vercel/og                         {"name":"vinext","version":"0.2.1","isSemVerMajor":true}
+@vinext/cloudflare                 {"name":"@vinext/cloudflare","version":"0.2.1","isSemVerMajor":true}
+cheerio                            {"name":"cheerio","version":"0.22.0","isSemVerMajor":true}
+cheerio-select                     true
+css-select                         true
+css-what                           true
+domutils                           {"name":"cheerio","version":"0.22.0","isSemVerMajor":true}
+fflate                             {"name":"vinext","version":"0.2.1","isSemVerMajor":true}
+htmlparser2                        {"name":"cheerio","version":"0.22.0","isSemVerMajor":true}
+parse5                             true
+parse5-htmlparser2-tree-adapter    true
+parse5-parser-stream               true
+satori                             {"name":"vinext","version":"0.2.1","isSemVerMajor":true}
+vinext                             {"name":"vinext","version":"0.2.1","isSemVerMajor":true}
+## audit24
+@vercel/og                         {"name":"vinext","version":"0.2.1","isSemVerMajor":true}
+@vinext/cloudflare                 {"name":"@vinext/cloudflare","version":"0.2.1","isSemVerMajor":true}
+cheerio                            {"name":"cheerio","version":"0.22.0","isSemVerMajor":true}
+cheerio-select                     {"name":"cheerio","version":"0.22.0","isSemVerMajor":true}
+css-select                         {"name":"cheerio","version":"0.22.0","isSemVerMajor":true}
+css-what                           {"name":"cheerio","version":"0.22.0","isSemVerMajor":true}
+domutils                           {"name":"cheerio","version":"0.22.0","isSemVerMajor":true}
+fflate                             {"name":"vinext","version":"0.2.1","isSemVerMajor":true}
+htmlparser2                        {"name":"cheerio","version":"0.22.0","isSemVerMajor":true}
+parse5                             {"name":"cheerio","version":"0.22.0","isSemVerMajor":true}
+parse5-htmlparser2-tree-adapter    {"name":"cheerio","version":"0.22.0","isSemVerMajor":true}
+parse5-parser-stream               {"name":"cheerio","version":"0.22.0","isSemVerMajor":true}
+satori                             {"name":"vinext","version":"0.2.1","isSemVerMajor":true}
+vinext                             {"name":"vinext","version":"0.2.1","isSemVerMajor":true}

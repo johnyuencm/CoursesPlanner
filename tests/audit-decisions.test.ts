@@ -7,12 +7,14 @@ import test from "node:test";
 
 const doc = readFileSync(path.join(process.cwd(), "docs", "security", "audit-decisions.md"), "utf8");
 
-/** The text of one "## " section, without its heading. */
-function section(heading: string): string {
-  const start = doc.indexOf(`\n## ${heading}\n`);
-  assert.notEqual(start, -1, `no "## ${heading}" section`);
-  const rest = doc.slice(start + heading.length + 5);
-  const end = rest.search(/\n## /);
+/** The text of one section, without its heading. Level 2 is a "## " section, level 3 a "### " section. */
+function section(heading: string, level = 2): string {
+  const mark = `${"#".repeat(level)} ${heading}`;
+  const start = doc.indexOf(`\n${mark}\n`);
+  assert.notEqual(start, -1, `no "${mark}" section`);
+  const rest = doc.slice(start + mark.length + 2);
+  // The next heading of level 2 up to this level ends the section.
+  const end = rest.search(new RegExp(`\\n#{2,${level}} `));
   return end === -1 ? rest : rest.slice(0, end);
 }
 
@@ -32,6 +34,18 @@ function loopLines(): string[][] {
   const loop = /<<'EOF'\n([\s\S]*?)\nEOF\n/.exec(doc);
   assert.ok(loop, "no Worker bundle loop with a here-document");
   return loop[1].split("\n").map((line) => line.split("|"));
+}
+
+/** The names in backticks in a text, in order. */
+function names(text: string): string[] {
+  return [...text.matchAll(/`([^`]+)`/g)].map(([, name]) => name);
+}
+
+/** The cells of each package row of the Decisions table. */
+function decisionRows(): string[][] {
+  const rows = section("Decisions").split("\n").filter((line) => line.startsWith("| `"));
+  assert.ok(rows.length > 0, "no rows in the Decisions table");
+  return rows.map((row) => row.split("|").slice(1, -1).map((cell) => cell.trim()));
 }
 
 test("the recheck runs the build, the bundle loop and the vinext check before the accept gate (#242)", () => {
@@ -68,15 +82,19 @@ test("the open owner items link to the Decisions table and do not repeat a statu
   assert.doesNotMatch(items, /\b(accept\w*|fixed|upgraded)\b/i, "the status of an advisory is only in the Decisions table");
 });
 
-test("each Decisions row that says No for the Worker bundle has a line in the bundle loop (#242)", () => {
+test("each package of a Decisions row that says No has a line in the bundle loop, or Evidence says why it has none (#242, #325)", () => {
   // The first 3 tests passed when a loop line went and its row still said "No" (PR #323 review, item TL323-2).
   const looped = new Set(loopLines().map(([pkg]) => pkg));
-  const rows = section("Decisions").split("\n").filter((line) => line.startsWith("| `"));
-  assert.ok(rows.length > 0, "no rows in the Decisions table");
-  for (const row of rows) {
-    const cells = row.split("|").slice(1, -1).map((cell) => cell.trim());
-    const pkg = /`([^`]+)`/.exec(cells[0])?.[1] ?? cells[0];
-    if (/^No\b/.test(cells[cells.length - 1])) assert.ok(looped.has(pkg), `the ${pkg} row says "No", but the loop has no line for ${pkg}`);
+  // This test passed when the htmlparser2 line went and the domutils row still named it (PR #323 review, item UA323-1).
+  // Only the first sentence of an Evidence bullet "The loop has no line for ..." frees a chain package from the loop.
+  // A bullet outside Evidence also freed a package (#325 review, item L2).
+  const freed = new Set(section("Evidence", 3).split("\n").filter((line) => line.startsWith("- The loop has no line for ")).flatMap((line) => names(line.split(". ")[0])));
+  for (const cells of decisionRows()) {
+    if (!/^No\b/.test(cells[cells.length - 1])) continue;
+    const [pkg, ...chain] = names(cells[0]);
+    assert.ok(looped.has(pkg), `the ${pkg} row says "No", but the loop has no line for ${pkg}`);
+    // The message gives the form of the bullet, so an editor does not have to read this test (#325 review, item UA325-4).
+    for (const dep of chain) assert.ok(looped.has(dep) || freed.has(dep), `the ${pkg} row names ${dep}, but the loop has no line for ${dep}. Add a loop line for ${dep}, or an Evidence bullet that starts with "- The loop has no line for \`${dep}\`"`);
   }
 });
 
@@ -103,4 +121,14 @@ test("the loop greps the Worker bundle that the Scope line names (#242)", () => 
   assert.ok(scope, "the Scope line does not name the Worker bundle path");
   assert.ok(bundle, "the loop has no B= line");
   assert.equal(bundle[1], scope[1], "B= is the Worker bundle path of the Scope line");
+});
+
+test("each Decisions row that accepts a finding says No for the Worker bundle (#325)", () => {
+  // Recheck step 6 accepts a finding only when its bundle count is 0. The tests passed with "Yes" next to
+  // "Accepted by an agent" in the domutils and parse5 rows (PR #323 review, item UA323-1).
+  // They also passed with a lower-case "accepted" next to "Yes" (#325 review, item L1).
+  for (const cells of decisionRows()) {
+    const [decision, bundle] = cells.slice(-2);
+    if (/\baccepted\b/i.test(decision)) assert.match(bundle, /^No\b/, `the ${names(cells[0])[0]} row says "Accepted", but "${bundle}" for the Worker bundle`);
+  }
 });

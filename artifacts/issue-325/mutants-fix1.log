@@ -1,0 +1,79 @@
+# #325 fix round 1: mutants for tests/audit-decisions.test.ts, 2026-12-23. Each mutant must fail a test (red); "none" must pass (green).
+# The runners export HEAD to a new temp folder and edit only that copy. Review items L1 and L2 add one mutant each.
+# Red first. The new mutant ran on the test file of HEAD, before the test change:
+#   L1, HEAD 3f1740d, node v22.23.5:
+#     domutils row: lower-case accepted, Yes   RESULT: FAIL (want test exit 1; test exit=0)
+#     runner exit 1
+#   L2, HEAD 4cef11c, node v22.23.5:
+#     htmlparser2 freed outside Evidence       RESULT: FAIL (want test exit 1; test exit=0)
+#     runner exit 1
+# A FAIL above means that all 7 tests passed on that wrong record. 4cef11c (L1) and c4a8ea3 (L2) make each one red.
+#
+# The #325 runner at the head, Node 22:
+# HEAD 521a0e8, copy in a new temp folder, node v22.23.5
+none                                     RESULT: PASS (want test exit 0; test exit=0)
+htmlparser2 out of the loop and output   RESULT: PASS (want test exit 1; test exit=1)
+  not ok 4 - each package of a Decisions row that says No has a line in the bundle loop, or Evidence says why it has none (\#242, \#325)
+    error: 'the domutils row names htmlparser2, but the loop has no line for htmlparser2. Add a loop line for htmlparser2, or an Evidence bullet that starts with "- The loop has no line for `htmlparser2`"'
+domutils and parse5 rows say Yes         RESULT: PASS (want test exit 1; test exit=1)
+  not ok 7 - each Decisions row that accepts a finding says No for the Worker bundle (\#325)
+    error: 'the domutils row says "Accepted", but "Yes" for the Worker bundle'
+satori out of the loop and output        RESULT: PASS (want test exit 1; test exit=1)
+  not ok 4 - each package of a Decisions row that says No has a line in the bundle loop, or Evidence says why it has none (\#242, \#325)
+    error: 'the fflate row names satori, but the loop has no line for satori. Add a loop line for satori, or an Evidence bullet that starts with "- The loop has no line for `satori`"'
+css-select out of the loop and output    RESULT: PASS (want test exit 1; test exit=1)
+  not ok 4 - each package of a Decisions row that says No has a line in the bundle loop, or Evidence says why it has none (\#242, \#325)
+    error: 'the css-what row names css-select, but the loop has no line for css-select. Add a loop line for css-select, or an Evidence bullet that starts with "- The loop has no line for `css-select`"'
+domutils row: lower-case accepted, Yes   RESULT: PASS (want test exit 1; test exit=1)
+  not ok 7 - each Decisions row that accepts a finding says No for the Worker bundle (\#325)
+    error: 'the domutils row says "Accepted", but "Yes" for the Worker bundle'
+htmlparser2 freed outside Evidence       RESULT: PASS (want test exit 1; test exit=1)
+  not ok 4 - each package of a Decisions row that says No has a line in the bundle loop, or Evidence says why it has none (\#242, \#325)
+    error: 'the domutils row names htmlparser2, but the loop has no line for htmlparser2. Add a loop line for htmlparser2, or an Evidence bullet that starts with "- The loop has no line for `htmlparser2`"'
+# runner exit=0
+# The #325 runner at the head, Node 24 (its test reporter flag is TAP, so it prints the same lines):
+# HEAD 521a0e8, copy in a new temp folder, node v24.22.3
+none                                     RESULT: PASS (want test exit 0; test exit=0)
+htmlparser2 out of the loop and output   RESULT: PASS (want test exit 1; test exit=1)
+  not ok 4 - each package of a Decisions row that says No has a line in the bundle loop, or Evidence says why it has none (\#242, \#325)
+    error: 'the domutils row names htmlparser2, but the loop has no line for htmlparser2. Add a loop line for htmlparser2, or an Evidence bullet that starts with "- The loop has no line for `htmlparser2`"'
+domutils and parse5 rows say Yes         RESULT: PASS (want test exit 1; test exit=1)
+  not ok 7 - each Decisions row that accepts a finding says No for the Worker bundle (\#325)
+    error: 'the domutils row says "Accepted", but "Yes" for the Worker bundle'
+satori out of the loop and output        RESULT: PASS (want test exit 1; test exit=1)
+  not ok 4 - each package of a Decisions row that says No has a line in the bundle loop, or Evidence says why it has none (\#242, \#325)
+    error: 'the fflate row names satori, but the loop has no line for satori. Add a loop line for satori, or an Evidence bullet that starts with "- The loop has no line for `satori`"'
+css-select out of the loop and output    RESULT: PASS (want test exit 1; test exit=1)
+  not ok 4 - each package of a Decisions row that says No has a line in the bundle loop, or Evidence says why it has none (\#242, \#325)
+    error: 'the css-what row names css-select, but the loop has no line for css-select. Add a loop line for css-select, or an Evidence bullet that starts with "- The loop has no line for `css-select`"'
+domutils row: lower-case accepted, Yes   RESULT: PASS (want test exit 1; test exit=1)
+  not ok 7 - each Decisions row that accepts a finding says No for the Worker bundle (\#325)
+    error: 'the domutils row says "Accepted", but "Yes" for the Worker bundle'
+htmlparser2 freed outside Evidence       RESULT: PASS (want test exit 1; test exit=1)
+  not ok 4 - each package of a Decisions row that says No has a line in the bundle loop, or Evidence says why it has none (\#242, \#325)
+    error: 'the domutils row names htmlparser2, but the loop has no line for htmlparser2. Add a loop line for htmlparser2, or an Evidence bullet that starts with "- The loop has no line for `htmlparser2`"'
+# runner exit=0
+# Regression: the #242 runner of PR #323 at the head, Node 22. It has 10 results: "none" and 9 mutants.
+# HEAD 521a0e8, copy in a new temp folder, node v22.23.5
+none                                 RESULT: PASS (want test exit 0; test exit=0)
+accept gate before the build         RESULT: PASS (want test exit 1; test exit=1)
+  not ok 1 - the recheck runs the build, the bundle loop and the vinext check before the accept gate (\#242)
+accept gate before the vinext check  RESULT: PASS (want test exit 1; test exit=1)
+  not ok 1 - the recheck runs the build, the bundle loop and the vinext check before the accept gate (\#242)
+loop without a control count         RESULT: PASS (want test exit 1; test exit=1)
+  not ok 2 - each line of the Worker bundle loop has a string from the package code and a control count (\#242)
+package name as a loop string        RESULT: PASS (want test exit 1; test exit=1)
+  not ok 2 - each line of the Worker bundle loop has a string from the package code and a control count (\#242)
+  not ok 5 - the recorded loop output has the loop lines, each with control above 0 and bundle 0 (\#242)
+status in the owner items            RESULT: PASS (want test exit 1; test exit=1)
+  not ok 3 - the open owner items link to the Decisions table and do not repeat a status (\#242)
+loop line removed, row still No      RESULT: PASS (want test exit 1; test exit=1)
+  not ok 4 - each package of a Decisions row that says No has a line in the bundle loop, or Evidence says why it has none (\#242, \#325)
+  not ok 5 - the recorded loop output has the loop lines, each with control above 0 and bundle 0 (\#242)
+output with control 0 and bundle 3   RESULT: PASS (want test exit 1; test exit=1)
+  not ok 5 - the recorded loop output has the loop lines, each with control above 0 and bundle 0 (\#242)
+B= is dist/server                    RESULT: PASS (want test exit 1; test exit=1)
+  not ok 6 - the loop greps the Worker bundle that the Scope line names (\#242)
+accept gate cites only step 1        RESULT: PASS (want test exit 1; test exit=1)
+  not ok 1 - the recheck runs the build, the bundle loop and the vinext check before the accept gate (\#242)
+# runner exit=0

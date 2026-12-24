@@ -1,0 +1,12 @@
+# #325 verification at 817eec3 (branch claude/325-audit-record-lows), 2026-12-23. Node v22.23.5 / npm 10.9.9 unless named. CI uses Node 24.
+# Each command ran in the worktree. Output went to a file, so each exit code is the code of the command itself.
+npm ci                                   exit 0   (package.json and package-lock.json not changed: git diff --quiet origin/master exit 0)
+npm run typecheck                        exit 0
+npm test (Node 22.23.5)                  exit 0   # tests 522 # pass 522 # fail 0 
+npm test (Node 24.22.3, npm 11.19.1)     exit 0   ℹ tests 522 ℹ pass 522 ℹ fail 0 
+tests/audit-decisions.test.ts            7 tests, all pass (tests 1-6 of PR #323; test 4 extended; test 7 new)
+node artifacts/issue-325/mutants.mjs     exit 0 on Node 22 and Node 24: none green, 4 of 4 mutants red (artifacts/issue-325/mutants-head.log)
+node docs/reviews/2026-12-23-issue242-mutants.mjs   exit 0: none green, 10 of 10 mutants of PR #323 red (same log)
+npm audit --omit=dev                     exit 1 on Node 22 and Node 24: 14 findings (6 moderate, 8 high), same advisories (artifacts/issue-325/audit-node22-node24.log)
+record anchors                           8 of 8 in-page links resolve to a heading (owner-steps is new)
+worktree after the red checks            git diff --quiet HEAD exit 0 (record and test as committed); the runners edit only temp copies of HEAD

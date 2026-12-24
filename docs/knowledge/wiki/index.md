@@ -2,6 +2,9 @@
 
 Newest record first. The date is the date in the file name.
 
+- [[work-lite-2026-12-23-tbpro-828-quick-add-amount-error]] — [Quick-add refusal shows only while the amount is the refused one (TravelBuddy-Pro#828).](work-lite-2026-12-23-tbpro-828-quick-add-amount-error.md)
+- [[work-lite-2026-12-23-hermes-77-cnbc-offline-stub]] — [Hermes sae tests reuse the zscore offline CNBC guards (Hermes#77).](work-lite-2026-12-23-hermes-77-cnbc-offline-stub.md)
+- [[work-lite-2026-12-23-325-audit-record-lows]] — [Audit record tests guard each chain package and each accepted row; owner steps for #324; Node 24 for the recheck (#325).](work-lite-2026-12-23-325-audit-record-lows.md)
 - [[work-lite-2026-12-23-290-keepundo-plan-change-only]] — [A keepUndo message merges only into an Undo of a plan change; Try again and the Paths reset Undo are replaced (#290).](work-lite-2026-12-23-290-keepundo-plan-change-only.md)
 - [[work-lite-2026-12-22-304-mark-completed-focus]] — [Mark completed, Mark waived and Remove on a plan card move focus to Add course of the term, not to `<body>` (#304).](work-lite-2026-12-22-304-mark-completed-focus.md)
 - [[work-lite-2026-12-22-291-toast-escape-focus]] — [Escape dismisses the toast; Escape and Dismiss put focus back where it came from, else on the dialog or page heading (#291).](work-lite-2026-12-22-291-toast-escape-focus.md)
