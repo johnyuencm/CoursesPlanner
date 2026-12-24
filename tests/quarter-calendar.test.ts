@@ -397,18 +397,25 @@ async function settle(done: () => boolean) {
 }
 
 /**
- * The app state of the provider for `key` once `catalog` has loaded, with `saved` as the plan in browser storage.
- * fetch and the browser storage are the system boundary. Each key loads once per test run (the tab keeps a catalog per key).
+ * The app state of the provider for `key` once `catalog` has loaded, with `saved` as the plan in browser storage
+ * (a plan, or the saved text as it is).
+ * fetch and the browser storage are the system boundary. The tab keeps the last catalog that it loaded,
+ * so a test must not use the key of the test just before it.
  * A test that reads or writes the stored plan needs a published key: the storage checks course codes with the key's grammar.
+ * With `hold`, the catalog answer waits for `release()`: the app has read the saved plan, and its catalog is still loading.
  */
-async function loadedApp(t: TestContext, key: string, catalog: Catalog, saved?: StudentPlan) {
-  const stored = new Map<string, string>(saved ? [[catalogStorageKey("plan", key), JSON.stringify(saved)]] : []);
+async function loadedApp(t: TestContext, key: string, catalog: Catalog, saved?: StudentPlan | string, { hold = false } = {}) {
+  const raw = typeof saved === "string" ? saved : saved && JSON.stringify(saved);
+  const stored = new Map<string, string>(raw ? [[catalogStorageKey("plan", key), raw]] : []);
   const localStorage = { getItem: (name: string) => stored.get(name) ?? null, setItem: (name: string, value: string) => void stored.set(name, value), removeItem: (name: string) => void stored.delete(name) };
   const events = { addEventListener() {}, removeEventListener() {} };
   const globals = globalThis as Record<string, unknown>;
   const before = { window: globals.window, fetch: globals.fetch, IS_REACT_ACT_ENVIRONMENT: globals.IS_REACT_ACT_ENVIRONMENT };
-  Object.assign(globals, { window: { ...events, localStorage }, IS_REACT_ACT_ENVIRONMENT: true, fetch: async () => Response.json(catalog) });
-  t.after(() => Object.assign(globals, before));
+  let release = () => {};
+  const answer = new Promise<void>((resolve) => { release = resolve; });
+  if (!hold) release();
+  Object.assign(globals, { window: { ...events, localStorage }, IS_REACT_ACT_ENVIRONMENT: true, fetch: async () => { await answer; return Response.json(catalog); } });
+  t.after(() => { release(); Object.assign(globals, before); });
   // shortcut: a stub DOM root, enough for a root that renders null; use a DOM library when a test needs real nodes.
   const container = { nodeType: 1, tagName: "DIV", ...events, ownerDocument: { ...events, defaultView: { HTMLIFrameElement: class {} } } };
   const app: { current?: ReturnType<typeof useAppContextValue> } = {};
@@ -418,9 +425,10 @@ async function loadedApp(t: TestContext, key: string, catalog: Catalog, saved?: 
   }
   const root = createRoot(container as unknown as Element);
   await act(async () => root.render(createElement(Probe)));
-  await settle(() => Boolean(app.current?.catalog && app.current.hydrated));
-  assert.ok(app.current?.catalog, "the catalog loads");
-  return { app: app as { current: ReturnType<typeof useAppContextValue> }, stored, unmount: () => act(async () => root.unmount()) };
+  await settle(() => Boolean(app.current?.hydrated && (hold || app.current.catalog)));
+  if (hold) assert.equal(app.current?.catalog, null, "the catalog is still loading");
+  else assert.ok(app.current?.catalog, "the catalog loads");
+  return { app: app as { current: ReturnType<typeof useAppContextValue> }, stored, release, unmount: () => act(async () => root.unmount()) };
 }
 
 test("the course status messages of a quarter catalog in quarter units say quarters and units", async (t) => {
@@ -495,5 +503,49 @@ test("Reset gives the quarter default plan in a quarter catalog, and Undo gives 
   assert.deepEqual(app.current.plan, emptyPlan("quarter"));
   await act(async () => app.current.notice?.action?.run());
   assert.deepEqual(app.current.plan, saved);
+  await unmount();
+});
+
+test("a Reset before a quarter catalog loads keeps its Undo, and Undo gives the saved plan back", async (t) => {
+  const key = "northeastern/data-science-ms-ptl-0da0db71be";
+  const base = emptyPlan();
+  const saved: StudentPlan = { ...base, semesters: base.semesters.map((term, index) => (index === 0 ? { ...term, courses: [{ code: "CS 5010" }] } : term)) };
+  const { app, stored, release, unmount } = await loadedApp(t, key, quarterCatalog(), saved, { hold: true });
+  await act(async () => app.current.resetPlan());
+  release();
+  await settle(() => Boolean(app.current.catalog));
+  assert.deepEqual(app.current.plan, emptyPlan("quarter"), "the reset plan follows the quarter calendar");
+  assert.equal(app.current.notice?.action?.label, "Undo", "the catalog load does not take away the Undo of Reset");
+  await act(async () => app.current.notice?.action?.run());
+  assert.deepEqual(app.current.plan, saved);
+  assert.deepEqual(JSON.parse(stored.get(catalogStorageKey("plan", key)) ?? "null"), saved, "the browser saves the plan again");
+  await unmount();
+});
+
+test("the banner Reset of unreadable saved data before a quarter catalog loads keeps its Undo, and Undo puts the saved text back", async (t) => {
+  const key = "northeastern/computer-science-mscs-976b977119";
+  const planKey = catalogStorageKey("plan", key);
+  const { app, stored, release, unmount } = await loadedApp(t, key, quarterCatalog(), "{not-json", { hold: true });
+  assert.equal(app.current.persistence, "blocked");
+  await act(async () => app.current.resetPlan());
+  assert.deepEqual(JSON.parse(stored.get(planKey) ?? "null"), emptyPlan(), "Reset replaces the unreadable saved text");
+  release();
+  await settle(() => Boolean(app.current.catalog));
+  assert.equal(app.current.notice?.action?.label, "Undo", "the catalog load does not take away the Undo of Reset");
+  await act(async () => app.current.notice?.action?.run());
+  assert.equal(stored.get(planKey), "{not-json", "Undo puts the unreadable saved text back");
+  assert.equal(app.current.persistence, "blocked", "saving is blocked again");
+  await unmount();
+});
+
+test("after a Reset before a quarter catalog loads, the next plan change still withdraws the Undo", async (t) => {
+  const { app, release, unmount } = await loadedApp(t, "test/quarter-reset-edit", quarterCatalog(), undefined, { hold: true });
+  await act(async () => app.current.resetPlan());
+  release();
+  await settle(() => Boolean(app.current.catalog));
+  assert.equal(app.current.notice?.action?.label, "Undo");
+  await act(async () => app.current.setPlan((plan) => ({ ...plan, semesters: plan.semesters.slice(1) })));
+  assert.equal(app.current.notice?.action, undefined, "the Undo would roll back the later change, so it is withdrawn");
+  assert.equal(app.current.notice?.message, "Plan reset. No courses are planned, completed or waived.");
   await unmount();
 });
