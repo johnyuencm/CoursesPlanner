@@ -58,6 +58,13 @@ const mutants = [
   ["issue states: a row with no actor", [["| Merge routine | Merge the pull request to `master`. |", "|  | Merge the pull request to `master`. |"]]],
   ["issue states: Merged loops to Merged", [["each owner item has an answer. | Waiting |", "each owner item has an answer. | Merged |"]]],
   ["issue states: no stop path", [["| Stopped | The owner writes a fix or a decision on the stop issue. | Owner | Replace the label `ready-for-human` with `ready-for-agent` on the recheck issue. Keep the stop issue open until a recheck passes. | Waiting |\n", ""], ["your answers. | Stopped |", "your answers. | Waiting |"]]],
+  // #328 fix round 1, L1 of the TL+PM review: tests 14 and 15 must also reject the old wording, not only find the new one.
+  ["step 7: a second close bullet (M-A)", [["\n8. Update this file", "\n   - When this file shows the answers, close the owner issue with a comment that links the change.\n8. Update this file"]]],
+  ["owner steps: old start, new line (M-D)", [['with "Start now." A comment on #321 does not start it.\n', 'with "Start now." A comment on #321 does not start it.\n   - Or change "Start on 2027-01-23" to Start now.\n']]],
+  ["owner steps: old start, same line", [['with "Start now." A comment on #321', 'with "Start now." Or change "Start on 2027-01-23" to "Start now". A comment on #321']]],
+  ["owner steps: or the date of today", [['with "Start now." A comment on #321', 'with "Start now.", or with the date of today. A comment on #321']]],
+  // RCA 2026-12-24: the merge of PR #329 closed #324 from a close phrase that the record text suggested.
+  ["record: a closing keyword phrase", [["tracks the open owner items.", "tracks the open owner items. The pull request that applies the answers closes #324."]]],
   // #328, N3: a "## " shell comment in an Evidence code block is not a heading. A right record: the tests must pass.
   ["Evidence: \"## \" comment in the bash block", [["```bash\nnpm ci\n", "```bash\n## Install, audit and build\nnpm ci\n"]], 0],
 ];

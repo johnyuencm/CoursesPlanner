@@ -1,0 +1,51 @@
+# Fix round 1, slice L1 and UA328-4 (tests 14, 15 and 8). node v22.23.5
+
+## RED: 5 new mutants on the tests of b1bb490 (they survive: test exit 0)
+$ node artifacts/issue-325/mutants.mjs
+# HEAD b1bb490, copy in a new temp folder, node v22.23.5
+step 7: a second close bullet (M-A)      RESULT: FAIL (want test exit 1; test exit=0)
+owner steps: old start, new line (M-D)   RESULT: FAIL (want test exit 1; test exit=0)
+owner steps: old start, same line        RESULT: FAIL (want test exit 1; test exit=0)
+owner steps: or the date of today        RESULT: FAIL (want test exit 1; test exit=0)
+record: a closing keyword phrase         RESULT: FAIL (want test exit 1; test exit=0)
+runner: 26 PASS, 5 FAIL, exit=1
+
+## UA328-4: test 14 on a record where step 7 does not say "owner answers" (scratch copy)
+$ sed "s/7\. Read the owner answers on the owner issue/7. Read the answers of the owner on the owner issue/" record; tsx --test tests/audit-decisions.test.ts
+exit=1
+not ok 9 - the owner answers are a step after the accept gate, not part of the step for each finding (review 2026-12-24 0131, CR329-1)
+  error: 'accept step 6, owner answers step 0'
+not ok 14 - the owner issue closes only after the pull request that applies the answers merges (\#328, N1, TP333-4)
+  error: 'no Recheck step says "owner answers". Step 7 must start "Read the owner answers on the owner issue"'
+# tests 16
+# pass 14
+# fail 2
+
+## GREEN on the record: typecheck and the test file with the new tests 8, 14 and 15
+$ npx tsc --noEmit -p .
+exit=0
+$ tsx --test --test-reporter=tap tests/audit-decisions.test.ts
+exit=0
+# tests 16
+# pass 16
+# fail 0
+
+## GREEN in the runner: the 5 new mutants fail the new tests (want test exit 1)
+$ node artifacts/issue-325/mutants.mjs
+# HEAD e161316, copy in a new temp folder, node v22.23.5
+step 7: a second close bullet (M-A)      RESULT: PASS (want test exit 1; test exit=1)
+  not ok 14 - the owner issue closes only after the pull request that applies the answers merges (\#328, N1, TP333-4)
+    error: the owner answers step must close the owner issue only after the merge. Remove or change: "- When this file shows the answers, close the owner issue with a comment that links the change."
+owner steps: old start, new line (M-D)   RESULT: PASS (want test exit 1; test exit=1)
+  not ok 15 - each Owner step that starts the recheck now replaces the whole start sentence of the \#321 body (\#328, N2)
+    error: 'this line must replace the whole start sentence: - Or change "Start on 2027-01-23" to Start now.'
+owner steps: old start, same line        RESULT: PASS (want test exit 1; test exit=1)
+  not ok 15 - each Owner step that starts the recheck now replaces the whole start sentence of the \#321 body (\#328, N2)
+    error: Owner steps must not keep the old edit "change "Start on 2027-01-23"". Write "replace the whole sentence that starts with "Start on YYYY-MM-DD" with "Start now.""
+owner steps: or the date of today        RESULT: PASS (want test exit 1; test exit=1)
+  not ok 15 - each Owner step that starts the recheck now replaces the whole start sentence of the \#321 body (\#328, N2)
+    error: Owner steps must not keep the old edit "date of today". Write "replace the whole sentence that starts with "Start on YYYY-MM-DD" with "Start now.""
+record: a closing keyword phrase         RESULT: PASS (want test exit 1; test exit=1)
+  not ok 14 - the owner issue closes only after the pull request that applies the answers merges (\#328, N1, TP333-4)
+    error: the record must not have a closing keyword phrase, such as "closes #324". Write "the owner issue", or "#N" with no close word before it
+runner: 31 PASS, 0 FAIL, exit=0
