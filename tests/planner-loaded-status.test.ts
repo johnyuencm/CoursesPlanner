@@ -302,13 +302,14 @@ test("while the box holds after a failed load, the backup panel does not show th
 
 test("a box that shows before the status clock ends also says its text, when it holds (#331, UA327-2)", async (t) => {
   // A slow phone: the page hydrates after the box of the server HTML started its fade-in. So the box shows before the 300 ms of the status clock.
+  // Here it shows at 50 ms on the test clock.
   const { speaking, landed, loadingBox, tick, answer } = await mountBoard(t, "test/loaded-status/held-silent", true);
-  loadingBox()!.getAnimations()[0].startTime = -400;
+  loadingBox()!.getAnimations()[0].startTime = -250;
   await tick(50);
   await answer();
   assert.ok(!landed() && loadingBox(), "the box holds the board");
   assert.deepEqual(speaking().map((element) => element.textContent), [LOADING_SAID], "the box shows, so its status says its text");
-  await tick(350);
+  await tick(500);
   assert.ok(landed(), "the board lands when the box showed for 500 ms");
   assert.deepEqual(speaking().map((element) => element.textContent), ["Course map loaded."], "and one status region says that the board loaded");
 });
