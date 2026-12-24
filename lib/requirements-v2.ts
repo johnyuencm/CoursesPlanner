@@ -9,6 +9,7 @@ import type {
   SupportTier,
 } from "./types";
 import { auditNotes, auditPlanCourses, hasBlockingIssue, sumCredits, type PlanCourseAudit } from "./validation";
+import { type CatalogWords, catalogWords } from "./catalog-words";
 
 const unique = (values: Iterable<string>): string[] => [...new Set(values)];
 const byCodeOrder = (a: string, b: string) => a.localeCompare(b);
@@ -127,6 +128,7 @@ type Context = {
   matching: number;
   /** For each group: the courses that later groups in its pool list. */
   later: Map<Leaf, Set<string>>;
+  words: CatalogWords;
 };
 
 // ponytail: a step cap keeps a pathological tree from freezing the planner. Past the cap the audit
@@ -448,7 +450,7 @@ function pools(group: RuleGroup, pool: Leaf[], out: Leaf[][]): Leaf[][] {
 
 type Allocated = { courses: string[]; waived: string[]; credits: number; areas: string[]; children: RuleGroupResult[] };
 
-function summary(group: RuleGroup, result: Allocated): string {
+function summary(group: RuleGroup, result: Allocated, { credits }: CatalogWords): string {
   switch (group.kind) {
     case "choose-courses": {
       const listed = unique(group.courses);
@@ -459,9 +461,9 @@ function summary(group: RuleGroup, result: Allocated): string {
     }
     case "choose-credits":
     case "total-credits":
-      return `${result.credits} of ${group.credits} credits`;
+      return `${result.credits} of ${group.credits} ${credits}`;
     case "choose-areas":
-      return `${result.courses.length} of ${group.count} courses, ${result.areas.length} of ${group.minAreas} areas, ${result.credits} of ${group.credits} credits`;
+      return `${result.courses.length} of ${group.count} courses, ${result.areas.length} of ${group.minAreas} areas, ${result.credits} of ${group.credits} ${credits}`;
     case "all":
     case "unmodeled":
       return "";
@@ -471,7 +473,7 @@ function summary(group: RuleGroup, result: Allocated): string {
 function groupResult(group: RuleGroup, picks: Map<RuleGroup, Pick>, context: Context): RuleGroupResult {
   const done = (values: Partial<Allocated>, satisfied: boolean): RuleGroupResult => {
     const allocated: Allocated = { courses: [], waived: [], credits: 0, areas: [], children: [], ...values };
-    return { id: group.id, kind: group.kind, label: group.label, rawText: group.rawText, satisfied, ...allocated, summary: summary(group, allocated) };
+    return { id: group.id, kind: group.kind, label: group.label, rawText: group.rawText, satisfied, ...allocated, summary: summary(group, allocated, context.words) };
   };
 
   switch (group.kind) {
@@ -516,7 +518,7 @@ export function validatePlanV2(plan: StudentPlan, catalog: Catalog, requirements
   // A Map-tier tree can miss courses, so every catalog course counts toward the plan credits.
   const degreeCodes = tier === "audit" ? groupCodes(requirements.root) : catalog.courses.map((course) => course.code);
   const audit = auditPlanCourses(plan, catalog, new Set(degreeCodes));
-  const context: Context = { audit, credits: new Map(audit.counted.map((course) => [course.code, course.credits])), steps: 0, matching: 0, later: new Map() };
+  const context: Context = { audit, credits: new Map(audit.counted.map((course) => [course.code, course.credits])), steps: 0, matching: 0, later: new Map(), words: catalogWords(catalog) };
   const free = new Set([...audit.completed, ...audit.waived, ...audit.validPlanned]);
   const picks = new Map<RuleGroup, Pick>();
   const main: Leaf[] = [];
@@ -534,7 +536,7 @@ export function validatePlanV2(plan: StudentPlan, catalog: Catalog, requirements
     root,
     issues: audit.issues,
     satisfied: tier === "audit" && root.satisfied && !hasBlockingIssue(audit.issues),
-    notes: auditNotes(requirements.minimumGpa, requirements.uncertainties, catalog.warnings),
+    notes: auditNotes(requirements.minimumGpa, requirements.uncertainties, catalog.warnings, context.words),
   };
 }
 

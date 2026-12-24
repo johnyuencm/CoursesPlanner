@@ -5,6 +5,7 @@ import { validatePlan } from "./requirements-v2";
 import { getEligibility } from "./validation";
 import { type CourseCodeGrammar, catalogCodeGrammar } from "./course-code";
 import { catalogStorageKey, readCatalogValue, writeCatalogValue } from "./catalog-key";
+import { catalogWords } from "./catalog-words";
 
 /** LocalStorage key of the plan for one catalog key (plan storage v2, #69). */
 export const planStorageKey = (catalogKey: string) => catalogStorageKey("plan", catalogKey);
@@ -16,6 +17,9 @@ export const MAX_SEMESTERS = 32;
 export const MAX_COURSES_PER_SEMESTER = 32;
 /** Typical full-time MSCS load; adding past this is an overload warning, not a hard block. */
 export const TYPICAL_TERM_LOAD_CREDITS = 8;
+// shortcut: the MSCS load as the same hours of work a week in each unit (a semester hour or a quarter unit is about 3, an MIT unit 1),
+// not each program's own load; read the load from the snapshot when a producer has it (T16, T21).
+const TYPICAL_TERM_LOAD: Record<NonNullable<Catalog["creditUnit"]>, number> = { "semester-hours": TYPICAL_TERM_LOAD_CREDITS, "quarter-units": 8, "mit-units": 24 };
 const MAX_CREDITS_PER_COURSE = 32;
 const MAX_TEXT_LENGTH = 100;
 const SEMESTER_ID = /^[A-Za-z0-9][A-Za-z0-9._:-]{0,99}$/;
@@ -308,6 +312,7 @@ export function previewChainInsert(
     } else {
       addedCodes = applied.added;
       createdTerms = applied.createdTerms;
+      const typicalLoad = TYPICAL_TERM_LOAD[catalog?.creditUnit ?? "semester-hours"];
       const byTerm = new Map<string, string[]>();
       for (const placement of snapshot.earliest.placements) {
         if (!applied.added.includes(placement.code)) continue;
@@ -331,7 +336,7 @@ export function previewChainInsert(
           0,
         );
         const totalCredits = existingCredits + addedCredits;
-        const overload = (existing?.type ?? "academic") === "academic" && totalCredits > TYPICAL_TERM_LOAD_CREDITS;
+        const overload = (existing?.type ?? "academic") === "academic" && totalCredits > typicalLoad;
         termLoads.push({
           termName,
           semesterId: existing?.id ?? placement?.semesterId ?? null,
@@ -346,7 +351,7 @@ export function previewChainInsert(
           conflicts.push({
             severity: "warning",
             kind: "overload",
-            message: `${termName} would be ${totalCredits} credits after adding ${codes.join(", ")} (typical load is ${TYPICAL_TERM_LOAD_CREDITS}).`,
+            message: `${termName} would be ${totalCredits} ${catalogWords(catalog).credits} after adding ${codes.join(", ")} (typical load is ${typicalLoad}).`,
           });
         }
       }

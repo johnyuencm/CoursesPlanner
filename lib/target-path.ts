@@ -1,4 +1,5 @@
 import { catalogCodeGrammar } from "./course-code";
+import { catalogWords } from "./catalog-words";
 import type { Course, RequirementExpression, Semester, StudentPlan, TermCalendar } from "./types";
 
 export type TargetPathRole = "completed" | "waived" | "planned" | "remaining" | "target";
@@ -424,11 +425,11 @@ function remainingLabel(count: number): string {
   return `${count} prerequisite${count === 1 ? "" : "s"} remaining`;
 }
 
-function summarize(reason: EarliestTerm["reason"], remainingCount: number, termName: string | null, recordedLabel?: string): string {
+function summarize(reason: EarliestTerm["reason"], remainingCount: number, termName: string | null, recordedLabel?: string, calendar?: TermCalendar): string {
   if (reason === "unknown-course") return "That course is not in this catalog.";
   if (reason === "cyclic") return "This prerequisite path has a cycle and cannot be scheduled.";
   if (reason === "missing-data") return "Path includes courses missing from this catalog.";
-  if (reason === "no-academic-term") return "Add an academic term to estimate an earliest semester.";
+  if (reason === "no-academic-term") return `Add an academic term to estimate an earliest ${catalogWords({ termCalendar: calendar }).term}.`;
   if (reason === "no-matching-offering") return `${remainingLabel(remainingCount)} · no matching term offering`;
   if (reason === "cannot-place-before-target") {
     return termName
@@ -454,7 +455,7 @@ export function earliestFeasibleTerm(
     termName,
     semesterId: null,
     reason,
-    summary: summarize(reason, remainingCount, termName),
+    summary: summarize(reason, remainingCount, termName, undefined, calendar),
     placements: [],
     usedOfferings,
   });
