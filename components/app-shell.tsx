@@ -5,10 +5,9 @@ import { usePathname, useRouter } from "next/navigation";
 import { BookOpen, Bookmark, Check, CircleHelp, ListChecks, RefreshCw, Search, Share2, ShieldCheck, TriangleAlert, X, type LucideIcon } from "lucide-react";
 import { FormEvent, useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import pathwayConfig from "@/config/pathways.json";
 import { primaryNav } from "@/lib/routes";
 import { PERSONA_PROMPT } from "@/lib/pathway-overlay";
-import type { Pathway } from "@/lib/types";
+import { programPathways } from "@/lib/pathways";
 import { useApp, useRoutes, type Notice } from "./app-provider";
 import { CourseDetail, CoursePicker } from "./course-dialogs";
 import { CourseTargetControl } from "./target-path";
@@ -20,8 +19,6 @@ const navIcons: Record<ReturnType<typeof primaryNav>[number]["label"], LucideIco
   Courses: BookOpen,
   Paths: Bookmark,
 };
-
-const pathways = pathwayConfig as Pathway[];
 
 /** `university`, `program` and `shortName` come from the snapshot (server layout), so the first HTML names them. */
 export function AppShell({ university, program, shortName, children }: { university: string; program: string; shortName: string; children: React.ReactNode }) {
@@ -39,6 +36,7 @@ export function AppShell({ university, program, shortName, children }: { univers
     document.addEventListener("pointerdown", close);
     return () => document.removeEventListener("pointerdown", close);
   }, []);
+  const pathways = programPathways(app.catalogKey);
   const selectedTarget = pathways.find((pathway) => pathway.id === app.careerTargetId);
   const submitSearch = (event: FormEvent) => {
     event.preventDefault();
@@ -82,7 +80,8 @@ export function AppShell({ university, program, shortName, children }: { univers
         </form>
         <div className="top-utilities">
           <CourseTargetControl />
-          <div className="target-control path-direction">
+          {/* A program with no pathway file has no persona to pick (#73). */}
+          {pathways.length > 0 && <div className="target-control path-direction">
             <label>Become
               <select aria-label={PERSONA_PROMPT} value={app.careerTargetId ?? ""} onChange={(event) => app.setCareerTargetId(event.target.value || null)}>
                 <option value="">Choose a persona</option>
@@ -90,7 +89,7 @@ export function AppShell({ university, program, shortName, children }: { univers
               </select>
             </label>
             <Link href={routes.paths}>{selectedTarget ? "View" : "Paths"}</Link>
-          </div>
+          </div>}
           <details className="profile-menu" ref={menuRef} onKeyDown={(event) => { if (event.key === "Escape" && menuRef.current?.open) { menuRef.current.open = false; menuRef.current.querySelector("summary")?.focus(); } }} onClick={(event) => { if ((event.target as HTMLElement).closest(".profile-dropdown a, .profile-dropdown button:not([data-keep-open])") && menuRef.current) menuRef.current.open = false; }}>
             <summary aria-label="Local plan menu"><span className="avatar">LP</span><span>Local plan<small>This device</small></span></summary>
             <div className="profile-dropdown">

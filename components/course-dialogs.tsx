@@ -2,11 +2,10 @@
 
 import { useMemo, useState } from "react";
 import { Check, CheckCircle2, GitBranch, Info, Plus, Search, ShieldCheck, TriangleAlert, Undo2 } from "lucide-react";
-import pathwayConfig from "@/config/pathways.json";
 import { courseDependencyStats } from "@/lib/catalog-view";
 import { isPlaceholderCourse } from "@/lib/course-pages";
+import { programPathways } from "@/lib/pathways";
 import { requirementView } from "@/lib/requirements-v2";
-import type { Pathway } from "@/lib/types";
 import { expressionLabel, getEligibility, requirementIssueHeadline } from "@/lib/validation";
 import { useApp, useRoutes } from "./app-provider";
 import { CodeLinks, CourseDependencyFields } from "./course-card";
@@ -14,10 +13,8 @@ import { RequirementTree } from "./requirement-tree";
 import { SetAsTargetButton, WhyBlockedCard } from "./target-path";
 import { CreditSelect, EmptyState, Modal, OfficialLink, creditLabel } from "./ui";
 
-const pathways = pathwayConfig as Pathway[];
-
 export function CourseDetail({ code }: { code: string }) {
-  const { catalog, plan, openCourse, openPicker, setCourseStatus, hydrated, setWorkspaceSelection, careerTargetId } = useApp();
+  const { catalogKey, catalog, plan, openCourse, openPicker, setCourseStatus, hydrated, setWorkspaceSelection, careerTargetId } = useApp();
   const routes = useRoutes();
   const course = catalog?.courses.find((item) => item.code === code);
   const [credits, setCredits] = useState(plan.completedCredits[code] ?? course?.credits ?? 0);
@@ -26,6 +23,7 @@ export function CourseDetail({ code }: { code: string }) {
   const waived = plan.waivedCourses.includes(code);
   const semester = plan.semesters.find((term) => term.courses.some((item) => item.code === code));
   const eligibility = getEligibility(course, new Set([...plan.completedCourses, ...plan.waivedCourses]));
+  const pathways = programPathways(catalogKey);
   const stats = courseDependencyStats(course, pathways, careerTargetId);
   const focusExplore = () => {
     setWorkspaceSelection({ selectedCode: course.code, focusCode: course.code });
@@ -33,7 +31,7 @@ export function CourseDetail({ code }: { code: string }) {
   };
   return <Modal title={course.title} eyebrow={course.code} onClose={() => openCourse(null)} drawer><div className="modal-body">
     <div className="detail-meta"><span className={`badge ${course.requirementType === "core" ? "badge-core" : ""}`}>{course.requirementType === "core" ? "Required core" : course.requirementType === "external" ? (isPlaceholderCourse(course) ? "Not in this catalog" : "External prerequisite") : course.requirementType === "breadth" ? "Breadth / elective" : course.requirementType === "program" ? "Program course" : "Elective"}</span><strong>{creditLabel(course)} credits</strong>{completed && <span className="status-label"><CheckCircle2 size={15} /> Completed</span>}{waived && <span className="status-label"><ShieldCheck size={15} /> Waived</span>}</div>
-    <CourseDependencyFields stats={stats} graphHref={routes.exploreFocus(course.code)} onViewGraph={focusExplore} />
+    <CourseDependencyFields stats={stats} graphHref={routes.exploreFocus(course.code)} onViewGraph={focusExplore} paths={pathways.length > 0} />
     <p className="detail-description">{course.description || "No description is available in the current cache."}</p>
     {course.breadthCategories.length > 0 && <div className="detail-tags">{course.breadthCategories.map((id) => <span className="badge" key={id}>{(catalog ? requirementView(catalog.requirements).areas : []).find((category) => category.id === id)?.name ?? id}</span>)}</div>}
     <section className="detail-section"><h3>Prerequisites</h3><RequirementTree expression={course.prerequisites} /><p className="raw-rule"><strong>Catalog wording</strong>{course.prerequisiteText || (course.prerequisites.type === "none" ? "None listed." : "Unavailable.")}</p></section>

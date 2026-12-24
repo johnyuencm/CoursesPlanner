@@ -386,12 +386,14 @@ function SetCareerTarget() {
 test("with a career target, the map summary does not speak when the map lands (review 2026-12-15 0131)", async (t) => {
   await loadMapCodeFirst(t);
   const root = newRoot(t);
-  const key = "test/explore-loaded-status/career-target";
+  // Only MSCS Seattle has paths (#73). No other test here gives its key to a provider, so this one still asks for the catalog.
+  const key = DEFAULT_CATALOG_KEY;
   await act(async () => root.render(page(key, "plan", createElement(SetCareerTarget))));
   await act(async () => answer());
   await act(async () => root.render(page(key, "first visit")));
   assert.ok(mapShows(), "the map shows at once");
   assert.match(document.body.textContent, /Robotics Software Engineer overlay\./, "the summary shows the persona overlay");
+  assert.match(document.body.textContent, /Pathway relevance/, "the course panel says how the course fits the paths");
   assert.deepEqual(speaking().map((element) => element.textContent), [], "no status region speaks: the overlay came from the career target, not from the user");
 });
 
@@ -406,6 +408,7 @@ test("for a program without CS 5010, the map summary does not speak when the map
   await act(async () => root.render(page(key, "first visit")));
   assert.ok(mapShows(), "the map shows at once");
   assert.doesNotMatch(document.body.textContent, /Selected CS 5010/, "the map selects the first program course (#74)");
+  assert.doesNotMatch(document.body.textContent, /Pathway relevance/, "a program with no pathway file has no path to be relevant to (#73)");
   assert.deepEqual(speaking().map((element) => element.textContent), [], "no status region speaks: the selection came from the map, not from the user");
 
   const scope = [...document.elements()].find((element) => element.nodeName === "SELECT" && element.textContent.includes("Entire program"));

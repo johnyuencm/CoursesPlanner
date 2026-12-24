@@ -2,19 +2,27 @@
 // A program with no pathway file has no pathways, so it never shows the pathways of another program.
 import { strict as assert } from "node:assert";
 import test from "node:test";
-import { createElement, type ReactNode } from "react";
+import { act, createElement, type ReactNode } from "react";
+import { createRoot } from "react-dom/client";
 import { renderToStaticMarkup } from "react-dom/server";
+import { AppRouterContext } from "next/dist/shared/lib/app-router-context.shared-runtime";
 
 import OverviewPage from "../app/[universityId]/[programId]/page";
 import CoursePage from "../app/[universityId]/[programId]/courses/[code]/page";
 import PathwaysPage, { generateMetadata as pathsMetadata } from "../app/[universityId]/[programId]/pathways/page";
 import PathwayPage, { generateMetadata as pathMetadata, generateStaticParams as pathParams } from "../app/[universityId]/[programId]/pathways/[id]/page";
+import { PathwaysWorkspace } from "../components/pathways-workspace";
 import sitemap from "../app/sitemap";
-import { AppContext, useAppContextValue } from "../components/app-provider";
-import { CATALOGS, DEFAULT_CATALOG_KEY } from "../lib/catalog-key";
+import { AppContext, AppProvider, useApp, useAppContextValue } from "../components/app-provider";
+import { AppShell } from "../components/app-shell";
+import { CourseCard } from "../components/course-card";
+import { CATALOGS, DEFAULT_CATALOG_KEY, writeCatalogValue } from "../lib/catalog-key";
 import { SITE_URL, courseSlug, isUnknownProgramPath, programPagePaths, publicCourses } from "../lib/course-pages";
+import { PERSONA_PROMPT } from "../lib/pathway-overlay";
 import { programPathways } from "../lib/pathways";
 import { readProgramCatalog } from "../lib/program-catalog";
+import type { Catalog } from "../lib/types";
+import { createFakeDom } from "./fake-dom";
 
 const MSCS = programPathways(DEFAULT_CATALOG_KEY);
 const MAP_KEYS = Object.keys(CATALOGS).filter((key) => key !== DEFAULT_CATALOG_KEY);
@@ -31,6 +39,47 @@ function serverHtml(key: string, page: ReactNode): string {
     return createElement(AppContext.Provider, { value: useAppContextValue(key) }, page);
   }
   return renderToStaticMarkup(createElement(Page));
+}
+
+/** The server HTML of `page` in the program shell, as the program layout renders it. The catalog still loads. */
+function shellHtml(key: string, page: ReactNode): string {
+  return serverHtml(key, createElement(AppRouterContext.Provider, { value: {} as never },
+    createElement(AppShell, { university: "University", program: "Program", shortName: "Program", children: page })));
+}
+
+/** The first course of the MSCS Seattle paths that has a course page in `catalog`. */
+function sharedCourse(catalog: Catalog) {
+  const code = MSCS.flatMap((pathway) => pathway.groups.flatMap((group) => group.courses))
+    .find((item) => publicCourses(catalog).some((course) => course.code === item));
+  assert.ok(code, "no course of the MSCS Seattle paths has a page here");
+  return catalog.courses.find((course) => course.code === code)!;
+}
+
+/**
+ * Mounts `view` in the program shell of `key` with React's client renderer, as a visit to the program does, and returns the page text.
+ * fetch is the system boundary: the catalog request answers with the catalog of `key`.
+ * `seed` writes browser storage before the visit, as an earlier visit did.
+ * The visit unmounts before it returns, so a test can make two visits.
+ */
+async function visit(key: string, view: ReactNode, seed: (storage: Storage) => void = () => {}) {
+  const { document, window } = createFakeDom();
+  seed(window.localStorage as unknown as Storage);
+  const catalog = await readProgramCatalog(key);
+  const globals = globalThis as Record<string, unknown>;
+  const saved = { window: globals.window, self: globals.self, document: globals.document, fetch: globals.fetch, IS_REACT_ACT_ENVIRONMENT: globals.IS_REACT_ACT_ENVIRONMENT };
+  const response = { ok: true, headers: { get: () => null }, json: async () => catalog };
+  Object.assign(globals, { window, self: globalThis, document, IS_REACT_ACT_ENVIRONMENT: true, fetch: () => Promise.resolve(response) });
+  const root = createRoot(document.body.appendChild(document.createElement("div")) as unknown as Element);
+  try {
+    const shell = createElement(AppShell, { university: "University", program: "Program", shortName: "Program", children: view });
+    await act(async () => root.render(createElement(AppRouterContext.Provider, { value: {} as never }, createElement(AppProvider, { catalogKey: key, children: shell }))));
+    // The provider reads the answer over a few promise steps. A timer runs after all of them.
+    await act(async () => new Promise((resolve) => setTimeout(resolve, 0)));
+    return document.body.textContent;
+  } finally {
+    await act(async () => root.unmount());
+    Object.assign(globals, saved);
+  }
 }
 
 test("MSCS Seattle keeps its pathways under its catalog key, and every other key has none (#73)", () => {
@@ -97,12 +146,66 @@ for (const key of MAP_KEYS) {
       assert.ok(!html.includes(`${program}/pathways/`), "a link to a path page");
     }
     // A course that the MSCS Seattle paths use names no path on its page here.
-    const shared = MSCS.flatMap((pathway) => pathway.groups.flatMap((group) => group.courses))
-      .find((code) => publicCourses(catalog).some((course) => course.code === code));
-    assert.ok(shared, "no course of the MSCS Seattle paths has a page here");
-    const slug = courseSlug(shared, catalog);
+    const slug = courseSlug(sharedCourse(catalog).code, catalog);
     assert.ok(urls.includes(`${SITE_URL}${program}/courses/${slug}`), slug);
     const course = renderToStaticMarkup(await CoursePage({ params: Promise.resolve({ ...params(key), code: slug }) }));
     assert.doesNotMatch(course, /Paths that use it/);
   });
 }
+
+test("a program with no pathway file shows an empty state on Paths and no persona control, also before the catalog loads (#73)", async () => {
+  const select = `aria-label="${PERSONA_PROMPT}"`;
+  const mscs = shellHtml(DEFAULT_CATALOG_KEY, await PathwaysPage({ params: Promise.resolve(params(DEFAULT_CATALOG_KEY)) }));
+  assert.ok(mscs.includes(select), "MSCS Seattle keeps the Become control");
+  for (const pathway of MSCS) assert.ok(mscs.includes(`<option value="${pathway.id}">${pathway.name}</option>`), pathway.id);
+  assert.ok(!mscs.includes("No suggested paths for this program yet"));
+  for (const key of MAP_KEYS) {
+    const html = shellHtml(key, await PathwaysPage({ params: Promise.resolve(params(key)) }));
+    assert.ok(html.includes("No suggested paths for this program yet"), `${key}: no empty state`);
+    assert.ok(html.includes(`href="/${key}/explore"`), `${key}: the empty state links to the course map`);
+    assert.ok(!html.includes(select), `${key}: a persona control shows`);
+    assert.ok(!html.includes("Loading the course catalog"), `${key}: the empty state waits for the catalog`);
+    for (const pathway of MSCS) assert.ok(!html.includes(pathway.description) && !html.includes(`value="${pathway.id}"`), `${key}: ${pathway.id}`);
+  }
+});
+
+test("pathway edits are stored per catalog key, and a program with no pathway file never shows them (#73)", async () => {
+  const named = (name: string) => [{ ...MSCS[0]!, name }, ...MSCS.slice(1)];
+  const seed = (storage: Storage) => {
+    writeCatalogValue(storage, "pathways", DEFAULT_CATALOG_KEY, JSON.stringify(named("My robotics path")));
+    // Before #73, every program showed the MSCS Seattle paths, so a person could save edits of them under another key.
+    writeCatalogValue(storage, "pathways", MAP_KEYS[0]!, JSON.stringify(named("Boston robotics path")));
+  };
+  const mscs = await visit(DEFAULT_CATALOG_KEY, createElement(PathwaysWorkspace), seed);
+  assert.ok(mscs.includes("My robotics path"), "MSCS Seattle shows the edits saved under its key");
+  assert.ok(!mscs.includes("Boston robotics path"), "MSCS Seattle shows the edits of another key");
+  const boston = await visit(MAP_KEYS[0]!, createElement(PathwaysWorkspace), seed);
+  assert.ok(boston.includes("No suggested paths for this program yet"), "no empty state after the saved edits load");
+  for (const text of ["My robotics path", "Boston robotics path", "Edit suggestions", ...MSCS.map((pathway) => pathway.description)]) {
+    assert.ok(!boston.includes(text), text);
+  }
+});
+
+test("a career target is restored only when it is a path of the program (#73)", async () => {
+  // Explore shows the persona overlay for a career target, so a target from the MSCS Seattle paths must not come back elsewhere.
+  function CareerTarget() {
+    return createElement("output", null, `career target: ${useApp().careerTargetId ?? "none"}`);
+  }
+  const seed = (storage: Storage) => {
+    for (const key of [DEFAULT_CATALOG_KEY, MAP_KEYS[0]!]) writeCatalogValue(storage, "career-target", key, "systems");
+  };
+  assert.match(await visit(DEFAULT_CATALOG_KEY, createElement(CareerTarget), seed), /career target: systems/);
+  assert.match(await visit(MAP_KEYS[0]!, createElement(CareerTarget), seed), /career target: none/);
+});
+
+test("a course card counts the paths of its own program only, and has no path row in a program with none (#73)", async () => {
+  const mscs = await readProgramCatalog(DEFAULT_CATALOG_KEY);
+  const card = serverHtml(DEFAULT_CATALOG_KEY, createElement(CourseCard, { course: mscs.courses.find((course) => course.code === "CS 5335")! }));
+  assert.match(card, /<dt>Required by<\/dt><dd>\d+ pathways?<\/dd>/);
+  for (const key of MAP_KEYS) {
+    const catalog = await readProgramCatalog(key);
+    const html = serverHtml(key, createElement(CourseCard, { course: sharedCourse(catalog) }));
+    assert.ok(html.includes("<dt>Prereqs</dt>"), `${key}: the card shows its other facts`);
+    assert.ok(!html.includes("Required by"), `${key}: the card counts paths`);
+  }
+});

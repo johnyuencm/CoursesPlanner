@@ -3,16 +3,13 @@
 import { useEffect, useMemo, useState, type FormEvent, type ReactNode } from "react";
 import Link from "next/link";
 import { CalendarPlus, CircleAlert, Lock, Route, Target, TriangleAlert } from "lucide-react";
-import pathwayConfig from "@/config/pathways.json";
 import { analyzeCriticalPath, analyzeResolvedCriticalPath, type CriticalPathAnalysis } from "@/lib/critical-path";
 import { previewChainInsert, type ChainInsertPreview } from "@/lib/plan";
 import { catalogCodeGrammar } from "@/lib/course-code";
+import { programPathways } from "@/lib/pathways";
 import { matchCourseTarget, targetPathSnapshot } from "@/lib/target-path";
-import type { Pathway } from "@/lib/types";
 import { REVIEW_NEXT_STEP } from "@/lib/validation";
 import { useApp, useRoutes } from "./app-provider";
-
-const pathways = pathwayConfig as Pathway[];
 
 // The hint of each Current target button (#247). The My Target field holds it, outside the card footers, so each footer keeps only its controls (#243 live proof).
 const TARGET_HINT_ID = "course-target-hint";
@@ -235,14 +232,15 @@ export function CriticalPathView({
 }
 
 export function CriticalPathCard({ compact = false }: { compact?: boolean }) {
-  const { catalog, plan, courseTargetCode, careerTargetId, openCourse } = useApp();
+  const { catalogKey, catalog, plan, courseTargetCode, careerTargetId, openCourse } = useApp();
   const routes = useRoutes();
+  const pathways = programPathways(catalogKey);
   const analysis = useMemo(
     () =>
       catalog
         ? analyzeResolvedCriticalPath(courseTargetCode, careerTargetId, pathways, catalog.courses, plan)
         : null,
-    [catalog, courseTargetCode, careerTargetId, plan],
+    [catalog, courseTargetCode, careerTargetId, pathways, plan],
   );
   if (!catalog || !analysis) {
     return (

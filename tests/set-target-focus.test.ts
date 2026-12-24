@@ -412,7 +412,8 @@ test("on Paths, Set as target replaces the Undo of Restore all defaults, so leav
     leavePaths = () => setOnPaths(false);
     return [onPaths ? createElement(PathwaysWorkspace, { key: "paths" }) : null, createElement(CourseCard, { key: "card", course })];
   }
-  const { button, said, toast } = await mountShell(t, "test/paths-reset-target", createElement(Page), catalog);
+  // Only MSCS Seattle has paths to edit and restore (#73).
+  const { button, said, toast } = await mountShell(t, DEFAULT_CATALOG_KEY, createElement(Page), catalog);
   const edit = button("Edit suggestions");
   assert.ok(edit, "Paths offers Edit suggestions");
   await act(async () => edit.click());
