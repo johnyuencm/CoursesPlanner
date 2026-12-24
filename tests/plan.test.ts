@@ -10,6 +10,8 @@ import { validatePlan } from "../lib/requirements-v2";
 
 const KEY = DEFAULT_CATALOG_KEY;
 const STORAGE_KEY = planStorageKey(KEY);
+/** The program of a backup in these tests: the default catalog and its catalog year. */
+const BACKUP = { key: KEY, edition: "2026-2027" };
 
 function memoryStorage(entries: Record<string, string> = {}) {
   const map = new Map(Object.entries(entries));
@@ -150,7 +152,7 @@ test("loadPlan and parsePlanBackup route through migratePlan (D4)", () => {
   assert.deepEqual(migratePlan({ version: 1 }), { version: 1 });
   const saved = JSON.stringify(emptyPlan());
   assert.deepEqual(loadPlan({ getItem: () => saved }, KEY).plan, emptyPlan());
-  assert.deepEqual(parsePlanBackup(saved), emptyPlan());
+  assert.deepEqual(parsePlanBackup(saved, BACKUP).plan, emptyPlan());
 });
 
 test("loadPlan safely recovers from absent, corrupt, and unavailable storage", () => {
@@ -185,13 +187,22 @@ test("plan backup round-trips every version-1 plan field, including empty terms 
       { id: "coop", name: "Co-op", type: "coop" as const, courses: [{ code: "DS 9999", credits: 1 }] },
     ],
   };
-  assert.deepEqual(parsePlanBackup(serializePlanBackup(plan)), plan);
+  assert.deepEqual(parsePlanBackup(serializePlanBackup(plan, BACKUP), BACKUP).plan, plan);
+});
+
+test("a plan backup names its catalog key and catalog edition, and restores in the same program with no warning (#77)", () => {
+  const plan: StudentPlan = { ...emptyPlan(), completedCourses: ["CS 5010"], completedCredits: { "CS 5010": 4 } };
+  const text = serializePlanBackup(plan, BACKUP);
+  const file = JSON.parse(text);
+  assert.equal(file.catalogKey, KEY);
+  assert.equal(file.edition, "2026-2027");
+  assert.deepEqual(parsePlanBackup(text, BACKUP), { plan, warning: null });
 });
 
 test("blocked storage export downloads raw recovery data instead of an empty plan backup", () => {
-  const emptyBackup = serializePlanBackup(emptyPlan());
+  const emptyBackup = serializePlanBackup(emptyPlan(), BACKUP);
   const corruptStored = "{not-json";
-  const recovery = createPlanBackupDownload({ blocked: true, plan: emptyPlan(), rawStored: corruptStored });
+  const recovery = createPlanBackupDownload({ blocked: true, plan: emptyPlan(), rawStored: corruptStored, catalog: BACKUP });
   assert.equal(recovery.kind, "recovery");
   assert.equal(recovery.filename, PLAN_RECOVERY_FILENAME);
   assert.equal(recovery.mimeType, "text/plain");
@@ -200,11 +211,11 @@ test("blocked storage export downloads raw recovery data instead of an empty pla
   assert.match(recovery.message, /recovery copy|not a validated plan backup/i);
 
   assert.throws(
-    () => createPlanBackupDownload({ blocked: true, plan: emptyPlan(), rawStored: null }),
+    () => createPlanBackupDownload({ blocked: true, plan: emptyPlan(), rawStored: null, catalog: BACKUP }),
     /empty on-screen plan/i,
   );
   assert.throws(
-    () => createPlanBackupDownload({ blocked: true, plan: emptyPlan(), rawStored: "" }),
+    () => createPlanBackupDownload({ blocked: true, plan: emptyPlan(), rawStored: "", catalog: BACKUP }),
     /empty on-screen plan/i,
   );
 });
@@ -215,11 +226,11 @@ test("healthy persistence still exports a validated in-memory plan backup", () =
     completedCourses: ["CS 5010"],
     semesters: [{ id: "fall-2026", name: "Fall 2026", type: "academic" as const, courses: [{ code: "CS 5800", credits: 4 }] }],
   };
-  const download = createPlanBackupDownload({ blocked: false, plan, rawStored: "{ignored" });
+  const download = createPlanBackupDownload({ blocked: false, plan, rawStored: "{ignored", catalog: BACKUP });
   assert.equal(download.kind, "backup");
   assert.equal(download.filename, PLAN_BACKUP_FILENAME);
   assert.equal(download.mimeType, "application/json");
-  assert.deepEqual(parsePlanBackup(download.body), plan);
+  assert.deepEqual(parsePlanBackup(download.body, BACKUP).plan, plan);
   assert.match(download.message, /Backup downloaded/);
 });
 
@@ -319,9 +330,9 @@ test("plan summary lists terms and recorded courses for outage restore visibilit
 });
 
 test("backup parsing rejects invalid JSON and oversized text before a restore can begin", () => {
-  assert.throws(() => parsePlanBackup("not json"), /valid JSON/i);
-  assert.throws(() => parsePlanBackup(" ".repeat(1_000_001)), /too large/i);
-  assert.throws(() => parsePlanBackup("é".repeat(500_001)), /too large/i);
+  assert.throws(() => parsePlanBackup("not json", BACKUP), /valid JSON/i);
+  assert.throws(() => parsePlanBackup(" ".repeat(1_000_001), BACKUP), /too large/i);
+  assert.throws(() => parsePlanBackup("é".repeat(500_001), BACKUP), /too large/i);
 });
 
 test("restore writes the validated replacement before returning it to the UI", () => {
@@ -391,7 +402,7 @@ test("a corrupt v1 plan keeps the recovery behaviour: no write, raw text kept (#
   assert.match(loaded.error ?? "", /Could not load/);
   assert.equal(loaded.raw, "{not-json");
   assert.deepEqual(storage.writes, []);
-  assert.equal(createPlanBackupDownload({ blocked: true, plan: loaded.plan, rawStored: loaded.raw }).body, "{not-json");
+  assert.equal(createPlanBackupDownload({ blocked: true, plan: loaded.plan, rawStored: loaded.raw, catalog: BACKUP }).body, "{not-json");
 });
 
 test("a v1 plan beside a v2 plan is newer, so it wins and the next save migrates it (#69 review)", () => {

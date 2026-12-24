@@ -711,8 +711,20 @@ export interface PlanBackupSummary {
   waivedCourses: string[];
 }
 
-export function serializePlanBackup(plan: StudentPlan): string {
-  const backup = JSON.stringify(parsePlan(plan));
+/**
+ * The program of a plan backup (#77): its catalog key and its catalog edition, the catalog year that the rules come from.
+ * The edition is null while the catalog is not loaded.
+ */
+export type BackupCatalog = { key: string; edition: string | null };
+
+/** The program of a backup in the catalog `key`. `catalog`: the loaded catalog, or null while it is not loaded. */
+export function backupCatalog(key: string, catalog: Pick<Catalog, "requirements"> | null): BackupCatalog {
+  return { key, edition: catalog?.requirements.catalogYear || null };
+}
+
+export function serializePlanBackup(plan: StudentPlan, catalog: BackupCatalog): string {
+  const { version, ...fields } = parsePlan(plan, catalogCodeGrammar(null, catalog.key));
+  const backup = JSON.stringify({ version, catalogKey: catalog.key, ...(catalog.edition ? { edition: catalog.edition } : {}), ...fields });
   if (backupSize(backup) > MAX_PLAN_BACKUP_BYTES) {
     throw new Error("Plan backup is too large.");
   }
@@ -723,6 +735,7 @@ export function createPlanBackupDownload(input: {
   blocked: boolean;
   plan: StudentPlan;
   rawStored: string | null;
+  catalog: BackupCatalog;
 }): PlanBackupDownload {
   if (input.blocked) {
     if (input.rawStored == null || input.rawStored === "") {
@@ -742,7 +755,7 @@ export function createPlanBackupDownload(input: {
   return {
     kind: "backup",
     filename: PLAN_BACKUP_FILENAME,
-    body: serializePlanBackup(input.plan),
+    body: serializePlanBackup(input.plan, input.catalog),
     mimeType: "application/json",
     message: "Backup downloaded. This is separate from the saved-on-this-device status.",
   };
@@ -785,12 +798,13 @@ export function canRestorePlanBackup(input: {
   return input.acknowledgedOutageRestore;
 }
 
-export function parsePlanBackup(text: string): StudentPlan {
+/** `catalog`: the program that restores the backup. `warning`: a note for the student to read after the restore, or null. */
+export function parsePlanBackup(text: string, catalog: BackupCatalog): { plan: StudentPlan; warning: string | null } {
   if (backupSize(text) > MAX_PLAN_BACKUP_BYTES) {
     throw new Error("Plan backup is too large.");
   }
   try {
-    return parsePlan(migratePlan(JSON.parse(text)));
+    return { plan: parsePlan(migratePlan(JSON.parse(text)), catalogCodeGrammar(null, catalog.key)), warning: null };
   } catch (error) {
     if (error instanceof SyntaxError) throw new Error("Plan backup must be valid JSON.");
     throw error;

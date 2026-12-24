@@ -13,6 +13,7 @@ import {
   addableProgramCodes,
   appendCoursesToSemester,
   applyRemainingPathToPlan,
+  backupCatalog,
   createPlanBackupDownload,
   emptyPlan,
   loadPlan,
@@ -430,8 +431,9 @@ export function useAppContextValue(catalogKey: string = DEFAULT_CATALOG_KEY): Ap
       blocked: storageBlocked,
       plan,
       rawStored: blockedRawStorage,
+      catalog: backupCatalog(catalogKey, catalog),
     }),
-    [blockedRawStorage, plan, storageBlocked],
+    [blockedRawStorage, plan, storageBlocked, catalogKey, catalog],
   );
   const restorePlanBackup = useCallback((candidate: StudentPlan) => {
     const before = snapshotRef.current;
