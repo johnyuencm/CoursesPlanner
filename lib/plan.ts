@@ -20,6 +20,7 @@ export const TYPICAL_TERM_LOAD_CREDITS = 8;
 // shortcut: the MSCS load as the same hours of work a week in each unit (a semester hour or a quarter unit is about 3, an MIT unit 1),
 // not each program's own load; read the load from the snapshot when a producer has it (T16, T21).
 const TYPICAL_TERM_LOAD: Record<NonNullable<Catalog["creditUnit"]>, number> = { "semester-hours": TYPICAL_TERM_LOAD_CREDITS, "quarter-units": 8, "mit-units": 24 };
+// shortcut: 32 fits semester hours and quarter units, not a variable MIT subject above 32 units; raise it when an MIT snapshot ships (T16).
 const MAX_CREDITS_PER_COURSE = 32;
 const MAX_TEXT_LENGTH = 100;
 const SEMESTER_ID = /^[A-Za-z0-9][A-Za-z0-9._:-]{0,99}$/;
