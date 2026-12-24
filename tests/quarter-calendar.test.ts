@@ -28,6 +28,7 @@ import { emptyPlan, planForCalendar, previewChainInsert } from "../lib/plan";
 import { roadmapCatalog } from "../lib/program-catalog";
 import { validatePlan } from "../lib/requirements-v2";
 import { programRoutes } from "../lib/routes";
+import { nextAcademicTermName, parseTermName } from "../lib/target-path";
 import type { Catalog, Pathway, ProgramRoadmap, StudentPlan } from "../lib/types";
 import { pageText } from "./page-text";
 
@@ -168,6 +169,12 @@ test("a quarter catalog gives the same critical path through a course target", (
   const pathways: Pathway[] = [];
   const analysis = analyzeResolvedCriticalPath("CS 6510", null, pathways, catalog.courses, emptyPlan("quarter"), "quarter");
   assert.equal(analysis.headline, "delaying CS 5010 moves earliest CS 6510 from Spring 2027 → Fall 2027");
+});
+
+test("a Winter term name now reads in a semester catalog too, and the academic term after it is Spring", () => {
+  // Before #76 a user-named "Winter 2027" term did not read, and the next term had the same name.
+  assert.deepEqual(parseTermName("Winter 2027"), { season: "Winter", year: 2027 });
+  assert.equal(nextAcademicTermName("Winter 2027", "semester"), "Spring 2027");
 });
 
 /** A plan with a recorded history and no terms. */
