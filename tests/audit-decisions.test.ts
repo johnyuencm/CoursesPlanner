@@ -1,7 +1,9 @@
 // The recheck procedure of docs/security/audit-decisions.md (#242). The fix review of harness#262 found an accept gate
 // that used the result of a later step (docs/reviews/2026-12-15-issue262-fix-review.md). These tests keep the order.
 import { strict as assert } from "node:assert";
-import { readFileSync } from "node:fs";
+import { spawnSync } from "node:child_process";
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
 import path from "node:path";
 import test from "node:test";
 
@@ -133,12 +135,24 @@ test("each Decisions row that accepts a finding says No for the Worker bundle (#
   }
 });
 
-test("the bundle loop stops when the Worker bundle folder is missing or empty (review 2026-12-24 0131, CR323-4)", () => {
+test("the bundle loop prints STOP only when the Worker bundle folder is missing or empty (review 2026-12-24 0131, CR323-4)", () => {
   // grep on a missing folder writes to stderr and counts 0, so each line said "bundle 0" and step 4 passed.
   const guard = /^B=\S+\n(.+)\nwhile /m.exec(doc);
   assert.ok(guard, "no line between B= and the loop");
-  assert.match(guard[1], /ls -A "\$B"/, "the line after B= checks that the bundle folder has files");
-  assert.match(guard[1], /STOP/, "the check prints STOP");
+  // Run the guard in bash. A check of its words passed with "test -z", which is silent on a missing folder (PR #333 review, TP333-1).
+  const root = mkdtempSync(path.join(tmpdir(), "bundle-guard-"));
+  try {
+    mkdirSync(path.join(root, "empty"));
+    mkdirSync(path.join(root, "full"));
+    writeFileSync(path.join(root, "full", "index.js"), "");
+    for (const [folder, stop] of Object.entries({ missing: true, empty: true, full: false })) {
+      const run = spawnSync("bash", ["-c", guard[1]], { cwd: root, env: { ...process.env, B: path.join(root, folder) }, encoding: "utf8" });
+      assert.equal(run.error, undefined, "bash did not start");
+      assert.equal(run.stdout.includes("STOP"), stop, `for a ${folder} bundle folder the guard must${stop ? "" : " not"} print STOP. It printed "${run.stdout.trim()}"`);
+    }
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
   const loop = steps(section("Recheck")).find((step) => /control count/.test(step)) ?? "";
   assert.match(loop, /STOP/, "the loop step says what a STOP line means");
 });

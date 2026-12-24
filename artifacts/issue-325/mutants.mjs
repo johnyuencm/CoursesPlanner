@@ -28,6 +28,10 @@ const mutants = [
   ["domutils row: lower-case accepted, Yes", [[`| 3.2.2 | ${accept}No |`, `| 3.2.2 | ${accept.replace("Accepted", "accepted")}Yes |`]]],
   // #325 review, item L2: a free line outside Evidence freed a package. This one is in a "Why" section of Decisions.
   ["htmlparser2 freed outside Evidence", [["htmlparser2|.write() after done!\n", ""], ["htmlparser2 | .write() after done! | control 3 | bundle 0\n", ""], ["- GHSA-67qx-9g9r-35qr is about", "- The loop has no line for `htmlparser2`. It only loads `domutils`.\n- GHSA-67qx-9g9r-35qr is about"]]],
+  // PR #333 review, item TP333-1: the bundle guard must print STOP for a missing or empty folder, and only then.
+  ["bundle guard: test -n to test -z", [['test -n "$(ls -A', 'test -z "$(ls -A']]],
+  ["bundle guard: || to &&", [['|| echo "STOP', '&& echo "STOP']]],
+  ["bundle guard: always STOP", [['|| echo "STOP', '; echo "STOP']]],
 ];
 
 const dir = mkdtempSync(path.join(tmpdir(), "issue325-mutants-"));
