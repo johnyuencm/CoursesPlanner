@@ -1,0 +1,36 @@
+M1 the old bug: every program gets the paths of MSCS Seattle (lib/pathways.ts): exit 1, tests 14, pass 3, fail 11 -> CAUGHT
+  failed: the Paths page of a Map-tier program with no pathway file shows an empty state and never says it gives a degree audit (\#138, \#73)
+  failed: MSCS Seattle keeps its pathways under its catalog key, and every other key has none (\#73)
+  failed: every course of the paths of a program has a course page in that program (\#73)
+  failed: northeastern/computer-science-mscs-976b977119 has no pathway file, so no page shows the paths of another program (\#73)
+  failed: northeastern/computer-science-mscs-align-a4f8db6b17 has no pathway file, so no page shows the paths of another program (\#73)
+  failed: northeastern/cybersecurity-ms-429a5fa183 has no pathway file, so no page shows the paths of another program (\#73)
+  failed: northeastern/data-science-ms-ptl-0da0db71be has no pathway file, so no page shows the paths of another program (\#73)
+  failed: a program with no pathway file shows an empty state on Paths and no persona control, also before the catalog loads (\#73)
+  failed: pathway edits are stored per catalog key, and a program with no pathway file never shows them (\#73)
+  failed: a career target is restored only when it is a path of the program (\#73)
+  failed: a course card counts the paths of its own program only, and has no path row in a program with none (\#73)
+  first error: the empty state shows'
+M2 a wrong fix: a saved career target is restored with no check (components/app-provider.tsx): exit 1, tests 11, pass 10, fail 1 -> CAUGHT
+  failed: a career target is restored only when it is a path of the program (\#73)
+  first error: The input did not match the regular expression /career target: none/. Input:
+M3 a wrong fix: the course card keeps its Required by row in a program with no paths (components/course-card.tsx): exit 1, tests 11, pass 10, fail 1 -> CAUGHT
+  failed: a course card counts the paths of its own program only, and has no path row in a program with none (\#73)
+  first error: northeastern/computer-science-mscs-976b977119: the card counts paths'
+M4 a wrong fix: the map keeps its Pathway relevance row in a program with no paths (components/course-graph.tsx): exit 1, tests 16, pass 15, fail 1 -> CAUGHT
+  failed: for a program without CS 5010, the map summary does not speak when the map lands, and speaks after a user change (review 2026-12-15 0131)
+  first error: a program with no pathway file has no path to be relevant to (#73)'
+M5 a wrong fix: every program lists the path pages of MSCS Seattle (lib/course-pages.ts): exit 1, tests 11, pass 7, fail 4 -> CAUGHT
+  failed: northeastern/computer-science-mscs-976b977119 has no pathway file, so no page shows the paths of another program (\#73)
+  failed: northeastern/computer-science-mscs-align-a4f8db6b17 has no pathway file, so no page shows the paths of another program (\#73)
+  failed: northeastern/cybersecurity-ms-429a5fa183 has no pathway file, so no page shows the paths of another program (\#73)
+  failed: northeastern/data-science-ms-ptl-0da0db71be has no pathway file, so no page shows the paths of another program (\#73)
+  first error: robotics-software-engineer
+M6 a wrong fix: the sitemap keeps Paths for a program with no paths (app/sitemap.ts): exit 1, tests 11, pass 7, fail 4 -> CAUGHT
+  failed: northeastern/computer-science-mscs-976b977119 has no pathway file, so no page shows the paths of another program (\#73)
+  failed: northeastern/computer-science-mscs-align-a4f8db6b17 has no pathway file, so no page shows the paths of another program (\#73)
+  failed: northeastern/cybersecurity-ms-429a5fa183 has no pathway file, so no page shows the paths of another program (\#73)
+  failed: northeastern/data-science-ms-ptl-0da0db71be has no pathway file, so no page shows the paths of another program (\#73)
+  first error: a Paths page is in the sitemap'
+restore check (git diff --exit-code on lib, components, app): exit 0
+RESULT: every mutation caught; source restored
