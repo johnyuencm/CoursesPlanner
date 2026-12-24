@@ -1,7 +1,9 @@
 // The recheck procedure of docs/security/audit-decisions.md (#242). The fix review of harness#262 found an accept gate
 // that used the result of a later step (docs/reviews/2026-12-15-issue262-fix-review.md). These tests keep the order.
 import { strict as assert } from "node:assert";
-import { readFileSync } from "node:fs";
+import { spawnSync } from "node:child_process";
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
 import path from "node:path";
 import test from "node:test";
 
@@ -131,4 +133,49 @@ test("each Decisions row that accepts a finding says No for the Worker bundle (#
     const [decision, bundle] = cells.slice(-2);
     if (/\baccepted\b/i.test(decision)) assert.match(bundle, /^No\b/, `the ${names(cells[0])[0]} row says "Accepted", but "${bundle}" for the Worker bundle`);
   }
+});
+
+test("the bundle loop prints STOP only when the Worker bundle folder is missing or empty (review 2026-12-24 0131, CR323-4)", () => {
+  // grep on a missing folder writes to stderr and counts 0, so each line said "bundle 0" and step 4 passed.
+  const guard = /^B=\S+\n(.+)\nwhile /m.exec(doc);
+  assert.ok(guard, "no line between B= and the loop");
+  // Run the guard in bash. A check of its words passed with "test -z", which is silent on a missing folder (PR #333 review, TP333-1).
+  const line = guard[1];
+  const root = mkdtempSync(path.join(tmpdir(), "bundle-guard-"));
+  try {
+    mkdirSync(path.join(root, "empty"));
+    mkdirSync(path.join(root, "full"));
+    writeFileSync(path.join(root, "full", "index.js"), "");
+    for (const [folder, stop] of Object.entries({ missing: true, empty: true, full: false })) {
+      const run = spawnSync("bash", ["-c", line], { cwd: root, env: { ...process.env, B: path.join(root, folder) }, encoding: "utf8" });
+      assert.equal(run.error, undefined, "bash did not start");
+      assert.equal(run.stdout.includes("STOP"), stop, `for a ${folder} bundle folder the guard must${stop ? "" : " not"} print STOP. It printed "${run.stdout.trim()}"`);
+    }
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+  const loop = steps(section("Recheck")).find((step) => /control count/.test(step)) ?? "";
+  assert.match(loop, /STOP/, "the loop step says what a STOP line means");
+});
+
+test("the owner answers are a step after the accept gate, not part of the step for each finding (review 2026-12-24 0131, CR329-1)", () => {
+  // Inside the step for each finding, a failed recheck could close the owner issue, and a recheck with no finding never read the answers.
+  const list = steps(section("Recheck"));
+  const accept = list.findIndex((step) => /\bAccept\b/.test(step));
+  const answers = list.findIndex((step) => /owner answers/.test(step));
+  assert.ok(accept !== -1 && answers > accept, `accept step ${accept + 1}, owner answers step ${answers + 1}`);
+  assert.doesNotMatch(list[accept], /owner answers|close the owner issue/i, "the accept step does not read or close the owner issue");
+  assert.match(list[answers], /also when no finding is left/, "a recheck with no finding still reads the owner answers");
+  assert.match(list[answers], new RegExp(`Skip this step when step ${accept + 1} stopped the recheck`), `a stop in step ${accept + 1} skips the owner answers`);
+  const cited = [...section("Owner steps").matchAll(/\(#recheck\), step (\d+)/g)].map(([, n]) => Number(n));
+  assert.ok(cited.length > 0 && cited.every((n) => n === answers + 1), `Owner steps cite Recheck steps ${cited.join(", ")}, not ${answers + 1}`);
+});
+
+test("a reject replaces the whole Decision cell, and a finding that stays after npm audit fix goes to step 6 (review 2026-12-24 0131, CR329-2, CR323-3)", () => {
+  const reject = section("Owner steps").split("\n").find((line) => /^\s+- Reject:/.test(line)) ?? "";
+  assert.match(reject, /whole Decision cell/, "a rejected row must not still say \"Accepted by an agent\"");
+  assert.match(reject, /must not still say "Accepted by an agent"/, "the reject bullet says that the row must not still say \"Accepted by an agent\"");
+  const fix = steps(section("Recheck")).find((step) => /`npm audit fix`/.test(step)) ?? "";
+  // npm can show fixAvailable for a fix outside a dependency range; step 6 covered only "no non-major fix" (PR 323 review, CR323-3).
+  assert.match(fix, /stays after `npm audit fix`[^.]*\. Step 6 treats it as a finding with no non-major fix/, "step 2 says how step 6 treats a finding that stays after npm audit fix");
 });
