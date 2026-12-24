@@ -4,6 +4,8 @@ This file is the index. A short line stays here. A longer note lives in [`journa
 
 ## 2026-12-24
 
+- [Merge run 20:52 UTC](journal/entries/2026-12-24-merge-run-2052.md) — merged #355, #354, #356 and #347.
+- [Pull-tickets run 18:52 UTC](journal/entries/2026-12-24-pull-tickets-run-1852.md): #328 (PR #356), and SImpleFP#250 (SImpleFP PR #271).
 - [#353](journal/entries/2026-12-24-issue353-walk-race-journal-index.md): the #77 walk waits for the file chooser safely, and the journal index is complete.
 - [Merge run 18:26 UTC](journal/entries/2026-12-24-merge-run-pr348.md) — merged #348 (L2 of #347).
 - [PR #348 verify](journal/entries/2026-12-24-pr348-verify.md): a later Explore view renders the map once.
