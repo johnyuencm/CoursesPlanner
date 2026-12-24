@@ -1,0 +1,33 @@
+Verify record for #214 (plan check wording), branch claude/214-plan-check-wording.
+Source head before the records commit: b4e06a13. Base: origin/master 5ee43da5.
+Steps from .github/workflows/ci.yml, run locally (GitHub Actions does not run: billing).
+Node v22.23.5 and npm 10.9.9 on this machine. CI uses Node 24. package.json engines allow ^22.23.0.
+
+Step                     Exit  Result                                   Log
+npm ci                   0     installed                                verify-npm-ci.log
+npm run typecheck        0     tsc --noEmit clean                       verify-typecheck.log
+npm test                 0     541 tests, 541 pass, 0 fail              verify-test.log
+npm run build            0     vite build, "Build complete."            verify-build.log
+                               No SecurityFatalError.
+Base before the change:  0     539 tests, 539 pass, 0 fail (origin/master 5ee43da5). The change adds 2 tests.
+
+Mutation check: node artifacts/issue-214/mutation.cjs (exit 0, mutation.log)
+  M1 rail shows the kind id again (the old bug)      CAUGHT, 2 tests fail
+  M2 wrong rail label for an unknown course          CAUGHT, 2 tests fail
+  M3 long Map heading again                          CAUGHT, 1 test fails
+  M4 Audit validity card says "still open" again     CAUGHT, 1 test fails
+  M5 old Audit page description                      CAUGHT, 1 test fails
+  The script restores each file. git diff --exit-code on components lib app: exit 0.
+
+Live walk on the production runtime: vite preview with workerd, Playwright chromium, 1280 px and 390 px.
+  NODE_PATH="$(npm root -g)" node artifacts/issue-214/live-walk.cjs http://127.0.0.1:8892
+  Final run: 54 PASS, 0 FAIL, exit 0 (live-walk.log).
+  Map heading: 1 line at 390 px (the old text in the same place: 4 lines), 2 lines at 1280 px (old: 3 lines).
+  Keyboard (Tab, Enter) and pointer (click) on "Review plan checks" and "Review audit" put focus on the issue rail.
+  No page errors. No sideways scroll.
+  First run: 46 PASS, 6 FAIL. The walk had two faults, not the app:
+    1. It counted the list in the whole page. "How the planner works" (page.tsx, below the board) keeps its list on purpose (#141 test).
+       #214 N-c names only the board lines. The walk now counts the board and that section apart.
+    2. It read the rail position before the smooth scroll (scroll-behavior: smooth) stopped. The walk now waits for scrollY to settle.
+  Seen, not changed (out of scope): at 390 px, focus on the 1968 px rail centers it, so the rail heading is above the screen.
+  The preview stopped by process group (vite and workerd). The build output (dist .vinext .next .cloudflare next-env.d.ts) is deleted.

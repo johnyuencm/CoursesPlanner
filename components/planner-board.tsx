@@ -45,7 +45,7 @@ import {
   type PrerequisiteFix,
 } from "@/lib/plan";
 import { isPlaceholderCourse } from "@/lib/course-pages";
-import { courseRequirementIssue, getEligibility, PLAN_CHECK_LIST, REVIEW_NEXT_STEP, requirementIssueHeadline } from "@/lib/validation";
+import { courseRequirementIssue, getEligibility, PLAN_CHECK_LIST, PLAN_ISSUE_LABELS, REVIEW_NEXT_STEP, requirementIssueHeadline } from "@/lib/validation";
 import { useApp, useRoutes } from "./app-provider";
 import { PlanBackup } from "./plan-backup";
 import { CatalogState } from "./catalog-state";
@@ -227,7 +227,7 @@ function AuditPanel({ onApplyFix, onViewDependency }: { onApplyFix: (fix: Prereq
     <section className="audit-issues">{progress.issues.length ? progress.issues.map((issue, index) => {
       const fix = suggestedPrerequisiteFix(issue, plan, addable);
       const step = nextStep(issue, fix);
-      return <div className={`audit-issue ${issue.severity}`} key={`${issue.semesterId}-${issue.courseCode}-${issue.kind}-${index}`}>{issue.severity === "error" ? <TriangleAlert size={17} /> : <Info size={17} />}<div><strong>{issue.courseCode}: {issue.kind}</strong><p>{issue.message}</p>{step ? <p className="muted">Suggested: {step}.</p> : null}{(fix || issue.relatedCourses.length > 0) && <div className="button-row">{fix ? <><button type="button" className="button button-small button-primary" onClick={() => onApplyFix(fix)}>Apply</button><button type="button" className="text-button" onClick={() => onViewDependency(fix)}>View dependency</button></> : <ViewCourseButtons codes={issue.relatedCourses} />}</div>}</div></div>;
+      return <div className={`audit-issue ${issue.severity}`} key={`${issue.semesterId}-${issue.courseCode}-${issue.kind}-${index}`}>{issue.severity === "error" ? <TriangleAlert size={17} /> : <Info size={17} />}<div><strong>{issue.courseCode}: {PLAN_ISSUE_LABELS[issue.kind]}</strong><p>{issue.message}</p>{step ? <p className="muted">Suggested: {step}.</p> : null}{(fix || issue.relatedCourses.length > 0) && <div className="button-row">{fix ? <><button type="button" className="button button-small button-primary" onClick={() => onApplyFix(fix)}>Apply</button><button type="button" className="text-button" onClick={() => onViewDependency(fix)}>View dependency</button></> : <ViewCourseButtons codes={issue.relatedCourses} />}</div>}</div></div>;
     }) : <div className="audit-clear"><CheckCircle2 size={18} /><span>Checked: {PLAN_CHECK_LIST}. Offerings are still unverified.</span></div>}</section>
     <details className="audit-notes"><summary>{progress.tier === "audit" ? "What this audit cannot verify" : "What the plan checks cannot verify"}</summary><ul>{progress.notes.map((note) => <li key={note}>{note}</li>)}</ul></details>
     <NextCourses />
@@ -339,7 +339,7 @@ export default function PlannerBoard() {
   };
 
   return <>
-    <PageHeading title="Build your plan" description={progress?.tier === "audit" ? "Arrange semesters, test prerequisites, and see every degree requirement update as you go." : `Arrange semesters. The planner checks ${PLAN_CHECK_LIST} as you go.`} actions={<div className="heading-actions"><span className={`save-status ${persistence}`}><span />{!hydrated ? "Local plan" : persistence === "saved" ? "Saved on this device" : persistence === "blocked" ? "Saving blocked" : persistence === "error" ? "Save failed" : "Preparing"}</span><PlanBackup keepFocus={backupHadFocus} /><Link className="button button-secondary" href={routes.explore}>View on map</Link><button className="button button-secondary" onClick={() => document.getElementById("plan-issue-rail")?.focus()}>{progress?.tier === "audit" ? "Review audit" : "Review plan checks"}</button><button className="button button-secondary" onClick={() => openPicker()}><Plus size={16} /> Add course</button></div>} />
+    <PageHeading title="Build your plan" description={progress?.tier === "audit" ? "Arrange semesters, test prerequisites, and see every degree requirement update as you go." : "Arrange semesters. Plan checks run as you go."} actions={<div className="heading-actions"><span className={`save-status ${persistence}`}><span />{!hydrated ? "Local plan" : persistence === "saved" ? "Saved on this device" : persistence === "blocked" ? "Saving blocked" : persistence === "error" ? "Save failed" : "Preparing"}</span><PlanBackup keepFocus={backupHadFocus} /><Link className="button button-secondary" href={routes.explore}>View on map</Link><button className="button button-secondary" onClick={() => document.getElementById("plan-issue-rail")?.focus()}>{progress?.tier === "audit" ? "Review audit" : "Review plan checks"}</button><button className="button button-secondary" onClick={() => openPicker()}><Plus size={16} /> Add course</button></div>} />
     {loadedStatus}
     <TargetPathCard />
     <CriticalPathCard />
@@ -348,7 +348,7 @@ export default function PlannerBoard() {
       {progress.tier === "audit"
         ? <article className="status-card"><span className="status-kicker">Requirement groups met</span><strong>{ruleGroups.filter((group) => group.satisfied).length} / {ruleGroups.length}</strong><p className="muted">Modeled from the official degree rules</p></article>
         : <article className="status-card"><span className="status-kicker">Requirements (map tier)</span><strong>No degree audit</strong><p className="muted">The model does not cover every catalog rule. Plan checks: {PLAN_CHECK_LIST}.</p></article>}
-      <article className={`status-card ${progress.issues.length === 0 ? "success" : ""}`}><span className="status-kicker">Plan validity</span><strong>{progress.issues.length === 0 ? "No blocking issues" : `${progress.issues.length} issue${progress.issues.length === 1 ? "" : "s"}`}</strong><p className="muted">{progress.satisfied ? "Modeled requirements are satisfied." : progress.issues.length > 0 ? "Resolve the plan check issues." : progress.tier === "audit" ? "No plan check issues found. Some degree requirements are still open." : "No plan check issues found."}</p></article>
+      <article className={`status-card ${progress.issues.length === 0 ? "success" : ""}`}><span className="status-kicker">Plan validity</span><strong>{progress.issues.length === 0 ? "No blocking issues" : `${progress.issues.length} issue${progress.issues.length === 1 ? "" : "s"}`}</strong><p className="muted">{progress.satisfied ? "Modeled requirements are satisfied." : progress.issues.length > 0 ? "Resolve the plan check issues." : progress.tier === "audit" ? "No plan check issues found. Some degree requirements are not met yet." : "No plan check issues found."}</p></article>
       <article className="status-card"><span className="status-kicker">Plan timeline</span><strong>{plan.semesters[plan.semesters.length - 1]?.name ?? "No terms"}</strong><p className="muted">Last term in this local plan — not a graduation date</p></article>
     </section>}
     <div className="planner-layout"><div className="planner-main">

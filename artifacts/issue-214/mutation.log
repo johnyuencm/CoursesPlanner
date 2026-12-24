@@ -1,0 +1,15 @@
+M1 rail shows the kind id again (the old bug): exit 1, tests 26, pass 24, fail 2 -> CAUGHT
+  failed: the Map-tier planner shows plan checks and never says it gives a degree audit (\#126)
+  failed: each issue rail label names its plan check in the singular, never the kind id, on both tiers (\#214 N-b)
+M2 wrong rail label for an unknown course: exit 1, tests 26, pass 24, fail 2 -> CAUGHT
+  failed: the Map-tier planner shows plan checks and never says it gives a degree audit (\#126)
+  failed: each issue rail label names its plan check in the singular, never the kind id, on both tiers (\#214 N-b)
+M3 long Map heading again: exit 1, tests 26, pass 25, fail 1 -> CAUGHT
+  failed: the Map heading is short, and on the board only the status card and the rail list the plan checks (\#214 N-c)
+M4 Audit validity card says 'still open' again: exit 1, tests 26, pass 25, fail 1 -> CAUGHT
+  failed: the Plan validity card text matches the plan state, on both tiers (\#141)
+M5 old Audit page description: exit 1, tests 26, pass 25, fail 1 -> CAUGHT
+  failed: the Audit-tier planner (MSCS Seattle) keeps its degree audit text (\#126)
+restore check (git diff --exit-code on components lib app): exit 0
+RESULT: every mutation caught; source restored
+mutation exit: 0
