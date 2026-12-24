@@ -361,6 +361,8 @@ textarea { resize: vertical; }
 /* The loading state shows only when its fade-in starts, so a fast load never flashes a spinner. */
 /* Its delay is LOADING_DELAY in components/ui.tsx, set on the box: one source for this delay and the status clock (#226). */
 .loading-state { border: 0; animation: fade-in var(--dur) linear both; }
+/* The course index link is in a sentence: inline, so the touch height does not open a gap between its lines, and underlined, so it shows as a link (#249 F4). */
+.loading-state noscript .text-link { display: inline; text-decoration: underline; text-underline-offset: 3px; }
 
 .modal { width: min(720px, calc(100vw - 2rem)); max-height: min(88vh, 900px); padding: 0; border: 0; border-radius: var(--radius-lg); background: var(--surface); box-shadow: var(--shadow-raised); overflow: hidden; }
 .modal::backdrop { background: rgba(18, 24, 33, 0.45); }
@@ -597,6 +599,9 @@ textarea { resize: vertical; }
 .board-placeholder > .empty-state, .board-failed > .empty-state { min-height: 15rem; margin-bottom: 0.75rem; }
 /* A quiet view has page text below it that works with no JS. With no JS the catalog never loads, so show that text at once (#162). */
 @media (scripting: none) { .quiet-placeholder { display: none; } }
+/* With no JS the catalog never loads. The loading box shows only its noscript line, a text about the load gives its place to its noscript text (ScriptText), */
+/* and the university roadmaps do not show: each of their parts needs JS (#249). */
+@media (scripting: none) { .loading-state > :not(noscript), .script-only, .roadmap-selector { display: none; } }
 /* The loaded Overview is shorter than one screen. A box of one screen moved the page text up into view at tall windows (#162). */
 /* So the box takes the height of the loaded Overview, less the 1rem grid gap, at 4, 3 or 2, and 1 card columns. */
 /* shortcut: the heights fit the default plan text; measure Overview again (#162 live proof) when its cards or copy change. */

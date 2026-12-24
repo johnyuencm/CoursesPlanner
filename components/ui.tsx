@@ -1,12 +1,12 @@
 "use client";
 
-import { createContext, isValidElement, useContext, useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import { createContext, isValidElement, useContext, useEffect, useId, useLayoutEffect, useReducer, useRef, useState, type ReactNode } from "react";
 import { ArrowUpRight, LoaderCircle, X } from "lucide-react";
 import { isPlaceholderCourse } from "@/lib/course-pages";
 import type { Course } from "@/lib/types";
 import { useRoutes } from "./app-provider";
 
-export function PageHeading({ eyebrow, title, description, actions }: { eyebrow?: string; title: string; description: string; actions?: ReactNode }) {
+export function PageHeading({ eyebrow, title, description, actions }: { eyebrow?: string; title: string; description: ReactNode; actions?: ReactNode }) {
   return <header className="page-heading"><div>{eyebrow && <p className="eyebrow"><span />{eyebrow}</p>}<h1>{title}</h1><p className="page-description">{description}</p></div>{actions && <div className="heading-actions">{actions}</div>}</header>;
 }
 
@@ -56,6 +56,8 @@ export function Meter({ value, max, label, detail }: { value: number; max: numbe
 
 // The one source of the loading delay (#226): the status clock waits this long, and LoadingState gives it to the fade-in of its box.
 const LOADING_DELAY = 300;
+// Once the box shows, it stays at least this long, so it does not flash (#249). House rule: show after 300 ms, then keep it at least 500 ms.
+const MIN_SHOW = 500;
 
 /**
  * The clock for one wait. A load that ends first shows and says nothing (#212). The server render and the hydration read false.
@@ -64,12 +66,15 @@ const LOADING_DELAY = 300;
  * One wait per mount: `slow` and `shown` never go back to false, so a second wait says its text at once.
  * `fade`: the start time of the fade-in animation of the first loading box of the wait. The box shows LOADING_DELAY ms after it.
  *   A new box of the wait uses the same start time, so it does not replay the fade-in (#238).
+ * `onScreen`: the fade-in animation of the loading box on screen. `again`: the time of the last Try again, when a box shows at once (useBoxHold).
  */
 export function useSlowLoad(waiting: boolean) {
   const [slow, setSlow] = useState(false);
   const [shown, setShown] = useState(false);
   // shortcut: the start time stays for the whole mount. No view waits twice in one mount now. A view that can must clear it after a wait that ended within the delay.
   const fade = useRef<CSSNumberish | null>(null);
+  const onScreen = useRef<Animation | null>(null);
+  const again = useRef(0);
   // The cleanup stops the timer in the commit that ends the wait, or on unmount.
   // The timer can still fire just before that commit. Then the `shown` gate keeps the status correct.
   useLayoutEffect(() => {
@@ -77,36 +82,73 @@ export function useSlowLoad(waiting: boolean) {
     const timer = window.setTimeout(() => setSlow(true), LOADING_DELAY);
     return () => window.clearTimeout(timer);
   }, [waiting]);
-  return { slow, shown, setShown, fade };
+  return { slow, shown, setShown, fade, onScreen, again };
 }
 
 type SlowLoad = ReturnType<typeof useSlowLoad>;
+
+/**
+ * True while the loading box of this clock has shown for less than MIN_SHOW ms (#249). The view then keeps the box, also when its content or the failure card is ready.
+ * The box shows when its fade-in starts, or at once after Try again. A box that did not show yet holds nothing, so a fast load still shows nothing (#212).
+ * It reads the animation, not the status clock: on a slow phone the page hydrates after the fade-in of the server HTML started.
+ */
+export function useBoxHold({ onScreen, again }: Partial<SlowLoad>) {
+  const [, wake] = useReducer((count: number) => count + 1, 0);
+  const start = onScreen?.current?.startTime;
+  const until = typeof start === "number" ? Math.max(start + LOADING_DELAY, again?.current ?? 0) + MIN_SHOW : 0;
+  const left = until - performance.now();
+  // shortcut: a render that starts before the box shows cannot hold it, so the box can fade in until a long render commits ("straddle").
+  // On vinext at 4x CPU, a planner straddle lasts 16-38 ms (at most 17% opacity). Upgrade if a walk shows a longer one: see docs/reviews/2026-12-23-issue249-verification.md.
+  const held = left > 0 && left <= MIN_SHOW;
+  // No deps: this render reads the clock and refs. React can render the view, see no state change, and drop the render.
+  // It then keeps the deps of that render but runs no effect, so deps [held, until] could leave the box held with no timer (live walk, #249).
+  useEffect(() => {
+    if (!held) return;
+    // A browser drops the fraction of the delay. Round it up, or the timer can wake the view while the box is still held.
+    const timer = window.setTimeout(wake, Math.ceil(until - performance.now()));
+    return () => window.clearTimeout(timer);
+  });
+  return held;
+}
 
 /**
  * The view that waits sets this, so its loading state and its "Course map loaded." status use one clock.
  * With no view clock (a test can render the map alone), the status of the loading state stays empty, as in the server render,
  * and each loading box fades in on its own.
  */
-export const SlowLoadContext = createContext<Omit<SlowLoad, "fade"> & Partial<Pick<SlowLoad, "fade">>>({ slow: false, shown: false, setShown: () => {} });
+export const SlowLoadContext = createContext<Pick<SlowLoad, "slow" | "shown" | "setShown"> & Partial<SlowLoad>>({ slow: false, shown: false, setShown: () => {} });
+
+/**
+ * `children` with JS. With no JS the catalog never loads, so a text about the load is false: `noScript` takes its place (#249).
+ * The server HTML has both. A browser with JS does not show noscript content, and with no JS globals.css hides `children`.
+ */
+export function ScriptText({ children, noScript }: { children: ReactNode; noScript: string }) {
+  return <><span className="script-only">{children}</span><noscript><span>{noScript}</span></noscript></>;
+}
 
 const LOADING_TITLE = "Loading the course map";
 const LOADING_DETAIL = "Reading the official catalog and the plan saved in this browser.";
 
 /** `title`: the heading of the box. The default names the course map, for the map and the planner board. */
 export function LoadingState({ title = LOADING_TITLE }: { title?: string }) {
-  const { slow, setShown, fade } = useContext(SlowLoadContext);
+  const { slow, setShown, fade, onScreen } = useContext(SlowLoadContext);
   const routes = useRoutes();
   const box = useRef<HTMLDivElement>(null);
   // A box that replaces a box of the same wait continues its fade-in. It does not wait for the delay again (#238).
   // This occurs when the Explore map code replaces the box of its fallback, and after Try again.
   // The first box of the wait keeps the start that the browser gives it. Its fade-in can start only in the next frame, so read the start when the box goes.
-  // The cleanup runs before React removes the box, so its animation is still there. The test DOM has no animations, so there this does nothing.
+  // The cleanup runs before React removes the box, so its animation is still there. The test DOM has no animations unless a test gives them.
+  // The view reads the animation of the box on screen to keep the box at least MIN_SHOW ms (useBoxHold, #249).
   useLayoutEffect(() => {
     const [animation] = box.current?.getAnimations?.() ?? [];
-    if (!animation || !fade) return;
+    if (!animation || !fade || !onScreen) return;
     if (fade.current !== null) animation.startTime = fade.current;
-    return () => { fade.current ??= animation.startTime; };
-  }, [fade]);
+    onScreen.current = animation;
+    return () => {
+      fade.current ??= animation.startTime;
+      if (onScreen.current === animation) onScreen.current = null;
+    };
+  }, [fade, onScreen]);
   // The delay can end in the render that puts the content in place of this state. Then the status never says the text, and the view says nothing.
   useEffect(() => { if (slow) setShown(true); }, [slow, setShown]);
   // The text is in the server HTML, so with slow or no JS the box is not empty (#226). It shows when the fade-in starts (globals.css).

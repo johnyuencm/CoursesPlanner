@@ -20,7 +20,7 @@ import { programParams } from "../lib/program-page";
 import { validatePlan } from "../lib/requirements-v2";
 import type { Catalog, StudentPlan } from "../lib/types";
 import { classClips, clippedSelectors, styleClips } from "./css-clips";
-import { MAP_KEY, pageText } from "./page-text";
+import { MAP_KEY, pageText, withJs, withoutJs } from "./page-text";
 
 /**
  * One issue of every kind, so the issue rail shows its messages: CS 2100 misses its prerequisite
@@ -170,11 +170,32 @@ test("while the catalog loads, the planner HTML has the loading text, which show
 test("with no JavaScript, the loading box says that the course map needs JavaScript, and links to the course index (#238)", () => {
   // With no JS the catalog never loads, so "Loading the course map" stays for ever. A noscript line tells why and gives a way out (#238 U2).
   // The same box shows on Explore, so the line names the course map, as the loading heading does, not one page.
-  const [line] = boardWithoutCatalog().match(/<noscript>(?:(?!<\/noscript>)[^])*<\/noscript>/) ?? [];
+  // The line of the box is a paragraph. The other noscript texts of the board are spans in a line of their own (ScriptText, #249).
+  const [line] = boardWithoutCatalog().match(/<noscript><p>(?:(?!<\/noscript>)[^])*<\/noscript>/) ?? [];
   assert.ok(line, "the loading box has a noscript line");
   assert.match(line, /The course map needs JavaScript\./, "the line says what is wrong");
   // The course index is plain HTML on the server, so it works with no JS (app/[universityId]/[programId]/courses/page.tsx).
   assert.match(line, /<a [^>]*href="\/northeastern\/computer-science-mscs-sea-8b0d00dbda\/courses"[^>]*>course index<\/a>/, "the line links to the course index of this program");
+});
+
+test("with no JavaScript, the planner says only what is true: no loading text, and the heading and the backup panel say what needs JavaScript (#249)", () => {
+  // The server render. With no JS it stays: the plan never loads from browser storage, and the catalog never loads.
+  const html = boardWithoutCatalog();
+  const $ = withoutJs(html);
+  const text = $.root().text();
+  for (const loading of ["Loading the course map", "Reading the official catalog", "while the catalog loads", "Wait for the catalog to finish loading"]) {
+    assert.ok(!text.includes(loading), `with no JS, "${loading}" does not show (#238 F1)`);
+  }
+  assert.equal($(".spin").length, 0, "with no JS, no spinner turns");
+  assert.ok(text.includes("The course map needs JavaScript."), "the loading box says why the map does not show (#238)");
+  assert.ok(text.includes("Your local plan stays in this browser. Turn on JavaScript to see it or download a backup."), "the heading says what needs JavaScript");
+  const id = html.match(/<button[^>]*aria-describedby="([^"]+)"[^>]*>(?:(?!<\/button>)[^])*Restore backup/)?.[1];
+  assert.equal($(`[id="${id}"]`).text(), "Turn on JavaScript to download or restore a backup.", "the visible reason that describes the off Restore backup is true with no JS (#149)");
+  // With JS, the browser does not show noscript content. The same HTML says that the catalog loads, as before.
+  const js = withJs(html);
+  assert.ok(js.root().text().includes("Your local plan remains available for backup while the catalog loads."), "with JS, the heading says that the catalog loads");
+  assert.equal(js(`[id="${id}"]`).text(), "Wait for the catalog to finish loading before restoring.", "with JS, the reason says that the catalog loads");
+  assert.ok(!js.root().text().includes("Turn on JavaScript"), "with JS, no text asks to turn on JavaScript");
 });
 
 test("after the request fails, the planner says so once, and only the failure card speaks, as an alert (#140, #145)", () => {
@@ -210,7 +231,7 @@ test("the reason Restore backup is off is visible text that describes the button
   ] as const) {
     const html = boardWithoutCatalog(state);
     const id = html.match(/<button[^>]*aria-describedby="([^"]+)"[^>]*>(?:(?!<\/button>)[^])*Restore backup/)?.[1];
-    assert.ok(id && html.includes(`<p id="${id}" class="muted">${reason}</p>`), `"${reason}" is visible text that describes Restore backup`);
+    assert.ok(id && withJs(html)(`p.muted[id="${id}"]`).text() === reason, `"${reason}" is visible text that describes Restore backup`);
   }
 });
 
@@ -239,7 +260,7 @@ test("a disabled Restore backup always shows its reason, in every load state of 
     const button = html.match(/<button(?:(?!<\/button>)[^])*Restore backup/)?.[0] ?? "";
     assert.equal(/\sdisabled=""/.test(button), reason !== null, `${name}: Restore backup is ${reason ? "off" : "on"}`);
     const id = button.match(/aria-describedby="([^"]+)"/)?.[1];
-    if (reason) assert.ok(id && html.includes(`<p id="${id}" class="muted">${reason}</p>`), `${name}: "${reason}" is visible text that describes Restore backup`);
+    if (reason) assert.ok(id && withJs(html)(`p.muted[id="${id}"]`).text() === reason, `${name}: "${reason}" is visible text that describes Restore backup`);
     else assert.equal(id, undefined, `${name}: no reason describes Restore backup`);
   }
 });

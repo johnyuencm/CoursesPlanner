@@ -10,6 +10,7 @@ import { AppContext, useAppContextValue } from "../components/app-provider";
 import CourseGraph from "../components/course-graph";
 import { ExploreWorkspace } from "../components/explore-workspace";
 import { DEFAULT_CATALOG_KEY } from "../lib/catalog-key";
+import { withoutJs } from "./page-text";
 
 /** `view` as HTML, with the provider's first state: the catalog loads. */
 function whileTheCatalogLoads(view: ReactElement): string {
@@ -45,4 +46,14 @@ test("the Explore page has its heading and loading box in the server HTML: no pa
   assert.match(html, /<h1>Explore the course map<\/h1>/, "the server HTML has the page heading");
   assert.match(html, /<h2>Loading the course map<\/h2>/, "the server HTML has the loading box of the map");
   assert.deepEqual(errors.map((args) => String(args[0])), [], "no component read the URL query");
+});
+
+test("with no JavaScript, Explore keeps its heading, and says only that the map needs JavaScript (#249)", () => {
+  // The server HTML stays as it is: with no JS, the map code, the catalog and the university list never load.
+  const text = withoutJs(whileTheCatalogLoads(createElement(ExploreWorkspace))).root().text();
+  assert.ok(text.includes("Explore the course map"), "the page heading shows (#162)");
+  assert.ok(text.includes("The course map needs JavaScript."), "the box says why the map does not show (#238)");
+  for (const loading of ["Loading the course map", "Reading the official catalog", "Loading universities"]) {
+    assert.ok(!text.includes(loading), `with no JS, "${loading}" does not show`);
+  }
 });

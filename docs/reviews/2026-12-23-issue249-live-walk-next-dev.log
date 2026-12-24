@@ -1,0 +1,151 @@
+# Live walk for #249, run 1 of 2: `next dev` (Next 16.5.1) at http://127.0.0.1:3249, code at dac277db, 2026-12-23.
+# Server: ./node_modules/.bin/next dev --port 3249 --hostname 127.0.0.1. Stopped by its process ids after the walk; port 3249 closed.
+# Command: NODE_PATH=/usr/local/lib/node_modules_global PLAYWRIGHT_BROWSERS_PATH=/opt/pw-browsers node docs/reviews/2026-12-23-issue249-live-walk.cjs http://127.0.0.1:3249 5
+# Exit code: 0 (set -o pipefail). This version of the script had no W4 timing notes. What KNOWN means: docs/reviews/2026-12-23-issue249-verification.md
+
+PASS [phone 390px] planner with JS off: no text says that something loads
+PASS [phone 390px] planner with JS off: no spinner shows
+PASS [phone 390px] planner with JS off: the loading box says only that the course map needs JavaScript (The course map needs JavaScript. Turn on JavaScript, or use the course index.)
+PASS [phone 390px] planner with JS off: the description says why the plan needs JavaScript
+PASS [phone 390px] planner with JS off: the backup says that it needs JavaScript
+PASS [phone 390px] planner with JS off: the course index link stays in its sentence: no line box taller than the line height (F4) ({"display":"inline","underline":"underline","line":21.025,"heights":[16]})
+PASS [phone 390px] planner with JS off: the course index link has an underline (F4) (underline)
+PASS [phone 390px] planner with JS off: Tab reaches the course index link (12 presses), and Enter opens the course index (http://127.0.0.1:3249/northeastern/computer-science-mscs-sea-8b0d00dbda/courses)
+PASS [phone 390px] planner with JS off: a click on the link opens the course index (http://127.0.0.1:3249/northeastern/computer-science-mscs-sea-8b0d00dbda/courses)
+PASS [phone 390px] explore with JS off: no text says that something loads
+PASS [phone 390px] explore with JS off: no spinner shows
+PASS [phone 390px] explore with JS off: the loading box says only that the course map needs JavaScript (The course map needs JavaScript. Turn on JavaScript, or use the course index.)
+PASS [phone 390px] explore with JS off: the page keeps its heading
+PASS [phone 390px] explore with JS off: the course index link stays in its sentence: no line box taller than the line height (F4) ({"display":"inline","underline":"underline","line":21.025,"heights":[16]})
+PASS [phone 390px] explore with JS off: the course index link has an underline (F4) (underline)
+PASS [phone 390px] explore with JS off: Tab reaches the course index link (12 presses), and Enter opens the course index (http://127.0.0.1:3249/northeastern/computer-science-mscs-sea-8b0d00dbda/courses)
+PASS [phone 390px] explore with JS off: a click on the link opens the course index (http://127.0.0.1:3249/northeastern/computer-science-mscs-sea-8b0d00dbda/courses)
+PASS [phone 390px] planner, catalog late: the box showed, and the catalog came less than 500 ms after (the test case happened) (59 ms)
+PASS [phone 390px] planner, catalog late: the box stayed at least 500 ms, and the content came only after it (showings [{"ms":535,"boxes":1,"most":1}])
+PASS [phone 390px] planner, catalog late: the box reached full opacity, with no drop (most 1, 0 drops)
+PASS [phone 390px] planner catalog late: no page error and no unexpected console error
+PASS [phone 390px] explore, catalog late: the box showed, and the catalog came less than 500 ms after (the test case happened) (59 ms)
+PASS [phone 390px] explore, catalog late: the box stayed at least 500 ms, and the content came only after it (showings [{"ms":594,"boxes":1,"most":1}])
+PASS [phone 390px] explore, catalog late: the box reached full opacity, with no drop (most 1, 0 drops)
+PASS [phone 390px] explore catalog late: no page error and no unexpected console error
+KNOWN [phone 390px] explore, map code late: hydration replay of the box of the server HTML (showings [{"ms":48,"boxes":1,"most":0.15,"replayed":"hydration"}], 0 drops at hydration)
+PASS [phone 390px] explore, map code late: the box showed, the map code came less than 500 ms after, and a second box took its place (the test case happened) (55 ms, 2 boxes in the showing)
+PASS [phone 390px] explore, map code late: the second box showed at once, with no new fade-in: one showing of all boxes, and no drop (showings [{"ms":590,"boxes":2,"most":1}], 0 drops)
+PASS [phone 390px] explore, map code late: the boxes stayed at least 500 ms, and the map came only after them (showings [{"ms":590,"boxes":2,"most":1}])
+PASS [phone 390px] explore map code late: no page error and no unexpected console error
+PASS [phone 390px] planner Try again by keyboard: the failure card came only after the box showed at least 500 ms (showings [{"ms":505,"boxes":1,"most":1}])
+PASS [phone 390px] planner Try again by keyboard: Tab reaches Try again (12 presses)
+PASS [phone 390px] planner Try again by keyboard: the press was seen, and the box showed at once after it (#238) (13 ms)
+PASS [phone 390px] planner Try again by keyboard: the box stayed at least 500 ms after the press, though the answer came in 120 ms (F2) (left 536 ms after the press)
+PASS [phone 390px] planner Try again by keyboard: no page error and no unexpected console error
+PASS [phone 390px] planner Try again by pointer: the failure card came only after the box showed at least 500 ms (showings [{"ms":506,"boxes":1,"most":1}])
+PASS [phone 390px] planner Try again by pointer: the press was seen, and the box showed at once after it (#238) (14 ms)
+PASS [phone 390px] planner Try again by pointer: the box stayed at least 500 ms after the press, though the answer came in 120 ms (F2) (left 541 ms after the press)
+PASS [phone 390px] planner Try again by pointer: no page error and no unexpected console error
+PASS [phone 390px] explore Try again by keyboard: the failure card came only after the box showed at least 500 ms (showings [{"ms":504,"boxes":1,"most":1}])
+PASS [phone 390px] explore Try again by keyboard: Tab reaches Try again (13 presses)
+PASS [phone 390px] explore Try again by keyboard: the press was seen, and the box showed at once after it (#238) (11 ms)
+PASS [phone 390px] explore Try again by keyboard: the box stayed at least 500 ms after the press, though the answer came in 120 ms (F2) (left 599 ms after the press)
+PASS [phone 390px] explore Try again by keyboard: no page error and no unexpected console error
+PASS [phone 390px] explore Try again by pointer: the failure card came only after the box showed at least 500 ms (showings [{"ms":503,"boxes":1,"most":1}])
+PASS [phone 390px] explore Try again by pointer: the press was seen, and the box showed at once after it (#238) (12 ms)
+PASS [phone 390px] explore Try again by pointer: the box stayed at least 500 ms after the press, though the answer came in 120 ms (F2) (left 592 ms after the press)
+PASS [phone 390px] explore Try again by pointer: no page error and no unexpected console error
+PASS [phone 390px] planner load slower than the delay: the box stayed at least 500 ms, and the content came only after it (showings [{"ms":538,"boxes":1,"most":1}])
+PASS [phone 390px] planner fast load: no page error and no unexpected console error
+PASS [phone 390px] explore load within the delay: no loading box showed (#212) (showings [])
+PASS [phone 390px] explore fast load: no page error and no unexpected console error
+PASS [phone 390px] planner at 4x CPU: no flash, each box that the content took the place of stayed at least 500 ms (0 of 5 runs with a flash)
+PASS [phone 390px] planner at 4x CPU: no box replayed its fade-in, and no drop (0 of 5 runs with a replay, 0 drops)
+PASS [phone 390px] explore at 4x CPU: no flash, each box that the content took the place of stayed at least 500 ms (0 of 5 runs with a flash)
+PASS [phone 390px] explore at 4x CPU: no box replayed its fade-in, and no drop (0 of 5 runs with a replay, 0 drops)
+KNOWN [phone 390px] explore at 4x CPU: hydration replay of the box of the server HTML (5 of 5 runs)
+KNOWN [phone 390px] explore at 4x CPU: straddle (5 of 5 runs)
+PASS [desktop 1280px] planner with JS off: no text says that something loads
+PASS [desktop 1280px] planner with JS off: no spinner shows
+PASS [desktop 1280px] planner with JS off: the loading box says only that the course map needs JavaScript (The course map needs JavaScript. Turn on JavaScript, or use the course index.)
+PASS [desktop 1280px] planner with JS off: the description says why the plan needs JavaScript
+PASS [desktop 1280px] planner with JS off: the backup says that it needs JavaScript
+PASS [desktop 1280px] planner with JS off: the course index link stays in its sentence: no line box taller than the line height (F4) ({"display":"inline","underline":"underline","line":21.025,"heights":[16,16]})
+PASS [desktop 1280px] planner with JS off: the course index link has an underline (F4) (underline)
+PASS [desktop 1280px] planner with JS off: Tab reaches the course index link (15 presses), and Enter opens the course index (http://127.0.0.1:3249/northeastern/computer-science-mscs-sea-8b0d00dbda/courses)
+PASS [desktop 1280px] planner with JS off: a click on the link opens the course index (http://127.0.0.1:3249/northeastern/computer-science-mscs-sea-8b0d00dbda/courses)
+PASS [desktop 1280px] explore with JS off: no text says that something loads
+PASS [desktop 1280px] explore with JS off: no spinner shows
+PASS [desktop 1280px] explore with JS off: the loading box says only that the course map needs JavaScript (The course map needs JavaScript. Turn on JavaScript, or use the course index.)
+PASS [desktop 1280px] explore with JS off: the page keeps its heading
+PASS [desktop 1280px] explore with JS off: the course index link stays in its sentence: no line box taller than the line height (F4) ({"display":"inline","underline":"underline","line":21.025,"heights":[16,16]})
+PASS [desktop 1280px] explore with JS off: the course index link has an underline (F4) (underline)
+PASS [desktop 1280px] explore with JS off: Tab reaches the course index link (15 presses), and Enter opens the course index (http://127.0.0.1:3249/northeastern/computer-science-mscs-sea-8b0d00dbda/courses)
+PASS [desktop 1280px] explore with JS off: a click on the link opens the course index (http://127.0.0.1:3249/northeastern/computer-science-mscs-sea-8b0d00dbda/courses)
+PASS [desktop 1280px] planner, catalog late: the box showed, and the catalog came less than 500 ms after (the test case happened) (55 ms)
+PASS [desktop 1280px] planner, catalog late: the box stayed at least 500 ms, and the content came only after it (showings [{"ms":541,"boxes":1,"most":1}])
+PASS [desktop 1280px] planner, catalog late: the box reached full opacity, with no drop (most 1, 0 drops)
+PASS [desktop 1280px] planner catalog late: no page error and no unexpected console error
+PASS [desktop 1280px] explore, catalog late: the box showed, and the catalog came less than 500 ms after (the test case happened) (53 ms)
+PASS [desktop 1280px] explore, catalog late: the box stayed at least 500 ms, and the content came only after it (showings [{"ms":593,"boxes":1,"most":1}])
+PASS [desktop 1280px] explore, catalog late: the box reached full opacity, with no drop (most 1, 0 drops)
+PASS [desktop 1280px] explore catalog late: no page error and no unexpected console error
+KNOWN [desktop 1280px] explore, map code late: hydration replay of the box of the server HTML (showings [{"ms":36,"boxes":1,"most":0.08,"replayed":"hydration"}], 0 drops at hydration)
+PASS [desktop 1280px] explore, map code late: the box showed, the map code came less than 500 ms after, and a second box took its place (the test case happened) (60 ms, 2 boxes in the showing)
+PASS [desktop 1280px] explore, map code late: the second box showed at once, with no new fade-in: one showing of all boxes, and no drop (showings [{"ms":587,"boxes":2,"most":1}], 0 drops)
+PASS [desktop 1280px] explore, map code late: the boxes stayed at least 500 ms, and the map came only after them (showings [{"ms":587,"boxes":2,"most":1}])
+PASS [desktop 1280px] explore map code late: no page error and no unexpected console error
+PASS [desktop 1280px] planner Try again by keyboard: the failure card came only after the box showed at least 500 ms (showings [{"ms":506,"boxes":1,"most":1}])
+PASS [desktop 1280px] planner Try again by keyboard: Tab reaches Try again (15 presses)
+PASS [desktop 1280px] planner Try again by keyboard: the press was seen, and the box showed at once after it (#238) (15 ms)
+PASS [desktop 1280px] planner Try again by keyboard: the box stayed at least 500 ms after the press, though the answer came in 120 ms (F2) (left 537 ms after the press)
+PASS [desktop 1280px] planner Try again by keyboard: no page error and no unexpected console error
+PASS [desktop 1280px] planner Try again by pointer: the failure card came only after the box showed at least 500 ms (showings [{"ms":506,"boxes":1,"most":1}])
+PASS [desktop 1280px] planner Try again by pointer: the press was seen, and the box showed at once after it (#238) (16 ms)
+PASS [desktop 1280px] planner Try again by pointer: the box stayed at least 500 ms after the press, though the answer came in 120 ms (F2) (left 539 ms after the press)
+PASS [desktop 1280px] planner Try again by pointer: no page error and no unexpected console error
+PASS [desktop 1280px] explore Try again by keyboard: the failure card came only after the box showed at least 500 ms (showings [{"ms":505,"boxes":1,"most":1}])
+PASS [desktop 1280px] explore Try again by keyboard: Tab reaches Try again (16 presses)
+PASS [desktop 1280px] explore Try again by keyboard: the press was seen, and the box showed at once after it (#238) (14 ms)
+PASS [desktop 1280px] explore Try again by keyboard: the box stayed at least 500 ms after the press, though the answer came in 120 ms (F2) (left 597 ms after the press)
+PASS [desktop 1280px] explore Try again by keyboard: no page error and no unexpected console error
+PASS [desktop 1280px] explore Try again by pointer: the failure card came only after the box showed at least 500 ms (showings [{"ms":504,"boxes":1,"most":1}])
+PASS [desktop 1280px] explore Try again by pointer: the press was seen, and the box showed at once after it (#238) (12 ms)
+PASS [desktop 1280px] explore Try again by pointer: the box stayed at least 500 ms after the press, though the answer came in 120 ms (F2) (left 598 ms after the press)
+PASS [desktop 1280px] explore Try again by pointer: no page error and no unexpected console error
+PASS [desktop 1280px] planner load slower than the delay: the box stayed at least 500 ms, and the content came only after it (showings [{"ms":539,"boxes":1,"most":1}])
+PASS [desktop 1280px] planner fast load: no page error and no unexpected console error
+PASS [desktop 1280px] explore load within the delay: no loading box showed (#212) (showings [])
+PASS [desktop 1280px] explore fast load: no page error and no unexpected console error
+PASS [desktop 1280px] planner at 4x CPU: no flash, each box that the content took the place of stayed at least 500 ms (0 of 5 runs with a flash)
+PASS [desktop 1280px] planner at 4x CPU: no box replayed its fade-in, and no drop (0 of 5 runs with a replay, 0 drops)
+PASS [desktop 1280px] explore at 4x CPU: no flash, each box that the content took the place of stayed at least 500 ms (0 of 5 runs with a flash)
+PASS [desktop 1280px] explore at 4x CPU: no box replayed its fade-in, and no drop (0 of 5 runs with a replay, 0 drops)
+KNOWN [desktop 1280px] explore at 4x CPU: hydration replay of the box of the server HTML (5 of 5 runs)
+KNOWN [desktop 1280px] explore at 4x CPU: straddle (3 of 5 runs)
+
+Notes:
+[phone 390px] planner with JS off: course index link {"display":"inline","underline":"underline","line":21.025,"heights":[16]}
+[phone 390px] explore with JS off: course index link {"display":"inline","underline":"underline","line":21.025,"heights":[16]}
+[phone 390px] planner, catalog late: catalog came 59 ms after the box showed; showings [{"ms":535,"boxes":1,"most":1}]; content 536 ms after the box showed
+[phone 390px] explore, catalog late: catalog came 59 ms after the box showed; showings [{"ms":594,"boxes":1,"most":1}]; content 594 ms after the box showed
+[phone 390px] explore, map code late: map code came 55 ms after the box showed; 3 boxes; showings [{"ms":590,"boxes":2,"most":1}]; drops []
+[phone 390px] planner Try again by keyboard: box at full opacity 13 ms after the press; showings after it [{"ms":524,"boxes":1,"most":1}]; box left 536 ms after the press
+[phone 390px] planner Try again by pointer: box at full opacity 14 ms after the press; showings after it [{"ms":529,"boxes":1,"most":1}]; box left 541 ms after the press
+[phone 390px] explore Try again by keyboard: box at full opacity 11 ms after the press; showings after it [{"ms":589,"boxes":1,"most":1}]; box left 599 ms after the press
+[phone 390px] explore Try again by pointer: box at full opacity 12 ms after the press; showings after it [{"ms":581,"boxes":1,"most":1}]; box left 592 ms after the press
+[phone 390px] planner load: content 538 ms after the fade-in start of the last box; 1 boxes; showings [{"ms":538,"boxes":1,"most":1}]
+[phone 390px] explore load: content -141 ms after the fade-in start of the last box; 2 boxes; showings []
+[phone 390px] planner at 4x CPU, 5 runs: showings per run [["1055 ms"],["1100 ms"],["1132 ms"],["1062 ms"],["1036 ms"]], most opacity per run [1,1,1,1,1], drops 0, drops at hydration 0
+[phone 390px] explore at 4x CPU, 5 runs: showings per run [["688 ms hydration replay","470 ms straddle"],["647 ms hydration replay","458 ms straddle"],["645 ms hydration replay","336 ms straddle"],["686 ms hydration replay","459 ms straddle"],["684 ms hydration replay","470 ms straddle"]], most opacity per run [1,1,1,1,1], drops 0, drops at hydration 5
+[desktop 1280px] planner with JS off: course index link {"display":"inline","underline":"underline","line":21.025,"heights":[16,16]}
+[desktop 1280px] explore with JS off: course index link {"display":"inline","underline":"underline","line":21.025,"heights":[16,16]}
+[desktop 1280px] planner, catalog late: catalog came 55 ms after the box showed; showings [{"ms":541,"boxes":1,"most":1}]; content 542 ms after the box showed
+[desktop 1280px] explore, catalog late: catalog came 53 ms after the box showed; showings [{"ms":593,"boxes":1,"most":1}]; content 593 ms after the box showed
+[desktop 1280px] explore, map code late: map code came 60 ms after the box showed; 3 boxes; showings [{"ms":587,"boxes":2,"most":1}]; drops []
+[desktop 1280px] planner Try again by keyboard: box at full opacity 15 ms after the press; showings after it [{"ms":523,"boxes":1,"most":1}]; box left 537 ms after the press
+[desktop 1280px] planner Try again by pointer: box at full opacity 16 ms after the press; showings after it [{"ms":525,"boxes":1,"most":1}]; box left 539 ms after the press
+[desktop 1280px] explore Try again by keyboard: box at full opacity 14 ms after the press; showings after it [{"ms":587,"boxes":1,"most":1}]; box left 597 ms after the press
+[desktop 1280px] explore Try again by pointer: box at full opacity 12 ms after the press; showings after it [{"ms":587,"boxes":1,"most":1}]; box left 598 ms after the press
+[desktop 1280px] planner load: content 539 ms after the fade-in start of the last box; 1 boxes; showings [{"ms":539,"boxes":1,"most":1}]
+[desktop 1280px] explore load: content -142 ms after the fade-in start of the last box; 2 boxes; showings []
+[desktop 1280px] planner at 4x CPU, 5 runs: showings per run [["1016 ms"],["1087 ms"],["1143 ms"],["1091 ms"],["1026 ms"]], most opacity per run [1,1,1,1,1], drops 0, drops at hydration 0
+[desktop 1280px] explore at 4x CPU, 5 runs: showings per run [["743 ms hydration replay","365 ms straddle"],["779 ms hydration replay","515 ms"],["663 ms hydration replay","340 ms straddle"],["756 ms hydration replay","506 ms"],["741 ms hydration replay","451 ms straddle"]], most opacity per run [1,1,1,1,1], drops 0, drops at hydration 5
+
+110 of 110 checks pass. 6 KNOWN lines.

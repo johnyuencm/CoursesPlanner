@@ -1,6 +1,6 @@
 "use client";
 
-import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { Fragment, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { Handle, MarkerType, Position, type Edge, type Node, type NodeProps } from "@xyflow/react";
@@ -72,7 +72,7 @@ import { CatalogState } from "./catalog-state";
 import { ExploreHeading } from "./explore-heading";
 import { TargetPathCard, SetAsTargetButton, WhyBlockedCard, CriticalPathCard } from "./target-path";
 import { RequirementTree } from "./requirement-tree";
-import { QuietStatus, creditLabel } from "./ui";
+import { QuietStatus, SlowLoadContext, creditLabel, useBoxHold } from "./ui";
 import { GraphCanvas } from "./graph-canvas";
 
 const pathways = pathwayConfig as Pathway[];
@@ -219,8 +219,10 @@ export function GraphInspectorActions({
   </div>;
 }
 
-function GraphWorkspace({ roadmap, requestedFocus = null }: { roadmap: ProgramRoadmap | null; requestedFocus?: string | null }) {
-  const { catalog, openCourse, openPicker, plan, addCourses, hydrated, careerTargetId, courseTargetCode, workspaceSelection, setWorkspaceSelection, announce } = useApp();
+function GraphWorkspace({ roadmap, requestedFocus = null, held = false }: { roadmap: ProgramRoadmap | null; requestedFocus?: string | null; held?: boolean }) {
+  const { catalog: appCatalog, openCourse, openPicker, plan, addCourses, hydrated, careerTargetId, courseTargetCode, workspaceSelection, setWorkspaceSelection, announce } = useApp();
+  // While the loading box holds (useBoxHold, #249), the map acts as if the catalog did not come yet. Its effects then run when it lands, as before.
+  const catalog = held ? null : appCatalog;
   const routes = useRoutes();
   const overrideActive = roadmap !== null;
   const courses = useMemo(() => resolveGraphCourses(catalog, roadmap), [catalog, roadmap]);
@@ -710,7 +712,7 @@ function GraphWorkspace({ roadmap, requestedFocus = null }: { roadmap: ProgramRo
     }
   };
   // The heading is the first child in both returns, so React keeps its h1 (and focus) when the catalog lands (#149).
-  if (!catalog) return <><ExploreHeading /><CatalogState placeholder /></>;
+  if (!catalog) return <><ExploreHeading /><CatalogState placeholder held={held} /></>;
   const selected = courseMap.get(selectedCode);
   const relationshipTarget = selectedRelationship ? courseMap.get(selectedRelationship.target) : undefined;
   const badge = requirementBadge(selected);
@@ -1027,9 +1029,11 @@ export default function CourseGraph({
   onLanded?: () => void;
 }) {
   const { catalog } = useApp();
-  useEffect(() => { if (catalog) onLanded?.(); }, [catalog, onLanded]);
+  // Once the loading box shows, the map keeps it at least 500 ms, also when the catalog or the map code came first (#249).
+  const held = useBoxHold(useContext(SlowLoadContext));
+  useEffect(() => { if (catalog && !held) onLanded?.(); }, [catalog, held, onLanded]);
   const graphKey = roadmap ? `${roadmap.universityId}:${roadmap.programId}` : "default";
-  return <GraphWorkspace key={graphKey} roadmap={roadmap} requestedFocus={requestedFocus} />;
+  return <GraphWorkspace key={graphKey} roadmap={roadmap} requestedFocus={requestedFocus} held={held} />;
 }
 
 /**

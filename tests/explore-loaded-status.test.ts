@@ -11,7 +11,7 @@ import { SearchParamsContext } from "next/dist/shared/lib/hooks-client-context.s
 import { AppProvider, useApp } from "../components/app-provider";
 import { DEFAULT_CATALOG_KEY } from "../lib/catalog-key";
 import { readProgramCatalog } from "../lib/program-catalog";
-import { createFakeClock, createFakeDom, FakeElement } from "./fake-dom";
+import { animateLoadingBoxes, createFakeClock, createFakeDom, FakeElement } from "./fake-dom";
 
 // The map canvas (React Flow) needs a browser layout, which the fake DOM does not have, so it renders nothing (as in catalog-retry-focus.test.ts).
 // In a browser, the map code is a separate file. The view shows the loading state until the catalog and the map code are both here.
@@ -74,10 +74,10 @@ const newRoot = (t: TestContext) => {
   t.after(() => act(async () => root.unmount()));
   return root;
 };
-// The map code loads in later tasks. Land it, and wait for the map inside act.
-const landMap = () => act(async () => {
+// The map code loads in later tasks. Land it, and wait inside act until `landed`: by default, until the map shows.
+const landMap = (landed = mapShows) => act(async () => {
   landMapCode();
-  for (let tries = 0; tries < 400 && !mapShows(); tries += 1) await new Promise((resolve) => setTimeout(resolve, 5));
+  for (let tries = 0; tries < 400 && !landed(); tries += 1) await new Promise((resolve) => setTimeout(resolve, 5));
 });
 // Tests 2 to 6 need the map code before their view mounts. Each one loads it first, so each test also passes alone (#218, #226).
 // The map shows only when the catalog and the map code are both here, so load it under a provider that has the catalog.
@@ -92,7 +92,9 @@ const loadMapCodeFirst = async (t: TestContext) => {
 
 test("when the Explore map lands after a load, one polite status says so once, also when only the map code loads (#211)", async (t) => {
   // The catalog loads on another page first. Then the first Explore visit: the catalog is here, and the map code is not.
+  // The boxes fade in as in a browser, so a box that shows holds the map at least 500 ms (#249). Only this test can land the map code late.
   const tick = useClock(t);
+  animateLoadingBoxes(t, tick.clock);
   const root = newRoot(t);
   const key = "test/explore-loaded-status";
   await act(async () => root.render(page(key, "plan", createElement("h1", null, "Build your plan"))));
@@ -113,8 +115,19 @@ test("when the Explore map lands after a load, one polite status says so once, a
   assert.ok(region, "the Explore view has a polite status region while the map code loads");
   assert.equal(region.textContent, "", "the region is silent until the map is on the screen");
 
-  await landMap();
-  assert.ok(mapShows(), "the map lands");
+  // The map code lands 50 ms after the box showed: the faint flash of the issue (#249, Explore at 4x CPU).
+  await tick(50);
+  const fallback = loadingBox();
+  assert.ok(fallback, "the fallback of the map code shows the loading box");
+  await landMap(() => loadingBox() !== fallback);
+  const box = loadingBox();
+  assert.ok(box && !mapShows(), "the map waits, and the map code shows its own box, because the box showed only 50 ms ago");
+  assert.equal(box.getAnimations()[0].startTime, fallback.getAnimations()[0].startTime, "the new box keeps the start time of the fallback box, so it does not fade in again (#238)");
+  assert.deepEqual(speaking().map((element) => element.textContent), [LOADING_SAID], "only the loading state speaks: nothing says that the map loaded yet");
+  await tick(449);
+  assert.ok(!mapShows(), "1 ms before the box showed for 500 ms, the map still waits");
+  await tick(1);
+  assert.ok(mapShows(), "the map lands when the box showed for 500 ms");
   assert.ok(loadedRegion() === region, "the region was in the page, silent, before its text changed, so a screen reader hears the change");
   assert.equal(region.textContent, MESSAGE, "the region says that the map loaded");
   // The map summary shows at once, but it does not speak: some screen readers read a status region that mounts with text (#218).
@@ -182,6 +195,28 @@ test("when the catalog lands after the map code, one polite status says so once 
   assert.deepEqual(speaking().map((element) => element.textContent), [MESSAGE], "only one status region speaks, and it says that the map loaded");
 });
 
+test("when the catalog lands less than 500 ms after the box showed, the map waits until then (#249)", async (t) => {
+  // The map code is here. A new provider (another program) loads the catalog, and the box fades in as in a browser.
+  const tick = useClock(t);
+  await loadMapCodeFirst(t);
+  animateLoadingBoxes(t, tick.clock);
+  const root = newRoot(t);
+  await act(async () => root.render(page("test/explore-loaded-status/min-show", "first visit")));
+  const box = loadingBox();
+  assert.ok(box, "the loading box is in the page");
+  // The box fades in at 300 ms. The catalog lands 50 ms later.
+  await tick(350);
+  await act(async () => answer());
+  assert.ok(!mapShows() && loadingBox() === box, "the map waits, and the same box stays, because it showed only 50 ms ago");
+  assert.deepEqual(speaking().map((element) => element.textContent), [LOADING_SAID], "only the loading state speaks: nothing says that the map loaded yet");
+  await tick(449);
+  assert.ok(!mapShows(), "1 ms before the box showed for 500 ms, the map still waits");
+  await tick(1);
+  assert.ok(mapShows(), "the map lands when the box showed for 500 ms");
+  assert.equal(loadingBox(), undefined, "the map replaces the loading box");
+  assert.deepEqual(speaking().map((element) => element.textContent), [MESSAGE], "one status region says that the map loaded");
+});
+
 test("when the catalog load fails, only the alert speaks, and after Try again one polite status says so once (#211)", async (t) => {
   // The provider sends the raw error to the console (#145). Keep the test output clean.
   t.mock.method(console, "error", () => {});
@@ -223,6 +258,8 @@ test("a load that ends within the delay shows and says nothing, also when the ma
   // The map code is here. A new provider (another program) loads the catalog, and it lands within the delay.
   const tick = useClock(t);
   await loadMapCodeFirst(t);
+  // The box fades in as in a browser. It did not show yet, so it does not hold the map (#249).
+  animateLoadingBoxes(t, tick.clock);
   const root = newRoot(t);
   await act(async () => root.render(page("test/explore-loaded-status/fast-load", "first visit")));
   const region = loadedRegion();
