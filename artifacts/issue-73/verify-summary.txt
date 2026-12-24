@@ -1,0 +1,48 @@
+Verify record for #73 (pathways per program), branch claude/73-pathways-per-program.
+Source head before the records commit: a624a2ba (fix: 500a651f, 2be6f63a, 1f84f458; docs: 0747dd5c). Base: origin/master 1d76a76e.
+Steps from .github/workflows/ci.yml, run locally (GitHub Actions does not run: billing).
+Node v22.23.5 and npm 10.9.9 on this machine. CI uses Node 24. package.json engines allow ^22.23.0.
+
+Step                     Exit  Result                                   Log
+npm ci                   0     installed                                verify-npm-ci.log
+npm run typecheck        0     tsc --noEmit clean                       verify-typecheck.log
+npm test                 0     565 tests, 565 pass, 0 fail              verify-test.log
+npm run build            0     vite build, "Build complete."            verify-build.log
+                               No SecurityFatalError.
+Base: 557 tests. The change adds 12 tests and removes 4:
+  +11 tests/program-pathways.test.ts (new file).
+  +1  tests/pathways-page.test.ts: the Map-tier Paths page with no pathway file shows the empty state (#138 text check kept).
+  -4  tests/published-programs.test.ts: "path pages stay out of the sitemap and get noindex until #73" (one per Map-tier program).
+      tests/program-pathways.test.ts now checks the same sitemap facts, and the course pages of those programs.
+Red first: the lookup test failed with ERR_MODULE_NOT_FOUND (lib/pathways), the server tests showed the paths of MSCS Seattle
+on Map-tier pages, and the 4 client tests failed with "no empty state", "career target: systems" and "the card counts paths".
+Four older tests used a test catalog key and expected paths. They now use the key of MSCS Seattle, the only program with paths:
+  tests/catalog-retry-focus.test.ts (Paths row), tests/explore-loaded-status.test.ts (career target),
+  tests/set-target-focus.test.ts (#290), tests/pathways-page.test.ts (#138 Map-tier text, with the Map-tier catalog).
+
+Mutation check: node artifacts/issue-73/mutation.cjs (exit 0, mutation.log)
+  M1 the old bug: every program gets the paths of MSCS Seattle   CAUGHT, 11 of 14 tests fail
+  M2 a saved career target is restored with no check              CAUGHT, 1 test fails
+  M3 the course card keeps Required by with no paths              CAUGHT, 1 test fails
+  M4 the map keeps Pathway relevance with no paths                CAUGHT, 1 test fails
+  M5 every program lists the path pages of MSCS Seattle           CAUGHT, 4 tests fail
+  M6 the sitemap keeps Paths for a program with no paths          CAUGHT, 4 tests fail
+  The script restores each file. git diff --exit-code on lib, components, app: exit 0.
+
+Live walk on the production runtime: vite preview with workerd, Playwright chromium.
+  NODE_PATH="$(npm root -g)" node artifacts/issue-73/live-walk.cjs http://127.0.0.1:8873
+  Final run: 97 PASS, 0 FAIL, exit 0 (live-walk.log).
+  Sizes 390x844 and 1440x900. Keyboard (Tab, Enter) and pointer (click).
+  Map-tier (Boston MSCS): Paths shows the empty state at once (no loading box), noindex, no Become control,
+    no persona text of MSCS Seattle, no side scroll, nothing covers it. "Open the course map" opens Explore by Enter and by click.
+    /pathways/systems answers 404. /courses/cs-5500 has no "Paths that use it". Course cards have no "Required by".
+    A career target and edited paths saved under this key before #73 do not show (Paths, map overlay, Pathway relevance).
+  MSCS Seattle: five personas and the Become control stay. Enter and click on a persona set the career target,
+    and the Become control follows. /pathways/systems answers 200. cs-5335 lists its paths. Cards keep "Required by".
+  Sitemap: the five path pages of MSCS Seattle, no Paths page of the Map-tier program, its course pages stay.
+  No page errors. Screenshots: map-paths-390x844.png, map-paths-1440x900.png, seattle-paths-390x844.png, seattle-paths-1440x900.png.
+  The first run had 4 FAIL lines from 2 script bugs, not product bugs: the text "Systems" also matched the description of
+  Machine Learning ("data-driven systems"), and the map help text names the persona overlay on every map.
+  The script now matches the persona name only, and checks the overlay toggle, its legend and the summary words.
+The preview stopped by process group (npm, vite and workerd).
+The build output (dist .vinext .next .cloudflare next-env.d.ts) is deleted.

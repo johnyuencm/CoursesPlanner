@@ -1,0 +1,98 @@
+PASS sitemap lists the path pages of MSCS Seattle
+PASS sitemap lists no Paths page of the Map-tier program
+PASS sitemap keeps the course pages of the Map-tier program
+PASS 390x844 Map-tier: /pathways answers 200 (status 200)
+PASS 390x844 Map-tier: the page heading is Paths
+PASS 390x844 Map-tier: the empty state shows
+PASS 390x844 Map-tier: Paths is noindex (noindex, follow)
+PASS 390x844 Map-tier: the top bar has no Become control
+PASS 390x844 Map-tier: no persona of MSCS Seattle shows
+PASS 390x844 Map-tier: no loading box
+PASS 390x844 Map-tier: no side scroll (0 px)
+PASS 390x844 Map-tier: nothing covers the empty state
+PASS 390x844 Map-tier: keyboard: Tab reaches Open the course map (10 presses)
+PASS 390x844 Map-tier: keyboard: the link shows the focus ring
+PASS 390x844 Map-tier: keyboard: Enter opens Explore (http://127.0.0.1:8873/northeastern/computer-science-mscs-976b977119/explore)
+PASS 390x844 Map-tier: pointer: a click opens Explore (http://127.0.0.1:8873/northeastern/computer-science-mscs-976b977119/explore)
+PASS 390x844 Map-tier: Paths: no page errors
+PASS 390x844 Map-tier: /courses/cs-5500 answers 200 (status 200)
+PASS 390x844 Map-tier: the course page shows no Paths that use it
+PASS 390x844 Map-tier: course page: no page errors
+PASS 390x844 Map-tier: the course cards show their dependency rows (18 cards)
+PASS 390x844 Map-tier: no course card has a Required by row
+PASS 390x844 Map-tier: Courses: no page errors
+PASS 390x844 Map-tier: saved data: Paths still shows the empty state
+PASS 390x844 Map-tier: saved data: the saved paths do not show
+PASS 390x844 Map-tier: saved data: the map shows
+PASS 390x844 Map-tier: saved data: the map has no persona overlay (0 toggles)
+PASS 390x844 Map-tier: saved data: the course panel has no Pathway relevance row
+PASS 390x844 Map-tier: saved data: no page errors
+PASS 390x844 Map-tier: /pathways/systems answers 404 (status 404)
+PASS 390x844 MSCS Seattle: /pathways answers 200 (status 200)
+PASS 390x844 MSCS Seattle: the page heading asks the persona question
+PASS 390x844 MSCS Seattle: five persona buttons
+PASS 390x844 MSCS Seattle: the top bar has the Become control
+PASS 390x844 MSCS Seattle: Paths is not noindex
+PASS 390x844 MSCS Seattle: no side scroll (0 px)
+PASS 390x844 MSCS Seattle: keyboard: Tab reaches the Machine Learning persona (15 presses)
+PASS 390x844 MSCS Seattle: keyboard: the persona shows the focus ring
+PASS 390x844 MSCS Seattle: keyboard: Enter selects the persona
+PASS 390x844 MSCS Seattle: keyboard: the Become control follows (machine-learning)
+PASS 390x844 MSCS Seattle: pointer: a click selects the persona
+PASS 390x844 MSCS Seattle: pointer: the Become control follows (systems)
+PASS 390x844 MSCS Seattle: Paths: no page errors
+PASS 390x844 MSCS Seattle: /pathways/systems answers 200 (status 200)
+PASS 390x844 MSCS Seattle: the path page names the path
+PASS 390x844 MSCS Seattle: path page: no page errors
+PASS 390x844 MSCS Seattle: the course page lists the paths that use it
+PASS 390x844 MSCS Seattle: course page: no page errors
+PASS 390x844 MSCS Seattle: the course cards keep their Required by row
+PASS 390x844 MSCS Seattle: Courses: no page errors
+PASS 1440x900 Map-tier: /pathways answers 200 (status 200)
+PASS 1440x900 Map-tier: the page heading is Paths
+PASS 1440x900 Map-tier: the empty state shows
+PASS 1440x900 Map-tier: Paths is noindex (noindex, follow)
+PASS 1440x900 Map-tier: the top bar has no Become control
+PASS 1440x900 Map-tier: no persona of MSCS Seattle shows
+PASS 1440x900 Map-tier: no loading box
+PASS 1440x900 Map-tier: no side scroll (0 px)
+PASS 1440x900 Map-tier: nothing covers the empty state
+PASS 1440x900 Map-tier: keyboard: Tab reaches Open the course map (13 presses)
+PASS 1440x900 Map-tier: keyboard: the link shows the focus ring
+PASS 1440x900 Map-tier: keyboard: Enter opens Explore (http://127.0.0.1:8873/northeastern/computer-science-mscs-976b977119/explore)
+PASS 1440x900 Map-tier: pointer: a click opens Explore (http://127.0.0.1:8873/northeastern/computer-science-mscs-976b977119/explore)
+PASS 1440x900 Map-tier: Paths: no page errors
+PASS 1440x900 Map-tier: /courses/cs-5500 answers 200 (status 200)
+PASS 1440x900 Map-tier: the course page shows no Paths that use it
+PASS 1440x900 Map-tier: course page: no page errors
+PASS 1440x900 Map-tier: the course cards show their dependency rows (18 cards)
+PASS 1440x900 Map-tier: no course card has a Required by row
+PASS 1440x900 Map-tier: Courses: no page errors
+PASS 1440x900 Map-tier: saved data: Paths still shows the empty state
+PASS 1440x900 Map-tier: saved data: the saved paths do not show
+PASS 1440x900 Map-tier: saved data: the map shows
+PASS 1440x900 Map-tier: saved data: the map has no persona overlay (0 toggles)
+PASS 1440x900 Map-tier: saved data: the course panel has no Pathway relevance row
+PASS 1440x900 Map-tier: saved data: no page errors
+PASS 1440x900 Map-tier: /pathways/systems answers 404 (status 404)
+PASS 1440x900 MSCS Seattle: /pathways answers 200 (status 200)
+PASS 1440x900 MSCS Seattle: the page heading asks the persona question
+PASS 1440x900 MSCS Seattle: five persona buttons
+PASS 1440x900 MSCS Seattle: the top bar has the Become control
+PASS 1440x900 MSCS Seattle: Paths is not noindex
+PASS 1440x900 MSCS Seattle: no side scroll (0 px)
+PASS 1440x900 MSCS Seattle: keyboard: Tab reaches the Machine Learning persona (18 presses)
+PASS 1440x900 MSCS Seattle: keyboard: the persona shows the focus ring
+PASS 1440x900 MSCS Seattle: keyboard: Enter selects the persona
+PASS 1440x900 MSCS Seattle: keyboard: the Become control follows (machine-learning)
+PASS 1440x900 MSCS Seattle: pointer: a click selects the persona
+PASS 1440x900 MSCS Seattle: pointer: the Become control follows (systems)
+PASS 1440x900 MSCS Seattle: Paths: no page errors
+PASS 1440x900 MSCS Seattle: /pathways/systems answers 200 (status 200)
+PASS 1440x900 MSCS Seattle: the path page names the path
+PASS 1440x900 MSCS Seattle: path page: no page errors
+PASS 1440x900 MSCS Seattle: the course page lists the paths that use it
+PASS 1440x900 MSCS Seattle: course page: no page errors
+PASS 1440x900 MSCS Seattle: the course cards keep their Required by row
+PASS 1440x900 MSCS Seattle: Courses: no page errors
+97 PASS, 0 FAIL
