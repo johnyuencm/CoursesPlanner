@@ -1,0 +1,15 @@
+# Slice UA333-3 RED: the #325 runner of f443c09 leaves its temp folder. node v22.23.5
+$ TMPDIR=<empty scratch folder> node artifacts/issue-325/mutants.mjs
+exit=0, RESULT: PASS lines: 22
+issue325-mutants-* folders left in TMPDIR after the run: 1
+
+# Slice UA333-3 GREEN 1: the runner of the working tree (exit handler) on HEAD f443c09, normal exit.
+$ TMPDIR=<empty scratch folder> node artifacts/issue-325/mutants.mjs
+exit=0, RESULT: PASS lines: 22
+issue325-mutants-* folders left in TMPDIR after the run: 0
+
+# Slice UA333-3 GREEN 2: the same runner on a scratch git repo that holds the record and the test of 2fcb2e0 (no node_modules), so a mutation does not apply.
+$ cd <scratch repo at 2fcb2e0> && TMPDIR=<empty scratch folder> node <worktree>/artifacts/issue-325/mutants.mjs
+exit=2
+bundle guard: || to &&: mutation not applied: "|| { echo \"STOP" is in the file 0 times, not 1
+issue325-mutants-* folders left in TMPDIR after the run: 0

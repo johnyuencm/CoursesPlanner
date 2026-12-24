@@ -2,11 +2,12 @@
 // Same method as docs/reviews/2026-12-23-issue242-mutants.mjs. Run from a CoursesPlanner checkout after npm ci:
 //   node artifacts/issue-325/mutants.mjs
 // The script exports HEAD to one new temp folder and edits only that copy. It never writes to the checkout.
+// It removes the temp folder when it exits, also on exit 1 and exit 2 (#328, UA333-3).
 // A right record (want 0) is a record that the tests must pass, for example after an edit that keeps each rule (#328).
 // Exit 0: the tests pass on "none" and on each right record, and fail on each mutant. Exit 1: a result is wrong.
 // Exit 2: a mutation does not apply.
 import { execFileSync, spawnSync } from "node:child_process";
-import { mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 
@@ -57,6 +58,7 @@ const mutants = [
 ];
 
 const dir = mkdtempSync(path.join(tmpdir(), "issue325-mutants-"));
+process.on("exit", () => rmSync(dir, { recursive: true, force: true }));
 execFileSync("tar", ["-x", "-C", dir], { input: execFileSync("git", ["archive", "--format=tar", "HEAD", DOC, TEST], { cwd: repo }) });
 const original = readFileSync(path.join(dir, DOC), "utf8");
 const head = execFileSync("git", ["rev-parse", "--short", "HEAD"], { cwd: repo, encoding: "utf8" }).trim();
