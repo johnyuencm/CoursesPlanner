@@ -1,10 +1,10 @@
 // A view can render before the map code lands and run its effect after it: here a hidden view, shown after another view loaded the code.
 // It must show the map, not stay on the loading box (#331).
-// A view that mounts after the code landed shows the map in its first render, also before its effect runs.
+// A view that mounts after the code landed shows the map in its first render, also before its effect runs, and renders once.
 import { strict as assert } from "node:assert";
 import { register } from "node:module";
 import test from "node:test";
-import { Activity, createElement } from "react";
+import { Activity, Profiler, createElement } from "react";
 import { AppRouterContext } from "next/dist/shared/lib/app-router-context.shared-runtime";
 import { SearchParamsContext } from "next/dist/shared/lib/hooks-client-context.shared-runtime";
 
@@ -32,10 +32,12 @@ test("a view whose effect runs after the map code landed shows the map, and a la
 
   const root = createRoot(document.body.appendChild(document.createElement("div")) as unknown as Element);
   t.after(() => root.unmount());
+  // Each commit in which the later view renders.
+  const phases: string[] = [];
   const render = (mode: "hidden" | "visible", later = false) => root.render(createElement(AppRouterContext.Provider, { value: {} as never },
     createElement(SearchParamsContext.Provider, { value: new URLSearchParams() },
       createElement(AppProvider, { catalogKey: DEFAULT_CATALOG_KEY, children: createElement("main", null,
-        createElement(ExploreWorkspace), createElement(Activity, { mode, children: createElement(ExploreWorkspace) }), later && createElement(ExploreWorkspace)) }))));
+        createElement(ExploreWorkspace), createElement(Activity, { mode, children: createElement(ExploreWorkspace) }), later && createElement(Profiler, { id: "later", onRender: (_id, phase) => phases.push(phase) }, createElement(ExploreWorkspace))) }))));
   const maps = () => document.body.textContent.split("MAP;").length - 1;
   const settle = async (done: () => boolean) => { for (let tries = 0; tries < 400 && !done(); tries += 1) await new Promise((resolve) => setTimeout(resolve, 5)); };
 
@@ -48,4 +50,7 @@ test("a view whose effect runs after the map code landed shows the map, and a la
   // flushSync ends with the first commit of the later view. An update from its effect would come in a later render.
   flushSync(() => render("visible", true));
   assert.equal(maps(), 3, "a later view shows the map in its first render, with no loading box");
+  // Its effect keeps the view that its first render had, so it does not render again.
+  await new Promise((resolve) => setTimeout(resolve, 100));
+  assert.deepEqual(phases, ["mount"], "a later view renders once");
 });

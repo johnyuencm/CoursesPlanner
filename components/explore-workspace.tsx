@@ -22,7 +22,9 @@ function useMapView() {
   const [loaded, setLoaded] = useState<{ view: MapView } | { error: unknown } | null>(() => (mapView ? { view: mapView } : null));
   useEffect(() => {
     // The code can land between the first render and this effect, so the view takes it here too.
-    if (mapView) { setLoaded({ view: mapView }); return; }
+    // A view that has it from its first render keeps that state, so it does not render again.
+    const view = mapView;
+    if (view) { setLoaded((previous) => previous ?? { view }); return; }
     let mounted = true;
     import("@/components/course-graph").then(
       (graph) => {
