@@ -199,6 +199,15 @@ test("a plan backup names its catalog key and catalog edition, and restores in t
   assert.deepEqual(parsePlanBackup(text, BACKUP), { plan, warning: null });
 });
 
+test("restore refuses a backup of another program and names that program, before it checks the plan (#77)", () => {
+  const other = "northeastern/cybersecurity-ms-429a5fa183";
+  const refusal = `This backup is for another program (${other}). Open that program, then restore the backup there.`;
+  assert.throws(() => parsePlanBackup(serializePlanBackup(emptyPlan(), { key: other, edition: "2026-2027" }), BACKUP), { message: refusal });
+  // The plan of another program can have codes that this program does not accept. The program is the useful reason.
+  const otherPlan = JSON.stringify({ ...emptyPlan(), catalogKey: other, completedCourses: ["not a code"] });
+  assert.throws(() => parsePlanBackup(otherPlan, BACKUP), { message: refusal });
+});
+
 test("blocked storage export downloads raw recovery data instead of an empty plan backup", () => {
   const emptyBackup = serializePlanBackup(emptyPlan(), BACKUP);
   const corruptStored = "{not-json";

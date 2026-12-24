@@ -803,12 +803,19 @@ export function parsePlanBackup(text: string, catalog: BackupCatalog): { plan: S
   if (backupSize(text) > MAX_PLAN_BACKUP_BYTES) {
     throw new Error("Plan backup is too large.");
   }
+  let data: unknown;
   try {
-    return { plan: parsePlan(migratePlan(JSON.parse(text)), catalogCodeGrammar(null, catalog.key)), warning: null };
+    data = JSON.parse(text);
   } catch (error) {
     if (error instanceof SyntaxError) throw new Error("Plan backup must be valid JSON.");
     throw error;
   }
+  // The program comes first: the plan of another program can have codes that this program does not accept.
+  const backupKey = isRecord(data) ? data.catalogKey : undefined;
+  if (backupKey !== undefined && backupKey !== catalog.key) {
+    throw new Error(`This backup is for another program (${backupKey}). Open that program, then restore the backup there.`);
+  }
+  return { plan: parsePlan(migratePlan(data), catalogCodeGrammar(null, catalog.key)), warning: null };
 }
 
 type PlanStorage = Pick<Storage, "getItem" | "setItem" | "removeItem">;
