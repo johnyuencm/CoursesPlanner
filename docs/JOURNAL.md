@@ -2,6 +2,10 @@
 
 This file is the index. A short line stays here. A longer note lives in [`journal/entries/`](journal/entries/).
 
+## 2026-12-24
+
+- [Merge run 00:50 UTC](journal/entries/2026-12-24-merge-run-0050.md) — merged #332 (#172).
+
 ## 2026-12-23
 
 - [Merge run 22:48 UTC](journal/entries/2026-12-23-merge-run-2248.md) — merged #326 (#173).
