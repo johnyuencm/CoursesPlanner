@@ -1,0 +1,39 @@
+# Verify at HEAD fdc3545 (branch claude/328-audit-record-nits, base 2fcb2e0), node v22.23.5, npm 10.9.9.
+
+$ npm run typecheck
+> neu-mscs-course-planner@1.0.0 typecheck
+> tsc --noEmit
+exit=0
+
+$ npm test
+# tests 612
+# suites 0
+# pass 612
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+exit=0
+
+$ npx tsx --test tests/audit-decisions.test.ts
+ok 1 - the recheck runs the build, the bundle loop and the vinext check before the accept gate (\#242)
+ok 2 - each line of the Worker bundle loop has a string from the package code and a control count (\#242)
+ok 3 - the open owner items link to the Decisions table and do not repeat a status (\#242)
+ok 4 - each package of a Decisions row that says No has a line in the bundle loop, or Evidence says why it has none (\#242, \#325)
+ok 5 - the recorded loop output has the loop lines, each with control above 0 and bundle 0 (\#242)
+ok 6 - the loop greps the Worker bundle that the Scope line names (\#242)
+ok 7 - each Decisions row that accepts a finding says No for the Worker bundle (\#325)
+ok 8 - the bundle loop prints STOP only when the Worker bundle folder is missing or empty, and then no counts (review 2026-12-24 0131, CR323-4; \#328, UA333-1)
+ok 9 - the owner answers are a step after the accept gate, not part of the step for each finding (review 2026-12-24 0131, CR329-1)
+ok 10 - a reject replaces the whole Decision cell, and a finding that stays after npm audit fix goes to step 6 (review 2026-12-24 0131, CR329-2, CR323-3)
+ok 11 - the stop, the version bump, the owner reject and the old bundle are covered (review 2026-12-24 0504, AD-1 to AD-4)
+ok 12 - section() skips heading lines in a fenced code block (\#328, N3)
+ok 13 - a stop in the accept step skips each later step, and each later step says so (\#328, TP333-3)
+ok 14 - the owner issue closes only after the pull request that applies the answers merges (\#328, N1, TP333-4)
+ok 15 - each Owner step that starts the recheck now replaces the whole start sentence of the \#321 body (\#328, N2)
+# tests 15
+# pass 15
+# fail 0
+exit=0
+
+Mutant runners: see artifacts/issue-328/mutants-head.log (#325 runner exit 0, 22 of 22 PASS; #242 runner exit 0, 10 of 10 PASS).

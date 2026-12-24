@@ -1,0 +1,16 @@
+# Slice N1 RED: new test 14 on the record of 925e882 (step 7 closes the owner issue when "this file shows it"). node v22.23.5
+$ npx tsx --test --test-reporter=tap tests/audit-decisions.test.ts
+exit=1
+not ok 14 - the owner issue closes only after the pull request that applies the answers merges (\#328, N1, TP333-4)
+# tests 14
+# pass 13
+# fail 1
+  error: 'the owner answers step closes the owner issue only after the merge'
+
+# Slice N1 GREEN: test file on the working tree (step 7 and Owner steps close the owner issue only after the merge)
+$ npx tsx --test --test-reporter=tap tests/audit-decisions.test.ts
+ok 14 - the owner issue closes only after the pull request that applies the answers merges (\#328, N1, TP333-4)
+# tests 14
+# pass 14
+# fail 0
+exit=0

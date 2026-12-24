@@ -1,0 +1,90 @@
+# Slice N3 RED 1: the new test (last test) with the base section() logic; only the text parameter is new. Base 2fcb2e0, node v22.23.5
+$ npx tsx --test --test-reporter=tap tests/audit-decisions.test.ts
+ok 1 - the recheck runs the build, the bundle loop and the vinext check before the accept gate (\#242)
+ok 2 - each line of the Worker bundle loop has a string from the package code and a control count (\#242)
+ok 3 - the open owner items link to the Decisions table and do not repeat a status (\#242)
+ok 4 - each package of a Decisions row that says No has a line in the bundle loop, or Evidence says why it has none (\#242, \#325)
+ok 5 - the recorded loop output has the loop lines, each with control above 0 and bundle 0 (\#242)
+ok 6 - the loop greps the Worker bundle that the Scope line names (\#242)
+ok 7 - each Decisions row that accepts a finding says No for the Worker bundle (\#325)
+ok 8 - the bundle loop prints STOP only when the Worker bundle folder is missing or empty (review 2026-12-24 0131, CR323-4)
+ok 9 - the owner answers are a step after the accept gate, not part of the step for each finding (review 2026-12-24 0131, CR329-1)
+ok 10 - a reject replaces the whole Decision cell, and a finding that stays after npm audit fix goes to step 6 (review 2026-12-24 0131, CR329-2, CR323-3)
+ok 11 - the stop, the version bump, the owner reject and the old bundle are covered (review 2026-12-24 0504, AD-1 to AD-4)
+not ok 12 - section() skips heading lines in a fenced code block (\#328, N3)
+  expected: |-
+  actual: '```'
+# tests 12
+# pass 11
+# fail 1
+exit=1
+
+# Slice N3 RED 2: a right record fails at base. Copy of base 2fcb2e0 (doc and test) with one line '## Install, audit and build' at the top of the Evidence bash block.
+$ (in the copy) tsx --test --test-reporter=tap tests/audit-decisions.test.ts
+ok 1 - the recheck runs the build, the bundle loop and the vinext check before the accept gate (\#242)
+ok 2 - each line of the Worker bundle loop has a string from the package code and a control count (\#242)
+ok 3 - the open owner items link to the Decisions table and do not repeat a status (\#242)
+not ok 4 - each package of a Decisions row that says No has a line in the bundle loop, or Evidence says why it has none (\#242, \#325)
+  error: 'the fflate row names vinext, but the loop has no line for vinext. Add a loop line for vinext, or an Evidence bullet that starts with "- The loop has no line for `vinext`"'
+ok 5 - the recorded loop output has the loop lines, each with control above 0 and bundle 0 (\#242)
+ok 6 - the loop greps the Worker bundle that the Scope line names (\#242)
+ok 7 - each Decisions row that accepts a finding says No for the Worker bundle (\#325)
+ok 8 - the bundle loop prints STOP only when the Worker bundle folder is missing or empty (review 2026-12-24 0131, CR323-4)
+ok 9 - the owner answers are a step after the accept gate, not part of the step for each finding (review 2026-12-24 0131, CR329-1)
+ok 10 - a reject replaces the whole Decision cell, and a finding that stays after npm audit fix goes to step 6 (review 2026-12-24 0131, CR329-2, CR323-3)
+not ok 11 - the stop, the version bump, the owner reject and the old bundle are covered (review 2026-12-24 0504, AD-1 to AD-4)
+  error: 'AD-4: the old build output goes before the build'
+# tests 11
+# pass 9
+# fail 2
+exit=1
+
+# Slice N3 GREEN 1: section() skips fenced code blocks. Worktree on base 2fcb2e0 plus the change, node v22.23.5
+$ npx tsx --test --test-reporter=tap tests/audit-decisions.test.ts
+ok 1 - the recheck runs the build, the bundle loop and the vinext check before the accept gate (\#242)
+ok 2 - each line of the Worker bundle loop has a string from the package code and a control count (\#242)
+ok 3 - the open owner items link to the Decisions table and do not repeat a status (\#242)
+ok 4 - each package of a Decisions row that says No has a line in the bundle loop, or Evidence says why it has none (\#242, \#325)
+ok 5 - the recorded loop output has the loop lines, each with control above 0 and bundle 0 (\#242)
+ok 6 - the loop greps the Worker bundle that the Scope line names (\#242)
+ok 7 - each Decisions row that accepts a finding says No for the Worker bundle (\#325)
+ok 8 - the bundle loop prints STOP only when the Worker bundle folder is missing or empty (review 2026-12-24 0131, CR323-4)
+ok 9 - the owner answers are a step after the accept gate, not part of the step for each finding (review 2026-12-24 0131, CR329-1)
+ok 10 - a reject replaces the whole Decision cell, and a finding that stays after npm audit fix goes to step 6 (review 2026-12-24 0131, CR329-2, CR323-3)
+ok 11 - the stop, the version bump, the owner reject and the old bundle are covered (review 2026-12-24 0504, AD-1 to AD-4)
+ok 12 - section() skips heading lines in a fenced code block (\#328, N3)
+# tests 12
+# pass 12
+# fail 0
+exit=0
+
+# Slice N3 GREEN 2: the same right record (the '## ' line in the Evidence bash block) with the new test file.
+$ (in the copy) tsx --test --test-reporter=tap tests/audit-decisions.test.ts
+ok 1 - the recheck runs the build, the bundle loop and the vinext check before the accept gate (\#242)
+ok 2 - each line of the Worker bundle loop has a string from the package code and a control count (\#242)
+ok 3 - the open owner items link to the Decisions table and do not repeat a status (\#242)
+ok 4 - each package of a Decisions row that says No has a line in the bundle loop, or Evidence says why it has none (\#242, \#325)
+ok 5 - the recorded loop output has the loop lines, each with control above 0 and bundle 0 (\#242)
+ok 6 - the loop greps the Worker bundle that the Scope line names (\#242)
+ok 7 - each Decisions row that accepts a finding says No for the Worker bundle (\#325)
+ok 8 - the bundle loop prints STOP only when the Worker bundle folder is missing or empty (review 2026-12-24 0131, CR323-4)
+ok 9 - the owner answers are a step after the accept gate, not part of the step for each finding (review 2026-12-24 0131, CR329-1)
+ok 10 - a reject replaces the whole Decision cell, and a finding that stays after npm audit fix goes to step 6 (review 2026-12-24 0131, CR329-2, CR323-3)
+ok 11 - the stop, the version bump, the owner reject and the old bundle are covered (review 2026-12-24 0504, AD-1 to AD-4)
+ok 12 - section() skips heading lines in a fenced code block (\#328, N3)
+# tests 12
+# pass 12
+# fail 0
+exit=0
+
+# Slice N3 RED 3: the extended #325 runner before the commit. HEAD is base 2fcb2e0, so the runner tests the base doc and test.
+$ node artifacts/issue-325/mutants.mjs
+reject: no "must not still say"          RESULT: PASS (want test exit 1; test exit=1)
+  not ok 10 - a reject replaces the whole Decision cell, and a finding that stays after npm audit fix goes to step 6 (review 2026-12-24 0131, CR329-2, CR323-3)
+    error: 'the reject bullet says that the row must not still say "Accepted by an agent"'
+Evidence: "## " comment in the bash block RESULT: FAIL (want test exit 0; test exit=1)
+  not ok 4 - each package of a Decisions row that says No has a line in the bundle loop, or Evidence says why it has none (\#242, \#325)
+    error: 'the fflate row names vinext, but the loop has no line for vinext. Add a loop line for vinext, or an Evidence bullet that starts with "- The loop has no line for `vinext`"'
+  not ok 11 - the stop, the version bump, the owner reject and the old bundle are covered (review 2026-12-24 0504, AD-1 to AD-4)
+    error: 'AD-4: the old build output goes before the build'
+exit=1

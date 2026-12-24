@@ -1,0 +1,101 @@
+# Mutant runners at HEAD fdc3545, node v22.23.5, npm 10.9.9. TMPDIR is an empty scratch folder.
+
+$ node artifacts/issue-325/mutants.mjs
+# HEAD fdc3545, copy in a new temp folder, node v22.23.5
+none                                     RESULT: PASS (want test exit 0; test exit=0)
+htmlparser2 out of the loop and output   RESULT: PASS (want test exit 1; test exit=1)
+  not ok 4 - each package of a Decisions row that says No has a line in the bundle loop, or Evidence says why it has none (\#242, \#325)
+    error: 'the domutils row names htmlparser2, but the loop has no line for htmlparser2. Add a loop line for htmlparser2, or an Evidence bullet that starts with "- The loop has no line for `htmlparser2`"'
+domutils and parse5 rows say Yes         RESULT: PASS (want test exit 1; test exit=1)
+  not ok 7 - each Decisions row that accepts a finding says No for the Worker bundle (\#325)
+    error: 'the domutils row says "Accepted", but "Yes" for the Worker bundle'
+satori out of the loop and output        RESULT: PASS (want test exit 1; test exit=1)
+  not ok 4 - each package of a Decisions row that says No has a line in the bundle loop, or Evidence says why it has none (\#242, \#325)
+    error: 'the fflate row names satori, but the loop has no line for satori. Add a loop line for satori, or an Evidence bullet that starts with "- The loop has no line for `satori`"'
+css-select out of the loop and output    RESULT: PASS (want test exit 1; test exit=1)
+  not ok 4 - each package of a Decisions row that says No has a line in the bundle loop, or Evidence says why it has none (\#242, \#325)
+    error: 'the css-what row names css-select, but the loop has no line for css-select. Add a loop line for css-select, or an Evidence bullet that starts with "- The loop has no line for `css-select`"'
+domutils row: lower-case accepted, Yes   RESULT: PASS (want test exit 1; test exit=1)
+  not ok 7 - each Decisions row that accepts a finding says No for the Worker bundle (\#325)
+    error: 'the domutils row says "Accepted", but "Yes" for the Worker bundle'
+htmlparser2 freed outside Evidence       RESULT: PASS (want test exit 1; test exit=1)
+  not ok 4 - each package of a Decisions row that says No has a line in the bundle loop, or Evidence says why it has none (\#242, \#325)
+    error: 'the domutils row names htmlparser2, but the loop has no line for htmlparser2. Add a loop line for htmlparser2, or an Evidence bullet that starts with "- The loop has no line for `htmlparser2`"'
+bundle guard: test -n to test -z         RESULT: PASS (want test exit 1; test exit=1)
+  not ok 8 - the bundle loop prints STOP only when the Worker bundle folder is missing or empty, and then no counts (review 2026-12-24 0131, CR323-4; \#328, UA333-1)
+    error: for a missing bundle folder the guard must print STOP. It printed "fflate | invalid zip data | control 0 | bundle 0
+bundle guard: || to &&                   RESULT: PASS (want test exit 1; test exit=1)
+  not ok 8 - the bundle loop prints STOP only when the Worker bundle folder is missing or empty, and then no counts (review 2026-12-24 0131, CR323-4; \#328, UA333-1)
+    error: for a missing bundle folder the guard must print STOP. It printed ""
+bundle guard: always STOP                RESULT: PASS (want test exit 1; test exit=1)
+  not ok 8 - the bundle loop prints STOP only when the Worker bundle folder is missing or empty, and then no counts (review 2026-12-24 0131, CR323-4; \#328, UA333-1)
+    error: for a full bundle folder the guard must not print STOP. It printed "STOP: no Worker bundle at /tmp/claude-0/-home-user-workspace/39fd4301-a6c9-597f-b9e7-77c9f568c064/scratchpad/tmp-final/bundle-guard-xwTId1/full. Check that npm run build exited 0. docs/deploy.md says where the build writes the bundle."
+bundle guard: loop runs after STOP       RESULT: PASS (want test exit 1; test exit=1)
+  not ok 8 - the bundle loop prints STOP only when the Worker bundle folder is missing or empty, and then no counts (review 2026-12-24 0131, CR323-4; \#328, UA333-1)
+    error: for a missing bundle folder the loop must print no count line
+bundle guard: STOP with no recovery step RESULT: PASS (want test exit 1; test exit=1)
+  not ok 8 - the bundle loop prints STOP only when the Worker bundle folder is missing or empty, and then no counts (review 2026-12-24 0131, CR323-4; \#328, UA333-1)
+    error: 'the STOP line tells the reader to check npm run build'
+step 7: no skip after a stop             RESULT: PASS (want test exit 1; test exit=1)
+  not ok 9 - the owner answers are a step after the accept gate, not part of the step for each finding (review 2026-12-24 0131, CR329-1)
+    error: 'a stop in step 6 skips the owner answers'
+  not ok 13 - a stop in the accept step skips each later step, and each later step says so (\#328, TP333-3)
+    error: 'step 7 must say "Skip this step when step 6 stopped the recheck."'
+step 7: no "also when no finding"        RESULT: PASS (want test exit 1; test exit=1)
+  not ok 9 - the owner answers are a step after the accept gate, not part of the step for each finding (review 2026-12-24 0131, CR329-1)
+    error: 'a recheck with no finding still reads the owner answers'
+reject: no "must not still say"          RESULT: PASS (want test exit 1; test exit=1)
+  not ok 10 - a reject replaces the whole Decision cell, and a finding that stays after npm audit fix goes to step 6 (review 2026-12-24 0131, CR329-2, CR323-3)
+    error: 'the reject bullet says that the row must not still say "Accepted by an agent"'
+step 8: no skip after a stop             RESULT: PASS (want test exit 1; test exit=1)
+  not ok 13 - a stop in the accept step skips each later step, and each later step says so (\#328, TP333-3)
+    error: 'step 8 must say "Skip this step when step 6 stopped the recheck."'
+step 6: a stop skips only step 7         RESULT: PASS (want test exit 1; test exit=1)
+  not ok 13 - a stop in the accept step skips each later step, and each later step says so (\#328, TP333-3)
+    error: the accept step must say "A stop skips steps 7 and 8."
+step 7: close before the merge           RESULT: PASS (want test exit 1; test exit=1)
+  not ok 14 - the owner issue closes only after the pull request that applies the answers merges (\#328, N1, TP333-4)
+    error: 'the owner answers step closes the owner issue only after the merge'
+owner steps: close before the merge      RESULT: PASS (want test exit 1; test exit=1)
+  not ok 14 - the owner issue closes only after the pull request that applies the answers merges (\#328, N1, TP333-4)
+    error: 'Owner steps close the owner issue only after the merge'
+owner steps: Start now in the sentence   RESULT: PASS (want test exit 1; test exit=1)
+  not ok 15 - each Owner step that starts the recheck now replaces the whole start sentence of the \#321 body (\#328, N2)
+    error: 'this line must replace the whole start sentence: - To start the recheck before 2027-01-23, edit the #321 body: change "Start on 2027-01-23" to "Start now", or to the date of today. A comment on #321 does not start it.'
+owner step 4: Start now in the sentence  RESULT: PASS (want test exit 1; test exit=1)
+  not ok 15 - each Owner step that starts the recheck now replaces the whole start sentence of the \#321 body (\#328, N2)
+    error: 'this line must replace the whole start sentence: - If an advisory lists one of these versions, write its GHSA ID in the #321 body, and change "Start on 2027-01-23" to "Start now". The next pull-tickets run can then do the recheck, with that advisory as a new finding.'
+Evidence: "## " comment in the bash block RESULT: PASS (want test exit 0; test exit=0)
+exit=0
+
+$ node docs/reviews/2026-12-23-issue242-mutants.mjs
+# HEAD fdc3545, copy in <scratchpad>/tmp-final/issue242-mutants-79yYXY, node v22.23.5
+none                                 RESULT: PASS (want test exit 0; test exit=0)
+accept gate before the build         RESULT: PASS (want test exit 1; test exit=1)
+  not ok 1 - the recheck runs the build, the bundle loop and the vinext check before the accept gate (\#242)
+  not ok 8 - the bundle loop prints STOP only when the Worker bundle folder is missing or empty, and then no counts (review 2026-12-24 0131, CR323-4; \#328, UA333-1)
+  not ok 9 - the owner answers are a step after the accept gate, not part of the step for each finding (review 2026-12-24 0131, CR329-1)
+  not ok 13 - a stop in the accept step skips each later step, and each later step says so (\#328, TP333-3)
+accept gate before the vinext check  RESULT: PASS (want test exit 1; test exit=1)
+  not ok 1 - the recheck runs the build, the bundle loop and the vinext check before the accept gate (\#242)
+  not ok 9 - the owner answers are a step after the accept gate, not part of the step for each finding (review 2026-12-24 0131, CR329-1)
+  not ok 13 - a stop in the accept step skips each later step, and each later step says so (\#328, TP333-3)
+loop without a control count         RESULT: PASS (want test exit 1; test exit=1)
+  not ok 2 - each line of the Worker bundle loop has a string from the package code and a control count (\#242)
+package name as a loop string        RESULT: PASS (want test exit 1; test exit=1)
+  not ok 2 - each line of the Worker bundle loop has a string from the package code and a control count (\#242)
+  not ok 5 - the recorded loop output has the loop lines, each with control above 0 and bundle 0 (\#242)
+status in the owner items            RESULT: PASS (want test exit 1; test exit=1)
+  not ok 3 - the open owner items link to the Decisions table and do not repeat a status (\#242)
+loop line removed, row still No      RESULT: PASS (want test exit 1; test exit=1)
+  not ok 4 - each package of a Decisions row that says No has a line in the bundle loop, or Evidence says why it has none (\#242, \#325)
+  not ok 5 - the recorded loop output has the loop lines, each with control above 0 and bundle 0 (\#242)
+output with control 0 and bundle 3   RESULT: PASS (want test exit 1; test exit=1)
+  not ok 5 - the recorded loop output has the loop lines, each with control above 0 and bundle 0 (\#242)
+B= is dist/server                    RESULT: PASS (want test exit 1; test exit=1)
+  not ok 6 - the loop greps the Worker bundle that the Scope line names (\#242)
+accept gate cites only step 1        RESULT: PASS (want test exit 1; test exit=1)
+  not ok 1 - the recheck runs the build, the bundle loop and the vinext check before the accept gate (\#242)
+exit=0
+
+issue*-mutants-* folders left in TMPDIR after both runs: 0

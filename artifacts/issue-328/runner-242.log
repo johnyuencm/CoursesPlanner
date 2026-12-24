@@ -1,0 +1,39 @@
+# The #242 runner before the fix, on HEAD 83ead42 (the runner of master). node v22.23.5
+$ TMPDIR=<empty scratch folder> node docs/reviews/2026-12-23-issue242-mutants.mjs
+exit=2
+# HEAD 83ead42, copy in <scratchpad>/tmp-242/issue242-mutants-3HzYew, node v22.23.5
+none                                 RESULT: PASS (want test exit 0; test exit=0)
+accept gate before the build: mutation not applied: "4. Run `npm run build`, then the loop in [Evidence](#evidence). Each control count must be above 0. Each bundle count must be 0.\n" is in the file 0 times, not 1
+issue242-mutants-* folders left in TMPDIR after the run: 1
+
+# The #242 runner after the fix (step 4 and step 8 texts, exit handler), on HEAD 83ead42.
+$ TMPDIR=<empty scratch folder> node docs/reviews/2026-12-23-issue242-mutants.mjs
+exit=0
+# HEAD 83ead42, copy in <scratchpad>/tmp-242g/issue242-mutants-34nC4L, node v22.23.5
+none                                 RESULT: PASS (want test exit 0; test exit=0)
+accept gate before the build         RESULT: PASS (want test exit 1; test exit=1)
+  not ok 1 - the recheck runs the build, the bundle loop and the vinext check before the accept gate (\#242)
+  not ok 8 - the bundle loop prints STOP only when the Worker bundle folder is missing or empty, and then no counts (review 2026-12-24 0131, CR323-4; \#328, UA333-1)
+  not ok 9 - the owner answers are a step after the accept gate, not part of the step for each finding (review 2026-12-24 0131, CR329-1)
+  not ok 13 - a stop in the accept step skips each later step, and each later step says so (\#328, TP333-3)
+accept gate before the vinext check  RESULT: PASS (want test exit 1; test exit=1)
+  not ok 1 - the recheck runs the build, the bundle loop and the vinext check before the accept gate (\#242)
+  not ok 9 - the owner answers are a step after the accept gate, not part of the step for each finding (review 2026-12-24 0131, CR329-1)
+  not ok 13 - a stop in the accept step skips each later step, and each later step says so (\#328, TP333-3)
+loop without a control count         RESULT: PASS (want test exit 1; test exit=1)
+  not ok 2 - each line of the Worker bundle loop has a string from the package code and a control count (\#242)
+package name as a loop string        RESULT: PASS (want test exit 1; test exit=1)
+  not ok 2 - each line of the Worker bundle loop has a string from the package code and a control count (\#242)
+  not ok 5 - the recorded loop output has the loop lines, each with control above 0 and bundle 0 (\#242)
+status in the owner items            RESULT: PASS (want test exit 1; test exit=1)
+  not ok 3 - the open owner items link to the Decisions table and do not repeat a status (\#242)
+loop line removed, row still No      RESULT: PASS (want test exit 1; test exit=1)
+  not ok 4 - each package of a Decisions row that says No has a line in the bundle loop, or Evidence says why it has none (\#242, \#325)
+  not ok 5 - the recorded loop output has the loop lines, each with control above 0 and bundle 0 (\#242)
+output with control 0 and bundle 3   RESULT: PASS (want test exit 1; test exit=1)
+  not ok 5 - the recorded loop output has the loop lines, each with control above 0 and bundle 0 (\#242)
+B= is dist/server                    RESULT: PASS (want test exit 1; test exit=1)
+  not ok 6 - the loop greps the Worker bundle that the Scope line names (\#242)
+accept gate cites only step 1        RESULT: PASS (want test exit 1; test exit=1)
+  not ok 1 - the recheck runs the build, the bundle loop and the vinext check before the accept gate (\#242)
+issue242-mutants-* folders left in TMPDIR after the run: 0
