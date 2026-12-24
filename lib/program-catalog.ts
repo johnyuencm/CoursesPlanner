@@ -28,6 +28,8 @@ export function roadmapCatalog(roadmap: ProgramRoadmap): Catalog {
     program: roadmap.program,
     shortName: roadmap.shortName,
     adapter: roadmap.adapter,
+    creditUnit: roadmap.creditUnit,
+    termCalendar: roadmap.termCalendar,
     courses: roadmap.courses,
     requirements: {
       version: 2,
