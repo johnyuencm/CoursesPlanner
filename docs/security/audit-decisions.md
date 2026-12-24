@@ -75,6 +75,7 @@ Commands on `9efbfc8` (`master`, 2026-12-23), with Node 22.23.5 and npm 10.9.9:
 ```bash
 npm ci
 npm audit --omit=dev
+rm -rf .cloudflare/output
 npm run build
 B=.cloudflare/output/v1/workers/default/bundle
 test -n "$(ls -A "$B" 2>/dev/null)" || echo "STOP: no Worker bundle at $B"
@@ -183,20 +184,22 @@ Do the steps in this order. Step 6 uses the results of steps 4 and 5.
    - On 2026-12-23, Node 22.23.5 and Node 24.22.3 gave the same 14 findings, with the same advisories.
    - The npm version can change the fix hints. npm 10.9.9 (Node 22) shows `fixAvailable: true` for 6 packages: `cheerio-select`, `css-select`, `css-what`, `parse5`, `parse5-htmlparser2-tree-adapter` and `parse5-parser-stream`. For the same 6, npm 11.19.1 (Node 24) shows only the `cheerio` 0.22.0 downgrade. With both versions, `npm audit fix --dry-run` changes no package.
 2. Run `npm audit fix`, without `--force`. It installs only versions that the dependency ranges allow. If the lockfile changes, run `npm run typecheck` and `npm test`.
-   - A finding that stays after `npm audit fix` has its fix outside a dependency range. Step 6 treats it as a finding with no non-major fix, also when npm shows `fixAvailable: true`.
+   - `npm audit fix` does not change a version that `package.json` pins. If a direct dependency has a fixed version in the same major, set that version in `package.json`. Then run `npm install`, `npm run typecheck` and `npm test`.
+   - A finding that stays after `npm audit fix` and has no such version needs a fix outside a dependency range. Step 6 treats it as a finding with no non-major fix, also when npm shows `fixAvailable: true`.
    - Do not run `npm audit fix --force`. On 2026-12-23 it installs `vinext` 0.2.1, `@vinext/cloudflare` 0.2.1 and `cheerio` 0.22.0.
    - It also downgrades `css-what` to 2.1.3, `css-select` to 1.2.0 and `domutils` to 1.5.1. These are major downgrades.
    - `domutils` 1.5.1 is still in the range of 4 of the 6 `domutils` advisories, one of them high. So `--force` does not even clear the `domutils` finding.
 3. Add each package of a new finding to the loop in [Evidence](#evidence). Use a string from the package code, not the package name.
    - A bundle often has no package names. So a zero count for a name is weak proof.
-4. Run `npm run build`, then the loop in [Evidence](#evidence). Each control count must be above 0. Each bundle count must be 0.
+4. Run `rm -rf .cloudflare/output`, then `npm run build`, then the loop in [Evidence](#evidence). The build must exit 0. Each control count must be above 0. Each bundle count must be 0.
    - A `STOP` line means that the build wrote no Worker bundle at `$B`. Then each bundle count is 0 for no reason, so the step fails.
 5. Do the [vinext advisories](#vinext-advisories) check. The pass result is `{}`.
 6. For each finding that has no non-major fix:
    - Accept the finding only when step 4 and step 5 pass. Add or update its row in [Decisions](#decisions).
    - The owner decision names only `ws`, `fflate` and `terser`. For another package, write "Owner to confirm" in its row.
    - Keep "Confirmed by the owner on YYYY-MM-DD" in a row while its advisories stay the same. Do not change it back to "Owner to confirm". If the row gets a new advisory, write "Owner to confirm" again.
-   - If step 4 or step 5 fails, stop. Open an owner issue with the advisory, the chain and the output of steps 4 and 5.
+   - Keep "Rejected by the owner on YYYY-MM-DD" and its links in a row while the finding stays. Do not accept that row again.
+   - If step 4 or step 5 fails, stop, also when no finding needs this step. Open an owner issue with the advisory, the chain and the output of steps 4 and 5.
 7. Read the owner answers on the owner issue (now #324), also when no finding is left. Skip this step when step 6 stopped the recheck.
    - Update the rows and the **Owner decision** line from the answers, as [Owner steps](#owner-steps) says.
    - When each owner item has an answer and this file shows it, remove the label `ready-for-human` from the owner issue. Then close the owner issue with a comment that links the change.

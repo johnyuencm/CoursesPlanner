@@ -29,7 +29,7 @@ export function DegreeRules({ catalog, routes }: { catalog: Catalog; routes: Pro
     return <section className="summary-section" aria-labelledby="degree-rules-title">
       <h2 id="degree-rules-title">{rules.name}: degree rules</h2>
       <p>This program is at Map tier. The map shows the {listed} courses that the {rules.catalogYear} {catalog.university ?? "official"} catalog
-        lists for the program, and their prerequisites. The degree rules are not modeled, so the planner checks prerequisites but gives no degree audit.</p>
+        lists for the program, and their prerequisites. The degree rules are not modeled, so the planner runs plan checks but gives no degree audit.</p>
       <p>The <Link href={routes.courses}>course index</Link> lists every course. <a href={rules.officialUrl} rel="noopener">Official program requirements</a>.</p>
     </section>;
   }
