@@ -11,6 +11,8 @@
 //   3. Quarter, course list: the unit filter, the sort and the cards say units. A click on "Add to Plan" opens the picker, and the picker says quarter.
 //      The keyboard picks Winter 2027 and adds the course there.
 //   4. Semester, MSCS Seattle without the change: the default terms, "Add semester", "Total credits in plan", and a click adds "Semester 6".
+//   5. Quarter, Reset before the catalog loads (review item TL342-1): the walk holds the catalog answer. Clicks in the Local plan menu reset the saved plan.
+//      After the walk releases the answer, the plan is the quarter default, the Undo stays, and a click on Undo gives the saved plan back.
 //   No page errors in any part.
 // Playwright is not in package.json. The cloud image has it preinstalled. Elsewhere: npm install -g playwright, then NODE_PATH="$(npm root -g)".
 // Run from the repository root:
@@ -48,25 +50,31 @@ const results = [];
 const check = (name, ok, detail = "") => results.push(`${ok ? "PASS" : "FAIL"} ${name}${detail ? ` (${detail})` : ""}`);
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 
-async function open(browser, size, { quarter, plan = null, path = "planner" }) {
+async function open(browser, size, { quarter, plan = null, path = "planner", hold = false }) {
   const context = await browser.newContext({ viewport: { width: size.width, height: size.height } });
   const page = await context.newPage();
   const errors = [];
   page.on("pageerror", (error) => errors.push(error.message));
   page.on("console", (message) => { if (message.type() === "error") errors.push(message.text()); });
   await page.route((url) => url.hostname !== new URL(base).hostname, (route) => route.abort());
+  // With `hold`, the catalog answer waits for release(): the page reads the saved plan, and its catalog is still loading.
+  let release = () => {};
+  const released = new Promise((resolve) => { release = resolve; });
+  if (!hold) release();
   if (quarter) {
     await page.route((url) => url.pathname === "/api/catalog" && url.searchParams.has("key"), async (route) => {
       const response = await route.fetch();
       const catalog = await response.json();
-      await route.fulfill({ response, json: { ...catalog, termCalendar: "quarter", creditUnit: "quarter-units" } });
+      await released;
+      // The reload cancels the held answer of the first page load, so that fulfill can fail. The walk does not use that answer.
+      await route.fulfill({ response, json: { ...catalog, termCalendar: "quarter", creditUnit: "quarter-units" } }).catch(() => {});
     });
   }
   await page.goto(`${base}/${AUDIT}/${path}`);
   await page.evaluate(({ key, plan }) => { localStorage.clear(); if (plan) localStorage.setItem(key, JSON.stringify(plan)); }, { key: PLAN_KEY, plan });
   await page.reload();
-  await page.waitForLoadState("networkidle").catch(() => {});
-  return { context, page, errors };
+  if (!hold) await page.waitForLoadState("networkidle").catch(() => {});
+  return { context, page, errors, release };
 }
 const terms = (page) => page.$$eval(".semester-column", (columns) => columns.map((column) => column.getAttribute("aria-label")));
 const stored = (page) => page.evaluate((key) => JSON.parse(localStorage.getItem(key) ?? "null"), PLAN_KEY);
@@ -171,6 +179,36 @@ async function quarterSavedPlan(browser, size) {
   await context.close();
 }
 
+// The terms with their planned course codes. The check does not depend on the key order of the saved JSON.
+const courseMap = (plan) => (plan ? plan.semesters.map((term) => `${term.name}: ${term.courses.map((course) => course.code).join(" ")}`) : []);
+
+async function quarterResetBeforeLoad(browser, size) {
+  const tag = `${size.name} quarter Reset before load`;
+  const { context, page, errors, release } = await open(browser, size, { quarter: true, plan: WITH_COURSES, hold: true });
+  const read = await waitFor(page, () => { const status = document.querySelector(".save-status"); return Boolean(status) && status.textContent.trim() !== "Local plan"; });
+  check(`${tag}: the page reads the saved plan while the catalog loads`, read && (await page.innerText("main")).includes("while the catalog loads"));
+  // The board and its Reset button come with the catalog. Before that, Reset is in the Local plan menu.
+  await page.click('summary[aria-label="Local plan menu"]');
+  await page.getByRole("button", { name: "Reset local plan" }).click();
+  await page.getByRole("button", { name: "Reset the plan" }).click();
+  const reset = await waitFor(page, () => document.querySelector(".toast span")?.textContent.startsWith("Plan reset."));
+  check(`${tag}: Reset shows "Plan reset." before the catalog loads`, reset && (await page.$$(".semester-column")).length === 0, await toast(page));
+  release();
+  await waitFor(page, columnCount, QUARTER_TERMS.length);
+  const shown = await terms(page);
+  check(`${tag}: after the load, the plan has the quarter default terms`, same(shown, QUARTER_TERMS), shown.join(", "));
+  const saved = await stored(page);
+  check(`${tag}: the browser saves the quarter default plan`, same(saved, QUARTER_DEFAULT), saved ? saved.semesters.map((t) => t.name).join(", ") : "nothing saved");
+  const action = await page.$eval(".toast-action", (node) => node.textContent.trim()).catch(() => "no action");
+  check(`${tag}: the catalog load keeps the Undo of Reset`, action === "Undo", action);
+  if (action === "Undo") await page.click(".toast-action");
+  await waitFor(page, () => document.querySelector(".toast span")?.textContent.startsWith("Reset undone."));
+  const back = await stored(page);
+  check(`${tag}: Undo gives the saved plan back`, same(courseMap(back), courseMap(WITH_COURSES)), courseMap(back).filter((line) => !line.endsWith(": ")).join(", "));
+  check(`${tag}: no page errors`, errors.length === 0, errors.join(" | "));
+  await context.close();
+}
+
 async function quarterCourseList(browser, size) {
   const tag = `${size.name} quarter course list`;
   const { context, page, errors } = await open(browser, size, { quarter: true, path: "courses" });
@@ -233,6 +271,7 @@ async function semesterUnchanged(browser, size) {
       await quarterSavedPlan(browser, size);
       await quarterCourseList(browser, size);
       await semesterUnchanged(browser, size);
+      await quarterResetBeforeLoad(browser, size);
     }
   } finally {
     await browser.close();

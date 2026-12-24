@@ -1,8 +1,16 @@
-# #76 live walk at d0e3d9ec (branch claude/76-quarter-calendars-credit-units), 2026-12-24. Playwright 1.63.0 chromium, Node v22.23.5.
-# Server: npm run build (exit 0), then npx vite preview --port 8893 --host 127.0.0.1 --strictPort (workerd). Stopped by its process group after the walk.
+# #76 live walk at 9b78f4d3 (branch claude/76-quarter-calendars-credit-units), 2026-12-24. Playwright 1.63.0 chromium, Node v22.23.5.
+# The fix round adds part 5: Reset before the catalog loads (review item TL342-1). The script is the one committed with this log.
+# Server: npm run build (exit 0), then npx vite preview --port 8893 --host 127.0.0.1 --strictPort (workerd).
+#   Stopped by its process group after the walk. lsof then showed no listener on port 8893.
 # Command: NODE_PATH="$(npm root -g)" node artifacts/issue-76/live-walk.cjs http://127.0.0.1:8893   exit 0
-# Run 1 had 6 FAIL lines from a script bug: the term field of the picker is a select, and the script matched it by its text.
-#   So the picker kept its first term (Fall 2026). The script now finds the field by its id. Run 2 (below) is the record.
+# Run 1 stopped with exit 2 from a script bug: before the catalog loads, Reset is only in the closed Local plan menu.
+#   The script now opens the menu first. Run 2 (below) is the record.
+# Base check: the same script on a build of the reviewed head 901a71b6 (scratch copy, port 8894, stopped after): exit 1, 92 of 96 checks pass.
+#   FAIL 390x844 quarter Reset before load: the catalog load keeps the Undo of Reset (no action)
+#   FAIL 390x844 quarter Reset before load: Undo gives the saved plan back
+#   FAIL 1280x800 quarter Reset before load: the catalog load keeps the Undo of Reset (no action)
+#   FAIL 1280x800 quarter Reset before load: Undo gives the saved plan back
+#   So part 5 finds the bug on the production runtime, and the fix removes it.
 # The quarter parts change the client catalog answer of MSCS Seattle (termCalendar "quarter", creditUnit "quarter-units"),
 #   because the registry has no quarter catalog. The server-rendered parts keep the semester words; the walk does not check them.
 PASS 390x844 quarter new visitor: the board shows "Add quarter"
@@ -46,6 +54,13 @@ PASS 390x844 MSCS Seattle semester: the total says credits
 PASS 390x844 MSCS Seattle semester: the term name field is "Semester name"
 PASS 390x844 MSCS Seattle semester: a click on "Add semester" adds "Semester 6" (Semester 6)
 PASS 390x844 MSCS Seattle semester: no page errors
+PASS 390x844 quarter Reset before load: the page reads the saved plan while the catalog loads
+PASS 390x844 quarter Reset before load: Reset shows "Plan reset." before the catalog loads (Plan reset. No courses are planned, completed or waived.)
+PASS 390x844 quarter Reset before load: after the load, the plan has the quarter default terms (Fall 2026, Winter 2027, Spring 2027, Summer 2027 Co-op, Fall 2027, Winter 2028, Spring 2028)
+PASS 390x844 quarter Reset before load: the browser saves the quarter default plan (Fall 2026, Winter 2027, Spring 2027, Summer 2027 Co-op, Fall 2027, Winter 2028, Spring 2028)
+PASS 390x844 quarter Reset before load: the catalog load keeps the Undo of Reset (Undo)
+PASS 390x844 quarter Reset before load: Undo gives the saved plan back (Fall 2026: CS 5010, Winter 2027: CS 5800)
+PASS 390x844 quarter Reset before load: no page errors
 PASS 1280x800 quarter new visitor: the board shows "Add quarter"
 PASS 1280x800 quarter new visitor: the plan has the quarter default terms (Fall 2026, Winter 2027, Spring 2027, Summer 2027 Co-op, Fall 2027, Winter 2028, Spring 2028)
 PASS 1280x800 quarter new visitor: the browser saves the quarter default plan (Fall 2026, Winter 2027, Spring 2027, Summer 2027 Co-op, Fall 2027, Winter 2028, Spring 2028)
@@ -87,5 +102,12 @@ PASS 1280x800 MSCS Seattle semester: the total says credits
 PASS 1280x800 MSCS Seattle semester: the term name field is "Semester name"
 PASS 1280x800 MSCS Seattle semester: a click on "Add semester" adds "Semester 6" (Semester 6)
 PASS 1280x800 MSCS Seattle semester: no page errors
+PASS 1280x800 quarter Reset before load: the page reads the saved plan while the catalog loads
+PASS 1280x800 quarter Reset before load: Reset shows "Plan reset." before the catalog loads (Plan reset. No courses are planned, completed or waived.)
+PASS 1280x800 quarter Reset before load: after the load, the plan has the quarter default terms (Fall 2026, Winter 2027, Spring 2027, Summer 2027 Co-op, Fall 2027, Winter 2028, Spring 2028)
+PASS 1280x800 quarter Reset before load: the browser saves the quarter default plan (Fall 2026, Winter 2027, Spring 2027, Summer 2027 Co-op, Fall 2027, Winter 2028, Spring 2028)
+PASS 1280x800 quarter Reset before load: the catalog load keeps the Undo of Reset (Undo)
+PASS 1280x800 quarter Reset before load: Undo gives the saved plan back (Fall 2026: CS 5010, Winter 2027: CS 5800)
+PASS 1280x800 quarter Reset before load: no page errors
 
-82 of 82 checks pass.
+96 of 96 checks pass.
