@@ -269,7 +269,7 @@ function GraphWorkspace({ roadmap, requestedFocus = null, held = false }: { road
   const criticalPath = useMemo(
     () =>
       catalog && !overrideActive
-        ? analyzeResolvedCriticalPath(courseTargetCode, careerTargetId, pathways, catalog.courses, plan)
+        ? analyzeResolvedCriticalPath(courseTargetCode, careerTargetId, pathways, catalog.courses, plan, catalog.termCalendar)
         : null,
     [catalog, overrideActive, courseTargetCode, careerTargetId, plan],
   );

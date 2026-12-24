@@ -6,9 +6,10 @@ import path from "node:path";
 import test from "node:test";
 
 import { validateCatalog, validateProgramRoadmap } from "../lib/catalog";
+import { analyzeCriticalPath, analyzeResolvedCriticalPath } from "../lib/critical-path";
 import { emptyPlan, previewChainInsert } from "../lib/plan";
 import { roadmapCatalog } from "../lib/program-catalog";
-import type { Catalog, ProgramRoadmap, StudentPlan } from "../lib/types";
+import type { Catalog, Pathway, ProgramRoadmap, StudentPlan } from "../lib/types";
 
 const ROOT = process.cwd();
 const ORIGINS = ["https://catalog.northeastern.edu"];
@@ -129,4 +130,22 @@ test("a quarter catalog creates the next quarters when the plan runs out of term
   const semester = previewChainInsert("CS 6510", seattle.courses, firstTermOnly(emptyPlan()), seattle);
   assert.deepEqual(placed(semester), ["CS 5010 Fall 2026", "CS 5011 Fall 2026", "CS 5500 Spring 2027", "CS 6510 Fall 2027"]);
   assert.deepEqual(semester.createdTerms, ["Spring 2027", "Fall 2027"]);
+});
+
+test("a quarter catalog delays a bottleneck course by one quarter", () => {
+  const catalog = quarterCatalog();
+  const analysis = analyzeCriticalPath(["CS 6510"], catalog.courses, emptyPlan("quarter"), undefined, "quarter");
+  assert.deepEqual(analysis.bottleneck, ["CS 5010", "CS 5500", "CS 6510"]);
+  assert.equal(analysis.earliestTermName, "Spring 2027");
+  // Summer is the co-op term, so the slip goes from Spring to Fall.
+  assert.equal(analysis.headline, "delaying CS 5010 moves earliest CS 6510 from Spring 2027 → Fall 2027");
+  // CS 5500 sits in Winter 2027: one quarter later is Spring 2027, so CS 6510 slips to Fall 2027.
+  assert.ok(analysis.delayImpacts.some((item) => item.delayedCode === "CS 5500" && item.toTerm === "Fall 2027"));
+});
+
+test("a quarter catalog gives the same critical path through a course target", () => {
+  const catalog = quarterCatalog();
+  const pathways: Pathway[] = [];
+  const analysis = analyzeResolvedCriticalPath("CS 6510", null, pathways, catalog.courses, emptyPlan("quarter"), "quarter");
+  assert.equal(analysis.headline, "delaying CS 5010 moves earliest CS 6510 from Spring 2027 → Fall 2027");
 });

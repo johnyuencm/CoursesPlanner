@@ -21,7 +21,7 @@ export function Overview() {
   />;
   if (!catalog || !progress) return <div className="overview-stack">{heading}<CatalogState quiet /></div>;
   const selectedTarget = pathways.find((pathway) => pathway.id === careerTargetId) ?? null;
-  const path = courseTargetCode ? targetPathSnapshot(courseTargetCode, catalog.courses, plan) : null;
+  const path = courseTargetCode ? targetPathSnapshot(courseTargetCode, catalog.courses, plan, catalog.termCalendar) : null;
   const snapshot = overviewSnapshot({
     catalog,
     plan,

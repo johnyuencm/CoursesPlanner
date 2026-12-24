@@ -89,7 +89,7 @@ export function PathwaysWorkspace() {
   const prior = useMemo(() => new Set([...plan.completedCourses, ...plan.waivedCourses]), [plan.completedCourses, plan.waivedCourses]);
   const overlay = useMemo(() => {
     if (!catalog) return null;
-    const analysis = analyzeResolvedCriticalPath(null, selected.id, pathways, catalog.courses, plan);
+    const analysis = analyzeResolvedCriticalPath(null, selected.id, pathways, catalog.courses, plan, catalog.termCalendar);
     return buildPathwayOverlay({
       persona: selected,
       coreCourses: requirementView(catalog.requirements).core,

@@ -240,7 +240,7 @@ export function CriticalPathCard({ compact = false }: { compact?: boolean }) {
   const analysis = useMemo(
     () =>
       catalog
-        ? analyzeResolvedCriticalPath(courseTargetCode, careerTargetId, pathways, catalog.courses, plan)
+        ? analyzeResolvedCriticalPath(courseTargetCode, careerTargetId, pathways, catalog.courses, plan, catalog.termCalendar)
         : null,
     [catalog, courseTargetCode, careerTargetId, plan],
   );
@@ -269,7 +269,7 @@ export function TargetPathCard({ compact = false }: { compact?: boolean }) {
   const { catalog, plan, courseTargetCode, setCourseTargetCode, addPrerequisiteChain, openCourse, hydrated, announce } = useApp();
   const routes = useRoutes();
   const snapshot = useMemo(
-    () => (catalog && courseTargetCode ? targetPathSnapshot(courseTargetCode, catalog.courses, plan) : null),
+    () => (catalog && courseTargetCode ? targetPathSnapshot(courseTargetCode, catalog.courses, plan, catalog.termCalendar) : null),
     [catalog, courseTargetCode, plan],
   );
   const preview = useMemo(
@@ -279,7 +279,7 @@ export function TargetPathCard({ compact = false }: { compact?: boolean }) {
   const delayCopy = useMemo(
     () =>
       catalog && courseTargetCode
-        ? analyzeCriticalPath([courseTargetCode], catalog.courses, plan).headline
+        ? analyzeCriticalPath([courseTargetCode], catalog.courses, plan, undefined, catalog.termCalendar).headline
         : null,
     [catalog, courseTargetCode, plan],
   );
