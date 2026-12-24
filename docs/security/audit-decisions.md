@@ -160,7 +160,7 @@ curl -s -X POST -H 'content-type: application/json' \
    - Reject: the agent replaces the whole Decision cell with "Rejected by the owner on YYYY-MM-DD", a link to the comment and the fix issue. The row must not still say "Accepted by an agent". It also opens a fix issue with the label `ready-for-agent`.
    - A "yes" to an optional override (`fflate` or `parse5`): the agent opens a fix issue with the label `ready-for-agent`, as for a reject. The fix issue starts from the "Owner option (not done)" bullet of [Why `fflate` stays](#why-fflate-stays) or [Why `domutils` and `parse5` stay](#why-domutils-and-parse5-stay). A "no" changes nothing.
    - The agent writes the answer about the rule "local operator tools only" in the **Owner decision** line.
-   - When each item has an answer, the agent removes the label `ready-for-human` and closes #324 ([Recheck](#recheck), step 7).
+   - When each item has an answer, the agent removes the label `ready-for-human`. It closes the owner issue only after the pull request that applies the answers merges ([Recheck](#recheck), step 7).
    - To start the recheck before 2027-01-23, edit the #321 body: change "Start on 2027-01-23" to "Start now", or to the date of today. A comment on #321 does not start it.
    - The pull-tickets routine reads the open issues and their bodies. Its next run can then take #321. A run takes at most 2 tickets, so other tickets can come first.
 3. A reject of the rule "local operator tools only" is also a reject of the `css-what`, `domutils` and `parse5` rows. The fix issue starts from these facts:
@@ -202,6 +202,7 @@ Do the steps in this order. Step 6 uses the results of steps 4 and 5.
    - If step 4 or step 5 fails, stop, also when no finding needs this step. Open an owner issue with the advisory, the chain and the output of steps 4 and 5. A stop skips steps 7 and 8.
 7. Read the owner answers on the owner issue (now #324), also when no finding is left. Skip this step when step 6 stopped the recheck.
    - Update the rows and the **Owner decision** line from the answers, as [Owner steps](#owner-steps) says.
-   - When each owner item has an answer and this file shows it, remove the label `ready-for-human` from the owner issue. Then close the owner issue with a comment that links the change.
+   - When each owner item has an answer, remove the label `ready-for-human` from the owner issue. Ask in the pull request body to close the owner issue after the merge.
+   - Close the owner issue only after the pull request that applies the answers merges to `master`. Close it with a comment that links the merged change.
 8. Update this file: the date, the base, the result, the table, the evidence and the next recheck date. Skip this step when step 6 stopped the recheck.
    - The next recheck date is one month after this recheck. Open a new recheck issue for that date, and link it in this file.

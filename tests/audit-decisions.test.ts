@@ -220,3 +220,12 @@ test("a stop in the accept step skips each later step, and each later step says 
   const skip = `Skip this step when step ${accept + 1} stopped the recheck.`;
   for (const n of later) assert.ok(list[n - 1].includes(skip), `step ${n} must say "${skip}"`);
 });
+
+test("the owner issue closes only after the pull request that applies the answers merges (#328, N1, TP333-4)", () => {
+  // Step 7 said to close the owner issue when "this file shows it". So an agent could close it before the
+  // change was on master (#325 re-check, N1). Since PR #333 the close bullet is in step 7 (TP333-4).
+  const rule = /closes? the owner issue only after the pull request that applies the answers merges/i;
+  const answers = steps(section("Recheck")).find((step) => /owner answers/.test(step)) ?? "";
+  assert.match(answers, rule, "the owner answers step closes the owner issue only after the merge");
+  assert.match(section("Owner steps"), rule, "Owner steps close the owner issue only after the merge");
+});
