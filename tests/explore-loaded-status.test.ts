@@ -27,7 +27,6 @@ let landMapCode: () => void = () => {};
 const globals = globalThis as Record<string, unknown>;
 globals.mapCode = new Promise<void>((resolve) => { landMapCode = resolve; });
 const { document, window } = createFakeDom();
-// next/dynamic looks for a window when it loads. With one, it loads the map code as a browser does. Without one, it shows only the fallback.
 // `self` stays the Node global: the TypeScript loader reads typed arrays from it, and the Link polyfill calls self.setTimeout.
 Object.assign(globals, { window, self: globalThis, document, IS_REACT_ACT_ENVIRONMENT: true });
 const { ExploreWorkspace } = await import("../components/explore-workspace");
@@ -254,6 +253,28 @@ test("when the catalog load fails, only the alert speaks, and after Try again on
   assert.deepEqual(speaking().map((element) => element.textContent), [MESSAGE], "only one status region speaks, and it says that the map loaded");
 });
 
+test("after Try again, the Explore box stays at least 500 ms, also when the catalog answers fast (#331, TL327-3)", async (t) => {
+  // The provider sends the raw error to the console (#145). Keep the test output clean.
+  t.mock.method(console, "error", () => {});
+  const tick = useClock(t);
+  await loadMapCodeFirst(t);
+  animateLoadingBoxes(t, tick.clock);
+  const root = newRoot(t);
+  await act(async () => root.render(page("test/explore-loaded-status/fast-retry", "first visit")));
+  await act(async () => fail());
+  await tick(1000);
+  const tryAgain = [...document.elements()].find((element) => element.nodeName === "BUTTON" && element.textContent.includes("Try again"));
+  assert.ok(tryAgain, "the failure card offers Try again");
+  await act(async () => tryAgain.click());
+  await tick(120);
+  await act(async () => answer());
+  assert.ok(!mapShows() && loadingBox(), "the map waits, because the box showed only 120 ms ago");
+  await tick(379);
+  assert.ok(!mapShows(), "1 ms before the box showed for 500 ms, the map still waits");
+  await tick(1);
+  assert.ok(mapShows(), "the map lands 500 ms after Try again");
+});
+
 test("a load that ends within the delay shows and says nothing, also when the map lands (#212)", async (t) => {
   // The map code is here. A new provider (another program) loads the catalog, and it lands within the delay.
   const tick = useClock(t);
@@ -282,8 +303,7 @@ test("a load that ends within the delay shows and says nothing, also when the ma
 });
 
 test("a fast load says nothing also when the delay ends just after the map lands (#212)", async (t) => {
-  // React shows a map that waited for its code no earlier than 300 ms after its fallback. So a fast first visit lands at about the delay,
-  // and the delay can end in the first task after the map lands. Here it ends there on purpose: the test moves the clock to the end of the delay there.
+  // A map can land at about the delay. Then the delay can end in the first task after the map lands. Here it ends there on purpose: the test moves the clock to the end of the delay there.
   const { clock } = useClock(t);
   await loadMapCodeFirst(t);
   const insertBefore = FakeElement.prototype.insertBefore;

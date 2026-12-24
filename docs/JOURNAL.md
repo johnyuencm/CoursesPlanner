@@ -13,6 +13,8 @@ This file is the index. A short line stays here. A longer note lives in [`journa
 
 ## 2026-12-23
 
+- [Pull-tickets run 07:37 UTC](journal/entries/2026-12-23-pull-tickets-run-0737.md): #331 (PR #339), and OpenApps#242.
+- [#331](journal/entries/2026-12-23-issue331-explore-fast-load.md): Explore fast load shows no loading box.
 - [Merge run 22:48 UTC](journal/entries/2026-12-23-merge-run-2248.md) — merged #326 (#173).
 - [Merge run 20:52 UTC](journal/entries/2026-12-23-merge-run-2052.md) — merged #322 (record).
 - [Merge run 19:57 UTC](journal/entries/2026-12-23-merge-run-1957.md) — merged #323 (#242, #201).

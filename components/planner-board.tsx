@@ -294,7 +294,7 @@ export default function PlannerBoard() {
     {/* The loading state, then the failure card in its place, comes before the backup panel: Try again is in the first screen on a phone (#145). */}
     {/* The card has the height of the loading state (globals.css), so the backup panel does not move when the load fails (#145). */}
     {/* shortcut: the two descriptions above wrap to the same line count only at 360-1280 px; re-measure the failure layout shift when either text changes. */}
-    <div ref={waiting} className={busy ? "board-placeholder" : "board-failed"}><SlowLoadContext.Provider value={load}><CatalogState held={held} /></SlowLoadContext.Provider><PlanBackup /></div>
+    <div ref={waiting} className={busy ? "board-placeholder" : "board-failed"}><SlowLoadContext.Provider value={load}><CatalogState held={held} /></SlowLoadContext.Provider><PlanBackup held={held} /></div>
   </>;
 
   const updateTerms = (change: (terms: Semester[]) => Semester[]) => setPlan((current) => ({ ...current, semesters: change(current.semesters) }));

@@ -1037,7 +1037,7 @@ export default function CourseGraph({
 }
 
 /**
- * The map with the course of `?focus=` selected. The Explore page loads it with `ssr: false`, so only the browser reads the URL.
+ * The map with the course of `?focus=` selected. The Explore view loads it in the browser only, so only the browser reads the URL.
  * A component that reads the URL during the prerender renders in the browser only, so the server HTML had no Explore heading (#162).
  */
 export function FocusedCourseGraph(props: Omit<Parameters<typeof CourseGraph>[0], "requestedFocus">) {
