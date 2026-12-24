@@ -5,6 +5,7 @@
 // A keyboard press on Mark completed, Mark waived or Remove takes the card off the board. Focus then goes to Add course of that term (#304).
 // A mouse click or a tap moves no focus, because the focus move scrolls the page (#304 review UA307-1).
 // On Paths, Set as target replaces the Undo of Restore all defaults: that Undo is not a plan change, and leaving Paths clears it (#290).
+// "Review plan checks" (Map) and "Review audit" (Audit) focus the issue rail heading and center it, so the first issue shows (#336).
 import { strict as assert } from "node:assert";
 import { readFileSync } from "node:fs";
 import path from "node:path";
@@ -23,7 +24,8 @@ import { DEFAULT_CATALOG_KEY } from "../lib/catalog-key";
 import { savePlan } from "../lib/plan";
 import { readProgramCatalog } from "../lib/program-catalog";
 import type { Catalog, StudentPlan } from "../lib/types";
-import { createFakeDom } from "./fake-dom";
+import { createFakeDom, FakeElement } from "./fake-dom";
+import { MAP_KEY } from "./page-text";
 
 /**
  * Mounts `children` in the program shell, as the program layout does: the shell has the My Target field and the toast.
@@ -427,3 +429,34 @@ test("on Paths, Set as target replaces the Undo of Restore all defaults, so leav
   await act(async () => leavePaths());
   assert.deepEqual(said(), ["CS 5010 is your target."], "after the user leaves Paths, the toast still says the new target");
 });
+
+// Before #336, the press focused the whole issue rail, and Chrome centered it. At 390 px the rail is about 1968 px tall,
+// so its heading and its issues were above the screen. block "start" puts the heading under the sticky top bar (179 px tall at 390 px).
+// A plain focus() does not scroll when the heading shows, even when the first issue below it does not.
+// shortcut: the fake DOM has no layout, so this test checks the focus and the scroll request; artifacts/issue-336/live-walk.cjs checks the positions.
+for (const [label, catalogKey] of [["Review plan checks", MAP_KEY], ["Review audit", DEFAULT_CATALOG_KEY]] as const) {
+  for (const issues of [true, false]) {
+    test(`"${label}" focuses the issue rail heading and centers it, ${issues ? "with a plan issue" : "also with no plan issues"} (#336)`, async (t) => {
+      const scrolls: { element: unknown; block?: ScrollLogicalPosition }[] = [];
+      const element = FakeElement.prototype as unknown as { scrollIntoView?: (options?: ScrollIntoViewOptions) => void };
+      element.scrollIntoView = function (this: unknown, options?: ScrollIntoViewOptions) { scrolls.push({ element: this, block: options?.block }); };
+      t.after(() => { delete element.scrollIntoView; });
+      const catalog = await readProgramCatalog(catalogKey);
+      const plan: StudentPlan = { version: 1, completedCourses: [], waivedCourses: [], completedCredits: {}, semesters: [{ id: "fall", name: "Fall 2026", type: "academic", courses: issues ? [{ code: "ZZ 9999" }] : [] }] };
+      const { document, button } = await mountShell(t, catalogKey, createElement(PlannerBoard), catalog, plan);
+      const title = issues ? "Plan checks that need attention." : "No plan check issues found.";
+      const heading = [...document.elements()].find((item) => item.nodeName === "H2" && item.textContent === title);
+      const press = button(label);
+      assert.ok(heading && press, `the board shows the rail heading "${title}" and "${label}"`);
+      // A browser gives a click from the keyboard (Enter) the click count 0, and a mouse click or a tap the count 1.
+      for (const detail of [0, 1]) {
+        press.focus();
+        scrolls.length = 0;
+        await act(async () => press.dispatch("click", { detail }));
+        assert.ok(document.activeElement === heading, `focus goes to the rail heading, not to ${document.activeElement.nodeName} (click count ${detail})`);
+        assert.ok(scrolls.length === 1 && scrolls[0].element === heading, `the press scrolls the rail heading into view, and nothing else (click count ${detail})`);
+        assert.equal(scrolls[0].block, "center", `the heading is centered, so it is clear of the top bar and the first issue shows below it (click count ${detail})`);
+      }
+    });
+  }
+}

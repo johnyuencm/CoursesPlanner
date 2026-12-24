@@ -1,0 +1,35 @@
+M1 the old bug: the press focuses the whole rail again: unit exit 1, tests 24, pass 20, fail 4 -> CAUGHT
+  failed: "Review plan checks" focuses the issue rail heading and centers it, with a plan issue (\#336)
+  failed: "Review plan checks" focuses the issue rail heading and centers it, also with no plan issues (\#336)
+  failed: "Review audit" focuses the issue rail heading and centers it, with a plan issue (\#336)
+  failed: "Review audit" focuses the issue rail heading and centers it, also with no plan issues (\#336)
+  first error: focus goes to the rail heading, not to ASIDE (click count 0)
+  live walk: exit 1, 204 FAIL lines (not counting "no page errors") -> CAUGHT
+    FAIL 390x844 Map with issues: keyboard on "Review plan checks" puts focus on the rail heading
+    FAIL 390x844 Map with issues: keyboard: the rail heading shows the focus ring
+    FAIL 390x844 Map with issues: keyboard: the rail heading shows below the top bar (heading -514..-493, top bar 179, free space to 780, viewport 844)
+    FAIL 390x844 Map with issues: keyboard: the first issue shows in full (audit-issue error -460..-330, scrollY 3075, rail scroll 0)
+M2 the fix idea of the issue: block "start": unit exit 1, tests 24, pass 20, fail 4 -> CAUGHT
+  failed: "Review plan checks" focuses the issue rail heading and centers it, with a plan issue (\#336)
+  failed: "Review plan checks" focuses the issue rail heading and centers it, also with no plan issues (\#336)
+  failed: "Review audit" focuses the issue rail heading and centers it, with a plan issue (\#336)
+  failed: "Review audit" focuses the issue rail heading and centers it, also with no plan issues (\#336)
+  live walk: exit 1, 112 FAIL lines (not counting "no page errors") -> CAUGHT
+    FAIL 390x844 Map with issues: keyboard: the rail heading shows below the top bar (heading 0..21, top bar 179, free space to 780, viewport 844)
+    FAIL 390x844 Map with issues: keyboard: the first issue shows in full (audit-issue error 54..184, scrollY 2561, rail scroll 0)
+    FAIL 390x844 Map with issues: click: the rail heading shows below the top bar (heading 0..21, top bar 179, free space to 780, viewport 844)
+    FAIL 390x844 Map with issues: click: the first issue shows in full (audit-issue error 54..184, scrollY 2561, rail scroll 0)
+M3 a plain focus() on the heading, with the browser's own focus scroll: unit exit 1, tests 24, pass 20, fail 4 -> CAUGHT
+  failed: "Review plan checks" focuses the issue rail heading and centers it, with a plan issue (\#336)
+  failed: "Review plan checks" focuses the issue rail heading and centers it, also with no plan issues (\#336)
+  failed: "Review audit" focuses the issue rail heading and centers it, with a plan issue (\#336)
+  failed: "Review audit" focuses the issue rail heading and centers it, also with no plan issues (\#336)
+  first error: the press scrolls the rail heading into view, and nothing else (click count 0)
+  live walk: exit 1, 28 FAIL lines (not counting "no page errors") -> CAUGHT
+    FAIL 1280x800 Map with issues, rail scrolled to its end: keyboard: the rail heading shows below the top bar (heading -201..-180, top bar 65, free space to 800, viewport 800)
+    FAIL 1280x800 Map with issues, rail scrolled to its end: keyboard: the first issue shows in full (audit-issue error -147..-37, scrollY 1097, rail scroll 0)
+    FAIL 1280x800 Map empty plan, rail scrolled to its end: keyboard: the rail heading shows below the top bar (heading -201..-180, top bar 65, free space to 800, viewport 800)
+    FAIL 1280x800 Map empty plan, rail scrolled to its end: keyboard: the "Checked" message shows in full (audit-clear -147..-77, scrollY 821, rail scroll 0)
+restore check (git diff --exit-code on components): exit 0
+RESULT: every mutation caught; source restored
+mutation exit: 0
