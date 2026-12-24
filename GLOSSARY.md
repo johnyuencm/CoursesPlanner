@@ -24,3 +24,7 @@ How a program divides its academic year into terms: semesters or quarters. A cat
 
 **Credit unit**:
 The unit of every credit number in a catalog snapshot: semester hours, quarter units or MIT units. A catalog snapshot names it in `creditUnit`. With no credit unit, the planner uses semester hours. Pages say "credits" for semester hours and "units" for quarter units and MIT units.
+
+**Catalog edition**:
+The catalog year that the rules of a program come from, for example 2026-2027. A catalog snapshot names it in `requirements.catalogYear`. A plan backup names it in `edition`, so a restore can warn that some rules may have changed.
+_Avoid_: snapshot date. The `edition` of the snapshot manifest is the snapshot date (`lastUpdated`), not the catalog edition.
