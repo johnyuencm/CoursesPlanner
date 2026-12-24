@@ -1,0 +1,16 @@
+# #76 verification at d0e3d9ec (branch claude/76-quarter-calendars-credit-units, base origin/master 1d76a76e), 2026-12-24.
+# Node v22.23.5 / npm 10.9.9 unless named. CI uses Node 24. CI does not run (GitHub Actions billing), so these are the local CI steps.
+# The steps are the steps of .github/workflows/ci.yml. Each command ran in the worktree with its output in a file,
+# so each exit code is the code of the command itself.
+npm ci                                    exit 0   (package.json and package-lock.json not changed: git diff --quiet origin/master exit 0)
+npm run typecheck                         exit 0
+npm test (Node 22.23.5)                   exit 0   # tests 585 # pass 585 # fail 0
+npm test (Node 24.24.0, npx -y node@24)   exit 0   tests 585, pass 585, fail 0 (node@24 ./node_modules/tsx/dist/cli.mjs --test tests/*.test.ts)
+npm run build                             exit 0   "Build complete." No SecurityFatalError.
+live walk on the build (vite preview)     exit 0   82 of 82 checks pass (artifacts/issue-76/live-walk.log)
+build output after the walk               deleted: dist .vinext .next .cloudflare next-env.d.ts (none of them was there before the build)
+baseline at origin/master 1d76a76e        npm test exit 0, tests 557, pass 557
+tests/quarter-calendar.test.ts            28 tests, all pass (new file; 557 + 28 = 585). No earlier test changed.
+mutations                                 3 of 3 red (artifacts/issue-76/mutation.log)
+not run                                   wrangler, cf:build, cf:deploy, opennextjs-cloudflare build (not allowed in this run)
+not run                                   a walk on a base build (one build only in this run); the mutations show that the tests catch a wrong fix

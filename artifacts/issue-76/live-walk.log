@@ -1,0 +1,91 @@
+# #76 live walk at d0e3d9ec (branch claude/76-quarter-calendars-credit-units), 2026-12-24. Playwright 1.63.0 chromium, Node v22.23.5.
+# Server: npm run build (exit 0), then npx vite preview --port 8893 --host 127.0.0.1 --strictPort (workerd). Stopped by its process group after the walk.
+# Command: NODE_PATH="$(npm root -g)" node artifacts/issue-76/live-walk.cjs http://127.0.0.1:8893   exit 0
+# Run 1 had 6 FAIL lines from a script bug: the term field of the picker is a select, and the script matched it by its text.
+#   So the picker kept its first term (Fall 2026). The script now finds the field by its id. Run 2 (below) is the record.
+# The quarter parts change the client catalog answer of MSCS Seattle (termCalendar "quarter", creditUnit "quarter-units"),
+#   because the registry has no quarter catalog. The server-rendered parts keep the semester words; the walk does not check them.
+PASS 390x844 quarter new visitor: the board shows "Add quarter"
+PASS 390x844 quarter new visitor: the plan has the quarter default terms (Fall 2026, Winter 2027, Spring 2027, Summer 2027 Co-op, Fall 2027, Winter 2028, Spring 2028)
+PASS 390x844 quarter new visitor: the browser saves the quarter default plan (Fall 2026, Winter 2027, Spring 2027, Summer 2027 Co-op, Fall 2027, Winter 2028, Spring 2028)
+PASS 390x844 quarter new visitor: the total says units
+PASS 390x844 quarter new visitor: a term says planned units
+PASS 390x844 quarter new visitor: the term name field is "Quarter name"
+PASS 390x844 quarter new visitor: the heading says "Arrange quarters"
+PASS 390x844 quarter new visitor: the board does not say semester or credits
+PASS 390x844 quarter new visitor: a click on "Add quarter" adds "Quarter 8" (Quarter 8)
+PASS 390x844 quarter new visitor: Tab reaches "Add quarter"
+PASS 390x844 quarter new visitor: Enter on "Add quarter" adds "Quarter 9" (Quarter 9)
+PASS 390x844 quarter new visitor: no page errors
+PASS 390x844 quarter saved plan: a changed plan keeps its terms (Fall 2026, Winter 2027, Spring 2027, Summer 2027 Co-op, Fall 2027, Winter 2028, Spring 2028)
+PASS 390x844 quarter saved plan: the course cards say units (4 units, 4 units)
+PASS 390x844 quarter saved plan: Fall 2026 says 4 planned units (Quarter type, 4 planned units)
+PASS 390x844 quarter saved plan: the drag handle says "another quarter"
+PASS 390x844 quarter saved plan: Tab reaches "Mark CS 5010 completed"
+PASS 390x844 quarter saved plan: the completed toast says quarters (CS 5010 marked completed. Removed from planned quarters to avoid double counting.)
+PASS 390x844 quarter saved plan: the waived toast says units (CS 5800 marked waived. Waivers do not earn units.)
+PASS 390x844 quarter saved plan: Reset gives the quarter default plan (Fall 2026, Winter 2027, Spring 2027, Summer 2027 Co-op, Fall 2027, Winter 2028, Spring 2028)
+PASS 390x844 quarter saved plan: focus is on Undo after Reset (Undo)
+PASS 390x844 quarter saved plan: Undo gives the plan back (completed CS 5010, waived CS 5800)
+PASS 390x844 quarter saved plan: no page errors
+PASS 390x844 quarter course list: the unit filter says "Any units"
+PASS 390x844 quarter course list: the sort says "Units, low to high"
+PASS 390x844 quarter course list: no option says credits
+PASS 390x844 quarter course list: every course card says units (18 cards, first "4 units")
+PASS 390x844 quarter course list: a click on "Add to Plan" opens the picker
+PASS 390x844 quarter course list: the picker field says "Add to quarter"
+PASS 390x844 quarter course list: the picker asks "Choose a quarter"
+PASS 390x844 quarter course list: Tab reaches the term field
+PASS 390x844 quarter course list: the keyboard picks Winter 2027 (winter-2027)
+PASS 390x844 quarter course list: Tab reaches the "Add to quarter" button
+PASS 390x844 quarter course list: CS 5010 is in Winter 2027 (CS 5010)
+PASS 390x844 quarter course list: no page errors
+PASS 390x844 MSCS Seattle semester: the plan has the semester default terms (Fall 2026, Spring 2027, Summer 2027 Co-op, Fall 2027, Spring 2028)
+PASS 390x844 MSCS Seattle semester: the browser saves the semester default plan
+PASS 390x844 MSCS Seattle semester: the total says credits
+PASS 390x844 MSCS Seattle semester: the term name field is "Semester name"
+PASS 390x844 MSCS Seattle semester: a click on "Add semester" adds "Semester 6" (Semester 6)
+PASS 390x844 MSCS Seattle semester: no page errors
+PASS 1280x800 quarter new visitor: the board shows "Add quarter"
+PASS 1280x800 quarter new visitor: the plan has the quarter default terms (Fall 2026, Winter 2027, Spring 2027, Summer 2027 Co-op, Fall 2027, Winter 2028, Spring 2028)
+PASS 1280x800 quarter new visitor: the browser saves the quarter default plan (Fall 2026, Winter 2027, Spring 2027, Summer 2027 Co-op, Fall 2027, Winter 2028, Spring 2028)
+PASS 1280x800 quarter new visitor: the total says units
+PASS 1280x800 quarter new visitor: a term says planned units
+PASS 1280x800 quarter new visitor: the term name field is "Quarter name"
+PASS 1280x800 quarter new visitor: the heading says "Arrange quarters"
+PASS 1280x800 quarter new visitor: the board does not say semester or credits
+PASS 1280x800 quarter new visitor: a click on "Add quarter" adds "Quarter 8" (Quarter 8)
+PASS 1280x800 quarter new visitor: Tab reaches "Add quarter"
+PASS 1280x800 quarter new visitor: Enter on "Add quarter" adds "Quarter 9" (Quarter 9)
+PASS 1280x800 quarter new visitor: no page errors
+PASS 1280x800 quarter saved plan: a changed plan keeps its terms (Fall 2026, Winter 2027, Spring 2027, Summer 2027 Co-op, Fall 2027, Winter 2028, Spring 2028)
+PASS 1280x800 quarter saved plan: the course cards say units (4 units, 4 units)
+PASS 1280x800 quarter saved plan: Fall 2026 says 4 planned units (Quarter type, 4 planned units)
+PASS 1280x800 quarter saved plan: the drag handle says "another quarter"
+PASS 1280x800 quarter saved plan: Tab reaches "Mark CS 5010 completed"
+PASS 1280x800 quarter saved plan: the completed toast says quarters (CS 5010 marked completed. Removed from planned quarters to avoid double counting.)
+PASS 1280x800 quarter saved plan: the waived toast says units (CS 5800 marked waived. Waivers do not earn units.)
+PASS 1280x800 quarter saved plan: Reset gives the quarter default plan (Fall 2026, Winter 2027, Spring 2027, Summer 2027 Co-op, Fall 2027, Winter 2028, Spring 2028)
+PASS 1280x800 quarter saved plan: focus is on Undo after Reset (Undo)
+PASS 1280x800 quarter saved plan: Undo gives the plan back (completed CS 5010, waived CS 5800)
+PASS 1280x800 quarter saved plan: no page errors
+PASS 1280x800 quarter course list: the unit filter says "Any units"
+PASS 1280x800 quarter course list: the sort says "Units, low to high"
+PASS 1280x800 quarter course list: no option says credits
+PASS 1280x800 quarter course list: every course card says units (18 cards, first "4 units")
+PASS 1280x800 quarter course list: a click on "Add to Plan" opens the picker
+PASS 1280x800 quarter course list: the picker field says "Add to quarter"
+PASS 1280x800 quarter course list: the picker asks "Choose a quarter"
+PASS 1280x800 quarter course list: Tab reaches the term field
+PASS 1280x800 quarter course list: the keyboard picks Winter 2027 (winter-2027)
+PASS 1280x800 quarter course list: Tab reaches the "Add to quarter" button
+PASS 1280x800 quarter course list: CS 5010 is in Winter 2027 (CS 5010)
+PASS 1280x800 quarter course list: no page errors
+PASS 1280x800 MSCS Seattle semester: the plan has the semester default terms (Fall 2026, Spring 2027, Summer 2027 Co-op, Fall 2027, Spring 2028)
+PASS 1280x800 MSCS Seattle semester: the browser saves the semester default plan
+PASS 1280x800 MSCS Seattle semester: the total says credits
+PASS 1280x800 MSCS Seattle semester: the term name field is "Semester name"
+PASS 1280x800 MSCS Seattle semester: a click on "Add semester" adds "Semester 6" (Semester 6)
+PASS 1280x800 MSCS Seattle semester: no page errors
+
+82 of 82 checks pass.
