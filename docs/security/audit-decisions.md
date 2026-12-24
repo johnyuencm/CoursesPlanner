@@ -78,7 +78,7 @@ npm audit --omit=dev
 rm -rf .cloudflare/output
 npm run build
 B=.cloudflare/output/v1/workers/default/bundle
-test -n "$(ls -A "$B" 2>/dev/null)" || echo "STOP: no Worker bundle at $B"
+test -n "$(ls -A "$B" 2>/dev/null)" || { echo "STOP: no Worker bundle at $B. Check that npm run build exited 0. docs/deploy.md says where the build writes the bundle."; false; } &&
 while IFS='|' read -r pkg s; do
   printf '%s | %s | control %s | bundle %s\n' "$pkg" "$s" \
     "$(grep -rlF -- "$s" "node_modules/$pkg" | wc -l)" "$(grep -rlF -- "$s" "$B" | wc -l)"
@@ -192,7 +192,7 @@ Do the steps in this order. Step 6 uses the results of steps 4 and 5.
 3. Add each package of a new finding to the loop in [Evidence](#evidence). Use a string from the package code, not the package name.
    - A bundle often has no package names. So a zero count for a name is weak proof.
 4. Run `rm -rf .cloudflare/output`, then `npm run build`, then the loop in [Evidence](#evidence). The build must exit 0. Each control count must be above 0. Each bundle count must be 0.
-   - A `STOP` line means that the build wrote no Worker bundle at `$B`. Then each bundle count is 0 for no reason, so the step fails.
+   - A `STOP` line means that the build wrote no Worker bundle at `$B`. Then the loop prints no counts, and the step fails.
 5. Do the [vinext advisories](#vinext-advisories) check. The pass result is `{}`.
 6. For each finding that has no non-major fix:
    - Accept the finding only when step 4 and step 5 pass. Add or update its row in [Decisions](#decisions).

@@ -145,21 +145,24 @@ test("each Decisions row that accepts a finding says No for the Worker bundle (#
   }
 });
 
-test("the bundle loop prints STOP only when the Worker bundle folder is missing or empty (review 2026-12-24 0131, CR323-4)", () => {
+test("the bundle loop prints STOP only when the Worker bundle folder is missing or empty, and then no counts (review 2026-12-24 0131, CR323-4; #328, UA333-1)", () => {
   // grep on a missing folder writes to stderr and counts 0, so each line said "bundle 0" and step 4 passed.
-  const guard = /^B=\S+\n(.+)\nwhile /m.exec(doc);
-  assert.ok(guard, "no line between B= and the loop");
-  // Run the guard in bash. A check of its words passed with "test -z", which is silent on a missing folder (PR #333 review, TP333-1).
-  const line = guard[1];
+  const block = /^B=\S+\n(.+\nwhile [\s\S]*?\nEOF)\n/m.exec(doc);
+  assert.ok(block, "no guard line between B= and the loop, or no loop that ends at EOF");
+  // Run the guard and the loop in bash. A check of its words passed with "test -z", which is silent on a missing folder (PR #333 review, TP333-1).
+  // After a STOP line, 13 "bundle 0" lines with no error looked like a pass (PR #333 review, UA333-1).
   const root = mkdtempSync(path.join(tmpdir(), "bundle-guard-"));
   try {
     mkdirSync(path.join(root, "empty"));
     mkdirSync(path.join(root, "full"));
     writeFileSync(path.join(root, "full", "index.js"), "");
     for (const [folder, stop] of Object.entries({ missing: true, empty: true, full: false })) {
-      const run = spawnSync("bash", ["-c", line], { cwd: root, env: { ...process.env, B: path.join(root, folder) }, encoding: "utf8" });
+      const run = spawnSync("bash", ["-c", block[1]], { cwd: root, env: { ...process.env, B: path.join(root, folder) }, encoding: "utf8" });
       assert.equal(run.error, undefined, "bash did not start");
       assert.equal(run.stdout.includes("STOP"), stop, `for a ${folder} bundle folder the guard must${stop ? "" : " not"} print STOP. It printed "${run.stdout.trim()}"`);
+      const counts = run.stdout.split("\n").filter((line) => / \| bundle \d+$/.test(line)).length;
+      assert.equal(counts, stop ? 0 : loopLines().length, `for a ${folder} bundle folder the loop must print ${stop ? "no count line" : "a count line for each package"}`);
+      if (stop) assert.match(run.stdout, /STOP.*npm run build/, "the STOP line tells the reader to check npm run build");
     }
   } finally {
     rmSync(root, { recursive: true, force: true });

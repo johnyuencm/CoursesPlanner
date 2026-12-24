@@ -33,8 +33,11 @@ const mutants = [
   ["htmlparser2 freed outside Evidence", [["htmlparser2|.write() after done!\n", ""], ["htmlparser2 | .write() after done! | control 3 | bundle 0\n", ""], ["- GHSA-67qx-9g9r-35qr is about", "- The loop has no line for `htmlparser2`. It only loads `domutils`.\n- GHSA-67qx-9g9r-35qr is about"]]],
   // PR #333 review, item TP333-1: the bundle guard must print STOP for a missing or empty folder, and only then.
   ["bundle guard: test -n to test -z", [['test -n "$(ls -A', 'test -z "$(ls -A']]],
-  ["bundle guard: || to &&", [['|| echo "STOP', '&& echo "STOP']]],
-  ["bundle guard: always STOP", [['|| echo "STOP', '; echo "STOP']]],
+  ["bundle guard: || to &&", [['|| { echo "STOP', '&& { echo "STOP']]],
+  ["bundle guard: always STOP", [['|| { echo "STOP', '; { echo "STOP']]],
+  // #328, UA333-1: after STOP the loop must not print counts, and the STOP line must name a recovery step.
+  ["bundle guard: loop runs after STOP", [["; false; } &&\n", "; }\n"]]],
+  ["bundle guard: STOP with no recovery step", [[" Check that npm run build exited 0. docs/deploy.md says where the build writes the bundle.", ""]]],
   // PR #333 review, item TP333-2: the clauses of the CR329-1 and CR329-2 fixes.
   // #328: step 8 now has the same clause. This old text starts in step 7, so it is in the file once.
   ["step 7: no skip after a stop", [["no finding is left. Skip this step when step 6 stopped the recheck.", "no finding is left."]]],

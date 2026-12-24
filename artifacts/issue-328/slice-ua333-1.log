@@ -1,0 +1,38 @@
+# Slice UA333-1 RED: test 8 now runs the guard and the loop in bash, on the record of 7dae312 (the loop runs after STOP). node v22.23.5
+$ npx tsx --test --test-reporter=tap tests/audit-decisions.test.ts
+exit=1
+not ok 8 - the bundle loop prints STOP only when the Worker bundle folder is missing or empty, and then no counts (review 2026-12-24 0131, CR323-4; \#328, UA333-1)
+# tests 15
+# pass 14
+# fail 1
+  error: |-
+    for a missing bundle folder the loop must print no count line
+    13 !== 0
+
+# Slice UA333-1 GREEN: test file on the working tree (the guard ends the command after STOP, and the STOP line names npm run build)
+$ npx tsx --test --test-reporter=tap tests/audit-decisions.test.ts
+ok 8 - the bundle loop prints STOP only when the Worker bundle folder is missing or empty, and then no counts (review 2026-12-24 0131, CR323-4; \#328, UA333-1)
+# tests 15
+# pass 15
+# fail 0
+exit=0
+
+# UA333-1 end to end: the B= line, the guard and the loop from the record of the working tree, run in bash in the worktree.
+# Case 1: no .cloudflare/output in this worktree (no build).
+STOP: no Worker bundle at .cloudflare/output/v1/workers/default/bundle. Check that npm run build exited 0. docs/deploy.md says where the build writes the bundle.
+exit=1
+# Case 2: B points to a stand-in bundle folder with one file (sed changes only the B= line).
+fflate | invalid zip data | control 6 | bundle 0
+satori | Class component is not supported. | control 8 | bundle 0
+@vercel/og | Failed to download dynamic font | control 4 | bundle 0
+ws | 258EAFA5-E914-47DA-95CA-C5AB0DC85B11 | control 1 | bundle 0
+terser | No symbol name could be generated in create_symbol() | control 2 | bundle 0
+cheerio | cheerio.load() expects a string | control 4 | bundle 0
+css-select | Pseudo-elements are not supported by css-select | control 2 | bundle 0
+css-what | Unmatched selector | control 2 | bundle 0
+domutils | samplingrate | control 4 | bundle 0
+htmlparser2 | .write() after done! | control 3 | bundle 0
+parse5 | surrogate-in-input-stream | control 4 | bundle 0
+parse5-htmlparser2-tree-adapter | x-attribsNamespace | control 2 | bundle 0
+parse5-parser-stream | Parser can work only with string streams. | control 2 | bundle 0
+exit=0
