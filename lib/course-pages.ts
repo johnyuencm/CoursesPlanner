@@ -1,5 +1,5 @@
-import pathwayConfig from "../config/pathways.json";
 import { catalogCodeGrammar } from "./course-code";
+import { programPathways } from "./pathways";
 import { simplifyRequirement } from "./requirement-logic";
 import { requirementView } from "./requirements-v2";
 import { legacyRedirects, programRoutes } from "./routes";
@@ -28,30 +28,15 @@ export function publicCourses(catalog: Catalog): Course[] {
 
 /**
  * Every page path of one program: overview, explore, plan, courses, paths, one page per course and per path.
- * ponytail: every program lists the pathways in config/pathways.json; T9 (#73) keys pathways by program.
+ * Only the paths of this program get a page (#73). A program with no pathway file has the Paths page only.
  */
 export function programPagePaths(catalogKey: string, catalog: Catalog): string[] {
   const routes = programRoutes(catalogKey);
   return [
     routes.overview, routes.explore, routes.plan, routes.courses, routes.paths,
     ...publicCourses(catalog).map((course) => routes.course(courseSlug(course.code, catalog))),
-    ...(pathwayConfig as Pathway[]).map((pathway) => routes.pathway(pathway.id)),
+    ...programPathways(catalogKey).map((pathway) => routes.pathway(pathway.id)),
   ];
-}
-
-/**
- * True when every course of every path has a course page in this catalog.
- * The paths in config/pathways.json were made for one program. Elsewhere a path page shows bare codes (thin content),
- * so it stays out of the sitemap and gets `noindex`. ponytail: until T9 (#73) keys pathways by program.
- */
-export function pathwaysFitCatalog(catalog: Catalog): boolean {
-  const pageCodes = new Set(publicCourses(catalog).map((course) => course.code));
-  return (pathwayConfig as Pathway[]).every((pathway) => pathway.groups.every((group) => group.courses.every((code) => pageCodes.has(code))));
-}
-
-/** Robots metadata of a path page: `noindex` when the paths do not fit the catalog. */
-export function pathwayRobots(catalog: Catalog): { robots?: { index: false; follow: true } } {
-  return pathwaysFitCatalog(catalog) ? {} : { robots: { index: false, follow: true } };
 }
 
 // First path segments that are not a university id: API routes and the old top-level pages (they redirect).

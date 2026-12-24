@@ -11,13 +11,13 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 export default async function OverviewPage({ params }: Props) {
-  const { catalog, routes } = await readProgram(params);
+  const { key, catalog, routes } = await readProgram(params);
   return <>
     <Overview />
     <div className="static-page course-index">
       <DegreeRules catalog={catalog} routes={routes} />
       <UnlockLeaders catalog={catalog} routes={routes} limit={8} />
-      <PathwayList catalog={catalog} routes={routes} />
+      <PathwayList catalogKey={key} catalog={catalog} routes={routes} />
     </div>
   </>;
 }
