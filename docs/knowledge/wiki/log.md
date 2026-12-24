@@ -51,3 +51,4 @@
 - 2026-12-23 | fix | [[work-lite-2026-12-23-325-audit-record-lows]] | Audit record tests guard chain packages and accepted rows; owner steps for #324; Node 24 for the recheck (#325).
 - 2026-12-23 | fix | [[work-lite-2026-12-23-hermes-77-cnbc-offline-stub]] | Hermes sae conftest reuses the zscore offline guards (Hermes#77, PR #82).
 - 2026-12-23 | fix | [[work-lite-2026-12-23-tbpro-828-quick-add-amount-error]] | Quick-add refusal shows only for the refused amount (TravelBuddy-Pro#828, PR #842).
+- 2026-12-23 | fix | [[work-lite-2026-12-23-331-explore-fast-load]] | Explore imports the map in an effect, so React does not throttle the reveal (#331, PR #339).

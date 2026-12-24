@@ -51,3 +51,4 @@ Newest record first. The date is the date in the file name.
 - [[work-lite-2026-11-19-140-catalog-loading]] — [The planner shows a loading state, not "catalog is unavailable" (#140).](work-lite-2026-11-19-140-catalog-loading.md)
 - [[work-lite-2026-11-19-127-build-tracked-only]] — [The build and the app read only tracked catalog files (#127).](work-lite-2026-11-19-127-build-tracked-only.md)
 - [[work-lite-2026-09-12-plan-backup]] — [Added safe JSON backup and restore for local plans.](work-lite-2026-09-12-plan-backup.md)
+- [[work-lite-2026-12-23-331-explore-fast-load]]: Explore fast load shows no loading box (#331, PR #339).
