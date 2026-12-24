@@ -217,13 +217,21 @@ function SemesterColumn({
   </section>;
 }
 
+// "Review plan checks" and "Review audit" go to the rail heading (#336). Focus on the whole rail centered it, and at 390 px the rail is taller than the screen.
+// Center the heading: block "start" puts it under the sticky top bar, and a plain focus() does not scroll when only the issues below it are off the screen.
+function showPlanIssues() {
+  const heading = document.getElementById("plan-issue-heading");
+  heading?.focus({ preventScroll: true });
+  heading?.scrollIntoView({ block: "center" });
+}
+
 function AuditPanel({ onApplyFix, onViewDependency }: { onApplyFix: (fix: PrerequisiteFix) => void; onViewDependency: (fix: PrerequisiteFix) => void }) {
   const { catalog, progress, plan } = useApp();
   if (!catalog || !progress) return null;
   const addable = addableProgramCodes(catalog.courses);
-  return <aside className="audit-panel" id="plan-issue-rail" tabIndex={-1}>
+  return <aside className="audit-panel" id="plan-issue-rail">
     <div className="audit-heading"><span className="section-kicker"><CircleAlert size={15} /> {progress.issues.length && progress.issues.every((issue) => issue.severity === "warning") ? "What needs review?" : "Why is this blocked?"}</span><span className={`audit-status ${progress.issues.length ? "incomplete" : "complete"}`}>{progress.issues.length ? <Clock3 size={16} /> : <CheckCircle2 size={16} />}{progress.issues.length ? `${progress.issues.length} issue${progress.issues.length === 1 ? "" : "s"}` : "No blocking issues"}</span></div>
-    <h2>{progress.issues.length ? "Plan checks that need attention." : "No plan check issues found."}</h2>
+    <h2 id="plan-issue-heading" tabIndex={-1}>{progress.issues.length ? "Plan checks that need attention." : "No plan check issues found."}</h2>
     <section className="audit-issues">{progress.issues.length ? progress.issues.map((issue, index) => {
       const fix = suggestedPrerequisiteFix(issue, plan, addable);
       const step = nextStep(issue, fix);
@@ -339,7 +347,7 @@ export default function PlannerBoard() {
   };
 
   return <>
-    <PageHeading title="Build your plan" description={progress?.tier === "audit" ? "Arrange semesters, test prerequisites, and see every degree requirement update as you go." : "Arrange semesters. Plan checks run as you go."} actions={<div className="heading-actions"><span className={`save-status ${persistence}`}><span />{!hydrated ? "Local plan" : persistence === "saved" ? "Saved on this device" : persistence === "blocked" ? "Saving blocked" : persistence === "error" ? "Save failed" : "Preparing"}</span><PlanBackup keepFocus={backupHadFocus} /><Link className="button button-secondary" href={routes.explore}>View on map</Link><button className="button button-secondary" onClick={() => document.getElementById("plan-issue-rail")?.focus()}>{progress?.tier === "audit" ? "Review audit" : "Review plan checks"}</button><button className="button button-secondary" onClick={() => openPicker()}><Plus size={16} /> Add course</button></div>} />
+    <PageHeading title="Build your plan" description={progress?.tier === "audit" ? "Arrange semesters, test prerequisites, and see every degree requirement update as you go." : "Arrange semesters. Plan checks run as you go."} actions={<div className="heading-actions"><span className={`save-status ${persistence}`}><span />{!hydrated ? "Local plan" : persistence === "saved" ? "Saved on this device" : persistence === "blocked" ? "Saving blocked" : persistence === "error" ? "Save failed" : "Preparing"}</span><PlanBackup keepFocus={backupHadFocus} /><Link className="button button-secondary" href={routes.explore}>View on map</Link><button className="button button-secondary" onClick={showPlanIssues}>{progress?.tier === "audit" ? "Review audit" : "Review plan checks"}</button><button className="button button-secondary" onClick={() => openPicker()}><Plus size={16} /> Add course</button></div>} />
     {loadedStatus}
     <TargetPathCard />
     <CriticalPathCard />
