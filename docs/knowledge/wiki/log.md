@@ -53,3 +53,4 @@
 - 2026-12-23 | fix | [[work-lite-2026-12-23-tbpro-828-quick-add-amount-error]] | Quick-add refusal shows only for the refused amount (TravelBuddy-Pro#828, PR #842).
 - 2026-12-23 | fix | [[work-lite-2026-12-23-331-explore-fast-load]] | Explore imports the map in an effect, so React does not throttle the reveal (#331, PR #339).
 - 2026-12-24 | fix | [[work-lite-2026-12-24-328-audit-record-nits]] | Audit record closes the owner issue after the merge, replaces the #321 start sentence, prints no counts after STOP; section() skips code blocks (#328).
+- 2026-12-24 | fix | [[work-lite-2026-12-24-328-audit-record-nits]] | Fix round 1: Issue states table for #321 and #324, exit test 16, tests 14 and 15 reject the old wording (#328).
