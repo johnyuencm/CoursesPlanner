@@ -53,6 +53,11 @@ const mutants = [
   // #328, N2: the old edits of the #321 body, which left "Start now, or earlier at the next bump ...".
   ["owner steps: Start now in the sentence", [['replace the whole sentence that starts with "Start on 2027-01-23" with "Start now." A comment', 'change "Start on 2027-01-23" to "Start now", or to the date of today. A comment']]],
   ["owner step 4: Start now in the sentence", [['body. Also replace the whole sentence that starts with "Start on 2027-01-23" with "Start now." The next', 'body, and change "Start on 2027-01-23" to "Start now". The next']]],
+  // #328 fix round 1, RCA 2026-12-24: the Issue states table. Each state needs an exit, and each row a listed actor.
+  ["issue states: Stopped has no exit", [["| Stopped | The owner writes a fix or a decision on the stop issue. | Owner | Replace the label `ready-for-human` with `ready-for-agent` on the recheck issue. Keep the stop issue open until a recheck passes. | Waiting |\n", ""]]],
+  ["issue states: a row with no actor", [["| Merge routine | Merge the pull request to `master`. |", "|  | Merge the pull request to `master`. |"]]],
+  ["issue states: Merged loops to Merged", [["each owner item has an answer. | Waiting |", "each owner item has an answer. | Merged |"]]],
+  ["issue states: no stop path", [["| Stopped | The owner writes a fix or a decision on the stop issue. | Owner | Replace the label `ready-for-human` with `ready-for-agent` on the recheck issue. Keep the stop issue open until a recheck passes. | Waiting |\n", ""], ["your answers. | Stopped |", "your answers. | Waiting |"]]],
   // #328, N3: a "## " shell comment in an Evidence code block is not a heading. A right record: the tests must pass.
   ["Evidence: \"## \" comment in the bash block", [["```bash\nnpm ci\n", "```bash\n## Install, audit and build\nnpm ci\n"]], 0],
 ];

@@ -49,3 +49,20 @@ ok 16 - each state in Issue states has an exit to another state, and each row na
 # tests 16
 # pass 16
 # fail 0
+
+## RED in the runner: 4 Issue states mutants (want test exit 1)
+$ node artifacts/issue-325/mutants.mjs
+# HEAD 6f9ce5b, copy in a new temp folder, node v22.23.5
+issue states: Stopped has no exit        RESULT: PASS (want test exit 1; test exit=1)
+  not ok 16 - each state in Issue states has an exit to another state, and each row names an actor of the list (\#328, RCA 2026-12-24)
+    error: 'the state "Stopped" must have an exit: a row that starts in "Stopped" and ends in another state'
+issue states: a row with no actor        RESULT: PASS (want test exit 1; test exit=1)
+  not ok 16 - each state in Issue states has an exit to another state, and each row names an actor of the list (\#328, RCA 2026-12-24)
+    error: 'the row "Answers PR open: The review of the pull request passes." must name an actor of the list (Owner, Recheck agent, Merge routine), not ""'
+issue states: Merged loops to Merged     RESULT: PASS (want test exit 1; test exit=1)
+  not ok 16 - each state in Issue states has an exit to another state, and each row names an actor of the list (\#328, RCA 2026-12-24)
+    error: 'the state "Merged" must have an exit: a row that starts in "Merged" and ends in another state'
+issue states: no stop path               RESULT: PASS (want test exit 1; test exit=1)
+  not ok 16 - each state in Issue states has an exit to another state, and each row names an actor of the list (\#328, RCA 2026-12-24)
+    error: 'the table must have the state "Stopped"'
+runner: 26 PASS, 0 FAIL, exit=0
