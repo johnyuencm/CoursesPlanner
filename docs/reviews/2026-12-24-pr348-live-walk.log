@@ -1,0 +1,36 @@
+INFO browser 158.0.8127.88, URL http://localhost:3348/northeastern/computer-science-mscs-sea-8b0d00dbda/explore
+PASS narrow 390x844 touch: while the map code is held, the loading box shows and the map does not (box true, maps 0)
+PASS narrow 390x844 touch: the map replaces the loading box when its code lands
+PASS narrow 390x844 touch: the status says "Course map loaded." after the slow load ("Course map loaded.")
+PASS narrow 390x844 touch: no loading box stays after the map shows
+PASS narrow 390x844 touch: the tab loads the map code once (1)
+PASS narrow 390x844 touch: pointer (touch) on Plan opens the planner
+PASS narrow 390x844 touch: Enter on Explore opens the map again (/northeastern/computer-science-mscs-sea-8b0d00dbda/explore)
+PASS narrow 390x844 touch: the later visit adds no loading box, so the map shows in its first render (boxes 0)
+PASS narrow 390x844 touch: the status stays empty on the fast later visit ([])
+PASS narrow 390x844 touch: the later visit does not load the map code again (0 new loads)
+PASS narrow 390x844 touch: map code that lands before the return: the map shows and no loading box stays (box held first true, map true, boxes left 0, boxes added on the return 0)
+PASS narrow 390x844 touch: map code that lands at the return: the map shows and no loading box stays (box held first true, map true, boxes left 0, boxes added on the return 1)
+PASS narrow 390x844 touch: map code that lands 25 ms after the return: the map shows and no loading box stays (box held first true, map true, boxes left 0, boxes added on the return 1)
+PASS narrow 390x844 touch: map code that lands 100 ms after the return: the map shows and no loading box stays (box held first true, map true, boxes left 0, boxes added on the return 1)
+PASS narrow 390x844 touch: map code that lands after the view shows the loading box again: the map shows and no loading box stays (box held first true, map true, boxes left 0, boxes added on the return 1)
+PASS narrow 390x844 touch: the box watch sees the loading box of a return with no map code (box true, boxes added 1)
+PASS narrow 390x844 touch: no page error and no console error
+PASS wide 1280x800: while the map code is held, the loading box shows and the map does not (box true, maps 0)
+PASS wide 1280x800: the map replaces the loading box when its code lands
+PASS wide 1280x800: the status says "Course map loaded." after the slow load ("Course map loaded.")
+PASS wide 1280x800: no loading box stays after the map shows
+PASS wide 1280x800: the tab loads the map code once (1)
+PASS wide 1280x800: pointer (mouse) on Plan opens the planner
+PASS wide 1280x800: Enter on Explore opens the map again (/northeastern/computer-science-mscs-sea-8b0d00dbda/explore)
+PASS wide 1280x800: the later visit adds no loading box, so the map shows in its first render (boxes 0)
+PASS wide 1280x800: the status stays empty on the fast later visit ([])
+PASS wide 1280x800: the later visit does not load the map code again (0 new loads)
+PASS wide 1280x800: map code that lands before the return: the map shows and no loading box stays (box held first true, map true, boxes left 0, boxes added on the return 0)
+PASS wide 1280x800: map code that lands at the return: the map shows and no loading box stays (box held first true, map true, boxes left 0, boxes added on the return 1)
+PASS wide 1280x800: map code that lands 25 ms after the return: the map shows and no loading box stays (box held first true, map true, boxes left 0, boxes added on the return 1)
+PASS wide 1280x800: map code that lands 100 ms after the return: the map shows and no loading box stays (box held first true, map true, boxes left 0, boxes added on the return 1)
+PASS wide 1280x800: map code that lands after the view shows the loading box again: the map shows and no loading box stays (box held first true, map true, boxes left 0, boxes added on the return 1)
+PASS wide 1280x800: the box watch sees the loading box of a return with no map code (box true, boxes added 1)
+PASS wide 1280x800: no page error and no console error
+RESULT PASS

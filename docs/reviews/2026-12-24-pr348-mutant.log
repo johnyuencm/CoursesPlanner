@@ -1,0 +1,101 @@
+# PR #348 mutants, branch claude/review-fixes-2026-12-24-1340, code head dd9e2d5c, 2026-12-24. Node v24.24.0.
+# Each mutant changes one line of components/explore-workspace.tsx. The runner writes the mutant, runs the full suite (npm test),
+# then writes the file back. 'restored' is the exit code of git diff --quiet after the run: 0 means the file is the code head again.
+# Result: 5 of 5 mutants fail at least one test.
+
+## M0 red check: the effect before PR #348 (early return, no state update)
+change: 'if (view) { setLoaded((previous) => previous ?? { view }); return; }' -> 'if (view) return;'
+npm test exit 1: KILLED
+ℹ tests 598
+ℹ pass 597
+ℹ fail 1
+  ✖ a view whose effect runs after the map code landed shows the map, and a later view shows it in its first render (#331) (2460.301645ms)
+    AssertionError [ERR_ASSERTION]: the shown view shows the map too
+restored: git diff --quiet exit 0
+
+## M1 wrong fix: a state update that keeps the old state, also when it is null
+change: 'if (view) { setLoaded((previous) => previous ?? { view }); return; }' -> 'if (view) { setLoaded((previous) => previous); return; }'
+npm test exit 1: KILLED
+ℹ tests 598
+ℹ pass 597
+ℹ fail 1
+  ✖ a view whose effect runs after the map code landed shows the map, and a later view shows it in its first render (#331) (2507.107722ms)
+    AssertionError [ERR_ASSERTION]: the shown view shows the map too
+restored: git diff --quiet exit 0
+
+## M2 the view that imports the code does not take it (mounted check negated)
+change: 'if (mounted) setLoaded({ view: mapView });' -> 'if (!mounted) setLoaded({ view: mapView });'
+npm test exit 1: KILLED
+ℹ tests 598
+ℹ pass 595
+ℹ fail 3
+  ✖ when the Explore map lands after a load, one polite status says so once, also when only the map code loads (#211) (2273.488594ms)
+  ✖ a view whose effect runs after the map code landed shows the map, and a later view shows it in its first render (#331) (2457.793272ms)
+  ✖ React sets no timer to hold back the map after the fallback of its code (#331) (6093.370627ms)
+    AssertionError [ERR_ASSERTION]: the map lands when the box showed for 500 ms
+    AssertionError [ERR_ASSERTION]: the visible view shows the map
+    AssertionError [ERR_ASSERTION]: the map shows
+restored: git diff --quiet exit 0
+
+## M3 a later visit starts with no view (the initializer ignores the loaded code)
+change: '(() => (mapView ? { view: mapView } : null));' -> '(() => null);'
+npm test exit 1: KILLED
+ℹ tests 598
+ℹ pass 597
+ℹ fail 1
+  ✖ a view whose effect runs after the map code landed shows the map, and a later view shows it in its first render (#331) (408.448412ms)
+    AssertionError [ERR_ASSERTION]: a later view shows the map in its first render, with no loading box
+restored: git diff --quiet exit 0
+
+## M4 the effect sets a new state object also when the first render had the view (446bad22)
+change: 'if (view) { setLoaded((previous) => previous ?? { view }); return; }' -> 'if (view) { setLoaded({ view }); return; }'
+npm test exit 1: KILLED
+ℹ tests 598
+ℹ pass 597
+ℹ fail 1
+  ✖ a view whose effect runs after the map code landed shows the map, and a later view shows it in its first render (#331) (528.250761ms)
+    AssertionError [ERR_ASSERTION]: a later view renders once
+restored: git diff --quiet exit 0
+
+# History: why the run added two checks to tests/explore-map-late-effect.test.ts
+
+## At PR head 446bad22, M3 survived
+change: '(() => (mapView ? { view: mapView } : null));' -> '(() => null);'
+npm test exit 0: SURVIVED
+ℹ tests 598
+ℹ pass 598
+ℹ fail 0
+# Before PR #348, the effect returned with no state update when the code was there. So the initializer was the only path to the map
+# for a later view, and 17 tests failed when it broke. The PR made the effect set the view, which also covers a broken initializer.
+# A broken initializer shows the loading box for one render on each later visit. No test saw that.
+
+## At PR head 446bad22, M0 and M3 together (the code before the PR, with the broken initializer)
+npm test exit 1: KILLED
+ℹ tests 598
+ℹ pass 581
+ℹ fail 17
+  ✖ Enter and the find buttons speak the new position at once: only typing waits for the settle (#255) (2104.556588ms)
+  ✖ a fast load says nothing also when the delay ends just after the map lands (#212) (2216.007896ms)
+  ✖ a load that ends in the same render as the delay says nothing (#212) (2113.262149ms)
+  ✖ a load that ends within the delay shows and says nothing, also when the map lands (#212) (2232.587688ms)
+  ✖ a new search that settles on the same words as the last one still speaks (review 2026-12-21 0131 F1) (2087.309398ms)
+  ✖ a view whose effect runs after the map code landed shows the map (#331) (2516.19018ms)
+  ✖ after Try again, the Explore box stays at least 500 ms, also when the catalog answers fast (#331, TL327-3) (2184.277612ms)
+  ✖ for a program without CS 5010, the map summary does not speak when the map lands, and speaks after a user change (review 2026-12-15 0131) (2106.633439ms)
+  ✖ the find status is in the page, empty, before a search, and speaks the result of the search that the user types (#233) (2108.268491ms)
+  ✖ the find status speaks the result once the typing stops, not a count for each key, and a search with no match says so (#255) (2094.556725ms)
+  ✖ the full screen status is in the page, empty, and speaks when the browser blocks full screen (#233) (2094.814799ms)
+  ✖ the zoom readout shows the zoom when the map lands, does not speak, and speaks the zoom that the user chooses (#233) (2102.124067ms)
+  ✖ when the Explore map lands after a load, one polite status says so once, also when only the map code loads (#211) (2435.653154ms)
+  ✖ when the catalog lands after the map code, one polite status says so once (#211) (2192.182762ms)
+  ✖ when the catalog lands less than 500 ms after the box showed, the map waits until then (#249) (2216.139049ms)
+  ✖ when the catalog load fails, only the alert speaks, and after Try again one polite status says so once (#211) (2194.786151ms)
+  ✖ with a career target, the map summary does not speak when the map lands (review 2026-12-15 0131) (2117.608199ms)
+
+## At code head 42ab334b, M3 fails the new first-render assertion
+npx tsx --test tests/explore-map-late-effect.test.ts exit 1: KILLED
+  AssertionError [ERR_ASSERTION]: a later view shows the map in its first render, with no loading box
+  2 !== 3
+
+## At 42ab334b, the effect set a new state object also when the first render had the view (now mutant M4)
+# This was the code of the PR. The later view rendered twice. dd9e2d5c keeps the state, and the test now checks one commit.
