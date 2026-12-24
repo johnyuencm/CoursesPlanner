@@ -4,7 +4,7 @@ import { targetPathSnapshot, termSlug } from "./target-path";
 import { validatePlan } from "./requirements-v2";
 import { getEligibility } from "./validation";
 import { type CourseCodeGrammar, catalogCodeGrammar } from "./course-code";
-import { catalogStorageKey, readCatalogValue, writeCatalogValue } from "./catalog-key";
+import { catalogStorageKey, DEFAULT_CATALOG_KEY, readCatalogValue, writeCatalogValue } from "./catalog-key";
 import { catalogWords } from "./catalog-words";
 
 /** LocalStorage key of the plan for one catalog key (plan storage v2, #69). */
@@ -24,6 +24,8 @@ const TYPICAL_TERM_LOAD: Record<NonNullable<Catalog["creditUnit"]>, number> = { 
 const MAX_CREDITS_PER_COURSE = 32;
 const MAX_TEXT_LENGTH = 100;
 const SEMESTER_ID = /^[A-Za-z0-9][A-Za-z0-9._:-]{0,99}$/;
+/** A catalog key: two catalog ids (SAFE_ID in lib/catalog.ts) with a slash between them. */
+const CATALOG_KEY = /^[a-z0-9][a-z0-9-]{0,80}\/[a-z0-9][a-z0-9-]{0,80}$/;
 
 export function recordedCourseCodes(plan: StudentPlan): Set<string> {
   return new Set([
@@ -810,15 +812,18 @@ export function parsePlanBackup(text: string, catalog: BackupCatalog): { plan: S
     if (error instanceof SyntaxError) throw new Error("Plan backup must be valid JSON.");
     throw error;
   }
+  const { catalogKey: backupKey, edition }: Record<string, unknown> = isRecord(data) ? data : {};
   // The program comes first: the plan of another program can have codes that this program does not accept.
-  const backupKey = isRecord(data) ? data.catalogKey : undefined;
-  if (backupKey !== undefined && backupKey !== catalog.key) {
-    throw new Error(`This backup is for another program (${backupKey}). Open that program, then restore the backup there.`);
+  if (backupKey !== undefined) {
+    if (typeof backupKey !== "string" || !CATALOG_KEY.test(backupKey)) fail("plan.catalogKey", `expected a catalog key such as "${DEFAULT_CATALOG_KEY}"`);
+    if (backupKey !== catalog.key) throw new Error(`This backup is for another program (${backupKey}). Open that program, then restore the backup there.`);
+  }
+  if (edition !== undefined && (typeof edition !== "string" || edition.length === 0 || edition.length > MAX_TEXT_LENGTH || edition.trim() !== edition)) {
+    fail("plan.edition", `expected trimmed text from 1 to ${MAX_TEXT_LENGTH} characters`);
   }
   const plan = parsePlan(migratePlan(data), catalogCodeGrammar(null, catalog.key));
   // A file from before #77 has only the plan. Since #69 it can be the plan of any program.
   if (backupKey === undefined) return { plan, warning: "This backup does not name its program or catalog edition. Check that the plan is for this program." };
-  const edition = isRecord(data) ? data.edition : undefined;
   const warning = !catalog.edition || edition === catalog.edition ? null
     : edition === undefined ? `This backup does not name its catalog edition. This program uses the ${catalog.edition} catalog, so some rules may have changed.`
       : `This backup was made for the ${edition} catalog. This program uses the ${catalog.edition} catalog, so some rules may have changed.`;

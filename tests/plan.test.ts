@@ -240,6 +240,26 @@ test("a backup made while the catalog was not loaded names no edition, so its re
   assert.deepEqual(parsePlanBackup(text, { key: KEY, edition: null }), { plan, warning: null });
 });
 
+test("restore checks the catalog key and the edition of a backup file like each plan field (#77)", () => {
+  const file = (fields: Record<string, unknown>) => JSON.stringify({ ...emptyPlan(), catalogKey: KEY, edition: "2026-2027", ...fields });
+  // A catalog key is two catalog ids (SAFE_ID in lib/catalog.ts, 1 to 81 characters each) with a slash between them.
+  const longId = `a${"-".repeat(80)}`;
+  for (const catalogKey of [42, null, true, {}, [KEY], "", ` ${KEY}`, KEY.toUpperCase(), "northeastern", "northeastern/", "/program", "a/b/c", `${longId}b/x`, `x/${longId}b`]) {
+    assert.throws(() => parsePlanBackup(file({ catalogKey }), BACKUP), {
+      message: `Invalid saved plan at plan.catalogKey: expected a catalog key such as "${KEY}"`,
+    }, JSON.stringify(catalogKey));
+  }
+  // The longest catalog key is valid, so it gets the refusal for another program.
+  assert.throws(() => parsePlanBackup(file({ catalogKey: `${longId}/${longId}` }), BACKUP), /This backup is for another program/);
+  for (const edition of [2026, null, true, {}, ["2026-2027"], "", " 2026-2027", "2026-2027 ", "x".repeat(101)]) {
+    assert.throws(() => parsePlanBackup(file({ edition }), BACKUP), {
+      message: "Invalid saved plan at plan.edition: expected trimmed text from 1 to 100 characters",
+    }, JSON.stringify(edition));
+  }
+  const longest = "x".repeat(100);
+  assert.equal(parsePlanBackup(file({ edition: longest }), BACKUP).warning, `This backup was made for the ${longest} catalog. This program uses the 2026-2027 catalog, so some rules may have changed.`);
+});
+
 test("blocked storage export downloads raw recovery data instead of an empty plan backup", () => {
   const emptyBackup = serializePlanBackup(emptyPlan(), BACKUP);
   const corruptStored = "{not-json";
