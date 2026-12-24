@@ -4,7 +4,7 @@ import { targetPathSnapshot, termSlug } from "./target-path";
 import { validatePlan } from "./requirements-v2";
 import { getEligibility } from "./validation";
 import { type CourseCodeGrammar, catalogCodeGrammar } from "./course-code";
-import { catalogStorageKey, readCatalogValue, writeCatalogValue } from "./catalog-key";
+import { catalogStorageKey, DEFAULT_CATALOG_KEY, readCatalogValue, writeCatalogValue } from "./catalog-key";
 import { catalogWords } from "./catalog-words";
 
 /** LocalStorage key of the plan for one catalog key (plan storage v2, #69). */
@@ -24,6 +24,8 @@ const TYPICAL_TERM_LOAD: Record<NonNullable<Catalog["creditUnit"]>, number> = { 
 const MAX_CREDITS_PER_COURSE = 32;
 const MAX_TEXT_LENGTH = 100;
 const SEMESTER_ID = /^[A-Za-z0-9][A-Za-z0-9._:-]{0,99}$/;
+/** A catalog key: two catalog ids (SAFE_ID in lib/catalog.ts) with a slash between them. */
+const CATALOG_KEY = /^[a-z0-9][a-z0-9-]{0,80}\/[a-z0-9][a-z0-9-]{0,80}$/;
 
 export function recordedCourseCodes(plan: StudentPlan): Set<string> {
   return new Set([
@@ -711,8 +713,20 @@ export interface PlanBackupSummary {
   waivedCourses: string[];
 }
 
-export function serializePlanBackup(plan: StudentPlan): string {
-  const backup = JSON.stringify(parsePlan(plan));
+/**
+ * The program of a plan backup (#77): its catalog key and its catalog edition, the catalog year that the rules come from.
+ * The edition is null while the catalog is not loaded.
+ */
+export type BackupCatalog = { key: string; edition: string | null };
+
+/** The program of a backup in the catalog `key`. `catalog`: the loaded catalog, or null while it is not loaded. */
+export function backupCatalog(key: string, catalog: Pick<Catalog, "requirements"> | null): BackupCatalog {
+  return { key, edition: catalog?.requirements.catalogYear || null };
+}
+
+export function serializePlanBackup(plan: StudentPlan, catalog: BackupCatalog): string {
+  const { version, ...fields } = parsePlan(plan, catalogCodeGrammar(null, catalog.key));
+  const backup = JSON.stringify({ version, catalogKey: catalog.key, ...(catalog.edition ? { edition: catalog.edition } : {}), ...fields });
   if (backupSize(backup) > MAX_PLAN_BACKUP_BYTES) {
     throw new Error("Plan backup is too large.");
   }
@@ -723,6 +737,7 @@ export function createPlanBackupDownload(input: {
   blocked: boolean;
   plan: StudentPlan;
   rawStored: string | null;
+  catalog: BackupCatalog;
 }): PlanBackupDownload {
   if (input.blocked) {
     if (input.rawStored == null || input.rawStored === "") {
@@ -742,7 +757,7 @@ export function createPlanBackupDownload(input: {
   return {
     kind: "backup",
     filename: PLAN_BACKUP_FILENAME,
-    body: serializePlanBackup(input.plan),
+    body: serializePlanBackup(input.plan, input.catalog),
     mimeType: "application/json",
     message: "Backup downloaded. This is separate from the saved-on-this-device status.",
   };
@@ -785,16 +800,34 @@ export function canRestorePlanBackup(input: {
   return input.acknowledgedOutageRestore;
 }
 
-export function parsePlanBackup(text: string): StudentPlan {
+/** `catalog`: the program that restores the backup. `warning`: a note for the student to read after the restore, or null. */
+export function parsePlanBackup(text: string, catalog: BackupCatalog): { plan: StudentPlan; warning: string | null } {
   if (backupSize(text) > MAX_PLAN_BACKUP_BYTES) {
     throw new Error("Plan backup is too large.");
   }
+  let data: unknown;
   try {
-    return parsePlan(migratePlan(JSON.parse(text)));
+    data = JSON.parse(text);
   } catch (error) {
     if (error instanceof SyntaxError) throw new Error("Plan backup must be valid JSON.");
     throw error;
   }
+  const { catalogKey: backupKey, edition }: Record<string, unknown> = isRecord(data) ? data : {};
+  // The program comes first: the plan of another program can have codes that this program does not accept.
+  if (backupKey !== undefined) {
+    if (typeof backupKey !== "string" || !CATALOG_KEY.test(backupKey)) fail("plan.catalogKey", `expected a catalog key such as "${DEFAULT_CATALOG_KEY}"`);
+    if (backupKey !== catalog.key) throw new Error(`This backup is for another program (${backupKey}). Open that program, then restore the backup there.`);
+  }
+  if (edition !== undefined && (typeof edition !== "string" || edition.length === 0 || edition.length > MAX_TEXT_LENGTH || edition.trim() !== edition)) {
+    fail("plan.edition", `expected trimmed text from 1 to ${MAX_TEXT_LENGTH} characters`);
+  }
+  const plan = parsePlan(migratePlan(data), catalogCodeGrammar(null, catalog.key));
+  // A file from before #77 has only the plan. Since #69 it can be the plan of any program.
+  if (backupKey === undefined) return { plan, warning: "This backup does not name its program or catalog edition. Check that the plan is for this program." };
+  const warning = !catalog.edition || edition === catalog.edition ? null
+    : edition === undefined ? `This backup does not name its catalog edition. This program uses the ${catalog.edition} catalog, so some rules may have changed.`
+      : `This backup was made for the ${edition} catalog. This program uses the ${catalog.edition} catalog, so some rules may have changed.`;
+  return { plan, warning };
 }
 
 type PlanStorage = Pick<Storage, "getItem" | "setItem" | "removeItem">;

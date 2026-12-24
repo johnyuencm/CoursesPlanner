@@ -13,6 +13,7 @@ import {
   addableProgramCodes,
   appendCoursesToSemester,
   applyRemainingPathToPlan,
+  backupCatalog,
   createPlanBackupDownload,
   emptyPlan,
   loadPlan,
@@ -61,7 +62,8 @@ interface AppContextValue {
   retrySave: () => void;
   resetPlan: () => void;
   exportPlanBackup: () => PlanBackupDownload;
-  restorePlanBackup: (candidate: StudentPlan) => boolean;
+  /** `warning`: a note from parsePlanBackup (#77). The restore toast then shows it as a warning. */
+  restorePlanBackup: (candidate: StudentPlan, warning?: string | null) => boolean;
   detailCode: string | null;
   openCourse: (code: string | null) => void;
   picker: PickerState;
@@ -430,10 +432,11 @@ export function useAppContextValue(catalogKey: string = DEFAULT_CATALOG_KEY): Ap
       blocked: storageBlocked,
       plan,
       rawStored: blockedRawStorage,
+      catalog: backupCatalog(catalogKey, catalog),
     }),
-    [blockedRawStorage, plan, storageBlocked],
+    [blockedRawStorage, plan, storageBlocked, catalogKey, catalog],
   );
-  const restorePlanBackup = useCallback((candidate: StudentPlan) => {
+  const restorePlanBackup = useCallback((candidate: StudentPlan, warning: string | null = null) => {
     const before = snapshotRef.current;
     try {
       // Persist first: a failed write must never replace the plan the user is viewing.
@@ -443,7 +446,7 @@ export function useAppContextValue(catalogKey: string = DEFAULT_CATALOG_KEY): Ap
       setBlockedRawStorage(null);
       setPersistence("saved");
       setStorageError(null);
-      announce("Backup restored and saved on this device.", { undoesPlanChange: true, action: { label: "Undo", run: () => restoreSnapshot(before, "Restore undone. Your earlier plan is back.") } });
+      announce(`Backup restored and saved on this device.${warning ? ` ${warning}` : ""}`, { tone: warning ? "warning" : undefined, undoesPlanChange: true, action: { label: "Undo", run: () => restoreSnapshot(before, "Restore undone. Your earlier plan is back.") } });
       return true;
     } catch (error) {
       setPersistence("error");

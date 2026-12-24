@@ -2,7 +2,7 @@
 
 import { useEffect, useId, useLayoutEffect, useRef, useState, type ChangeEvent } from "react";
 import { Download, Upload } from "lucide-react";
-import { canRestorePlanBackup, isCatalogOutage, MAX_PLAN_BACKUP_BYTES, parsePlanBackup, summarizePlan } from "@/lib/plan";
+import { backupCatalog, canRestorePlanBackup, isCatalogOutage, MAX_PLAN_BACKUP_BYTES, parsePlanBackup, summarizePlan } from "@/lib/plan";
 import type { StudentPlan } from "@/lib/types";
 import { useApp } from "./app-provider";
 import { ScriptText } from "./ui";
@@ -46,7 +46,7 @@ function CurrentPlanSummary({ plan }: { plan: StudentPlan }) {
  * `held`: the planner keeps its loading box after the load (useBoxHold, #249). The panel then says what the box says: the catalog loads (#331).
  */
 export function PlanBackup({ keepFocus = false, held = false }: { keepFocus?: boolean; held?: boolean }) {
-  const { catalog, catalogBusy: loadBusy, exportPlanBackup, restorePlanBackup, hydrated, persistence, plan } = useApp();
+  const { catalogKey, catalog, catalogBusy: loadBusy, exportPlanBackup, restorePlanBackup, hydrated, persistence, plan } = useApp();
   const downloadButton = useRef<HTMLButtonElement>(null);
   const fileInput = useRef<HTMLInputElement>(null);
   const reading = useRef(false);
@@ -118,10 +118,10 @@ export function PlanBackup({ keepFocus = false, held = false }: { keepFocus?: bo
     reading.current = true;
     setIsReading(true);
     try {
-      const candidate = parsePlanBackup(await file.text());
+      const { plan: candidate, warning } = parsePlanBackup(await file.text(), backupCatalog(catalogKey, catalog));
       if (!mounted.current) return;
       // No confirm dialog: the restore toast has Undo, which puts the earlier plan back.
-      if (restorePlanBackup(candidate)) setMessage("");
+      if (restorePlanBackup(candidate, warning)) setMessage("");
       else setMessage("Backup could not be restored because this browser could not save it. Your current plan is unchanged.");
     } catch (error) {
       if (mounted.current) setMessage(`Backup could not be restored: ${errorMessage(error)} Your current plan is unchanged.`);

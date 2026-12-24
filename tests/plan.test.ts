@@ -10,6 +10,8 @@ import { validatePlan } from "../lib/requirements-v2";
 
 const KEY = DEFAULT_CATALOG_KEY;
 const STORAGE_KEY = planStorageKey(KEY);
+/** The program of a backup in these tests: the default catalog and its catalog year. */
+const BACKUP = { key: KEY, edition: "2026-2027" };
 
 function memoryStorage(entries: Record<string, string> = {}) {
   const map = new Map(Object.entries(entries));
@@ -150,7 +152,7 @@ test("loadPlan and parsePlanBackup route through migratePlan (D4)", () => {
   assert.deepEqual(migratePlan({ version: 1 }), { version: 1 });
   const saved = JSON.stringify(emptyPlan());
   assert.deepEqual(loadPlan({ getItem: () => saved }, KEY).plan, emptyPlan());
-  assert.deepEqual(parsePlanBackup(saved), emptyPlan());
+  assert.deepEqual(parsePlanBackup(saved, BACKUP).plan, emptyPlan());
 });
 
 test("loadPlan safely recovers from absent, corrupt, and unavailable storage", () => {
@@ -185,13 +187,83 @@ test("plan backup round-trips every version-1 plan field, including empty terms 
       { id: "coop", name: "Co-op", type: "coop" as const, courses: [{ code: "DS 9999", credits: 1 }] },
     ],
   };
-  assert.deepEqual(parsePlanBackup(serializePlanBackup(plan)), plan);
+  assert.deepEqual(parsePlanBackup(serializePlanBackup(plan, BACKUP), BACKUP).plan, plan);
+});
+
+test("a plan backup names its catalog key and catalog edition, and restores in the same program with no warning (#77)", () => {
+  const plan: StudentPlan = { ...emptyPlan(), completedCourses: ["CS 5010"], completedCredits: { "CS 5010": 4 } };
+  const text = serializePlanBackup(plan, BACKUP);
+  const file = JSON.parse(text);
+  assert.equal(file.catalogKey, KEY);
+  assert.equal(file.edition, "2026-2027");
+  assert.deepEqual(parsePlanBackup(text, BACKUP), { plan, warning: null });
+});
+
+test("restore refuses a backup of another program and names that program, before it checks the plan (#77)", () => {
+  const other = "northeastern/cybersecurity-ms-429a5fa183";
+  const refusal = `This backup is for another program (${other}). Open that program, then restore the backup there.`;
+  assert.throws(() => parsePlanBackup(serializePlanBackup(emptyPlan(), { key: other, edition: "2026-2027" }), BACKUP), { message: refusal });
+  // The plan of another program can have codes that this program does not accept. The program is the useful reason.
+  const otherPlan = JSON.stringify({ ...emptyPlan(), catalogKey: other, completedCourses: ["not a code"] });
+  assert.throws(() => parsePlanBackup(otherPlan, BACKUP), { message: refusal });
+});
+
+test("a backup of an older catalog edition restores with a warning that rules may have changed (#77)", () => {
+  const plan: StudentPlan = { ...emptyPlan(), completedCourses: ["CS 5010"], completedCredits: { "CS 5010": 4 } };
+  const older = serializePlanBackup(plan, { key: KEY, edition: "2025-2026" });
+  assert.deepEqual(parsePlanBackup(older, BACKUP), {
+    plan,
+    warning: "This backup was made for the 2025-2026 catalog. This program uses the 2026-2027 catalog, so some rules may have changed.",
+  });
+  // While the catalog is not loaded, the edition of this program is not known, so there is nothing to compare.
+  assert.deepEqual(parsePlanBackup(older, { key: KEY, edition: null }), { plan, warning: null });
+});
+
+test("a backup file from before #77 has only the plan, so it restores in any program with a note to check the program (#77)", () => {
+  const plan: StudentPlan = { ...emptyPlan(), completedCourses: ["CS 5010"], completedCredits: { "CS 5010": 4 } };
+  const legacy = JSON.stringify(plan);
+  const note = "This backup does not name its program or catalog edition. Check that the plan is for this program.";
+  assert.deepEqual(parsePlanBackup(legacy, BACKUP), { plan, warning: note });
+  assert.deepEqual(parsePlanBackup(legacy, { key: "northeastern/cybersecurity-ms-429a5fa183", edition: "2026-2027" }), { plan, warning: note });
+  assert.deepEqual(parsePlanBackup(legacy, { key: KEY, edition: null }), { plan, warning: note });
+});
+
+test("a backup made while the catalog was not loaded names no edition, so its restore says that rules may have changed (#77)", () => {
+  const plan: StudentPlan = { ...emptyPlan(), completedCourses: ["CS 5010"], completedCredits: { "CS 5010": 4 } };
+  const text = serializePlanBackup(plan, { key: KEY, edition: null });
+  assert.equal(JSON.parse(text).catalogKey, KEY);
+  assert.equal("edition" in JSON.parse(text), false);
+  assert.deepEqual(parsePlanBackup(text, BACKUP), {
+    plan,
+    warning: "This backup does not name its catalog edition. This program uses the 2026-2027 catalog, so some rules may have changed.",
+  });
+  assert.deepEqual(parsePlanBackup(text, { key: KEY, edition: null }), { plan, warning: null });
+});
+
+test("restore checks the catalog key and the edition of a backup file like each plan field (#77)", () => {
+  const file = (fields: Record<string, unknown>) => JSON.stringify({ ...emptyPlan(), catalogKey: KEY, edition: "2026-2027", ...fields });
+  // A catalog key is two catalog ids (SAFE_ID in lib/catalog.ts, 1 to 81 characters each) with a slash between them.
+  const longId = `a${"-".repeat(80)}`;
+  for (const catalogKey of [42, null, true, {}, [KEY], "", ` ${KEY}`, KEY.toUpperCase(), "northeastern", "northeastern/", "/program", "a/b/c", `${longId}b/x`, `x/${longId}b`]) {
+    assert.throws(() => parsePlanBackup(file({ catalogKey }), BACKUP), {
+      message: `Invalid saved plan at plan.catalogKey: expected a catalog key such as "${KEY}"`,
+    }, JSON.stringify(catalogKey));
+  }
+  // The longest catalog key is valid, so it gets the refusal for another program.
+  assert.throws(() => parsePlanBackup(file({ catalogKey: `${longId}/${longId}` }), BACKUP), /This backup is for another program/);
+  for (const edition of [2026, null, true, {}, ["2026-2027"], "", " 2026-2027", "2026-2027 ", "x".repeat(101)]) {
+    assert.throws(() => parsePlanBackup(file({ edition }), BACKUP), {
+      message: "Invalid saved plan at plan.edition: expected trimmed text from 1 to 100 characters",
+    }, JSON.stringify(edition));
+  }
+  const longest = "x".repeat(100);
+  assert.equal(parsePlanBackup(file({ edition: longest }), BACKUP).warning, `This backup was made for the ${longest} catalog. This program uses the 2026-2027 catalog, so some rules may have changed.`);
 });
 
 test("blocked storage export downloads raw recovery data instead of an empty plan backup", () => {
-  const emptyBackup = serializePlanBackup(emptyPlan());
+  const emptyBackup = serializePlanBackup(emptyPlan(), BACKUP);
   const corruptStored = "{not-json";
-  const recovery = createPlanBackupDownload({ blocked: true, plan: emptyPlan(), rawStored: corruptStored });
+  const recovery = createPlanBackupDownload({ blocked: true, plan: emptyPlan(), rawStored: corruptStored, catalog: BACKUP });
   assert.equal(recovery.kind, "recovery");
   assert.equal(recovery.filename, PLAN_RECOVERY_FILENAME);
   assert.equal(recovery.mimeType, "text/plain");
@@ -200,11 +272,11 @@ test("blocked storage export downloads raw recovery data instead of an empty pla
   assert.match(recovery.message, /recovery copy|not a validated plan backup/i);
 
   assert.throws(
-    () => createPlanBackupDownload({ blocked: true, plan: emptyPlan(), rawStored: null }),
+    () => createPlanBackupDownload({ blocked: true, plan: emptyPlan(), rawStored: null, catalog: BACKUP }),
     /empty on-screen plan/i,
   );
   assert.throws(
-    () => createPlanBackupDownload({ blocked: true, plan: emptyPlan(), rawStored: "" }),
+    () => createPlanBackupDownload({ blocked: true, plan: emptyPlan(), rawStored: "", catalog: BACKUP }),
     /empty on-screen plan/i,
   );
 });
@@ -215,11 +287,11 @@ test("healthy persistence still exports a validated in-memory plan backup", () =
     completedCourses: ["CS 5010"],
     semesters: [{ id: "fall-2026", name: "Fall 2026", type: "academic" as const, courses: [{ code: "CS 5800", credits: 4 }] }],
   };
-  const download = createPlanBackupDownload({ blocked: false, plan, rawStored: "{ignored" });
+  const download = createPlanBackupDownload({ blocked: false, plan, rawStored: "{ignored", catalog: BACKUP });
   assert.equal(download.kind, "backup");
   assert.equal(download.filename, PLAN_BACKUP_FILENAME);
   assert.equal(download.mimeType, "application/json");
-  assert.deepEqual(parsePlanBackup(download.body), plan);
+  assert.deepEqual(parsePlanBackup(download.body, BACKUP).plan, plan);
   assert.match(download.message, /Backup downloaded/);
 });
 
@@ -319,9 +391,9 @@ test("plan summary lists terms and recorded courses for outage restore visibilit
 });
 
 test("backup parsing rejects invalid JSON and oversized text before a restore can begin", () => {
-  assert.throws(() => parsePlanBackup("not json"), /valid JSON/i);
-  assert.throws(() => parsePlanBackup(" ".repeat(1_000_001)), /too large/i);
-  assert.throws(() => parsePlanBackup("é".repeat(500_001)), /too large/i);
+  assert.throws(() => parsePlanBackup("not json", BACKUP), /valid JSON/i);
+  assert.throws(() => parsePlanBackup(" ".repeat(1_000_001), BACKUP), /too large/i);
+  assert.throws(() => parsePlanBackup("é".repeat(500_001), BACKUP), /too large/i);
 });
 
 test("restore writes the validated replacement before returning it to the UI", () => {
@@ -391,7 +463,7 @@ test("a corrupt v1 plan keeps the recovery behaviour: no write, raw text kept (#
   assert.match(loaded.error ?? "", /Could not load/);
   assert.equal(loaded.raw, "{not-json");
   assert.deepEqual(storage.writes, []);
-  assert.equal(createPlanBackupDownload({ blocked: true, plan: loaded.plan, rawStored: loaded.raw }).body, "{not-json");
+  assert.equal(createPlanBackupDownload({ blocked: true, plan: loaded.plan, rawStored: loaded.raw, catalog: BACKUP }).body, "{not-json");
 });
 
 test("a v1 plan beside a v2 plan is newer, so it wins and the next save migrates it (#69 review)", () => {

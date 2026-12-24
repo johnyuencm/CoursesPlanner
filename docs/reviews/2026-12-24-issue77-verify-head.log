@@ -1,0 +1,20 @@
+# #77 verification, code head 2b3c155f, branch claude/77-plan-export-import, base origin/master 323f9a0e, 2026-12-24.
+# Node v22.23.5, npm 10.9.9. CI uses Node 24. CI does not run on this org (billing), so these are the CI steps, run locally.
+# Each command ran in the worktree. Output went to a file, so the exit code is the code of the command itself.
+npm ci                  exit 0   (14 s, the same package.json and package-lock.json as origin/master)
+npm run typecheck       exit 0   (npx tsc --noEmit --incremental false also exit 0)
+npm test                exit 0   (607 tests, 607 pass, 0 fail; origin/master 323f9a0e had 597 tests, 597 pass; 10 new)
+npm run build           exit 0   (12 s, no SecurityFatalError; .cloudflare, .next, .vinext, dist and next-env.d.ts deleted after the live walk)
+live walk               exit 0   (36 of 36 checks pass, see 2026-12-24-issue77-live-walk.log)
+mutants                 5 of 5 fail at least one test (see 2026-12-24-issue77-mutant.log)
+
+# Red first, one slice at a time. Each test failed before its code change, then passed after it.
+# Slice 1 (e2e302ff) a backup names its catalog key and edition: fail, catalogKey was undefined.
+# Slice 2 (d9949cfa) restore refuses a backup of another program: fail, "Missing expected exception."
+# Slice 3 (7dd45da7) an older edition restores with a warning: fail, the warning was null.
+# Slice 4 (00f18da8) a file from before #77, and a file with no edition: 2 fail, the note was null.
+# Slice 5 (2ec78262) bad catalogKey and edition values: fail, the key 42 got "This backup is for another program (42). ..."
+# Slice 6 (5f4fa0ec) the restore toast shows the warning: 2 of 4 fail, no toast in the alert region.
+#   The other 2 tests of that file (download names the program and edition; refusal of another program) passed at once:
+#   slices 1 and 2 already wired them through the provider and the backup panel.
+# 2b3c155f changes docs only (docs/plan-backup.md, GLOSSARY.md).
