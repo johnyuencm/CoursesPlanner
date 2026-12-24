@@ -123,6 +123,8 @@ test("/ is the program picker: published programs with tier and catalog year, ot
   const intro = /<p class="picker-intro">([^<]+)<\/p>/.exec(html)?.[1] ?? "";
   for (const word of ["prerequisite", "unlocks", "plan", "browser"]) assert.match(intro, new RegExp(word), `the intro does not say "${word}"`);
   assert.ok(intro.length <= 300, `the intro has ${intro.length} characters`);
+  // The planner runs every plan check, not only the prerequisite check (#214, review 2026-12-24 0504, CP-1).
+  assert.match(intro, /The planner runs plan checks\./);
   assert.match(html, new RegExp(`href="${base}"`), "the published program links to its overview");
   assert.match(html, /Northeastern University<\/h3>/);
   assert.equal(html.match(/<h3>Northeastern/g)?.length, 1, "one heading per college, for every program of that college");
@@ -211,4 +213,11 @@ test("slim overview reports credits, target, critical prereq, and next unlock", 
   assert.equal(blocked.targetName, "Robotics");
   assert.equal(blocked.criticalPrereq?.courseCode, "CS 5500");
   assert.match(blocked.criticalPrereq?.message ?? "", /CS 5010/);
+});
+
+test("the Map-tier overview says that the planner runs plan checks (review 2026-12-24 0504, CP-1)", () => {
+  const data = catalog();
+  data.requirements.root = { ...data.requirements.root, kind: "unmodeled" } as typeof data.requirements.root;
+  const html = renderToStaticMarkup(DegreeRules({ catalog: data, routes }));
+  assert.match(html, /so the planner runs plan checks but gives no degree audit\./);
 });

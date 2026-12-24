@@ -179,3 +179,16 @@ test("a reject replaces the whole Decision cell, and a finding that stays after 
   // npm can show fixAvailable for a fix outside a dependency range; step 6 covered only "no non-major fix" (PR 323 review, CR323-3).
   assert.match(fix, /stays after `npm audit fix`[^.]*\. Step 6 treats it as a finding with no non-major fix/, "step 2 says how step 6 treats a finding that stays after npm audit fix");
 });
+
+test("the stop, the version bump, the owner reject and the old bundle are covered (review 2026-12-24 0504, AD-1 to AD-4)", () => {
+  const list = steps(section("Recheck"));
+  const step = (pattern: RegExp) => list.find((item) => pattern.test(item)) ?? "";
+  const gate = step(/\bAccept\b/);
+  assert.match(gate, /If step 4 or step 5 fails, stop, also when no finding needs this step\./, "AD-1: the stop applies with no finding");
+  assert.match(step(/`npm audit fix`/), /direct dependency has a fixed version in the same major, set that version in `package\.json`/, "AD-2: a pinned version gets a non-major bump");
+  assert.match(gate, /Keep "Rejected by the owner on YYYY-MM-DD"/, "AD-3: a recheck does not erase a reject");
+  const block = section("Evidence", 3);
+  const clean = block.indexOf("\nrm -rf .cloudflare/output\n");
+  assert.ok(clean !== -1 && clean < block.indexOf("\nnpm run build\n"), "AD-4: the old build output goes before the build");
+  assert.match(step(/control count/), /The build must exit 0/, "AD-4: a failed build fails the step");
+});
