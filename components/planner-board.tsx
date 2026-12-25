@@ -8,7 +8,6 @@ import {
   DragOverlay,
   KeyboardSensor,
   PointerSensor,
-  closestCenter,
   useDraggable,
   useDroppable,
   useSensor,
@@ -45,6 +44,7 @@ import {
   type PrerequisiteFix,
 } from "@/lib/plan";
 import { catalogWords } from "@/lib/catalog-words";
+import { termCollision } from "@/lib/drag-collision";
 import { isPlaceholderCourse } from "@/lib/course-pages";
 import { courseRequirementIssue, getEligibility, PLAN_CHECK_LIST, PLAN_ISSUE_LABELS, REVIEW_NEXT_STEP, requirementIssueHeadline } from "@/lib/validation";
 import { useApp, useRoutes } from "./app-provider";
@@ -366,7 +366,7 @@ export default function PlannerBoard() {
     <div className="planner-layout"><div className="planner-main">
       <div className="planner-actions"><div><button className="button button-secondary" disabled={plan.semesters.length >= 32} onClick={() => addTerm("academic")}><CalendarPlus size={15} /> Add {words.term}</button><button className="button button-secondary" disabled={plan.semesters.length >= 32} onClick={() => addTerm("coop")}><BriefcaseBusiness size={15} /> Add internship / co-op</button></div><ConfirmButton confirmLabel="Reset the plan" onConfirm={resetPlan}><RotateCcw size={14} aria-hidden="true" /> Reset local plan</ConfirmButton></div>
       <p className="drag-note"><GripVertical size={15} /> Drag courses between terms. Keyboard users can focus a drag handle, press Space, use arrow keys, then press Space again. Every course also has a Move menu.</p>
-      <DndContext sensors={sensors} collisionDetection={closestCenter} onDragStart={dragStart} onDragCancel={() => setActiveCourse(null)} onDragEnd={dragEnd}>
+      <DndContext sensors={sensors} collisionDetection={termCollision} onDragStart={dragStart} onDragCancel={() => setActiveCourse(null)} onDragEnd={dragEnd}>
         <div className="semester-board">{plan.semesters.map((semester, index) => <SemesterColumn key={semester.id} semester={semester} index={index} terms={plan.semesters} courseMap={courseMap} onRename={(name) => updateTerms((terms) => terms.map((term) => term.id === semester.id ? { ...term, name } : term))} onType={(type) => updateTerms((terms) => terms.map((term) => term.id === semester.id ? { ...term, type } : term))} onMoveTerm={(direction) => updateTerms((terms) => { const next = [...terms]; const target = index + direction; if (target < 0 || target >= next.length) return terms; [next[index], next[target]] = [next[target], next[index]]; return next; })} onMoveCourse={(code, targetId) => moveCourse(code, semester.id, targetId)} onRemoveCourse={(code) => { const before = plan; updateTerms((terms) => terms.map((term) => term.id === semester.id ? { ...term, courses: term.courses.filter((course) => course.code !== code) } : term)); announce(`${code} removed from ${semester.name}.`, { undoesPlanChange: true, action: { label: "Undo", run: () => { setPlan(before); announce(`${code} is back in ${semester.name}.`); } } }); }} onCredits={(code, credits) => updateTerms((terms) => terms.map((term) => term.id === semester.id ? { ...term, courses: term.courses.map((course) => course.code === code ? { ...course, credits } : course) } : term))} onRemoveTerm={() => { const before = plan; const count = semester.courses.length; updateTerms((terms) => terms.filter((term) => term.id !== semester.id)); announce(`${semester.name} removed${count ? ` with its ${count} planned course${count === 1 ? "" : "s"}` : ""}. Course history is unchanged.`, { undoesPlanChange: true, action: { label: "Undo", run: () => { setPlan(before); announce(`${semester.name} is back.`); } } }); }} />)}</div>
         <DragOverlay>{activeCourse && <div className="drag-overlay"><GripVertical size={16} /><strong>{activeCourse}</strong><span>{courseMap.get(activeCourse)?.title}</span></div>}</DragOverlay>
       </DndContext>
