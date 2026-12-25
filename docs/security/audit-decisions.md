@@ -117,7 +117,8 @@ parse5-htmlparser2-tree-adapter | x-attribsNamespace | control 2 | bundle 0
 parse5-parser-stream | Parser can work only with string streams. | control 2 | bundle 0
 ```
 
-- Each string is a string literal in the package code, for example an error message. A minifier keeps string literals.
+- Each string is in the package code, for example an error message. A bundler drops unused code, and the strings in it. `tests/audit-loop-strings.test.ts` builds each package and checks that its string stays wherever code of the package stays.
+- Positive control (2026-12-25): a scratch copy got one route that uses the packages of the loop. The loop then found 13 of the 13 strings in the Worker bundle. With `cheerio.load()` as the only use of `cheerio`, it found 12. The bundler then drops all code of `parse5-parser-stream`, so no string of that package can stay. See [the log](../../artifacts/issue-321/positive-control.log).
 - The loop has no line for `vinext` and `@vinext/cloudflare`. They are the Worker runtime, so the bundle holds their code. Their finding comes from `@vercel/og`, and the loop checks `@vercel/og`, `satori` and `fflate`.
 - The loop has no line for `cheerio-select`. `cheerio-select` has no string that only it uses. It loads `css-select` and `css-what`, and the loop checks both.
 - Control for the grep: the `vinext` string `App Route Handler tracing completed without a result` is in 1 of the 153 files in the bundle. So the build keeps such strings. `vinext` is in 55 of the 153 files.
@@ -192,6 +193,7 @@ Do the steps in this order. Step 6 uses the results of steps 4 and 5.
    - `domutils` 1.5.1 is still in the range of 4 of the 6 `domutils` advisories, one of them high. So `--force` does not even clear the `domutils` finding.
 3. Add each package of a new finding to the loop in [Evidence](#evidence). Use a string from the package code, not the package name.
    - A bundle often has no package names. So a zero count for a name is weak proof.
+   - `npm test` checks that a bundler keeps the string. If it says that no build has code of the package, add a module to `USES` in `tests/audit-loop-strings.test.ts`.
 4. Run `rm -rf .cloudflare/output`, then `npm run build`, then the loop in [Evidence](#evidence). The build must exit 0. Each control count must be above 0. Each bundle count must be 0.
    - A `STOP` line means that the build wrote no Worker bundle at `$B`. Then the loop prints no counts, and the step fails. Step 6 says when you can do this step again.
 5. Do the [vinext advisories](#vinext-advisories) check. The pass result is `{}`.

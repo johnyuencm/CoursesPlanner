@@ -1,0 +1,60 @@
+# #321, TL323-3: positive control of the Worker bundle loop (docs/security/audit-decisions.md, Evidence).
+# 2026-12-25, node v24.22.3, npm 11.19.1, vite 8.4.5. Scratch copy of c97a4e3 (git archive) with the node_modules of npm ci.
+# The scratch copy got one route that uses the audited packages. This route is not in the repo.
+
+$ cat app/api/probe/route.ts
+// Scratch only: a route that uses each audited package, for the positive control of the loop.
+import * as cheerio from "cheerio";
+import { stringStream } from "cheerio";
+import satori from "satori";
+import { ImageResponse } from "@vercel/og";
+import WebSocket from "ws";
+import { minify } from "terser";
+export async function GET(req: Request) {
+  const t = new URL(req.url).searchParams.get("t") ?? "";
+  if (t === "c") return new Response(cheerio.load(t)("p").text());
+  if (t === "x") return new Response(String(stringStream({}, () => {})));
+  if (t === "s") return new Response(await satori(t as never, {} as never));
+  if (t === "o") return new ImageResponse(t as never);
+  if (t === "w") return new Response(String(new WebSocket(t)));
+  return new Response((await minify(t)).code);
+}
+
+# Build 1: the route without the 2 lines that name stringStream, so cheerio is used only through cheerio.load().
+$ npm run build
+exit=0
+$ (the loop of Evidence)
+fflate | invalid zip data | control 6 | bundle 2
+satori | Class component is not supported. | control 8 | bundle 2
+@vercel/og | Failed to download dynamic font | control 4 | bundle 1
+ws | 258EAFA5-E914-47DA-95CA-C5AB0DC85B11 | control 1 | bundle 1
+terser | No symbol name could be generated in create_symbol() | control 2 | bundle 1
+cheerio | cheerio.load() expects a string | control 4 | bundle 1
+css-select | Pseudo-elements are not supported by css-select | control 2 | bundle 1
+css-what | Unmatched selector | control 2 | bundle 1
+domutils | samplingrate | control 4 | bundle 1
+htmlparser2 | .write() after done! | control 3 | bundle 1
+parse5 | surrogate-in-input-stream | control 4 | bundle 1
+parse5-htmlparser2-tree-adapter | x-attribsNamespace | control 2 | bundle 1
+parse5-parser-stream | Parser can work only with string streams. | control 2 | bundle 0
+
+# Build 2: the route as above, with stringStream.
+$ npm run build
+exit=0
+$ (the loop of Evidence)
+fflate | invalid zip data | control 6 | bundle 2
+satori | Class component is not supported. | control 8 | bundle 2
+@vercel/og | Failed to download dynamic font | control 4 | bundle 1
+ws | 258EAFA5-E914-47DA-95CA-C5AB0DC85B11 | control 1 | bundle 1
+terser | No symbol name could be generated in create_symbol() | control 2 | bundle 1
+cheerio | cheerio.load() expects a string | control 4 | bundle 1
+css-select | Pseudo-elements are not supported by css-select | control 2 | bundle 1
+css-what | Unmatched selector | control 2 | bundle 1
+domutils | samplingrate | control 4 | bundle 1
+htmlparser2 | .write() after done! | control 3 | bundle 1
+parse5 | surrogate-in-input-stream | control 4 | bundle 1
+parse5-htmlparser2-tree-adapter | x-attribsNamespace | control 2 | bundle 1
+parse5-parser-stream | Parser can work only with string streams. | control 2 | bundle 1
+
+# Result: 13 of 13 strings are in the bundle when the Worker uses the packages.
+# With cheerio.load() only, the bundler drops all code of parse5-parser-stream, and its string goes too (12 of 13).
