@@ -116,7 +116,7 @@ parse5-htmlparser2-tree-adapter | x-attribsNamespace | control 2 | bundle 0
 parse5-parser-stream | Parser can work only with string streams. | control 2 | bundle 0
 ```
 
-- Each string is in the package code, for example an error message. A bundler drops unused code, and the strings in it. `tests/audit-loop-strings.test.ts` builds each package and checks that its string stays wherever code of the package stays.
+- Each string is in the package code, for example an error message. A bundler drops unused code, and the strings in it. `tests/audit-loop-strings.test.ts` builds the module uses in its `USES` list. It checks that each of these builds keeps the string of each package that it has code of. A direct import of one function can keep package code without the string, for example `textContent` from `domutils`.
 - Positive control (2026-12-25): a scratch copy got one route that uses the packages of the loop. The loop then found 13 of the 13 strings in the Worker bundle ([log](../../artifacts/issue-321/positive-control.log)).
 - The loop has no line for `vinext` and `@vinext/cloudflare`. They are the Worker runtime, so the bundle holds their code. Their finding comes from `@vercel/og`, and the loop checks `@vercel/og`, `satori` and `fflate`.
 - The loop has no line for `cheerio-select`. `cheerio-select` has no string that only it uses. It loads `css-select` and `css-what`, and the loop checks both.
