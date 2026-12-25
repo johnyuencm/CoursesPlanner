@@ -279,3 +279,14 @@ test("each state in Issue states has an exit to another state, and each row name
   assert.match(section("Owner steps"), /\(#issue-states\)/, 'Owner steps must link to the table: "[Issue states](#issue-states)"');
   assert.match(section("Recheck"), /\(#issue-states\)/, 'Recheck must link to the table: "[Issue states](#issue-states)"');
 });
+
+test("each label change that Issue states gives the owner is also in Owner steps (review 2026-12-25 0131, R1)", () => {
+  // The Stopped row told the owner to put `ready-for-agent` back on the recheck issue. Owner steps did not, so after a
+  // stop the recheck issue kept `ready-for-human` and no pull-tickets run took it again.
+  const rows = section("Issue states").split("\n").filter((line) => line.startsWith("|") && !line.startsWith("|---"))
+    .map((line) => line.split("|").slice(1, -1).map((cell) => cell.trim()));
+  const owner = section("Owner steps");
+  const changes = rows.filter(([, , actor]) => actor === "Owner").flatMap(([, , , action]) => action.split(/(?<=\.)\s+/).filter((sentence) => /^Replace the label /.test(sentence)));
+  assert.ok(changes.length > 0, "the Stopped row must give the owner a label change");
+  for (const change of changes) assert.ok(owner.includes(change.replace(/^Replace/, "replace")), `Owner steps must say: "${change}"`);
+});
