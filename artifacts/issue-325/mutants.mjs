@@ -17,6 +17,12 @@ const repo = execFileSync("git", ["rev-parse", "--show-toplevel"], { encoding: "
 const tsx = path.join(repo, "node_modules", ".bin", "tsx");
 
 const accept = "Accepted by an agent on 2026-12-23 as local operator tools only. Owner to confirm. See [Why `domutils` and `parse5` stay](#why-domutils-and-parse5-stay). | ";
+// #321: rows and actions of the Issue states table that more than one mutant uses.
+const early = 'replace the whole sentence that starts with "Start on YYYY-MM-DD" with "Start now." A comment does not start the recheck.';
+const toHuman = "Replace the label `ready-for-agent` with `ready-for-human` on the recheck issue. ";
+const stopped = '| Stopped | The owner writes a fix or a decision on the stop issue, or on the recheck issue after a closed pull request. | Owner | Replace the label `ready-for-human` with `ready-for-agent` on the recheck issue. If its body gives a later start date, replace the whole sentence that starts with "Start on YYYY-MM-DD" with "Start now." Keep the stop issue open until a recheck passes. | Waiting |\n';
+const closed = "Close each issue that the recheck opened, for example the new recheck issue. | Stopped |";
+const ownerLine = 'The agent writes the answer about the rule "local operator tools only" in the **Owner decision** line.\n';
 // [name, [[old text, new text], ...], want]. Each old text must be in the file exactly once when its edit applies.
 // want is the test exit: 1 (the default) for a mutant, 0 for "none" and a right record.
 const mutants = [
@@ -52,23 +58,39 @@ const mutants = [
   ["step 8: no skip after a stop", [["recheck date. Skip this step when step 6 stopped the recheck.", "recheck date."]]],
   ["step 6: a stop skips only step 7", [["A stop skips steps 7 and 8.", "A stop skips step 7."]]],
   // #328, N1 and TP333-4: the old close bullets, which let an agent close the owner issue before the merge.
-  ["step 7: close before the merge", [["answer, ask in the pull request body to close the owner issue after the merge. Keep the label `ready-for-human` on the owner issue until then, so that a pull-tickets run does not take it.\n   - The merge routine closes the owner issue only after the pull request that applies the answers merges to `master`. Its close comment links the merged change ([Issue states](#issue-states)).", "answer and this file shows it, remove the label `ready-for-human` from the owner issue. Then close the owner issue with a comment that links the change."]]],
-  ["owner steps: close before the merge", [["the merge routine closes the owner issue only after the pull request that applies the answers merges. Its close comment links the merged change. The label `ready-for-human` stays until then (", "the agent removes the label `ready-for-human` and closes #324 ("]]],
-  // #328, N2: the old edits of the #321 body, which left "Start now, or earlier at the next bump ...".
-  ["owner steps: Start now in the sentence", [['replace the whole sentence that starts with "Start on 2027-01-23" with "Start now." A comment', 'change "Start on 2027-01-23" to "Start now", or to the date of today. A comment']]],
-  ["owner step 4: Start now in the sentence", [['body. Also replace the whole sentence that starts with "Start on 2027-01-23" with "Start now." The next', 'body, and change "Start on 2027-01-23" to "Start now". The next']]],
+  ["step 7: close before the merge", [["   - Do not close the owner issue in this step ([Issue states](#issue-states), row Merged).", "   - When each item has an answer and this file shows it, remove the label `ready-for-human` from the owner issue. Then close the owner issue with a comment that links the change."]]],
+  ["owner steps: close before the merge", [[ownerLine, `${ownerLine}   - When each item has an answer, the agent closes the owner issue with a comment.\n`]]],
+  // #328, N2: the old edits of the recheck issue body, which left "Start now, or earlier at the next bump ...".
+  ["early start: Start now in the sentence", [[early, 'change "Start on YYYY-MM-DD" to "Start now", or to the date of today. A comment does not start the recheck.']]],
+  ["owner step 4: Start now in the sentence", [["Then start the recheck early (step 5).", 'Also change "Start on 2027-01-23" to "Start now".']]],
   // #328 fix round 1, RCA 2026-12-24: the Issue states table. Each state needs an exit, and each row a listed actor.
-  ["issue states: Stopped has no exit", [["| Stopped | The owner writes a fix or a decision on the stop issue. | Owner | Replace the label `ready-for-human` with `ready-for-agent` on the recheck issue. Keep the stop issue open until a recheck passes. | Waiting |\n", ""]]],
+  ["issue states: Stopped has no exit", [[stopped, ""]]],
   ["issue states: a row with no actor", [["| Merge routine | Merge the pull request to `master`. |", "|  | Merge the pull request to `master`. |"]]],
-  ["issue states: Merged loops to Merged", [["each owner item has an answer. | Waiting |", "each owner item has an answer. | Merged |"]]],
-  ["issue states: no stop path", [["| Stopped | The owner writes a fix or a decision on the stop issue. | Owner | Replace the label `ready-for-human` with `ready-for-agent` on the recheck issue. Keep the stop issue open until a recheck passes. | Waiting |\n", ""], ["your answers. | Stopped |", "your answers. | Waiting |"]]],
+  ["issue states: Merged loops to Merged", [["line has no item left. | Waiting |", "line has no item left. | Merged |"]]],
+  ["issue states: no stop path", [[stopped, ""], ["your answers. | Stopped |", "your answers. | Waiting |"], [closed, closed.replace("Stopped", "Waiting")]]],
   // #328 fix round 1, L1 of the TL+PM review: tests 14 and 15 must also reject the old wording, not only find the new one.
   ["step 7: a second close bullet (M-A)", [["\n8. Update this file", "\n   - When this file shows the answers, close the owner issue with a comment that links the change.\n8. Update this file"]]],
-  ["owner steps: old start, new line (M-D)", [['with "Start now." A comment on #321 does not start it.\n', 'with "Start now." A comment on #321 does not start it.\n   - Or change "Start on 2027-01-23" to Start now.\n']]],
-  ["owner steps: old start, same line", [['with "Start now." A comment on #321', 'with "Start now." Or change "Start on 2027-01-23" to "Start now". A comment on #321']]],
-  ["owner steps: or the date of today", [['with "Start now." A comment on #321', 'with "Start now.", or with the date of today. A comment on #321']]],
+  ["owner steps: old start, new line (M-D)", [[ownerLine, `${ownerLine}   - Or change "Start on 2027-01-23" to Start now.\n`]]],
+  ["early start: old start, same line", [[early, early.replace("A comment", 'Or change "Start on 2027-01-23" to "Start now". A comment')]]],
+  ["early start: or the date of today", [[early, early.replace('"Start now." A comment', '"Start now.", or with the date of today. A comment')]]],
   // RCA 2026-12-24: the merge of PR #329 closed #324 from a close phrase that the record text suggested.
-  ["record: a closing keyword phrase", [["tracks the open owner items.", "tracks the open owner items. The pull request that applies the answers closes #324."]]],
+  ["record: a closing keyword phrase", [["and what each answer starts.", "and what each answer starts. The pull request that applies the answers closes #324."]]],
+  // #321, notes 1 and 4 to 9 of the #328 review, and TPC357-1 to TPC357-3 of the PR #357 review.
+  ["note 1: a close keyword is allowed", [[" Do not put a close keyword before the number of the owner issue: GitHub then closes it at the merge with no comment.", ""]]],
+  ["note 1: the pass row closes the owner issue", [["In its body, ask in words for the actions of the Merged row, with the issue numbers.", "Close the owner issue."]]],
+  ["note 4: no claim", [["Assign the recheck issue to the run. ", ""]]],
+  ["note 4: no pull request link", [["Write a comment that links the pull request on the recheck issue and on the owner issue.", "Write a comment that links the pull request on the owner issue."]]],
+  ["note 6: no row for requested changes", [["| Answers PR open | The review asks for changes. | Recheck agent | No issue action. Fix the pull request on its branch. | Answers PR open |\n", ""]]],
+  ["note 7: a closed pull request goes to Waiting", [[`${toHuman}Close each issue`, "Close each issue"], [closed, closed.replace("Stopped", "Waiting")]]],
+  ["note 7: a closed pull request keeps the label", [[`${toHuman}Close each issue`, "Close each issue"]]],
+  ["TPC357-1: Set the label, not Replace", [[`${toHuman}Close each issue`, "Set the label `ready-for-human` on the recheck issue. Close each issue"]]],
+  ["note 8: no new owner issue", [[" If no owner issue is open, open a new one for these items with the label `ready-for-human`, and link it in this file.", ""]]],
+  ["note 8: the owner issue closes with open items", [["Close the owner issue only when the **Open owner items** line has no item left.", "Close the owner issue."]]],
+  ["note 9: a stop keeps the label", [[`${toHuman}Write a comment that links the stop issue`, "Write a comment that links the stop issue"]]],
+  ["TPC357-3: a later start date after a stop", [[' If its body gives a later start date, replace the whole sentence that starts with "Start on YYYY-MM-DD" with "Start now." Keep', " Keep"]]],
+  ["owner steps: a copy of the label change", [[ownerLine, `${ownerLine}   - After a stop, replace the label \`ready-for-human\` with \`ready-for-agent\` on the recheck issue.\n`]]],
+  ["owner steps: no pointer to the owner rows", [["The rows with the actor Owner in [Issue states](#issue-states) give the other owner actions:", "The other owner actions:"]]],
+  ["an issue number outside the top of the file", [["Read the owner answers on the owner issue, also", "Read the owner answers on the owner issue ([#324](https://github.com/johnyuencm/CoursesPlanner/issues/324)), also"]]],
   // #328, N3: a "## " shell comment in an Evidence code block is not a heading. A right record: the tests must pass.
   ["Evidence: \"## \" comment in the bash block", [["```bash\nnpm ci\n", "```bash\n## Install, audit and build\nnpm ci\n"]], 0],
 ];

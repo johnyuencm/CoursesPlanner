@@ -1,0 +1,32 @@
+# #321 slice 3 (notes 1, 4 and 6 to 9, TPC357-1 to TPC357-3): the Issue states table. node v24.22.3.
+# Red: the new and changed tests 14, 15, 17, 18 and 19, on the record of acbdb6a0.
+$ npx tsx --test --test-reporter=tap tests/audit-decisions.test.ts
+not ok 14 - the owner issue closes only after the pull request that applies the answers merges (\#328, N1, TP333-4)
+not ok 15 - each owner action that starts the recheck now replaces the whole start sentence of the recheck issue body (\#328, N2; \#321, TPC357-3)
+not ok 17 - the recheck issue has ready-for-human in the state Stopped, and in no other state (\#321, notes 7 and 9, TPC357-1)
+not ok 18 - the rows of a run claim the recheck issue, link the pull request and keep each new owner item open (\#321, notes 1, 4, 6 and 8)
+not ok 19 - Owner steps points to the rows of the owner and does not repeat them (review 2026-12-25 0131, R1; \#321, TPC357-2, TPC357-3)
+# tests 19
+# pass 14
+# fail 5
+exit=1
+
+# Red 2: test 14 after its change to one close rule, in the row Merged only.
+not ok 14 - the owner issue closes only in the row Merged, after the pull request that applies the answers merges (\#328, N1, TP333-4)
+# tests 19
+# pass 18
+# fail 1
+exit=1
+
+# Green: the same command after the change of the record.
+# tests 19
+# pass 19
+# fail 0
+exit=0
+
+# Size of docs/security/audit-decisions.md (wc -l -w)
+before (acbdb6a0): 234 4488
+after:             230 4447
+words in "Owner steps": 517 before, 395 after
+words in "Recheck": 916 before, 873 after
+words in "Issue states": 663 before, 787 after
