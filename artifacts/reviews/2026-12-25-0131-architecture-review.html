@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>CoursesPlanner architecture review 2026-12-25 0131</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+body{margin:0;background:#fafaf9;color:#0f172a;font:16px/1.5 system-ui,sans-serif}
+main{max-width:56rem;margin:0 auto;padding:1.5rem}
+section{background:#fff;border-radius:.5rem;box-shadow:0 1px 3px #0002;padding:1.25rem;margin:1.5rem 0}
+h1{font-size:1.5rem;margin:0 0 .5rem}h2{font-size:1.2rem;margin:0 0 .5rem}
+.b{font-size:.75rem;border-radius:.25rem;padding:.15rem .5rem;white-space:nowrap}
+.s{background:#bbf7d0}.w{background:#fde68a}.p{background:#e2e8f0}
+.g{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
+@media (max-width:640px){.g{grid-template-columns:1fr}}
+svg{width:100%;height:auto;display:block}code{background:#f1f5f9;padding:0 .2rem;border-radius:.2rem;overflow-wrap:anywhere}
+p{overflow-wrap:anywhere}
+</style></head>
+<body><main>
+<h1>Architecture review: range 323f9a0..f5c7c5c</h1>
+<p>Scope: the code files that the range changed: <code>lib/plan.ts</code>, <code>components/app-provider.tsx</code>, <code>components/plan-backup.tsx</code>, <code>components/explore-workspace.tsx</code> and their tests. The repository has no CONTEXT.md and no docs/adr. The domain words come from GLOSSARY.md (plan backup, catalog key, catalog edition).</p>
+
+<section>
+<h2>1. One catalog identity rule for the catalog check and the plan backup <span class="b s">Strong</span></h2>
+<p><b>Files:</b> lib/plan.ts (<code>CATALOG_KEY</code>, <code>backupCatalog</code>, <code>parsePlanBackup</code>), lib/catalog.ts (<code>SAFE_ID</code>, the <code>catalogYear</code> check), lib/catalog-key.ts.</p>
+<p><b>Problem:</b> the plan backup module has its own copy of the catalog key rule and a stricter catalog edition rule. The catalog check keeps the original rules. Export writes what the catalog check accepts. Restore checks with the copy. The two can drift, and no test ties them.</p>
+<p><b>Solution:</b> one module owns the catalog key and catalog edition rules. The catalog check, the export and the restore call it.</p>
+<p><b>Benefits:</b> locality: one place for each rule. Leverage: a round-trip test at that interface proves that each accepted catalog gives a backup that restore accepts.</p>
+<div class="g">
+<div><b>Before</b><svg viewBox="0 0 300 130" role="img" aria-label="Two copies of the rule"><rect x="5" y="10" width="120" height="40" fill="#e0f2fe"/><text x="65" y="35" text-anchor="middle" font-size="12">catalog check</text><rect x="175" y="10" width="120" height="40" fill="#fee2e2"/><text x="235" y="35" text-anchor="middle" font-size="12">backup restore</text><rect x="5" y="80" width="120" height="40" fill="#f1f5f9"/><text x="65" y="105" text-anchor="middle" font-size="12">SAFE_ID, string year</text><rect x="175" y="80" width="120" height="40" fill="#f1f5f9"/><text x="235" y="105" text-anchor="middle" font-size="12">CATALOG_KEY, 1-100 chars</text><line x1="65" y1="50" x2="65" y2="80" stroke="#334155"/><line x1="235" y1="50" x2="235" y2="80" stroke="#334155"/></svg></div>
+<div><b>After</b><svg viewBox="0 0 300 130" role="img" aria-label="One shared rule"><rect x="5" y="10" width="120" height="40" fill="#e0f2fe"/><text x="65" y="35" text-anchor="middle" font-size="12">catalog check</text><rect x="175" y="10" width="120" height="40" fill="#e0f2fe"/><text x="235" y="35" text-anchor="middle" font-size="12">backup restore</text><rect x="90" y="80" width="120" height="40" fill="#bbf7d0"/><text x="150" y="105" text-anchor="middle" font-size="12">catalog identity rule</text><line x1="65" y1="50" x2="130" y2="80" stroke="#334155"/><line x1="235" y1="50" x2="170" y2="80" stroke="#334155"/></svg></div>
+</div></section>
+
+<section>
+<h2>2. A plan backup module apart from lib/plan.ts <span class="b w">Worth exploring</span></h2>
+<p><b>Files:</b> lib/plan.ts (869 lines): <code>serializePlanBackup</code>, <code>createPlanBackupDownload</code>, <code>canRestorePlanBackup</code>, <code>parsePlanBackup</code>, <code>summarizePlan</code>.</p>
+<p><b>Problem:</b> the backup file format (envelope with <code>catalogKey</code> and <code>edition</code>) sits in the same module as plan edits and storage. A reader of the format must scan the whole plan module.</p>
+<p><b>Solution:</b> move the backup functions to their own module behind the same interface. Do it after candidate 1, because candidate 1 changes the same functions.</p>
+<p><b>Benefits:</b> locality for the file format. The deletion test: removing the new module would move the code back, not concentrate it, so the gain is small now.</p>
+</section>
+
+<section>
+<h2>3. One loaded-status module for the Explore map <span class="b p">Speculative</span></h2>
+<p><b>Files:</b> components/explore-workspace.tsx (<code>useMapView</code> and the module-level <code>mapView</code>).</p>
+<p><b>Problem:</b> the late-effect fix (issue 331) adds one more branch to a hand-made load cache. Issues 228 and 287 already track one loaded-status module.</p>
+<p><b>Solution:</b> no new work. Covered by issues 228 and 287.</p>
+</section>
+
+<section><h2>Top recommendation</h2>
+<p>Candidate 1. Issue 350 (label <code>ready-for-agent</code>) already asks for this exact change, with two acceptance tests. The owner rule "check open work first" applies: this run opens no arch PR and no new issue. Covered by issue 350.</p></section>
+</main></body></html>
