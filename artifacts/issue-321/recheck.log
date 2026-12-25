@@ -1,0 +1,214 @@
+# #321: the recheck of 2026-12-25, steps 1 to 5 of the Recheck section of docs/security/audit-decisions.md.
+# node v24.22.3, npm 11.19.1. Commit c97a4e3 (master).
+# For a pipe, exit is the exit code of its last command.
+
+# The branch of #321 changes no app code and no lockfile, so it gives the results of c97a4e3.
+$ git diff --stat c97a4e3 -- . ':!docs' ':!tests' ':!artifacts'
+exit=0
+
+# Step 1
+$ npm ci
+npm warn deprecated whatwg-encoding@3.1.1: Use @exodus/bytes instead for a more spec-conformant and faster implementation
+npm warn deprecated node-domexception@1.0.0: Use your platform's native DOMException instead
+
+added 316 packages, and audited 323 packages in 17s
+
+65 packages are looking for funding
+  run `npm fund` for details
+
+14 vulnerabilities (6 moderate, 8 high)
+
+To address all issues (including breaking changes), run:
+  npm audit fix --force
+
+Run `npm audit` for details.
+npm warn install-scripts 2 packages have install scripts not yet covered by allowScripts:
+npm warn install-scripts   esbuild@0.28.2 (postinstall: node install.js)
+npm warn install-scripts   workerd@1.20261217.1 (postinstall: node install.js)
+npm warn install-scripts
+npm warn install-scripts Run `npm install-scripts ls` to review, or `npm install-scripts approve <pkg>` to allow.
+exit=0
+
+$ npm audit --omit=dev
+# npm audit report
+
+css-what  2.0.0 - 8.0.0
+Severity: moderate
+css-what accepts and re-emits raw CSS structural delimiters in selectors (scope-escape / CSS injection in consumers) - https://github.com/advisories/GHSA-4x64-245j-54h4
+css-what: Deeply nested selectors overflow the parser call stack - https://github.com/advisories/GHSA-2xp8-p559-r942
+css-what: Serializing deeply nested selector ASTs exhausts the call stack - https://github.com/advisories/GHSA-9j36-46c5-8qff
+fix available via `npm audit fix --force`
+Will install cheerio@0.22.0, which is a breaking change
+node_modules/css-what
+  cheerio-select  >=1.0.0
+  Depends on vulnerable versions of css-select
+  Depends on vulnerable versions of css-what
+  Depends on vulnerable versions of domutils
+  node_modules/cheerio-select
+    cheerio  >=0.13.0
+    Depends on vulnerable versions of cheerio-select
+    Depends on vulnerable versions of domutils
+    Depends on vulnerable versions of htmlparser2
+    Depends on vulnerable versions of parse5
+    Depends on vulnerable versions of parse5-htmlparser2-tree-adapter
+    Depends on vulnerable versions of parse5-parser-stream
+    node_modules/cheerio
+  css-select  <=6.0.0
+  Depends on vulnerable versions of css-what
+  Depends on vulnerable versions of domutils
+  node_modules/css-select
+
+domutils  <=4.0.2
+Severity: high
+domutils: Many nodes from deeply nested or wide documents cause excessive CPU use in removeSubsets() - https://github.com/advisories/GHSA-42h4-gpjh-8xhf
+domutils: Deeply nested documents make find() and findAll() take quadratic time - https://github.com/advisories/GHSA-qx47-vpjg-465w
+domutils: Deeply nested documents overflow the call stack during text extraction - https://github.com/advisories/GHSA-f3vc-4w2g-4762
+domutils: Deeply nested documents overflow the call stack in findOne(), existsOne() and getElementById() - https://github.com/advisories/GHSA-5pwf-qwq7-cwxj
+domutils: Comparing the positions of deeply nested nodes takes quadratic time - https://github.com/advisories/GHSA-pvqx-4ghw-x6gp
+domutils: Nested feed items multiply media objects in getFeed() - https://github.com/advisories/GHSA-67qx-9g9r-35qr
+fix available via `npm audit fix --force`
+Will install cheerio@0.22.0, which is a breaking change
+node_modules/domutils
+  htmlparser2  3.4.0 - 10.1.0
+  Depends on vulnerable versions of domutils
+  node_modules/htmlparser2
+
+fflate  0.7.0 - 0.7.4
+Severity: moderate
+fflate unzipSync can enter an infinite loop when parsing malformed ZIP64 archives - https://github.com/advisories/GHSA-px8p-9vwx-vf98
+fix available via `npm audit fix --force`
+Will install vinext@0.2.1, which is a breaking change
+node_modules/fflate
+  satori  0.33.0 - 0.64.0
+  Depends on vulnerable versions of fflate
+  node_modules/satori
+    @vercel/og  1.0.2 - 1.0.3
+    Depends on vulnerable versions of satori
+    node_modules/@vercel/og
+      vinext  >=1.0.0-beta.0
+      Depends on vulnerable versions of @vercel/og
+      node_modules/vinext
+        @vinext/cloudflare  >=1.0.0-beta.0
+        Depends on vulnerable versions of vinext
+        node_modules/@vinext/cloudflare
+
+parse5  7.0.0 - 8.1.0
+Severity: high
+parse5: denial of service through incorrect low-surrogate pairing - https://github.com/advisories/GHSA-wp8c-jm64-5g84
+fix available via `npm audit fix --force`
+Will install cheerio@0.22.0, which is a breaking change
+node_modules/parse5
+  parse5-htmlparser2-tree-adapter  7.0.0 - 7.1.0
+  Depends on vulnerable versions of parse5
+  node_modules/parse5-htmlparser2-tree-adapter
+  parse5-parser-stream  7.0.0 - 7.1.2
+  Depends on vulnerable versions of parse5
+  node_modules/parse5-parser-stream
+
+14 vulnerabilities (6 moderate, 8 high)
+
+To address all issues (including breaking changes), run:
+  npm audit fix --force
+exit=1
+
+# The same audit with the dev tree
+$ npm audit --json | jq -c '.metadata.vulnerabilities'
+{"info":0,"low":0,"moderate":6,"high":8,"critical":0,"total":14}
+exit=0
+
+# Step 2. After its first line the output is the report of step 1 again.
+$ npm audit fix
+up to date, audited 323 packages in 5s
+exit=1
+
+$ git diff --stat -- package.json package-lock.json
+exit=0
+
+# Step 3: no new finding, so no new line in the loop.
+
+# Step 4. This is the first build of the run, on c97a4e3. verify-head.log has a second clean build.
+$ rm -rf .cloudflare/output
+$ npm run build
+  Prerendered 362 routes (3 skipped).
+  Build complete.
+exit=0
+
+$ (the loop of Evidence)
+fflate | invalid zip data | control 6 | bundle 0
+satori | Class component is not supported. | control 8 | bundle 0
+@vercel/og | Failed to download dynamic font | control 4 | bundle 0
+ws | 258EAFA5-E914-47DA-95CA-C5AB0DC85B11 | control 1 | bundle 0
+terser | No symbol name could be generated in create_symbol() | control 2 | bundle 0
+cheerio | cheerio.load() expects a string | control 4 | bundle 0
+css-select | Pseudo-elements are not supported by css-select | control 2 | bundle 0
+css-what | Unmatched selector | control 2 | bundle 0
+domutils | samplingrate | control 4 | bundle 0
+htmlparser2 | .write() after done! | control 3 | bundle 0
+parse5 | surrogate-in-input-stream | control 4 | bundle 0
+parse5-htmlparser2-tree-adapter | x-attribsNamespace | control 2 | bundle 0
+parse5-parser-stream | Parser can work only with string streams. | control 2 | bundle 0
+exit=0
+
+# The numbers of the Evidence bullets, with B as in the loop
+$ find $B -type f | wc -l
+153
+exit=0
+
+$ grep -rlF 'App Route Handler tracing completed without a result' $B | wc -l
+1
+exit=0
+
+$ grep -rlF vinext $B | wc -l
+54
+exit=0
+
+$ cat .cloudflare/output/v1/workers/default/vinext-externals.json
+[]
+exit=0
+
+$ grep -rlw ws $B | wc -l
+2
+exit=0
+
+# Both files have ws as a short name of the minifier
+$ grep -rhoaE 'import\{[^}]*\bws\}from"[^"]*"|var [^;]*,ws=\{translateX' $B
+var Cs=180/Math.PI,ws={translateX
+import{n as Cs,t as ws}from"./asset-prefix-DyV74MC7.js"
+exit=0
+
+# Step 5
+$ curl -s -X POST -H "content-type: application/json" --data "{\"vinext\":$(npm view vinext versions --json),\"@vinext/cloudflare\":$(npm view @vinext/cloudflare versions --json)}" https://registry.npmjs.org/-/npm/v1/security/advisories/bulk; echo
+{}
+exit=0
+
+$ npm view vinext versions --json | jq length; npm view @vinext/cloudflare versions --json | jq length
+98
+32
+exit=0
+
+# Control: versions with an advisory, then versions with none
+$ curl -s -X POST -H 'content-type: application/json' --data '{"fflate":["0.7.3"],"terser":["5.51.2"],"css-what":["6.2.2"],"domutils":["3.2.2"],"parse5":["7.3.0"]}' https://registry.npmjs.org/-/npm/v1/security/advisories/bulk | jq -c 'map_values(map(.url | split("/") | last))'
+{"fflate":["GHSA-px8p-9vwx-vf98"],"terser":["GHSA-6jpm-p5cq-9q44"],"css-what":["GHSA-4x64-245j-54h4","GHSA-2xp8-p559-r942","GHSA-9j36-46c5-8qff"],"domutils":["GHSA-42h4-gpjh-8xhf","GHSA-qx47-vpjg-465w","GHSA-f3vc-4w2g-4762","GHSA-5pwf-qwq7-cwxj","GHSA-pvqx-4ghw-x6gp","GHSA-67qx-9g9r-35qr"],"parse5":["GHSA-wp8c-jm64-5g84"]}
+exit=0
+
+$ curl -s -X POST -H 'content-type: application/json' --data '{"fflate":["0.7.5"],"terser":["5.51.4"],"next":["16.5.3"],"wrangler":["4.176.2"],"cheerio":["1.2.0"]}' https://registry.npmjs.org/-/npm/v1/security/advisories/bulk; echo
+{}
+exit=0
+
+# https://github.com/cloudflare/vinext/security/advisories: HTTP 403 from the session proxy (one try).
+
+# The latest versions
+$ for p in vinext @vinext/cloudflare cheerio cheerio-select css-select css-what domutils parse5; do echo "$p $(npm view $p version)"; done
+vinext 1.4.9
+@vinext/cloudflare 1.5.1
+cheerio 1.2.0
+cheerio-select 2.1.0
+css-select 7.0.0
+css-what 8.1.0
+domutils 4.1.2
+parse5 8.1.1
+exit=0
+
+$ npm view vinext time --json | jq -r '."1.4.9"'
+2026-12-14T10:11:19.988Z
+exit=0

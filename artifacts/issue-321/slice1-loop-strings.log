@@ -1,0 +1,15 @@
+# #321 slice 1 (TL323-3): the new test tests/audit-loop-strings.test.ts. node v24.22.3.
+# The record of c97a4e3 needs no new loop string, so the red run uses a wrong record in a scratch copy.
+# Wrong record: the cheerio string is "is neither HTML nor XML.", in the loop and in the recorded output.
+# Only cheerio.fromURL() has this string, and a build that uses load() drops it.
+
+none | tests/audit-decisions.test.ts | exit 0 | 17 pass, 0 fail
+none | tests/audit-loop-strings.test.ts | exit 0 | 1 pass, 0 fail
+A: cheerio string from fromURL, which load drops | tests/audit-decisions.test.ts | exit 0 | 17 pass, 0 fail
+A: cheerio string from fromURL, which load drops | tests/audit-loop-strings.test.ts | exit 1 | 0 pass, 1 fail
+not ok 1 - a bundler keeps each string of the Worker bundle loop wherever it keeps code of the package (#321, TL323-3)
+  error: `cheerio: the build of 'import { load } from "cheerio"; export default load;' has code of the package, but not "is neither HTML nor XML.". Choose a string from code that this build keeps`
+B: no module in USES uses parse5-parser-stream | tests/audit-decisions.test.ts | exit 0 | 17 pass, 0 fail
+B: no module in USES uses parse5-parser-stream | tests/audit-loop-strings.test.ts | exit 1 | 0 pass, 1 fail
+not ok 1 - a bundler keeps each string of the Worker bundle loop wherever it keeps code of the package (#321, TL323-3)
+  error: 'no build has code of parse5-parser-stream. Add a module to USES that uses it'

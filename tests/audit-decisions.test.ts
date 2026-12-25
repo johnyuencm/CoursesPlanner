@@ -60,6 +60,12 @@ function decisionRows(): string[][] {
   return rows.map((row) => row.split("|").slice(1, -1).map((cell) => cell.trim()));
 }
 
+/** The rows of the Issue states table, with the header first: state, event, actor, issue action, next state. */
+function stateRows(): string[][] {
+  const table = section("Issue states").split("\n").filter((line) => line.startsWith("|") && !line.startsWith("|---"));
+  return table.map((line) => line.split("|").slice(1, -1).map((cell) => cell.trim()));
+}
+
 test("the recheck runs the build, the bundle loop and the vinext check before the accept gate (#242)", () => {
   const list = steps(section("Recheck"));
   const first = (pattern: RegExp) => list.findIndex((step) => pattern.test(step));
@@ -152,6 +158,16 @@ test("the bundle loop prints STOP only when the Worker bundle folder is missing 
   // Run the guard and the loop in bash. A check of its words passed with "test -z", which is silent on a missing folder (PR #333 review, TP333-1).
   // After a STOP line, 13 "bundle 0" lines with no error looked like a pass (PR #333 review, UA333-1).
   const script = block[1];
+  const list = steps(section("Recheck"));
+  const loop = list.findIndex((step) => /control count/.test(step));
+  assert.notEqual(loop, -1, 'no Recheck step says "control count". Step 4 must say "Each control count must be above 0."');
+  const accept = list.findIndex((step) => /\bAccept\b/.test(step));
+  // The STOP line named docs/deploy.md but gave no fix, and no test checked its retry (#328 review, item UA328-6; #321, notes 3 and 5).
+  const stopLine = [
+    "Check that npm run build exited 0. If it did, look for the bundle in .cloudflare/output.",
+    `Recheck step ${loop + 1} gives the fix.`,
+    `If the cause is local, fix it and do Recheck step ${loop + 1} again, one time only. Else stop at Recheck step ${accept + 1}.`,
+  ].join(" ");
   const root = mkdtempSync(path.join(tmpdir(), "bundle-guard-"));
   try {
     mkdirSync(path.join(root, "empty"));
@@ -163,14 +179,14 @@ test("the bundle loop prints STOP only when the Worker bundle folder is missing 
       assert.equal(run.stdout.includes("STOP"), stop, `for a ${folder} bundle folder the guard must${stop ? "" : " not"} print STOP. It printed "${run.stdout.trim()}"`);
       const counts = run.stdout.split("\n").filter((line) => / \| bundle \d+$/.test(line)).length;
       assert.equal(counts, stop ? 0 : loopLines().length, `for a ${folder} bundle folder the loop must print ${stop ? "no count line" : "a count line for each package"}`);
-      if (stop) assert.match(run.stdout, /STOP.*Check that npm run build exited 0\./, 'the STOP line must say "Check that npm run build exited 0."');
+      if (stop) assert.ok(run.stdout.includes(stopLine), `the STOP line must say "${stopLine}" It says "${run.stdout.trim()}"`);
     }
   } finally {
     rmSync(root, { recursive: true, force: true });
   }
-  const loop = steps(section("Recheck")).find((step) => /control count/.test(step));
-  assert.ok(loop, 'no Recheck step says "control count". Step 4 must say "Each control count must be above 0."');
-  assert.match(loop, /STOP/, 'the step with "control count" must say what a STOP line means: "A `STOP` line means that the build wrote no Worker bundle at `$B`."');
+  assert.match(list[loop], /STOP/, 'the step with "control count" must say what a STOP line means: "A `STOP` line means that the build wrote no Worker bundle at `$B`."');
+  for (const place of ["`B=`", "**Scope**", "(../deploy.md#how-it-works)"]) assert.ok(list[loop].includes(place), `the step with "control count" must give the fix for a new bundle folder: write the folder in ${place}`);
+  assert.match(list[accept], /If the cause is local, first fix it and do the failed step again, one time only\./, "the accept step and the STOP line must allow the same retry");
 });
 
 test("the owner answers are a step after the accept gate, not part of the step for each finding (review 2026-12-24 0131, CR329-1)", () => {
@@ -226,67 +242,92 @@ test("a stop in the accept step skips each later step, and each later step says 
   for (const n of later) assert.ok(list[n - 1].includes(skip), `step ${n} must say "${skip}"`);
 });
 
-test("the owner issue closes only after the pull request that applies the answers merges (#328, N1, TP333-4)", () => {
+test("the owner issue closes only in the row Merged, after the pull request that applies the answers merges (#328, N1, TP333-4)", () => {
   // Step 7 said to close the owner issue when "this file shows it". So an agent could close it before the
-  // change was on master (#325 re-check, N1). Since PR #333 the close bullet is in step 7 (TP333-4).
-  const rule = /closes? the owner issue only after the pull request that applies the answers merges/i;
-  const write = '"... closes the owner issue only after the pull request that applies the answers merges."';
+  // change was on master (#325 re-check, N1). Since #321 the rule is only in the Issue states table.
+  const closes = (text: string) => text.split(/(?<=\.)\s+|\n/).filter((line) => /\bclos\w*\b[^.]*\bowner issue\b|\bowner issue\b[^.]*\bclos/i.test(line) && !/^\s*(?:- )?Do not /.test(line));
+  const rows = stateRows().filter(([, , , action]) => closes(action ?? "").length > 0).map(([state]) => state);
+  assert.deepEqual(rows, ["Merged"], "only the row Merged of the Issue states table must close the owner issue");
   const answers = steps(section("Recheck")).find((step) => /owner answers/.test(step));
   assert.ok(answers, 'no Recheck step says "owner answers". Step 7 must start "Read the owner answers on the owner issue"');
-  assert.match(answers, rule, `the owner answers step must say ${write}`);
-  const owner = section("Owner steps");
-  assert.match(owner, rule, `Owner steps must say ${write}`);
-  // #328 fix round 1, L1: a second sentence that closes the owner issue at another time must fail (mutant M-A).
-  for (const [where, text] of [["the owner answers step", answers], ["Owner steps", owner]]) {
-    const early = text.split(/(?<=\.)\s+|\n/).filter((line) => /\bclos\w*\b[^.]*\bowner issue\b|\bowner issue\b[^.]*\bclos/i.test(line) && !/after the merge|only after the pull request that applies the answers merges/i.test(line));
-    assert.deepEqual(early, [], `${where} must close the owner issue only after the merge. Remove or change: ${early.map((line) => `"${line.trim()}"`).join(", ")}`);
-  }
+  assert.match(answers, /Do not close the owner issue in this step \(\[Issue states\]\(#issue-states\), row Merged\)\./, 'the owner answers step must say "Do not close the owner issue in this step ([Issue states](#issue-states), row Merged)."');
+  // #328 fix round 1, L1: a sentence that closes the owner issue at another time must fail (mutant M-A).
+  const early = closes(`${section("Recheck")}\n${section("Owner steps")}`);
+  assert.deepEqual(early, [], `Recheck and Owner steps must not close the owner issue. Remove: ${early.map((line) => `"${line.trim()}"`).join(", ")}`);
   // The merge of PR #329 closed #324 from a close phrase that the record text suggested (RCA 2026-12-24).
   const keyword = /\b(?:close[sd]?|fix(?:e[sd])?|resolve[sd]?):?\s+\[?(?:[\w.-]+\/[\w.-]+)?#\d+/i.exec(doc);
   assert.equal(keyword, null, `the record must not have a closing keyword phrase, such as "${keyword?.[0]}". Write "the owner issue", or "#N" with no close word before it`);
 });
 
-test("each Owner step that starts the recheck now replaces the whole start sentence of the #321 body (#328, N2)", () => {
-  // Owner steps said to change "Start on 2027-01-23" to "Start now". Then the #321 body read
+test("each owner action that starts the recheck now replaces the whole start sentence of the recheck issue body (#328, N2; #321, TPC357-3)", () => {
+  // The old step changed "Start on 2027-01-23" to "Start now". Then the #321 body read
   // "Start now, or earlier at the next bump ..." (#325 re-check, N2).
-  const owner = section("Owner steps");
-  const write = '"replace the whole sentence that starts with "Start on YYYY-MM-DD" with "Start now.""';
-  // #328 fix round 1, L1: select each line with Start now, also with no quote before it (mutant M-D).
-  const lines = owner.split("\n").filter((line) => /Start now/i.test(line));
-  assert.ok(lines.length > 0, `Owner steps must say how to start the recheck now: ${write}`);
-  const rule = /replace the whole sentence that starts with "Start on \d{4}-\d{2}-\d{2}" with "Start now\."/;
-  for (const line of lines) assert.match(line, rule, `this line must replace the whole start sentence: ${line.trim()}`);
-  const old = /change "Start on[^"]*"|date of today/i.exec(owner);
-  assert.equal(old, null, `Owner steps must not keep the old edit "${old?.[0]}". Write ${write}`);
+  const rule = 'replace the whole sentence that starts with "Start on YYYY-MM-DD" with "Start now."';
+  const rows = stateRows().filter(([, , actor, action]) => actor === "Owner" && /Start now/i.test(action));
+  // After a stop, the body can still give a later start date, and the label change alone does not start the recheck (TPC357-3).
+  assert.deepEqual(rows.map(([state, , , , next]) => `${state} to ${next}`), ["Waiting to Waiting", "Stopped to Waiting"], "the owner can start the recheck now before its start date and after a stop");
+  for (const [state, , , action] of rows) {
+    // #328 fix round 1, L1: the rest of the action must not keep an old edit (mutant M-D).
+    const rest = action.replace(rule, "");
+    assert.ok(rest !== action && !/Start now|"Start on|date of today/i.test(rest), `the "${state}" row must say only: ${rule} It says: ${action}`);
+  }
 });
 
 test("each state in Issue states has an exit to another state, and each row names an actor of the list (#328, RCA 2026-12-24)", () => {
   // Each review round found one more state with no next step: how to start early (UA325-1), then what to do after
   // a stop (UA328-1). The table puts each state and its exits in one place (docs/reviews/2026-12-24-rca-audit-record-loop.md).
-  const text = section("Issue states");
-  const actors = new Set([...text.matchAll(/^- \*\*([^*]+):\*\* /gm)].map(([, name]) => name));
+  const actors = new Set([...section("Issue states").matchAll(/^- \*\*([^*]+):\*\* /gm)].map(([, name]) => name));
   assert.ok(actors.size > 0, 'Issue states must list each actor in a bullet "- **Name:** what it is"');
-  const table = text.split("\n").filter((line) => line.startsWith("|") && !line.startsWith("|---"));
-  const [header, ...rows] = table.map((line) => line.split("|").slice(1, -1).map((cell) => cell.trim()));
+  const [header, ...rows] = stateRows();
   assert.deepEqual(header, ["State", "Event", "Actor", "Issue action", "Next state"], "the Issue states table must have the columns State, Event, Actor, Issue action and Next state");
   for (const [state, event, actor, action] of rows) {
     assert.ok(event && action, `the row of "${state}" must have an event and an issue action`);
     assert.ok(actors.has(actor), `the row "${state}: ${event}" must name an actor of the list (${[...actors].join(", ")}), not "${actor}"`);
   }
   const states = new Set(rows.flatMap(([state, , , , next]) => [state, next]));
-  for (const state of ["Waiting", "Owner answered", "Recheck running", "Stopped", "Answers PR open", "Merged"]) assert.ok(states.has(state), `the table must have the state "${state}"`);
+  for (const state of ["Waiting", "Recheck running", "Stopped", "Answers PR open", "Merged"]) assert.ok(states.has(state), `the table must have the state "${state}"`);
   for (const state of states) assert.ok(rows.some(([from, , , , to]) => from === state && to !== state), `the state "${state}" must have an exit: a row that starts in "${state}" and ends in another state`);
-  assert.match(section("Owner steps"), /\(#issue-states\)/, 'Owner steps must link to the table: "[Issue states](#issue-states)"');
   assert.match(section("Recheck"), /\(#issue-states\)/, 'Recheck must link to the table: "[Issue states](#issue-states)"');
 });
 
-test("each label change that Issue states gives the owner is also in Owner steps (review 2026-12-25 0131, R1)", () => {
-  // The Stopped row told the owner to put `ready-for-agent` back on the recheck issue. Owner steps did not, so after a
-  // stop the recheck issue kept `ready-for-human` and no pull-tickets run took it again.
-  const rows = section("Issue states").split("\n").filter((line) => line.startsWith("|") && !line.startsWith("|---"))
-    .map((line) => line.split("|").slice(1, -1).map((cell) => cell.trim()));
+test("the recheck issue has ready-for-human in the state Stopped, and in no other state (#321, notes 7 and 9, TPC357-1)", () => {
+  // A closed pull request put the state back to Waiting, with `ready-for-agent` and a past start date. So the next run took the issue again at once.
+  const label = (from: string, to: string) => `Replace the label \`${from}\` with \`${to}\` on the recheck issue.`;
+  const rows = stateRows().slice(1);
+  for (const [state, event, , action, next] of rows) {
+    const want = state === next ? [] : next === "Stopped" ? [label("ready-for-agent", "ready-for-human")] : state === "Stopped" ? [label("ready-for-human", "ready-for-agent")] : [];
+    const changes = action.split(/(?<=\.)\s+/).filter((sentence) => /\blabels?\b.*\bthe recheck issue\b/i.test(sentence));
+    assert.deepEqual(changes, want, `the row "${state}: ${event}" goes to "${next}", so its label changes on the recheck issue must be: ${want.join(" ") || "none"}`);
+  }
+  const closed = rows.find(([, event]) => /closes the pull request without a merge/.test(event));
+  assert.equal(closed?.[4], "Stopped", "when the owner closes the pull request without a merge, the next state must be Stopped, so that no run takes the issue again at once");
+});
+
+test("the rows of a run claim the recheck issue, link the pull request and keep each new owner item open (#321, notes 1, 4, 6 and 8)", () => {
+  const rows = stateRows().slice(1);
+  const action = (from: string, to: string) => rows.find(([state, , actor, , next]) => state === from && next === to && actor === "Recheck agent")?.[3] ?? "";
+  const pass = action("Recheck running", "Answers PR open");
+  for (const [text, need] of [
+    // Note 4: pull-tickets does not skip an issue that has an open pull request. The claim and the link show it to a second run.
+    [action("Waiting", "Recheck running"), "Assign the recheck issue to the run."],
+    [pass, "Write a comment that links the pull request on the recheck issue"],
+    // Note 1: a close keyword closes the owner issue at the merge, with no comment that links the change.
+    [pass, "Do not put a close keyword before the number of the owner issue"],
+    // Note 8: the owner issue can close while a new row still says "Owner to confirm".
+    [pass, "If no owner issue is open, open a new one"],
+    [rows.find(([state]) => state === "Merged")?.[3] ?? "", "Close the owner issue only when the **Open owner items** line has no item left."],
+    // Note 6: a review that asks for changes had no row.
+    [action("Answers PR open", "Answers PR open"), "Fix the pull request on its branch."],
+  ]) assert.ok(text.includes(need), `the Issue states table must say "${need}". The row says "${text}"`);
+});
+
+test("Owner steps points to the rows of the owner and does not repeat them (review 2026-12-25 0131, R1; #321, TPC357-2, TPC357-3)", () => {
+  // Owner steps had a copy of these actions. First the copy missed the label change after a stop (R1), then the start
+  // date and the stop issue (TPC357-3). So only the table has the issue actions of the owner.
   const owner = section("Owner steps");
-  const changes = rows.filter(([, , actor]) => actor === "Owner").flatMap(([, , , action]) => action.split(/(?<=\.)\s+/).filter((sentence) => /^Replace the label /.test(sentence)));
-  assert.ok(changes.length > 0, "the Stopped row must give the owner a label change");
-  for (const change of changes) assert.ok(owner.includes(change.replace(/^Replace/, "replace")), `Owner steps must say: "${change}"`);
+  assert.match(owner, /rows with the actor Owner in \[Issue states\]\(#issue-states\)/, 'Owner steps must say "the rows with the actor Owner in [Issue states](#issue-states)"');
+  const copies = owner.split(/(?<=\.)\s+|\n/).filter((line) => /Start now|Start on|ready-for-human|\bclos\w* (?:the|a|each) \w+ issue/i.test(line));
+  assert.deepEqual(copies, [], `Owner steps must not repeat an action of the Issue states table. Remove: ${copies.map((line) => `"${line.trim()}"`).join(", ")}`);
+  // Each recheck opens a new recheck issue, and the owner issue can change (#321, note 8). So one place has the numbers.
+  for (const heading of ["Owner steps", "Recheck", "Issue states"]) assert.doesNotMatch(section(heading), /CoursesPlanner\/issues\/\d+/, `"${heading}" must not link an issue of this repo. Link the recheck issue and the owner issue only at the top of the file`);
 });
