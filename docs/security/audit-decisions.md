@@ -78,7 +78,7 @@ npm audit --omit=dev
 rm -rf .cloudflare/output
 npm run build
 B=.cloudflare/output/v1/workers/default/bundle
-test -n "$(ls -A "$B" 2>/dev/null)" || { echo "STOP: no Worker bundle at $B. Check that npm run build exited 0. docs/deploy.md says where the build writes the bundle. If the cause is local, fix it and do Recheck step 4 again, one time only. Else stop at Recheck step 6."; false; } &&
+test -n "$(ls -A "$B" 2>/dev/null)" || { echo "STOP: no Worker bundle at $B. Check that npm run build exited 0. If it did, look for the bundle in .cloudflare/output. Recheck step 4 gives the fix. If the cause is local, fix it and do Recheck step 4 again, one time only. Else stop at Recheck step 6."; false; } &&
 while IFS='|' read -r pkg s; do
   printf '%s | %s | control %s | bundle %s\n' "$pkg" "$s" \
     "$(grep -rlF -- "$s" "node_modules/$pkg" | wc -l)" "$(grep -rlF -- "$s" "$B" | wc -l)"
@@ -196,6 +196,7 @@ Do the steps in this order. Step 6 uses the results of steps 4 and 5.
    - `npm test` checks that a bundler keeps the string. If it says that no build has code of the package, add a module to `USES` in `tests/audit-loop-strings.test.ts`.
 4. Run `rm -rf .cloudflare/output`, then `npm run build`, then the loop in [Evidence](#evidence). The build must exit 0. Each control count must be above 0. Each bundle count must be 0.
    - A `STOP` line means that the build wrote no Worker bundle at `$B`. Then the loop prints no counts, and the step fails. Step 6 says when you can do this step again.
+   - If the build exited 0, look for the bundle in `.cloudflare/output`. A new bundle folder is a local cause. The fix: write the new folder in `B=`, in the **Scope** line and in [How it works](../deploy.md#how-it-works).
 5. Do the [vinext advisories](#vinext-advisories) check. The pass result is `{}`.
 6. For each finding that has no non-major fix:
    - Accept the finding only when step 4 and step 5 pass. Add or update its row in [Decisions](#decisions).

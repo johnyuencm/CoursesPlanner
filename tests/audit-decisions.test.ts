@@ -152,6 +152,16 @@ test("the bundle loop prints STOP only when the Worker bundle folder is missing 
   // Run the guard and the loop in bash. A check of its words passed with "test -z", which is silent on a missing folder (PR #333 review, TP333-1).
   // After a STOP line, 13 "bundle 0" lines with no error looked like a pass (PR #333 review, UA333-1).
   const script = block[1];
+  const list = steps(section("Recheck"));
+  const loop = list.findIndex((step) => /control count/.test(step));
+  assert.notEqual(loop, -1, 'no Recheck step says "control count". Step 4 must say "Each control count must be above 0."');
+  const accept = list.findIndex((step) => /\bAccept\b/.test(step));
+  // The STOP line named docs/deploy.md but gave no fix, and no test checked its retry (#328 review, item UA328-6; #321, notes 3 and 5).
+  const stopLine = [
+    "Check that npm run build exited 0. If it did, look for the bundle in .cloudflare/output.",
+    `Recheck step ${loop + 1} gives the fix.`,
+    `If the cause is local, fix it and do Recheck step ${loop + 1} again, one time only. Else stop at Recheck step ${accept + 1}.`,
+  ].join(" ");
   const root = mkdtempSync(path.join(tmpdir(), "bundle-guard-"));
   try {
     mkdirSync(path.join(root, "empty"));
@@ -163,14 +173,14 @@ test("the bundle loop prints STOP only when the Worker bundle folder is missing 
       assert.equal(run.stdout.includes("STOP"), stop, `for a ${folder} bundle folder the guard must${stop ? "" : " not"} print STOP. It printed "${run.stdout.trim()}"`);
       const counts = run.stdout.split("\n").filter((line) => / \| bundle \d+$/.test(line)).length;
       assert.equal(counts, stop ? 0 : loopLines().length, `for a ${folder} bundle folder the loop must print ${stop ? "no count line" : "a count line for each package"}`);
-      if (stop) assert.match(run.stdout, /STOP.*Check that npm run build exited 0\./, 'the STOP line must say "Check that npm run build exited 0."');
+      if (stop) assert.ok(run.stdout.includes(stopLine), `the STOP line must say "${stopLine}" It says "${run.stdout.trim()}"`);
     }
   } finally {
     rmSync(root, { recursive: true, force: true });
   }
-  const loop = steps(section("Recheck")).find((step) => /control count/.test(step));
-  assert.ok(loop, 'no Recheck step says "control count". Step 4 must say "Each control count must be above 0."');
-  assert.match(loop, /STOP/, 'the step with "control count" must say what a STOP line means: "A `STOP` line means that the build wrote no Worker bundle at `$B`."');
+  assert.match(list[loop], /STOP/, 'the step with "control count" must say what a STOP line means: "A `STOP` line means that the build wrote no Worker bundle at `$B`."');
+  for (const place of ["`B=`", "**Scope**", "(../deploy.md#how-it-works)"]) assert.ok(list[loop].includes(place), `the step with "control count" must give the fix for a new bundle folder: write the folder in ${place}`);
+  assert.match(list[accept], /If the cause is local, first fix it and do the failed step again, one time only\./, "the accept step and the STOP line must allow the same retry");
 });
 
 test("the owner answers are a step after the accept gate, not part of the step for each finding (review 2026-12-24 0131, CR329-1)", () => {

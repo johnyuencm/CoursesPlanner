@@ -1,0 +1,15 @@
+# #321 slice 2 (notes 3 and 5): the STOP line, Recheck step 4 and step 6. node v24.22.3.
+# Red: the new assertions of test 8, on the record of e9d88122 (STOP line without a fix).
+$ npx tsx --test --test-reporter=tap tests/audit-decisions.test.ts
+not ok 8 - the bundle loop prints STOP only when the Worker bundle folder is missing or empty, and then no counts (review 2026-12-24 0131, CR323-4; \#328, UA333-1)
+# tests 17
+# pass 16
+# fail 1
+  error: 'the STOP line must say "Check that npm run build exited 0. If it did, look for the bundle in .cloudflare/output. Recheck step 4 gives the fix. If the cause is local, fix it and do Recheck step 4 again, one time only. Else stop at Recheck step 6." It says "STOP: no Worker bundle at <temp>/missing. Check that npm run build exited 0. docs/deploy.md says where the build writes the bundle. If the cause is local, fix it and do Recheck step 4 again, one time only. Else stop at Recheck step 6."'
+exit=1
+
+# Green: the same command after the change of the record.
+# tests 17
+# pass 17
+# fail 0
+exit=0

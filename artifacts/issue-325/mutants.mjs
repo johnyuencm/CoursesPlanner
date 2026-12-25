@@ -38,7 +38,11 @@ const mutants = [
   ["bundle guard: always STOP", [['|| { echo "STOP', '; { echo "STOP']]],
   // #328, UA333-1: after STOP the loop must not print counts, and the STOP line must name a recovery step.
   ["bundle guard: loop runs after STOP", [["; false; } &&\n", "; }\n"]]],
-  ["bundle guard: STOP with no recovery step", [[" Check that npm run build exited 0. docs/deploy.md says where the build writes the bundle.", ""]]],
+  ["bundle guard: STOP with no recovery step", [[" Check that npm run build exited 0. If it did, look for the bundle in .cloudflare/output. Recheck step 4 gives the fix.", ""]]],
+  // #321, notes 3 and 5: the STOP line and step 6 must allow the same retry, and step 4 must give the fix for a new bundle folder.
+  ["bundle guard: STOP with no retry", [[" If the cause is local, fix it and do Recheck step 4 again, one time only. Else stop at Recheck step 6.", " Stop at Recheck step 6."]]],
+  ["step 6: no retry", [[" If the cause is local, first fix it and do the failed step again, one time only.", ""]]],
+  ["step 4: a new bundle folder has no fix", [[" The fix: write the new folder in `B=`, in the **Scope** line and in [How it works](../deploy.md#how-it-works).", ""]]],
   // PR #333 review, item TP333-2: the clauses of the CR329-1 and CR329-2 fixes.
   // #328: step 8 now has the same clause. This old text starts in step 7, so it is in the file once.
   ["step 7: no skip after a stop", [["no finding is left. Skip this step when step 6 stopped the recheck.", "no finding is left."]]],
