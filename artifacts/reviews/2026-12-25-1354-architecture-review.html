@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>CoursesPlanner architecture review 2026-12-25 1354</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>body{margin:0;background:#fafaf9;color:#0f172a;font:16px/1.5 system-ui,sans-serif}main{max-width:56rem;margin:0 auto;padding:1.5rem}section{background:#fff;border-radius:.5rem;box-shadow:0 1px 3px #0002;padding:1.25rem;margin:1.5rem 0}.b{font-size:.75rem;border-radius:.25rem;padding:.15rem .5rem}.w{background:#fde68a}.p{background:#e2e8f0}.g{display:flex;flex-wrap:wrap;gap:2rem}.m{border:2px solid #334155;border-radius:.25rem;padding:.4rem .7rem;margin:.3rem 0}.d{background:#0f172a;color:#fff}code{overflow-wrap:anywhere}</style></head>
+<body><main>
+<h1>Architecture review: range f5c7c5c..3c53588</h1>
+<p>Scope: the code that the range changed. The repository has no <code>docs/adr</code>. Domain words come from <code>GLOSSARY.md</code>. Solid box = module. Dark box = deep module.</p>
+<section><h2>1. One planner drag module <span class="b w">Worth exploring</span> <span class="b p">in-process</span></h2>
+<p><code>components/planner-board.tsx</code>, <code>lib/drag-collision.ts</code></p>
+<div class="g"><div><b>Before</b><div class="m">board: id format</div><div class="m">board: drop result</div><div class="m">board: sensors</div><div class="m">lib: collision only</div></div>
+<div><b>After</b><div class="m">board: render</div><div class="m d">planner drag: ids, collision, keyboard steps, messages, drop result</div></div></div>
+<p><b>Problem:</b> the drag rules are in two places, so a test reaches only the collision choice.</p>
+<p><b>Solution:</b> one module owns the drag rules, and the board only renders.</p>
+<ul><li>Tests hit one interface</li><li>Messages and collision share ids</li></ul></section>
+<section><h2>2. One reader for the audit record <span class="b p">Speculative</span> <span class="b p">in-process</span></h2>
+<p><code>tests/audit-decisions.test.ts</code>, <code>tests/audit-loop-strings.test.ts</code></p>
+<div class="g"><div><b>Before</b><div class="m">test A: parses loop</div><div class="m">test B: parses loop</div></div><div><b>After</b><div class="m">test A</div><div class="m">test B</div><div class="m d">audit record reader</div></div></div>
+<p><b>Problem:</b> two tests parse the same loop.</p><p><b>Solution:</b> one helper.</p></section>
+<section><h2>Top recommendation</h2><p>Candidate 1, when issues 360 and 362 start. Both issues change these same files. The strength is not Strong, so this run opens no arch PR. No new issue: issues 360 and 362 cover it.</p></section>
+</main></body></html>
