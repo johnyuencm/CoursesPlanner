@@ -1,5 +1,6 @@
 // The Worker bundle loop of docs/security/audit-decisions.md (#321; PR #323 review, item TL323-3). "bundle 0" means "the
 // package is not in the Worker" only when the string stays in each build that has code of the package.
+// This test covers only the builds of USES.
 // A bundler drops unused code, and the strings in it.
 import { strict as assert } from "node:assert";
 import { readFileSync } from "node:fs";
@@ -36,7 +37,7 @@ async function bundle(use: string) {
   };
 }
 
-test("a bundler keeps each string of the Worker bundle loop wherever it keeps code of the package (#321, TL323-3)", async () => {
+test("each build of USES keeps the loop string of each package that it has code of (#321, TL323-3)", async () => {
   const doc = readFileSync(path.join(process.cwd(), "docs", "security", "audit-decisions.md"), "utf8");
   const loop = /<<'EOF'\n([\s\S]*?)\nEOF\n/.exec(doc);
   assert.ok(loop, "no Worker bundle loop with a here-document");

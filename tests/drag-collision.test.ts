@@ -1,5 +1,7 @@
 // The term that a dragged course drops into (#359).
 import { strict as assert } from "node:assert";
+import { readFileSync } from "node:fs";
+import path from "node:path";
 import test from "node:test";
 import type { CollisionDetection } from "@dnd-kit/core";
 
@@ -36,4 +38,10 @@ test("a keyboard drag has no pointer, so it picks the term nearest to the card c
 
 test("a mouse drag with the pointer outside every term picks the term nearest to the card centre", () => {
   assert.equal(first(drag(245, 255)), "spring");
+});
+
+test("the planner board gives termCollision to its DndContext", () => {
+  // With no wiring, each test above passed and the board used another choice (PR #363 review).
+  const board = readFileSync(path.join(process.cwd(), "components", "planner-board.tsx"), "utf8");
+  assert.match(board, /<DndContext [^\n]*collisionDetection=\{termCollision\}/);
 });
