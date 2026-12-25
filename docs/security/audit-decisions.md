@@ -162,6 +162,7 @@ curl -s -X POST -H 'content-type: application/json' \
    - The agent writes the answer about the rule "local operator tools only" in the **Owner decision** line.
    - When each item has an answer, the merge routine closes the owner issue only after the pull request that applies the answers merges. Its close comment links the merged change. The label `ready-for-human` stays until then ([Issue states](#issue-states)).
    - To start the recheck before 2027-01-23, edit the #321 body: replace the whole sentence that starts with "Start on 2027-01-23" with "Start now." A comment on #321 does not start it.
+   - After a recheck stops, answer its stop issue first. Then replace the label `ready-for-human` with `ready-for-agent` on the recheck issue. A pull-tickets run does not take an issue with `ready-for-human` ([Issue states](#issue-states), row Stopped).
    - The pull-tickets routine reads the open issues and their bodies. Its next run can then take #321. A run takes at most 2 tickets, so other tickets can come first.
 3. A reject of the rule "local operator tools only" is also a reject of the `css-what`, `domutils` and `parse5` rows. The fix issue starts from these facts:
    - The `parse5` override clears the 3 `parse5` findings ([Why `domutils` and `parse5` stay](#why-domutils-and-parse5-stay)).
