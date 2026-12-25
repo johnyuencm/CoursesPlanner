@@ -16,8 +16,8 @@ flowchart LR
 
 | Id | Severity | Grade | Question | Location | Disposition |
 |---|---|---|---|---|---|
-| F1 | LOW | CONFIRMED | 1 Intent, 8 Input | `docs/security/audit-decisions.md` line 119, `tests/audit-loop-strings.test.ts` | Fixed in the review-fixes PR |
-| F2 | LOW | CONFIRMED | 4 Weakened proof | `tests/drag-collision.test.ts`, `components/planner-board.tsx` line 369 | Fixed in the review-fixes PR |
+| F1 | LOW | CONFIRMED | 1 Intent, 8 Input | `docs/security/audit-decisions.md` line 119, `tests/audit-loop-strings.test.ts` | Fixed in PR #366 |
+| F2 | LOW | CONFIRMED | 4 Weakened proof | `tests/drag-collision.test.ts`, `components/planner-board.tsx` line 369 | Fixed in PR #366 |
 
 **F1.** The record said that the test checks "that its string stays wherever code of the package stays". The test builds only the uses in `USES`. A build that imports only `textContent` from `domutils` has `domutils` code and no `samplingrate` string. A probe build showed this. The app does not import `domutils` directly, so the `bundle 0` result is correct today. Fix: the record now states the limit.
 
