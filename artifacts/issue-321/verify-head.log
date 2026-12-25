@@ -1,0 +1,68 @@
+# Verify at HEAD 71a7ea9 (branch claude/321-audit-recheck, base c97a4e3), node v24.22.3, npm 11.19.1.
+# The steps of .github/workflows/ci.yml, then the loop of docs/security/audit-decisions.md on this build.
+
+$ npm ci
+added 316 packages, and audited 323 packages in 17s
+14 vulnerabilities (6 moderate, 8 high)
+exit=0
+
+$ npm run typecheck
+> neu-mscs-course-planner@1.0.0 typecheck
+> tsc --noEmit
+exit=0
+
+$ npm test
+# tests 617
+# pass 617
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+The 20 tests of the record (tests/audit-decisions.test.ts and tests/audit-loop-strings.test.ts):
+✔ the recheck runs the build, the bundle loop and the vinext check before the accept gate (#242)
+✔ each line of the Worker bundle loop has a string from the package code and a control count (#242)
+✔ the open owner items link to the Decisions table and do not repeat a status (#242)
+✔ each package of a Decisions row that says No has a line in the bundle loop, or Evidence says why it has none (#242, #325)
+✔ the recorded loop output has the loop lines, each with control above 0 and bundle 0 (#242)
+✔ the loop greps the Worker bundle that the Scope line names (#242)
+✔ each Decisions row that accepts a finding says No for the Worker bundle (#325)
+✔ the bundle loop prints STOP only when the Worker bundle folder is missing or empty, and then no counts (review 2026-12-24 0131, CR323-4; #328, UA333-1)
+✔ the owner answers are a step after the accept gate, not part of the step for each finding (review 2026-12-24 0131, CR329-1)
+✔ a reject replaces the whole Decision cell, and a finding that stays after npm audit fix goes to step 6 (review 2026-12-24 0131, CR329-2, CR323-3)
+✔ the stop, the version bump, the owner reject and the old bundle are covered (review 2026-12-24 0504, AD-1 to AD-4)
+✔ section() skips heading lines in a fenced code block (#328, N3)
+✔ a stop in the accept step skips each later step, and each later step says so (#328, TP333-3)
+✔ the owner issue closes only in the row Merged, after the pull request that applies the answers merges (#328, N1, TP333-4)
+✔ each owner action that starts the recheck now replaces the whole start sentence of the recheck issue body (#328, N2; #321, TPC357-3)
+✔ each state in Issue states has an exit to another state, and each row names an actor of the list (#328, RCA 2026-12-24)
+✔ the recheck issue has ready-for-human in the state Stopped, and in no other state (#321, notes 7 and 9, TPC357-1)
+✔ the rows of a run claim the recheck issue, link the pull request and keep each new owner item open (#321, notes 1, 4, 6 and 8)
+✔ Owner steps points to the rows of the owner and does not repeat them (review 2026-12-25 0131, R1; #321, TPC357-2, TPC357-3)
+✔ a bundler keeps each string of the Worker bundle loop wherever it keeps code of the package (#321, TL323-3)
+exit=0
+
+$ npm run typecheck   # again, with no build output in the tree, as in CI
+exit=0
+
+$ rm -rf .cloudflare/output dist && npm run build
+Prerendered 362 routes (3 skipped).
+Build complete.
+exit=0
+
+$ <the loop of Evidence>
+fflate | invalid zip data | control 6 | bundle 0
+satori | Class component is not supported. | control 8 | bundle 0
+@vercel/og | Failed to download dynamic font | control 4 | bundle 0
+ws | 258EAFA5-E914-47DA-95CA-C5AB0DC85B11 | control 1 | bundle 0
+terser | No symbol name could be generated in create_symbol() | control 2 | bundle 0
+cheerio | cheerio.load() expects a string | control 4 | bundle 0
+css-select | Pseudo-elements are not supported by css-select | control 2 | bundle 0
+css-what | Unmatched selector | control 2 | bundle 0
+domutils | samplingrate | control 4 | bundle 0
+htmlparser2 | .write() after done! | control 3 | bundle 0
+parse5 | surrogate-in-input-stream | control 4 | bundle 0
+parse5-htmlparser2-tree-adapter | x-attribsNamespace | control 2 | bundle 0
+parse5-parser-stream | Parser can work only with string streams. | control 2 | bundle 0
+exit=0
+
+Mutant runners at the same HEAD: mutants-head.log (#325 runner exit 0, 49 of 49 PASS) and runner-242.log (#242 runner exit 0, 10 of 10 PASS).

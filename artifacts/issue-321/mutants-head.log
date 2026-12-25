@@ -1,0 +1,157 @@
+# Mutant runner of #325 at HEAD 71a7ea9 (branch claude/321-audit-recheck, base c97a4e3), node v24.22.3.
+$ node artifacts/issue-325/mutants.mjs
+# HEAD 71a7ea97, copy in a new temp folder, node v24.22.3
+none                                     RESULT: PASS (want test exit 0; test exit=0)
+htmlparser2 out of the loop and output   RESULT: PASS (want test exit 1; test exit=1)
+  not ok 4 - each package of a Decisions row that says No has a line in the bundle loop, or Evidence says why it has none (\#242, \#325)
+    error: 'the domutils row names htmlparser2, but the loop has no line for htmlparser2. Add a loop line for htmlparser2, or an Evidence bullet that starts with "- The loop has no line for `htmlparser2`"'
+domutils and parse5 rows say Yes         RESULT: PASS (want test exit 1; test exit=1)
+  not ok 7 - each Decisions row that accepts a finding says No for the Worker bundle (\#325)
+    error: 'the domutils row says "Accepted", but "Yes" for the Worker bundle'
+satori out of the loop and output        RESULT: PASS (want test exit 1; test exit=1)
+  not ok 4 - each package of a Decisions row that says No has a line in the bundle loop, or Evidence says why it has none (\#242, \#325)
+    error: 'the fflate row names satori, but the loop has no line for satori. Add a loop line for satori, or an Evidence bullet that starts with "- The loop has no line for `satori`"'
+css-select out of the loop and output    RESULT: PASS (want test exit 1; test exit=1)
+  not ok 4 - each package of a Decisions row that says No has a line in the bundle loop, or Evidence says why it has none (\#242, \#325)
+    error: 'the css-what row names css-select, but the loop has no line for css-select. Add a loop line for css-select, or an Evidence bullet that starts with "- The loop has no line for `css-select`"'
+domutils row: lower-case accepted, Yes   RESULT: PASS (want test exit 1; test exit=1)
+  not ok 7 - each Decisions row that accepts a finding says No for the Worker bundle (\#325)
+    error: 'the domutils row says "Accepted", but "Yes" for the Worker bundle'
+htmlparser2 freed outside Evidence       RESULT: PASS (want test exit 1; test exit=1)
+  not ok 4 - each package of a Decisions row that says No has a line in the bundle loop, or Evidence says why it has none (\#242, \#325)
+    error: 'the domutils row names htmlparser2, but the loop has no line for htmlparser2. Add a loop line for htmlparser2, or an Evidence bullet that starts with "- The loop has no line for `htmlparser2`"'
+bundle guard: test -n to test -z         RESULT: PASS (want test exit 1; test exit=1)
+  not ok 8 - the bundle loop prints STOP only when the Worker bundle folder is missing or empty, and then no counts (review 2026-12-24 0131, CR323-4; \#328, UA333-1)
+    error: for a missing bundle folder the guard must print STOP. It printed "fflate | invalid zip data | control 0 | bundle 0
+bundle guard: || to &&                   RESULT: PASS (want test exit 1; test exit=1)
+  not ok 8 - the bundle loop prints STOP only when the Worker bundle folder is missing or empty, and then no counts (review 2026-12-24 0131, CR323-4; \#328, UA333-1)
+    error: for a missing bundle folder the guard must print STOP. It printed ""
+bundle guard: always STOP                RESULT: PASS (want test exit 1; test exit=1)
+  not ok 8 - the bundle loop prints STOP only when the Worker bundle folder is missing or empty, and then no counts (review 2026-12-24 0131, CR323-4; \#328, UA333-1)
+    error: for a full bundle folder the guard must not print STOP. It printed "STOP: no Worker bundle at <temp>/full. Check that npm run build exited 0. If it did, look for the bundle in .cloudflare/output. Recheck step 4 gives the fix. If the cause is local, fix it and do Recheck step 4 again, one time only. Else stop at Recheck step 6."
+bundle guard: loop runs after STOP       RESULT: PASS (want test exit 1; test exit=1)
+  not ok 8 - the bundle loop prints STOP only when the Worker bundle folder is missing or empty, and then no counts (review 2026-12-24 0131, CR323-4; \#328, UA333-1)
+    error: for a missing bundle folder the loop must print no count line
+bundle guard: STOP with no recovery step RESULT: PASS (want test exit 1; test exit=1)
+  not ok 8 - the bundle loop prints STOP only when the Worker bundle folder is missing or empty, and then no counts (review 2026-12-24 0131, CR323-4; \#328, UA333-1)
+    error: 'the STOP line must say "Check that npm run build exited 0. If it did, look for the bundle in .cloudflare/output. Recheck step 4 gives the fix. If the cause is local, fix it and do Recheck step 4 again, one time only. Else stop at Recheck step 6." It says "STOP: no Worker bundle at <temp>/missing. If the cause is local, fix it and do Recheck step 4 again, one time only. Else stop at Recheck step 6."'
+bundle guard: STOP with no retry         RESULT: PASS (want test exit 1; test exit=1)
+  not ok 8 - the bundle loop prints STOP only when the Worker bundle folder is missing or empty, and then no counts (review 2026-12-24 0131, CR323-4; \#328, UA333-1)
+    error: 'the STOP line must say "Check that npm run build exited 0. If it did, look for the bundle in .cloudflare/output. Recheck step 4 gives the fix. If the cause is local, fix it and do Recheck step 4 again, one time only. Else stop at Recheck step 6." It says "STOP: no Worker bundle at <temp>/missing. Check that npm run build exited 0. If it did, look for the bundle in .cloudflare/output. Recheck step 4 gives the fix. Stop at Recheck step 6."'
+step 6: no retry                         RESULT: PASS (want test exit 1; test exit=1)
+  not ok 8 - the bundle loop prints STOP only when the Worker bundle folder is missing or empty, and then no counts (review 2026-12-24 0131, CR323-4; \#328, UA333-1)
+    error: 'the accept step and the STOP line must allow the same retry'
+step 4: a new bundle folder has no fix   RESULT: PASS (want test exit 1; test exit=1)
+  not ok 8 - the bundle loop prints STOP only when the Worker bundle folder is missing or empty, and then no counts (review 2026-12-24 0131, CR323-4; \#328, UA333-1)
+    error: 'the step with "control count" must give the fix for a new bundle folder: write the folder in `B=`'
+step 7: no skip after a stop             RESULT: PASS (want test exit 1; test exit=1)
+  not ok 9 - the owner answers are a step after the accept gate, not part of the step for each finding (review 2026-12-24 0131, CR329-1)
+    error: 'a stop in step 6 skips the owner answers'
+  not ok 13 - a stop in the accept step skips each later step, and each later step says so (\#328, TP333-3)
+    error: 'step 7 must say "Skip this step when step 6 stopped the recheck."'
+step 7: no "also when no finding"        RESULT: PASS (want test exit 1; test exit=1)
+  not ok 9 - the owner answers are a step after the accept gate, not part of the step for each finding (review 2026-12-24 0131, CR329-1)
+    error: 'a recheck with no finding still reads the owner answers'
+reject: no "must not still say"          RESULT: PASS (want test exit 1; test exit=1)
+  not ok 10 - a reject replaces the whole Decision cell, and a finding that stays after npm audit fix goes to step 6 (review 2026-12-24 0131, CR329-2, CR323-3)
+    error: 'the reject bullet says that the row must not still say "Accepted by an agent"'
+step 8: no skip after a stop             RESULT: PASS (want test exit 1; test exit=1)
+  not ok 13 - a stop in the accept step skips each later step, and each later step says so (\#328, TP333-3)
+    error: 'step 8 must say "Skip this step when step 6 stopped the recheck."'
+step 6: a stop skips only step 7         RESULT: PASS (want test exit 1; test exit=1)
+  not ok 13 - a stop in the accept step skips each later step, and each later step says so (\#328, TP333-3)
+    error: the accept step must say "A stop skips steps 7 and 8."
+step 7: close before the merge           RESULT: PASS (want test exit 1; test exit=1)
+  not ok 14 - the owner issue closes only in the row Merged, after the pull request that applies the answers merges (\#328, N1, TP333-4)
+    error: 'the owner answers step must say "Do not close the owner issue in this step ([Issue states](#issue-states), row Merged)."'
+owner steps: close before the merge      RESULT: PASS (want test exit 1; test exit=1)
+  not ok 14 - the owner issue closes only in the row Merged, after the pull request that applies the answers merges (\#328, N1, TP333-4)
+    error: Recheck and Owner steps must not close the owner issue. Remove: "- When each item has an answer, the agent closes the owner issue with a comment."
+  not ok 19 - Owner steps points to the rows of the owner and does not repeat them (review 2026-12-25 0131, R1; \#321, TPC357-2, TPC357-3)
+    error: Owner steps must not repeat an action of the Issue states table. Remove: "- When each item has an answer, the agent closes the owner issue with a comment."
+early start: Start now in the sentence   RESULT: PASS (want test exit 1; test exit=1)
+  not ok 15 - each owner action that starts the recheck now replaces the whole start sentence of the recheck issue body (\#328, N2; \#321, TPC357-3)
+    error: 'the "Waiting" row must say only: replace the whole sentence that starts with "Start on YYYY-MM-DD" with "Start now." It says: In the body of the recheck issue, change "Start on YYYY-MM-DD" to "Start now", or to the date of today. A comment does not start the recheck.'
+owner step 4: Start now in the sentence  RESULT: PASS (want test exit 1; test exit=1)
+  not ok 19 - Owner steps points to the rows of the owner and does not repeat them (review 2026-12-25 0131, R1; \#321, TPC357-2, TPC357-3)
+    error: Owner steps must not repeat an action of the Issue states table. Remove: "Also change "Start on 2027-01-23" to "Start now"."
+issue states: Stopped has no exit        RESULT: PASS (want test exit 1; test exit=1)
+  not ok 15 - each owner action that starts the recheck now replaces the whole start sentence of the recheck issue body (\#328, N2; \#321, TPC357-3)
+    error: the owner can start the recheck now before its start date and after a stop
+  not ok 16 - each state in Issue states has an exit to another state, and each row names an actor of the list (\#328, RCA 2026-12-24)
+    error: 'the state "Stopped" must have an exit: a row that starts in "Stopped" and ends in another state'
+issue states: a row with no actor        RESULT: PASS (want test exit 1; test exit=1)
+  not ok 16 - each state in Issue states has an exit to another state, and each row names an actor of the list (\#328, RCA 2026-12-24)
+    error: 'the row "Answers PR open: The review of the pull request passes." must name an actor of the list (Owner, Recheck agent, Merge routine), not ""'
+issue states: Merged loops to Merged     RESULT: PASS (want test exit 1; test exit=1)
+  not ok 16 - each state in Issue states has an exit to another state, and each row names an actor of the list (\#328, RCA 2026-12-24)
+    error: 'the state "Merged" must have an exit: a row that starts in "Merged" and ends in another state'
+issue states: no stop path               RESULT: PASS (want test exit 1; test exit=1)
+  not ok 15 - each owner action that starts the recheck now replaces the whole start sentence of the recheck issue body (\#328, N2; \#321, TPC357-3)
+    error: the owner can start the recheck now before its start date and after a stop
+  not ok 16 - each state in Issue states has an exit to another state, and each row names an actor of the list (\#328, RCA 2026-12-24)
+    error: 'the table must have the state "Stopped"'
+  not ok 17 - the recheck issue has ready-for-human in the state Stopped, and in no other state (\#321, notes 7 and 9, TPC357-1)
+    error: the row "Recheck running: Step 4 or step 5 fails again, or from a cause that is not local." goes to "Waiting", so its label changes on the recheck issue must be: none
+step 7: a second close bullet (M-A)      RESULT: PASS (want test exit 1; test exit=1)
+  not ok 14 - the owner issue closes only in the row Merged, after the pull request that applies the answers merges (\#328, N1, TP333-4)
+    error: Recheck and Owner steps must not close the owner issue. Remove: "- When this file shows the answers, close the owner issue with a comment that links the change."
+owner steps: old start, new line (M-D)   RESULT: PASS (want test exit 1; test exit=1)
+  not ok 19 - Owner steps points to the rows of the owner and does not repeat them (review 2026-12-25 0131, R1; \#321, TPC357-2, TPC357-3)
+    error: Owner steps must not repeat an action of the Issue states table. Remove: "- Or change "Start on 2027-01-23" to Start now."
+early start: old start, same line        RESULT: PASS (want test exit 1; test exit=1)
+  not ok 15 - each owner action that starts the recheck now replaces the whole start sentence of the recheck issue body (\#328, N2; \#321, TPC357-3)
+    error: 'the "Waiting" row must say only: replace the whole sentence that starts with "Start on YYYY-MM-DD" with "Start now." It says: In the body of the recheck issue, replace the whole sentence that starts with "Start on YYYY-MM-DD" with "Start now." Or change "Start on 2027-01-23" to "Start now". A comment does not start the recheck.'
+early start: or the date of today        RESULT: PASS (want test exit 1; test exit=1)
+  not ok 15 - each owner action that starts the recheck now replaces the whole start sentence of the recheck issue body (\#328, N2; \#321, TPC357-3)
+    error: 'the "Waiting" row must say only: replace the whole sentence that starts with "Start on YYYY-MM-DD" with "Start now." It says: In the body of the recheck issue, replace the whole sentence that starts with "Start on YYYY-MM-DD" with "Start now.", or with the date of today. A comment does not start the recheck.'
+record: a closing keyword phrase         RESULT: PASS (want test exit 1; test exit=1)
+  not ok 14 - the owner issue closes only in the row Merged, after the pull request that applies the answers merges (\#328, N1, TP333-4)
+    error: the record must not have a closing keyword phrase, such as "closes #324". Write "the owner issue", or "#N" with no close word before it
+note 1: a close keyword is allowed       RESULT: PASS (want test exit 1; test exit=1)
+  not ok 18 - the rows of a run claim the recheck issue, link the pull request and keep each new owner item open (\#321, notes 1, 4, 6 and 8)
+    error: 'the Issue states table must say "Do not put a close keyword before the number of the owner issue". The row says "Do steps 6 to 8. Write each new owner item, for example a new "Owner to confirm" row, in a comment on the owner issue. If no owner issue is open, open a new one for these items with the label `ready-for-human`, and link it in this file. Open the pull request. In its body, ask in words for the actions of the Merged row, with the issue numbers. Write a comment that links the pull request on the recheck issue and on the owner issue."'
+note 1: the pass row closes the owner issue RESULT: PASS (want test exit 1; test exit=1)
+  not ok 14 - the owner issue closes only in the row Merged, after the pull request that applies the answers merges (\#328, N1, TP333-4)
+    error: only the row Merged of the Issue states table must close the owner issue
+note 4: no claim                         RESULT: PASS (want test exit 1; test exit=1)
+  not ok 18 - the rows of a run claim the recheck issue, link the pull request and keep each new owner item open (\#321, notes 1, 4, 6 and 8)
+    error: 'the Issue states table must say "Assign the recheck issue to the run.". The row says "After a stop, first do the fix or the decision of the owner."'
+note 4: no pull request link             RESULT: PASS (want test exit 1; test exit=1)
+  not ok 18 - the rows of a run claim the recheck issue, link the pull request and keep each new owner item open (\#321, notes 1, 4, 6 and 8)
+    error: 'the Issue states table must say "Write a comment that links the pull request on the recheck issue". The row says "Do steps 6 to 8. Write each new owner item, for example a new "Owner to confirm" row, in a comment on the owner issue. If no owner issue is open, open a new one for these items with the label `ready-for-human`, and link it in this file. Open the pull request. In its body, ask in words for the actions of the Merged row, with the issue numbers. Do not put a close keyword before the number of the owner issue: GitHub then closes it at the merge with no comment. Write a comment that links the pull request on the owner issue."'
+note 6: no row for requested changes     RESULT: PASS (want test exit 1; test exit=1)
+  not ok 18 - the rows of a run claim the recheck issue, link the pull request and keep each new owner item open (\#321, notes 1, 4, 6 and 8)
+    error: 'the Issue states table must say "Fix the pull request on its branch.". The row says ""'
+note 7: a closed pull request goes to Waiting RESULT: PASS (want test exit 1; test exit=1)
+  not ok 17 - the recheck issue has ready-for-human in the state Stopped, and in no other state (\#321, notes 7 and 9, TPC357-1)
+    error: when the owner closes the pull request without a merge, the next state must be Stopped, so that no run takes the issue again at once
+note 7: a closed pull request keeps the label RESULT: PASS (want test exit 1; test exit=1)
+  not ok 17 - the recheck issue has ready-for-human in the state Stopped, and in no other state (\#321, notes 7 and 9, TPC357-1)
+    error: the row "Answers PR open: The owner closes the pull request without a merge." goes to "Stopped", so its label changes on the recheck issue must be: Replace the label `ready-for-agent` with `ready-for-human` on the recheck issue.
+TPC357-1: Set the label, not Replace     RESULT: PASS (want test exit 1; test exit=1)
+  not ok 17 - the recheck issue has ready-for-human in the state Stopped, and in no other state (\#321, notes 7 and 9, TPC357-1)
+    error: the row "Answers PR open: The owner closes the pull request without a merge." goes to "Stopped", so its label changes on the recheck issue must be: Replace the label `ready-for-agent` with `ready-for-human` on the recheck issue.
+note 8: no new owner issue               RESULT: PASS (want test exit 1; test exit=1)
+  not ok 18 - the rows of a run claim the recheck issue, link the pull request and keep each new owner item open (\#321, notes 1, 4, 6 and 8)
+    error: 'the Issue states table must say "If no owner issue is open, open a new one". The row says "Do steps 6 to 8. Write each new owner item, for example a new "Owner to confirm" row, in a comment on the owner issue. Open the pull request. In its body, ask in words for the actions of the Merged row, with the issue numbers. Do not put a close keyword before the number of the owner issue: GitHub then closes it at the merge with no comment. Write a comment that links the pull request on the recheck issue and on the owner issue."'
+note 8: the owner issue closes with open items RESULT: PASS (want test exit 1; test exit=1)
+  not ok 18 - the rows of a run claim the recheck issue, link the pull request and keep each new owner item open (\#321, notes 1, 4, 6 and 8)
+    error: 'the Issue states table must say "Close the owner issue only when the **Open owner items** line has no item left.". The row says "Write a comment that links the merged change on the owner issue, on the old recheck issue and on an open stop issue. Close the old recheck issue and the stop issue. Close the owner issue."'
+note 9: a stop keeps the label           RESULT: PASS (want test exit 1; test exit=1)
+  not ok 17 - the recheck issue has ready-for-human in the state Stopped, and in no other state (\#321, notes 7 and 9, TPC357-1)
+    error: the row "Recheck running: Step 4 or step 5 fails again, or from a cause that is not local." goes to "Stopped", so its label changes on the recheck issue must be: Replace the label `ready-for-agent` with `ready-for-human` on the recheck issue.
+TPC357-3: a later start date after a stop RESULT: PASS (want test exit 1; test exit=1)
+  not ok 15 - each owner action that starts the recheck now replaces the whole start sentence of the recheck issue body (\#328, N2; \#321, TPC357-3)
+    error: the owner can start the recheck now before its start date and after a stop
+owner steps: a copy of the label change  RESULT: PASS (want test exit 1; test exit=1)
+  not ok 19 - Owner steps points to the rows of the owner and does not repeat them (review 2026-12-25 0131, R1; \#321, TPC357-2, TPC357-3)
+    error: Owner steps must not repeat an action of the Issue states table. Remove: "- After a stop, replace the label `ready-for-human` with `ready-for-agent` on the recheck issue."
+owner steps: no pointer to the owner rows RESULT: PASS (want test exit 1; test exit=1)
+  not ok 19 - Owner steps points to the rows of the owner and does not repeat them (review 2026-12-25 0131, R1; \#321, TPC357-2, TPC357-3)
+    error: 'Owner steps must say "the rows with the actor Owner in [Issue states](#issue-states)"'
+an issue number outside the top of the file RESULT: PASS (want test exit 1; test exit=1)
+  not ok 19 - Owner steps points to the rows of the owner and does not repeat them (review 2026-12-25 0131, R1; \#321, TPC357-2, TPC357-3)
+    error: '"Recheck" must not link an issue of this repo. Link the recheck issue and the owner issue only at the top of the file'
+Evidence: "## " comment in the bash block RESULT: PASS (want test exit 0; test exit=0)
+exit=0
