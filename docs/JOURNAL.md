@@ -4,6 +4,8 @@ This file is the index. A short line stays here. A longer note lives in [`journa
 
 ## 2026-12-25
 
+- [Merge of PR #364](journal/entries/2026-12-25-merge-run-pr364.md) — merged #364 (npm audit recheck, #321).
+- [Pull-tickets run 09:39 UTC](journal/entries/2026-12-25-pull-tickets-run-0939.md): #321 (PR #364).
 - [Merge of PR #357](journal/entries/2026-12-25-merge-run-pr357.md) — merged #357 (R1 of the 01:31 review).
 - [Review fixes 01:31 UTC](journal/entries/2026-12-25-review-fixes-0131.md): Owner steps give the label change that follows a recheck stop (R1). PR #357.
 
