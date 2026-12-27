@@ -1,0 +1,6 @@
+# head 815503ca30a0a2ca9c727ed2feab3e252a0d8609 2026-12-27T23:15:56Z
+npm ci exit=0
+npm run typecheck exit=0
+npm test exit=0
+npm run build exit=0
+diff-check exit=0
