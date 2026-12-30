@@ -39,7 +39,8 @@ const PLAN_WITH_ISSUES: StudentPlan = {
  * The page shows once with an empty plan and once with PLAN_WITH_ISSUES.
  * Each render shows the corequisite note of a course on three surfaces:
  * the Add course dialog on CS 5004 (prerequisites not met), the course detail dialog on CS 2000,
- * and the target path card on CS 2500 (prerequisites not verified).
+ * and the target path card on CS 2500 (prerequisites not verified). The placeholder CS 2500 repeats its
+ * prerequisite text as its corequisite, so its path card gives the cause one time, with no note (#330).
  */
 async function plannerText(key: string): Promise<string> {
   const [universityId = "", programId = ""] = key.split("/");
@@ -87,7 +88,7 @@ test("the Map-tier planner shows plan checks and never says it gives a degree au
     // One corequisite note per surface, so the "audit" check above sees them (#126 review H1).
     "Corequisite checked separately: CS 5005.",
     "Corequisite checked separately: CS 2001.",
-    "Corequisite checked separately: unverified requirement: Course details for CS 2500",
+    "Prerequisite could not be verified: Course details for CS 2500 are unavailable in the cached department sources.",
     // The issue rail shows one issue of every kind, so the "audit" check above also reads the issue text.
     "Plan checks that need attention.",
     "CS 2100: prerequisite",

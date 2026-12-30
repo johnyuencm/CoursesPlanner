@@ -505,9 +505,9 @@ test("the inspector card of an unverified course says it needs review and names 
   // It does not say "blocked", and it does not count "0 prerequisites remaining" or give an earliest term for an unknown rule.
   assert.equal(
     await card("GE 1111"),
+    // The cause shows one time: the corequisite of a placeholder repeats the same text, so it gets no note (#330 PM326-3).
     "GE 1111 needs review Why does this need review? " +
-      "Could not verify unverified requirement: Course details for GE 1111 are unavailable in the cached department sources. " +
-      "Corequisite checked separately: unverified requirement: Course details for GE 1111 are unavailable in the cached department sources. " +
+      "Prerequisite could not be verified: Course details for GE 1111 are unavailable in the cached department sources. " +
       "Suggested: confirm it with your advisor. " +
       "GE 1111 Target Every course on this path is already in your plan or history, or cannot be added.",
   );

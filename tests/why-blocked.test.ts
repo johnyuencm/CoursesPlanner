@@ -7,6 +7,7 @@ import test from "node:test";
 
 import { PrerequisiteChainView } from "../components/target-path";
 import { emptyPlan, previewChainInsert } from "../lib/plan";
+import { readProgramCatalog } from "../lib/program-catalog";
 import type { Catalog } from "../lib/types";
 
 const seattle = JSON.parse(readFileSync(path.join(process.cwd(), "data", "catalog.json"), "utf8")) as Catalog;
@@ -77,6 +78,29 @@ test("unscheduled chain view shows the conflict and hides apply", () => {
   assert.doesNotMatch(markup, /Add prerequisite chain to plan/);
 });
 
+/** The why list and the warning list of a chain view, as plain text. */
+function listTexts(markup: string) {
+  const items = (list: string) => [...(markup.match(new RegExp(`<ul class="${list}">(.*?)</ul>`))?.[1] ?? "").matchAll(/<li[^>]*>(.*?)<\/li>/g)].map((item) => item[1]!.replace(/<[^>]+>/g, "").trim());
+  return { why: items("why-blocked-reasons"), warnings: items("why-blocked-conflicts warning") };
+}
+
+test("the review chain view of CY 5200 gives its long rule one time (#330 UA326-3)", async () => {
+  const cyber = await readProgramCatalog("northeastern/cybersecurity-ms-429a5fa183");
+  const markup = renderToStaticMarkup(
+    createElement(PrerequisiteChainView, {
+      preview: previewChainInsert("CY 5200", cyber.courses, emptyPlan(), cyber),
+      kicker: "Path to CY 5200",
+      onSelectCode: () => {},
+      onApply: () => {},
+      applyEnabled: true,
+    }),
+  );
+  assert.deepEqual(listTexts(markup), {
+    why: ["Prerequisite could not be verified: graduate program admission."],
+    warnings: ["Prerequisite could not be verified: (CS 2550 (minimum grade D-) OR CY 2550 (minimum grade D-) OR IA 5010 (minimum grade C-) OR CY 5010 (minimum grade C-) OR unverified requirement: graduate program admission)."],
+  });
+});
+
 test("chain view of an unverified course asks for review and keeps the add action, the placement and the scheduling error (#173)", () => {
   const view = (plan: ReturnType<typeof emptyPlan>) =>
     renderToStaticMarkup(
@@ -96,8 +120,12 @@ test("chain view of an unverified course asks for review and keeps the add actio
   assert.doesNotMatch(markup, /Why can(?:'|&apos;|&#x27;)t I take this\?|prerequisites remaining|Earliest term for/);
   // The student can still add it. The placement and the warning of that add stay.
   assert.match(markup, /Fall 2026/);
-  assert.match(markup, /Prerequisite could not be verified/);
   assert.match(markup, /Add prerequisite chain to plan/);
+  // The why line gives the short cause, and only the warning gives the whole rule, so the rule shows one time (#330 UA326-3).
+  assert.deepEqual(listTexts(markup), {
+    why: ["Prerequisite could not be verified: graduate program admission."],
+    warnings: ["Prerequisite could not be verified: (MATH 2331 (minimum grade D-) OR unverified requirement: graduate program admission)."],
+  });
   // With no academic term, the scheduling error shows one time, not as a count in the heading and the reasons.
   const noTerm = view({ ...emptyPlan(), semesters: emptyPlan().semesters.filter((semester) => semester.type === "coop") });
   assert.equal(noTerm.split("Add an academic term to estimate an earliest semester.").length - 1, 1);

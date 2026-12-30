@@ -85,6 +85,18 @@ export function requirementIssueSummary(issue: Pick<RequirementIssue, "kind" | "
   return cause ? `${headline}: ${cause}` : headline;
 }
 
+/**
+ * The note that the corequisite is checked separately from the prerequisite. None when the course has no corequisite,
+ * or when the corequisite is the same unverified text as the prerequisite, as on a placeholder course (#330 PM326-3).
+ */
+export function corequisiteNote(course: Pick<Course, "prerequisites" | "corequisites">): string | null {
+  const prerequisites = simplifyRequirement(course.prerequisites);
+  const corequisites = simplifyRequirement(course.corequisites);
+  if (corequisites.type === "none") return null;
+  if (corequisites.type === "unknown" && prerequisites.type === "unknown" && corequisites.text === prerequisites.text) return null;
+  return `Corequisite checked separately: ${expressionLabel(corequisites)}.`;
+}
+
 /** The next step for a rule that the planner cannot verify. The path card, the plan card and the issue rail show it after "Suggested:" (#173). */
 export const REVIEW_NEXT_STEP = "confirm it with your advisor";
 
