@@ -27,14 +27,19 @@ export const termKeyboardCoordinates: KeyboardCoordinateGetter = (event, { curre
 const code = ({ data }: Active) => data.current?.code;
 const term = ({ data }: Active | Over) => data.current?.semesterName;
 const stays = (active: Active) => `${code(active)} stays in ${term(active)}.`;
+const ownTerm = (active: Active, over: Over) => over.data.current?.semesterId === active.data.current?.semesterId;
 
 /** The live region messages of a drag, in plain words (#360). The defaults name the internal ids. */
 export const dragAnnouncements: Announcements = {
   onDragStart: ({ active }) => `Picked up ${code(active)} in ${term(active)}.`,
-  onDragOver: ({ active, over }) => over ? `${code(active)} is over ${term(over)}.` : `${code(active)} is not over a term.`,
+  // At pickup, dnd-kit writes this message in the same task as the start message, so a user hears only this message.
+  onDragOver: ({ active, over }) => {
+    if (!over) return `${code(active)} is not over a term.`;
+    return ownTerm(active, over) ? `${code(active)} is over ${term(over)}, its current term.` : `${code(active)} is over ${term(over)}.`;
+  },
   onDragEnd: ({ active, over }) => {
     if (!over) return `Dropped outside the terms. ${stays(active)}`;
-    return over.data.current?.semesterId === active.data.current?.semesterId ? `Dropped. ${stays(active)}` : `Dropped ${code(active)} in ${term(over)}.`;
+    return ownTerm(active, over) ? `Dropped. ${stays(active)}` : `Dropped ${code(active)} in ${term(over)}.`;
   },
   onDragCancel: ({ active }) => `Cancelled. ${stays(active)}`,
 };

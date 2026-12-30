@@ -1,0 +1,89 @@
+TAP version 13
+# Subtest: one Right press moves the card into the next term
+ok 1 - one Right press moves the card into the next term
+  ---
+  duration_ms: 1.400562
+  type: 'test'
+  ...
+# Subtest: one Left press moves the card into the previous term
+ok 2 - one Left press moves the card into the previous term
+  ---
+  duration_ms: 0.145427
+  type: 'test'
+  ...
+# Subtest: the next term is the nearest term, not the next one in the map
+ok 3 - the next term is the nearest term, not the next one in the map
+  ---
+  duration_ms: 0.082597
+  type: 'test'
+  ...
+# Subtest: Right in the last term and Left in the first term do not move the card
+ok 4 - Right in the last term and Left in the first term do not move the card
+  ---
+  duration_ms: 0.146804
+  type: 'test'
+  ...
+# Subtest: Up and Down do not move the card, because the board shows its terms in one row
+ok 5 - Up and Down do not move the card, because the board shows its terms in one row
+  ---
+  duration_ms: 0.084658
+  type: 'test'
+  ...
+# Subtest: with no term under the card, an arrow does not move the card
+ok 6 - with no term under the card, an arrow does not move the card
+  ---
+  duration_ms: 0.062328
+  type: 'test'
+  ...
+# Subtest: an arrow key does not scroll the page while a course is picked up
+ok 7 - an arrow key does not scroll the page while a course is picked up
+  ---
+  duration_ms: 0.184427
+  type: 'test'
+  ...
+# Subtest: the planner board gives termKeyboardCoordinates to its keyboard sensor, with an instant scroll
+ok 8 - the planner board gives termKeyboardCoordinates to its keyboard sensor, with an instant scroll
+  ---
+  duration_ms: 0.267415
+  type: 'test'
+  ...
+# Subtest: the drag messages name the course and the term in plain words
+ok 9 - the drag messages name the course and the term in plain words
+  ---
+  duration_ms: 0.272081
+  type: 'test'
+  ...
+# Subtest: a drop in the start term or outside every term says that the course stays
+ok 10 - a drop in the start term or outside every term says that the course stays
+  ---
+  duration_ms: 0.27662
+  type: 'test'
+  ...
+# Subtest: over its own term, the message says that the term is the current term of the course
+ok 11 - over its own term, the message says that the term is the current term of the course
+  ---
+  duration_ms: 0.07331
+  type: 'test'
+  ...
+# Subtest: the screen reader instructions name the keys of a keyboard drag
+ok 12 - the screen reader instructions name the keys of a keyboard drag
+  ---
+  duration_ms: 0.046462
+  type: 'test'
+  ...
+# Subtest: the planner board gives the plain messages to its DndContext and names the term in the drag data
+ok 13 - the planner board gives the plain messages to its DndContext and names the term in the drag data
+  ---
+  duration_ms: 0.251082
+  type: 'test'
+  ...
+1..13
+# tests 13
+# suites 0
+# pass 13
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 157.697666
+exit=0

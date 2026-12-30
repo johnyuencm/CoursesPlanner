@@ -178,6 +178,8 @@ async function phone(browser) {
   const where = "390x844";
   const board = await page.evaluate(() => { const b = document.querySelector(".semester-board"); return `${b.clientWidth} px shown of ${b.scrollWidth} px`; });
   note(`${where}: board ${board}`);
+  // Put the course below the sticky top bar, so that the screenshot shows the dragged card.
+  await page.evaluate(() => window.scrollTo({ top: document.getElementById("plan-course-CS-5010").getBoundingClientRect().top + window.scrollY - 260, behavior: "instant" }));
   await pickUp(page, "CS 5010");
   await said(page);
   const path = [];

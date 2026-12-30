@@ -1,0 +1,29 @@
+PASS 1280x800: the drag handle help text names the Left and Right arrow keys (To pick up a course, press Space. Press the Left or Right arrow key to move it to the previous or next term. Press Space again to drop it, or press Escape to cancel.)
+PASS 1280x800: the drag note names the Left and Right arrow keys (Drag courses between terms. Keyboard users can focus a drag handle, press Space, press the Left or Right arrow key to move one term, then press Space again. Every course also has a Move menu.)
+NOTE 1280x800: board 628 px shown of 1288 px
+PASS 1280x800: Space picks up the course, and the over message follows the start message in the same task (Picked up CS 5100 in Fall 2026. | CS 5100 is over Fall 2026, its current term.)
+NOTE 1280x800: the accessibility tree updates after the task, so at pickup a screen reader gets only "CS 5100 is over Fall 2026, its current term."
+PASS 1280x800: one Right press puts the course over the next term (CS 5100 is over Spring 2027.)
+PASS 1280x800: Space drops the course in the next term (Spring 2027)
+PASS 1280x800: the drop message names the course and the term (Dropped CS 5100 in Spring 2027.)
+NOTE 1280x800: focus after the drop: BODY
+PASS 1280x800: one Left press puts the course over the previous term (CS 5100 is over Fall 2026.)
+PASS 1280x800: Space drops the course in the previous term (Dropped CS 5100 in Fall 2026.)
+PASS 1280x800: Space with no arrow press says that the course stays (Dropped. CS 5100 stays in Fall 2026.)
+PASS 1280x800: Escape cancels, and the course stays (Cancelled. CS 5100 stays in Fall 2026.)
+PASS 1280x800: Right then Left says that the course is over its current term again (CS 5100 is over Fall 2026, its current term.)
+PASS 1280x800: four Right presses go through each term to the last term (CS 5100 is over Spring 2027. | CS 5100 is over Summer 2027 Co-op. | CS 5100 is over Fall 2027. | CS 5100 is over Spring 2028.)
+PASS 1280x800: Right in the last term, Up and Down do not move the course (no text)
+PASS 1280x800: those arrow keys do not scroll the page (0/430 then 0/430)
+PASS 1280x800: Space drops the course in the last term (Dropped CS 5100 in Spring 2028.)
+PASS 1280x800: two fast Left presses (30 ms apart) move the course two terms (CS 5100 is over Fall 2027. | CS 5100 is over Summer 2027 Co-op.; now in Summer 2027 Co-op)
+PASS 1280x800: two Right presses with no wait move the course two terms (CS 5100 is over Spring 2028.; now in Spring 2028)
+PASS 1280x800: no page errors
+NOTE 390x844: board 366 px shown of 1288 px
+PASS 390x844: three Right presses go through each term, and the board scrolls (CS 5010 is over Spring 2027. | CS 5010 is over Summer 2027 Co-op. | CS 5010 is over Fall 2027.; board scrollLeft 780)
+PASS 390x844: Space drops the course in that term (Dropped CS 5010 in Fall 2027.; now in Fall 2027)
+PASS 390x844: one Left press and Space move the course to the previous term (CS 5010 is over Summer 2027 Co-op.; now in Summer 2027 Co-op)
+PASS 390x844: no page errors
+PASS no live region text names an internal id
+
+23 passed, 0 failed
