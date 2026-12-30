@@ -18,7 +18,7 @@ import { DEFAULT_CATALOG_KEY } from "../lib/catalog-key";
 import { readProgramCatalog } from "../lib/program-catalog";
 import { programParams } from "../lib/program-page";
 import { validatePlan } from "../lib/requirements-v2";
-import type { Catalog, StudentPlan } from "../lib/types";
+import type { Catalog, Course, StudentPlan } from "../lib/types";
 import { classClips, clippedSelectors, styleClips } from "./css-clips";
 import { MAP_KEY, pageText, withJs, withoutJs } from "./page-text";
 
@@ -568,6 +568,36 @@ test("the course picker uses the issue rail's words for an unmet and an unverifi
       placeholder: "info: Prerequisite could not be verified: Course details for CIS 200M are unavailable in the cached department sources. You can still add this course and resolve the plan check issues.",
       unmet: "triangle-alert: Prerequisite not met: CY 5010 (minimum grade C-). You can still add this course and resolve the plan check issues.",
       met: "",
+    },
+  );
+});
+
+test("the course picker gives a corequisite that is not one course in its own Info line (#330 TLPM330-3)", async () => {
+  const real = await readProgramCatalog(CYBER_KEY);
+  /** The icon and the text of each line in the selection box of the Add course dialog with `code` selected. `corequisites` replaces the rule of CY 5065. */
+  const selectionLines = (code: string, corequisites: Course["corequisites"] = { type: "none" }) => {
+    // A fixture: no real course in the committed catalogs has a corequisite of two or more courses, but the parser can give one.
+    const catalog = { ...real, courses: real.courses.map((course) => (course.code === "CY 5065" ? { ...course, corequisites } : course)) };
+    const plan = firstTermPlan([]);
+    function Picker() {
+      const value = { ...useAppContextValue(CYBER_KEY), catalog, plan, progress: validatePlan(plan, catalog), picker: { courseCode: code } };
+      return createElement(AppContext.Provider, { value }, createElement(CoursePicker));
+    }
+    const box = renderToStaticMarkup(createElement(Picker)).match(/<div class="picker-selection">(.*?)<div class="picker-status">/)?.[1] ?? "";
+    return [...box.matchAll(/<p class="inline-warning">(<svg(?:(?!<p[ >]).)*?<\/svg>)(.*?)<\/p>/g)].map((line) => `${iconName(line[1])}: ${plainText(line[2])}`);
+  };
+  assert.deepEqual(
+    {
+      any: selectionLines("CY 5065", { type: "any", items: [{ type: "course", code: "CY 5001" }, { type: "course", code: "CY 6740" }] }),
+      single: selectionLines("CY 5065", { type: "course", code: "CY 5001" }),
+      placeholder: selectionLines("CIS 200M"),
+    },
+    {
+      any: ["info: Corequisite checked separately: (CY 5001 OR CY 6740)."],
+      // One course: the callout names it and offers to add it, so no second line.
+      single: [],
+      // A placeholder repeats its prerequisite text as its corequisite, so it gets no note.
+      placeholder: ["triangle-alert: External prerequisite. Not automatically eligible for degree credit."],
     },
   );
 });
