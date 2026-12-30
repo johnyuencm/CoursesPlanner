@@ -233,8 +233,11 @@ function AuditPanel({ onApplyFix, onViewDependency }: { onApplyFix: (fix: Prereq
   const { catalog, progress, plan } = useApp();
   if (!catalog || !progress) return null;
   const addable = addableProgramCodes(catalog.courses);
+  // A plan with unmet and unverified issues gets a heading that fits both (#330 PM326-1).
+  const reviews = progress.issues.filter((issue) => issue.severity === "warning").length;
+  const kicker = !reviews ? "Why is this blocked?" : reviews === progress.issues.length ? "What needs review?" : "What needs attention?";
   return <aside className="audit-panel" id="plan-issue-rail">
-    <div className="audit-heading"><span className="section-kicker"><CircleAlert size={15} /> {progress.issues.length && progress.issues.every((issue) => issue.severity === "warning") ? "What needs review?" : "Why is this blocked?"}</span><span className={`audit-status ${progress.issues.length ? "incomplete" : "complete"}`}>{progress.issues.length ? <Clock3 size={16} /> : <CheckCircle2 size={16} />}{progress.issues.length ? `${progress.issues.length} issue${progress.issues.length === 1 ? "" : "s"}` : "No blocking issues"}</span></div>
+    <div className="audit-heading"><span className="section-kicker"><CircleAlert size={15} /> {kicker}</span><span className={`audit-status ${progress.issues.length ? "incomplete" : "complete"}`}>{progress.issues.length ? <Clock3 size={16} /> : <CheckCircle2 size={16} />}{progress.issues.length ? `${progress.issues.length} issue${progress.issues.length === 1 ? "" : "s"}` : "No blocking issues"}</span></div>
     <h2 id="plan-issue-heading" tabIndex={-1}>{progress.issues.length ? "Plan checks that need attention." : "No plan check issues found."}</h2>
     <section className="audit-issues">{progress.issues.length ? progress.issues.map((issue, index) => {
       const fix = suggestedPrerequisiteFix(issue, plan, addable);

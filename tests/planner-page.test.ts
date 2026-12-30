@@ -423,14 +423,17 @@ test("an unverified prerequisite names a next step on the plan card and in the i
   });
   // CY 5200 also accepts "graduate program admission". No plan can show it, so the student confirms it with an advisor.
   const reviewOnly = await loadedBoard(CYBER_KEY, firstTermPlan(["CY 5200"]));
-  // CY 5065 misses CY 5010. That is unmet, so the rail keeps its heading for a blocked plan.
+  // CY 5065 misses CY 5010. That is unmet. With an unmet and an unverified issue, the rail heading fits both (#330 PM326-1).
   const mixed = await loadedBoard(CYBER_KEY, firstTermPlan(["CY 5200", "CY 5065"]));
+  // With only unmet issues, the rail keeps its heading for a blocked plan.
+  const unmetOnly = await loadedBoard(CYBER_KEY, firstTermPlan(["CY 5065"]));
   // In the second term, adding CY 5010 to the first term verifies CY 5200. That fix is the only next step.
   const withFix = await loadedBoard(CYBER_KEY, { ...firstTermPlan([]), semesters: [{ id: "fall", name: "Fall 2026", type: "academic", courses: [] }, { id: "spring", name: "Spring 2027", type: "academic", courses: [{ code: "CY 5200" }] }] });
   assert.deepEqual(
     {
       reviewOnly: { card: prerequisiteTexts(reviewOnly, "CY 5200").card, ...rail(reviewOnly, "CY 5200") },
       mixed: { review: prerequisiteTexts(mixed, "CY 5200").card, unmet: prerequisiteTexts(mixed, "CY 5065").card, ...rail(mixed, "CY 5065") },
+      unmetOnly: rail(unmetOnly, "CY 5065").heading,
       withFix: { card: prerequisiteTexts(withFix, "CY 5200").card, suggested: rail(withFix, "CY 5200").suggested },
     },
     {
@@ -442,9 +445,10 @@ test("an unverified prerequisite names a next step on the plan card and in the i
       mixed: {
         review: "Prerequisite could not be verified. Suggested: confirm it with your advisor.",
         unmet: "Prerequisite not met.",
-        heading: "Why is this blocked?",
+        heading: "What needs attention?",
         suggested: "",
       },
+      unmetOnly: "Why is this blocked?",
       withFix: { card: "Prerequisite could not be verified. Suggested: add CY 5010 to Fall 2026.", suggested: "Suggested: add CY 5010 to Fall 2026." },
     },
   );
