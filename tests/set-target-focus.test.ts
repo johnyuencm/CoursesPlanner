@@ -453,8 +453,11 @@ for (const [label, catalogKey] of [["Review plan checks", MAP_KEY], ["Review aud
       for (const detail of [0, 1]) {
         press.focus();
         scrolls.length = 0;
+        document.scrolledIntoView = null;
         await act(async () => press.dispatch("click", { detail }));
         assert.ok(document.activeElement === heading, `focus goes to the rail heading, not to ${document.activeElement.nodeName} (click count ${detail})`);
+        // The focus does not scroll by itself (preventScroll), so only the scroll request below moves the page (#330 TP337-1).
+        assert.ok(document.scrolledIntoView === null, `the focus does not scroll the page (click count ${detail})`);
         assert.ok(scrolls.length === 1 && scrolls[0].element === heading, `the press scrolls the rail heading into view, and nothing else (click count ${detail})`);
         assert.equal(scrolls[0].block, "center", `the heading is centered, so it is clear of the top bar and the first issue shows below it (click count ${detail})`);
       }
