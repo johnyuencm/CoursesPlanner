@@ -438,6 +438,24 @@ test("a course that the catalog lacks shows unknown credits on the plan card and
   assert.deepEqual(credits("CS 6954"), { card: "0 credits", list: "0 cr", selection: "0 credits" });
 });
 
+test("a term total with a course of unknown credits says so, not only the known sum (#330 TL326-5)", async () => {
+  // Fall is the live case: the placeholder GE 1111 ("Unknown") and CS 6954 (0 credits). ZZ 9999 is not in the catalog.
+  const plan: StudentPlan = {
+    ...firstTermPlan([]),
+    semesters: [
+      { id: "fall", name: "Fall 2026", type: "academic", courses: [{ code: "GE 1111" }, { code: "CS 6954" }] },
+      { id: "spring", name: "Spring 2027", type: "academic", courses: [{ code: "ZZ 9999" }, { code: "EECE 2150" }] },
+      { id: "summer", name: "Summer 2027", type: "academic", courses: [{ code: "CS 6955" }] },
+    ],
+  };
+  const board = await loadedBoard("northeastern/data-science-ms-ptl-0da0db71be", plan);
+  const total = (term: string) => plainText(board.match(new RegExp(`aria-label="${term}".*?<div class="semester-meta">.*?</label><span>(.*?)</span>`))?.[1] ?? "");
+  assert.deepEqual(
+    { fall: total("Fall 2026"), spring: total("Spring 2027"), summer: total("Summer 2027") },
+    { fall: "0 planned credits + unknown", spring: "5 planned credits + unknown", summer: "0 planned credits" },
+  );
+});
+
 test("an unverified prerequisite names a next step on the plan card and in the issue rail, under a heading for review (#173)", async () => {
   /** The rail heading, and the Suggested line under the prerequisite message of `code` in the rail. */
   const rail = (html: string, code: string) => ({

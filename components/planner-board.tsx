@@ -204,12 +204,15 @@ function SemesterColumn({
   const { catalog, openPicker } = useApp();
   const words = catalogWords(catalog);
   const { setNodeRef, isOver } = useDroppable({ id: `semester:${semester.id}`, data: termDropData(semester) });
-  const credits = semester.courses.reduce((sum, item) => sum + (item.credits ?? courseMap.get(item.code)?.credits ?? 0), 0);
+  // A card that says "Unknown" adds nothing to the sum, and the total says that it holds an unknown value (#330 TL326-5).
+  const known = (code: string) => { const course = courseMap.get(code); return !!course && !isPlaceholderCourse(course); };
+  const credits = semester.courses.reduce((sum, item) => sum + (known(item.code) ? item.credits ?? courseMap.get(item.code)!.credits : 0), 0);
+  const unknown = semester.courses.some((item) => !known(item.code));
   return <section ref={setNodeRef} className={`semester-column ${semester.type === "coop" ? "coop-term" : ""} ${isOver ? "drop-target" : ""}`} aria-label={semester.name}>
     <header className="semester-header">
       <div className="semester-order"><span>{String(index + 1).padStart(2, "0")}</span><button className="icon-button" disabled={index === 0} aria-label={`Move ${semester.name} earlier`} onClick={() => onMoveTerm(-1)}><ArrowUp size={14} /></button><button className="icon-button" disabled={index === terms.length - 1} aria-label={`Move ${semester.name} later`} onClick={() => onMoveTerm(1)}><ArrowDown size={14} /></button></div>
       <SemesterName name={semester.name} label={`${words.Term} name`} onCommit={onRename} />
-      <div className="semester-meta"><label><span className="sr-only">{words.Term} type</span><select value={semester.type} onChange={(event) => onType(event.target.value as Semester["type"])}><option value="academic">Academic term</option><option value="coop">Internship / co-op</option></select></label><span>{semester.type === "coop" ? "Experience term" : `${credits} planned ${words.credits}`}</span></div>
+      <div className="semester-meta"><label><span className="sr-only">{words.Term} type</span><select value={semester.type} onChange={(event) => onType(event.target.value as Semester["type"])}><option value="academic">Academic term</option><option value="coop">Internship / co-op</option></select></label><span>{semester.type === "coop" ? "Experience term" : `${credits} planned ${words.credits}${unknown ? " + unknown" : ""}`}</span></div>
       <button className="icon-button danger semester-remove" aria-label={`Remove ${semester.name}`} onClick={onRemoveTerm}><Trash2 size={15} /></button>
     </header>
     {semester.type === "coop" ? <div className="coop-card"><BriefcaseBusiness size={28} /><strong>Internship / co-op</strong><p>Experience term. Courses remain optional and count only when the catalog marks them eligible.</p></div> : null}
