@@ -449,7 +449,8 @@ for (const [label, catalogKey] of [["Review plan checks", MAP_KEY], ["Review aud
       const catalog = await readProgramCatalog(catalogKey);
       const plan: StudentPlan = { version: 1, completedCourses: [], waivedCourses: [], completedCredits: {}, semesters: [{ id: "fall", name: "Fall 2026", type: "academic", courses: issues ? [{ code: "ZZ 9999" }] : [] }] };
       const { document, button } = await mountShell(t, catalogKey, createElement(PlannerBoard), catalog, plan);
-      const title = issues ? "Plan checks that need attention." : "No plan check issues found.";
+      // The heading also gives the count to a screen reader (#330 UA337-3).
+      const title = issues ? "Plan checks that need attention. 1 issue." : "No plan check issues found.";
       const heading = [...document.elements()].find((item) => item.nodeName === "H2" && item.textContent === title);
       const press = button(label);
       const count = [...document.elements()].find((item) => item.getAttribute("class") === "audit-heading");

@@ -382,6 +382,23 @@ test("each issue rail label names its plan check in the singular, never the kind
   }
 });
 
+test("the issue rail heading also gives the issue count to a screen reader (#330 UA337-3)", async () => {
+  // The count shows on the line above the heading. The press puts focus on the heading, so a screen reader heard no count.
+  const heading = (html: string) => html.match(/<h2 id="plan-issue-heading"[^>]*>(.*?)<\/h2>/)?.[1] ?? "";
+  assert.deepEqual(
+    {
+      many: heading(await loadedBoard(MAP_KEY, PLAN_WITH_ISSUES)),
+      one: heading(await loadedBoard(CYBER_KEY, firstTermPlan(["CY 5200"]))),
+      none: heading(await loadedBoard(MAP_KEY, firstTermPlan([]))),
+    },
+    {
+      many: 'Plan checks that need attention.<span class="sr-only"> 5 issues.</span>',
+      one: 'Plan checks that need attention.<span class="sr-only"> 1 issue.</span>',
+      none: "No plan check issues found.",
+    },
+  );
+});
+
 test("a course not in the catalog gets no advisor step in the issue rail, on both tiers (#330 TL326-1)", async () => {
   // A code not in the catalog is a warning, as an unverified rule is. Only an unverified rule gets "Suggested: confirm it with your advisor".
   for (const key of [DEFAULT_CATALOG_KEY, MAP_KEY]) {
