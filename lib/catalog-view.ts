@@ -1,4 +1,5 @@
 import { pathwayRelevance } from "./graph";
+import { isPlaceholderCourse } from "./placeholder-course";
 import { recordedCourseCodes } from "./plan";
 import type { Course, Pathway, StudentPlan } from "./types";
 import { getEligibility } from "./validation";
@@ -86,7 +87,8 @@ export function matchesCatalogFilters(course: Course, plan: StudentPlan, filters
   if (
     filters.credits !== "all" &&
     filters.credits !== "variable" &&
-    (Number(filters.credits) < course.credits || Number(filters.credits) > (course.maxCredits ?? course.credits))
+    // A placeholder's 0 credits are not known, so it matches no credit value (#330 TL326-3).
+    (isPlaceholderCourse(course) || Number(filters.credits) < course.credits || Number(filters.credits) > (course.maxCredits ?? course.credits))
   ) {
     return false;
   }

@@ -11,6 +11,7 @@ import { EmptyState, PageHeading } from "@/components/ui";
 import { catalogTakeStatus, DEFAULT_CATALOG_FILTERS, filterCatalogCourses } from "@/lib/catalog-view";
 import { catalogWords } from "@/lib/catalog-words";
 import { catalogCodeGrammar } from "@/lib/course-code";
+import { isPlaceholderCourse } from "@/lib/course-pages";
 import { requirementView } from "@/lib/requirements-v2";
 
 const topics = ["Robotics", "AI / ML", "Systems", "Software Engineering", "Data", "Networks / Security"];
@@ -137,7 +138,7 @@ function Explorer() {
             <div className="switch-row">
               <label className="sort-select">Area <select aria-label="Breadth area" value={category} onChange={(event) => { setCategory(event.target.value); if (event.target.value !== "all") setType("breadth"); setLimit(18); }}><option value="all">All areas</option>{requirementView(catalog.requirements).areas.map((area) => <option key={area.id} value={area.id}>{area.name}</option>)}</select></label>
               <label className="sort-select">Unlocks &gt; N <select aria-label="Minimum unlocks" value={minUnlocks === null ? "any" : String(minUnlocks)} onChange={(event) => { setMinUnlocks(event.target.value === "any" ? null : Number(event.target.value)); setLimit(18); }}><option value="any">Any</option>{unlockThresholds.map((value) => <option key={value} value={value}>{value}</option>)}</select></label>
-              <label className="sort-select">{words.Credits} <select value={credits} onChange={(event) => { setCredits(event.target.value); setLimit(18); }}><option value="all">Any {words.credits}</option>{Array.from(new Set(catalog.courses.flatMap((course) => [course.credits, course.maxCredits ?? course.credits]))).sort((a, b) => a - b).map((value) => <option key={value} value={value}>{value} {words.credits}</option>)}<option value="variable">Variable {words.credits}</option></select></label>
+              <label className="sort-select">{words.Credits} <select value={credits} onChange={(event) => { setCredits(event.target.value); setLimit(18); }}><option value="all">Any {words.credits}</option>{Array.from(new Set(catalog.courses.filter((course) => !isPlaceholderCourse(course)).flatMap((course) => [course.credits, course.maxCredits ?? course.credits]))).sort((a, b) => a - b).map((value) => <option key={value} value={value}>{value} {words.credits}</option>)}<option value="variable">Variable {words.credits}</option></select></label>
             </div>
             <label className="sort-select"><ArrowDownWideNarrow size={16} /><span className="sr-only">Sort courses</span><select value={sort} onChange={(event) => setSort(event.target.value)}><option value="code">Course code</option><option value="title">Course title</option><option value="credits">{words.Credits}, low to high</option><option value="unlocks">Unlocks, high to low</option></select></label>
             {filterCount > 0 && <button className="text-button" onClick={reset}><X size={14} /> Clear filters ({filterCount})</button>}

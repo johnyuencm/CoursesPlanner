@@ -162,6 +162,16 @@ test("No prereqs, Area, and Unlocks > N filters compose with plan+catalog state"
   assert.ok(takeNowAndNoPrereq.every((item) => item.prerequisites.type === none.type && catalogTakeStatus(item, empty) === "can-take-now"));
 });
 
+test("the Credits filter keeps a placeholder out: its 0 credits are not known (#330 TL326-3)", () => {
+  // CIS 200M is the scraper's placeholder with 0 credits; its card says "Unknown credits". CS 5003 really has 0 credits.
+  const found = (search: string, credits: string) =>
+    filterCatalogCourses(seattle.courses, plan(), { ...DEFAULT_CATALOG_FILTERS, search, credits }).some((item) => item.code === search);
+  assert.deepEqual(
+    { placeholder: found("CIS 200M", "all"), placeholderAt0: found("CIS 200M", "0"), realAt0: found("CS 5003", "0") },
+    { placeholder: true, placeholderAt0: false, realAt0: true },
+  );
+});
+
 test("Explore focus deep-link parses course codes and is consumed once", () => {
   assert.equal(parseExploreFocus("CS 5500"), "CS 5500");
   assert.equal(parseExploreFocus("CS5500"), "CS 5500");
