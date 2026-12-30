@@ -8,7 +8,7 @@ import { isPlaceholderCourse } from "@/lib/course-pages";
 import { programPathways } from "@/lib/pathways";
 import { simplifyRequirement } from "@/lib/requirement-logic";
 import { requirementView } from "@/lib/requirements-v2";
-import { evaluateRequirement, getEligibility, requirementIssueMessage, ruleSeverity } from "@/lib/validation";
+import { evaluateRequirement, getEligibility, requirementIssueHeadline, requirementIssueMessage, ruleSeverity } from "@/lib/validation";
 import { useApp, useRoutes } from "./app-provider";
 import { CodeLinks, CourseDependencyFields } from "./course-card";
 import { RequirementTree } from "./requirement-tree";
@@ -40,7 +40,7 @@ export function CourseDetail({ code }: { code: string }) {
     <section className="detail-section"><h3>Prerequisites</h3><RequirementTree expression={course.prerequisites} /><p className="raw-rule"><strong>Catalog wording</strong>{course.prerequisiteText || (course.prerequisites.type === "none" ? "None listed." : "Unavailable.")}</p></section>
     <section className="detail-section"><h3>Corequisites (take together)</h3><RequirementTree expression={course.corequisites} />{course.corequisiteText && <p className="raw-rule"><strong>Catalog wording</strong>{course.corequisiteText}</p>}</section>
     <section className="detail-section"><h3><GitBranch size={16} /> What this can unlock</h3><p className="muted small-text">These courses reference {course.code}. Other requirements may still apply.</p><div className="detail-code-links">{course.unlocks.length ? <CodeLinks codes={course.unlocks} limit={1000} /> : <span className="muted">No downstream links found in this catalog.</span>}</div></section>
-    <div className={`callout ${eligibility.status !== "eligible" ? "callout-warning" : ""}`}><Info size={18} /><div><strong>{eligibility.status === "eligible" ? "Prerequisite eligible from your completed history" : eligibility.status === "locked" ? "Prerequisites still to complete" : "Eligibility needs advisor review"}</strong><p>{eligibility.reasons.join(" ") || "Based on your completed and waived courses. Offerings are not verified."}</p>{eligibility.missing.length > 0 && <div className="detail-code-links"><CodeLinks codes={eligibility.missing} limit={1000} /></div>}</div></div>
+    <div className={`callout ${eligibility.status !== "eligible" ? "callout-warning" : ""}`}><Info size={18} /><div><strong>{eligibility.status === "eligible" ? "Prerequisite eligible from your completed history" : requirementIssueHeadline({ kind: "prerequisite", severity: ruleSeverity(eligibility.status) })}</strong><p>{eligibility.reasons.join(" ") || "Based on your completed and waived courses. Offerings are not verified."}</p>{eligibility.missing.length > 0 && <div className="detail-code-links"><CodeLinks codes={eligibility.missing} limit={1000} /></div>}</div></div>
     {eligibility.status !== "eligible" && !completed && !waived ? <WhyBlockedCard code={code} /> : null}
     {course.uncertainties.length > 0 && <div className="callout callout-warning"><TriangleAlert size={18} /><div><strong>Catalog notes & uncertainty</strong><ul>{course.uncertainties.map((note, index) => <li key={index}>{note}</li>)}</ul></div></div>}
     <details className="technical-details"><summary>View parsed requirement expressions</summary><p>AND and OR groups are preserved. A reference link alone does not imply every linked course is required.</p><pre>{JSON.stringify({ prerequisites: course.prerequisites, corequisites: course.corequisites }, null, 2)}</pre></details>

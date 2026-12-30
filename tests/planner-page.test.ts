@@ -507,6 +507,31 @@ test("the course picker uses the issue rail's words for an unmet and an unverifi
   );
 });
 
+test("the course drawer uses the issue rail's headline for an unmet and an unverified prerequisite (#330 TP332-2)", async () => {
+  const catalog = await readProgramCatalog(CYBER_KEY);
+  /** The title and the text of the eligibility callout in the course drawer of `code`. */
+  const callout = (code: string, completedCourses: string[] = []) => {
+    const plan = { ...firstTermPlan([]), completedCourses };
+    function Drawer() {
+      const value = { ...useAppContextValue(CYBER_KEY), catalog, plan, progress: validatePlan(plan, catalog) };
+      return createElement(AppContext.Provider, { value }, createElement(CourseDetail, { code }));
+    }
+    const html = renderToStaticMarkup(createElement(AppRouterContext.Provider, { value: {} as never }, createElement(Drawer)));
+    const match = html.match(/<div class="callout (?:callout-warning)?"><svg(?:(?!<div).)*?<\/svg><div><strong>(.*?)<\/strong><p>(.*?)<\/p>/);
+    return match ? `${plainText(match[1])} | ${plainText(match[2])}` : "";
+  };
+  assert.deepEqual(
+    { unverified: callout("CY 5200"), placeholder: callout("CIS 200M"), unmet: callout("CY 5065"), met: callout("CY 5065", ["CY 5010"]) },
+    {
+      // Before: "Eligibility needs advisor review" and "Prerequisites still to complete".
+      unverified: "Prerequisite could not be verified | Requires one of the alternatives in (CS 2550 (minimum grade D-) OR CY 2550 (minimum grade D-) OR IA 5010 (minimum grade C-) OR CY 5010 (minimum grade C-) OR unverified requirement: graduate program admission).",
+      placeholder: "Prerequisite could not be verified | Unverified requirement: Course details for CIS 200M are unavailable in the cached department sources.",
+      unmet: "Prerequisite not met | Missing CY 5010 (minimum grade C-).",
+      met: "Prerequisite eligible from your completed history | Completion of CY 5010 is treated as attesting the C- minimum grade.",
+    },
+  );
+});
+
 test("a course with an unverified prerequisite and an unmet corequisite shows the unmet rule first", async () => {
   // CY 5200's prerequisite cannot be verified (a warning). Give it a corequisite that the plan lacks (an error).
   // The card pill, the card line and the add notice must say that the course is blocked, not only "Needs review".
