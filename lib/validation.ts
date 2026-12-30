@@ -29,12 +29,17 @@ function courseDetails(course: { minimumGrade?: string; concurrent?: boolean }):
   return details.join(", ");
 }
 
+/** The text of an unverified rule without its final period, such as "graduate program admission". */
+function unverifiedPart(expression: { text: string }): string {
+  return withoutFinalPeriod(expression.text) || "unspecified text";
+}
+
 function formatExpression(expression: RequirementExpression): string {
   switch (expression.type) {
     case "none":
       return "no requirement";
     case "unknown":
-      return `unverified requirement: ${withoutFinalPeriod(expression.text) || "unspecified text"}`;
+      return `unverified requirement: ${unverifiedPart(expression)}`;
     case "course": {
       const details = courseDetails(expression);
       return details ? `${expression.code} (${details})` : expression.code;
@@ -70,7 +75,7 @@ export function requirementIssueHeadline(issue: Pick<RequirementIssue, "kind" | 
 
 /** The unverified parts of a rule, such as "graduate program admission". */
 function unverifiedParts(expression: RequirementExpression): string[] {
-  if (expression.type === "unknown") return [withoutFinalPeriod(expression.text) || "unspecified text"];
+  if (expression.type === "unknown") return [unverifiedPart(expression)];
   return expression.type === "all" || expression.type === "any" ? expression.items.flatMap(unverifiedParts) : [];
 }
 
@@ -125,7 +130,8 @@ export function evaluateRequirement(
       return {
         status: "uncertain",
         missing: [],
-        reasons: [`Could not verify ${expressionLabel(expression)}.`],
+        // Not "Could not verify unverified requirement": the headline already says "could not be verified" (#330).
+        reasons: [`Unverified requirement: ${unverifiedPart(expression)}.`],
       };
     case "course": {
       if (prior.has(expression.code)) {
@@ -199,14 +205,8 @@ export function getEligibility(
 ): Eligibility {
   // Flatten "(A OR B) OR C" to one list. The result stays the same, also for an empty group (#160).
   const eligibility = evaluateRequirement(simplifyRequirement(course.prerequisites), prior, concurrent);
-  if (course.corequisites.type === "none") return eligibility;
-  return {
-    ...eligibility,
-    reasons: [
-      ...eligibility.reasons,
-      `Corequisite checked separately: ${expressionLabel(simplifyRequirement(course.corequisites))}.`,
-    ],
-  };
+  const note = corequisiteNote(course);
+  return note ? { ...eligibility, reasons: [...eligibility.reasons, note] } : eligibility;
 }
 
 function expressionCodes(expression: RequirementExpression): Set<string> {

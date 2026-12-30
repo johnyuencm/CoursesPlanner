@@ -165,7 +165,8 @@ test("an unverified requirement ends in one period, and its plan issue says it o
       messages: planned.issues.filter((issue) => issue.courseCode === "CS 2500").map((issue) => issue.message),
     },
     {
-      reasons: [`Could not verify ${unverified}`, `Corequisite checked separately: ${unverified}`],
+      // The reason does not echo "could not be verified", and the corequisite repeats the same text, so it gets no note (#330).
+      reasons: ["Unverified requirement: Course details for CS 2500 are unavailable in the cached department sources."],
       messages: [`Prerequisite could not be verified: ${unverified}`, `Corequisite could not be verified: ${unverified}`],
     },
   );
@@ -326,7 +327,7 @@ test("the short form of a requirement issue names only the unverified part of it
 test("an unverified requirement reason drops the final period and spaces of its catalog text (#139)", () => {
   const approval: RequirementExpression = { type: "unknown", text: "department approval. " };
   assert.deepEqual(evaluateRequirement(approval, new Set()).reasons, [
-    "Could not verify unverified requirement: department approval.",
+    "Unverified requirement: department approval.",
   ]);
 });
 
