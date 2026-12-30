@@ -272,7 +272,8 @@ export default function PlannerBoard() {
   const routes = useRoutes();
   const router = useRouter();
   const [activeCourse, setActiveCourse] = useState<string | null>(null);
-  const sensors = useSensors(useSensor(PointerSensor, { activationConstraint: { distance: 6 } }), useSensor(KeyboardSensor, { coordinateGetter: termKeyboardCoordinates }));
+  // An instant scroll: during a smooth scroll of the board, dnd-kit adds the next arrow press to the scroll position of that moment, so a fast second press was lost (#360).
+  const sensors = useSensors(useSensor(PointerSensor, { activationConstraint: { distance: 6 } }), useSensor(KeyboardSensor, { coordinateGetter: termKeyboardCoordinates, scrollBehavior: "instant" }));
   const courseMap = useMemo(() => new Map(catalog?.courses.map((course) => [course.code, course]) ?? []), [catalog]);
   useEffect(() => {
     document.getElementById(planCourseDomId(workspaceSelection.selectedCode))?.scrollIntoView({ block: "nearest" });
