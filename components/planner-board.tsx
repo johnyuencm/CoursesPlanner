@@ -229,7 +229,12 @@ function SemesterColumn({
 function showPlanIssues() {
   const heading = document.getElementById("plan-issue-heading");
   heading?.focus({ preventScroll: true });
-  heading?.scrollIntoView({ block: "center" });
+  // The count line goes to the top, 8 px below the sticky top bar. A centered heading hid the count at 844x390
+  // and cut a long first issue on a small phone (#330 TP337-2, UA337-1, UA337-2).
+  const count = document.querySelector<HTMLElement>(".audit-heading");
+  if (!count) return;
+  count.style.scrollMarginTop = `${(document.querySelector(".topbar")?.getBoundingClientRect().bottom ?? 0) + 8}px`;
+  count.scrollIntoView({ block: "start" });
 }
 
 function AuditPanel({ onApplyFix, onViewDependency }: { onApplyFix: (fix: PrerequisiteFix) => void; onViewDependency: (fix: PrerequisiteFix) => void }) {
