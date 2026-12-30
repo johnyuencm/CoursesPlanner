@@ -1,11 +1,12 @@
-// A keyboard drag on the planner board (#360): one arrow press moves the course one term.
+// A keyboard drag on the planner board (#360): one arrow press moves the course one term,
+// and the live region names the course and the term in plain words.
 import { strict as assert } from "node:assert";
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import test from "node:test";
-import type { KeyboardCoordinateGetter } from "@dnd-kit/core";
+import type { Announcements, KeyboardCoordinateGetter } from "@dnd-kit/core";
 
-import { termKeyboardCoordinates } from "../lib/drag-keyboard";
+import { dragAnnouncements, dragInstructions, termKeyboardCoordinates } from "../lib/drag-keyboard";
 
 type Args = Parameters<KeyboardCoordinateGetter>[1];
 
@@ -60,4 +61,36 @@ test("an arrow key does not scroll the page while a course is picked up", () => 
 test("the planner board gives termKeyboardCoordinates to its keyboard sensor", () => {
   const board = readFileSync(path.join(process.cwd(), "components", "planner-board.tsx"), "utf8");
   assert.match(board, /useSensor\(KeyboardSensor, \{ coordinateGetter: termKeyboardCoordinates \}\)/);
+});
+
+/** The drag data of a course card and of a term column, as the planner board gives them. */
+const course = { id: "course:fall-2026:CS 5100", data: { current: { kind: "course", semesterId: "fall-2026", semesterName: "Fall 2026", code: "CS 5100" } } };
+const term = (semesterId: string, semesterName: string) => ({ id: `semester:${semesterId}`, data: { current: { kind: "semester", semesterId, semesterName } } });
+const fall = term("fall-2026", "Fall 2026");
+const spring = term("spring-2027", "Spring 2027");
+type Message = "onDragStart" | "onDragOver" | "onDragEnd" | "onDragCancel";
+const say = (message: Message, over: ReturnType<typeof term> | null) => dragAnnouncements[message]({ active: course, over } as unknown as Parameters<Announcements["onDragOver"]>[0]);
+
+test("the drag messages name the course and the term in plain words", () => {
+  assert.equal(say("onDragStart", null), "Picked up CS 5100 in Fall 2026.");
+  assert.equal(say("onDragOver", spring), "CS 5100 is over Spring 2027.");
+  assert.equal(say("onDragEnd", spring), "Dropped CS 5100 in Spring 2027.");
+  assert.equal(say("onDragCancel", spring), "Cancelled. CS 5100 stays in Fall 2026.");
+});
+
+test("a drop in the start term or outside every term says that the course stays", () => {
+  assert.equal(say("onDragEnd", fall), "Dropped. CS 5100 stays in Fall 2026.");
+  assert.equal(say("onDragEnd", null), "Dropped outside the terms. CS 5100 stays in Fall 2026.");
+  assert.equal(say("onDragOver", null), "CS 5100 is not over a term.");
+});
+
+test("the screen reader instructions name the keys of a keyboard drag", () => {
+  assert.equal(dragInstructions.draggable, "To pick up a course, press Space. Press the Left or Right arrow key to move it to the previous or next term. Press Space again to drop it, or press Escape to cancel.");
+});
+
+test("the planner board gives the plain messages to its DndContext and names the term in the drag data", () => {
+  const board = readFileSync(path.join(process.cwd(), "components", "planner-board.tsx"), "utf8");
+  assert.match(board, /<DndContext [^\n]*accessibility=\{\{ announcements: dragAnnouncements, screenReaderInstructions: dragInstructions \}\}/);
+  assert.match(board, /useDraggable\(\{[\s\S]*?data: \{ kind: "course", semesterId: semester\.id, semesterName: semester\.name, code: item\.code \}/);
+  assert.match(board, /useDroppable\(\{[\s\S]*?data: \{ kind: "semester", semesterId: semester\.id, semesterName: semester\.name \}/);
 });
