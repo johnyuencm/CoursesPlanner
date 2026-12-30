@@ -366,13 +366,18 @@ test("each issue rail label names its plan check in the singular, never the kind
   }
 });
 
-/** The plan card pill and warning line of `code`, and its prerequisite message in the issue rail. */
+/** The icon at the start of `html`: "info" or "triangle-alert" (lucide names). */
+const iconName = (html: string) => html.match(/^<svg[^>]*class="[^"]*\blucide-(info|triangle-alert)\b/)?.[1] ?? "";
+
+/** The plan card pill and warning line of `code`, its prerequisite message in the issue rail, and the icons of the card line and the rail item. */
 function prerequisiteTexts(html: string, code: string) {
   const card = html.match(new RegExp(`<article[^>]*id="plan-course-${code.replace(" ", "-")}"[^>]*>(.*?)</article>`))?.[1] ?? "";
+  const cardLine = card.match(/<div class="plan-course-warning"[^>]*><p>(.*?)<\/p>/)?.[1] ?? "";
   return {
     pill: plainText(card.match(/<span class="status-pill [^"]*">(.*?)<\/span>/)?.[1] ?? ""),
-    card: plainText(card.match(/<div class="plan-course-warning"[^>]*><p>(.*?)<\/p>/)?.[1] ?? ""),
+    card: plainText(cardLine),
     rail: plainText(html.match(new RegExp(`<strong>${code}: prerequisite</strong><p>(.*?)</p>`))?.[1] ?? ""),
+    icons: `${iconName(cardLine)} / ${iconName(html.match(new RegExp(`<div class="audit-issue [a-z]+">(<svg(?:(?!<div).)*</svg>)<div><strong>${code}: prerequisite</strong>`))?.[1] ?? "")}`,
   };
 }
 
@@ -386,8 +391,10 @@ test("the plan card and the issue rail use the same words for an unmet and an un
         pill: "Needs review",
         card: "Prerequisite could not be verified: graduate program admission. Suggested: confirm it with your advisor.",
         rail: "Prerequisite could not be verified: (CS 2550 (minimum grade D-) OR CY 2550 (minimum grade D-) OR IA 5010 (minimum grade C-) OR CY 5010 (minimum grade C-) OR unverified requirement: graduate program admission).",
+        // The card line and the rail item use the same icon: Info for a review, a warning triangle for an unmet rule (#330 UA326-1).
+        icons: "info / info",
       },
-      unmet: { pill: "Prereq unmet", card: "Prerequisite not met.", rail: "Prerequisite not met: CY 5010 (minimum grade C-)." },
+      unmet: { pill: "Prereq unmet", card: "Prerequisite not met.", rail: "Prerequisite not met: CY 5010 (minimum grade C-).", icons: "triangle-alert / triangle-alert" },
     },
   );
 });
