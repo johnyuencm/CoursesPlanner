@@ -384,7 +384,7 @@ test("the plan card and the issue rail use the same words for an unmet and an un
     {
       unverified: {
         pill: "Needs review",
-        card: "Prerequisite could not be verified. Suggested: confirm it with your advisor.",
+        card: "Prerequisite could not be verified: graduate program admission. Suggested: confirm it with your advisor.",
         rail: "Prerequisite could not be verified: (CS 2550 (minimum grade D-) OR CY 2550 (minimum grade D-) OR IA 5010 (minimum grade C-) OR CY 5010 (minimum grade C-) OR unverified requirement: graduate program admission).",
       },
       unmet: { pill: "Prereq unmet", card: "Prerequisite not met.", rail: "Prerequisite not met: CY 5010 (minimum grade C-)." },
@@ -438,18 +438,19 @@ test("an unverified prerequisite names a next step on the plan card and in the i
     },
     {
       reviewOnly: {
-        card: "Prerequisite could not be verified. Suggested: confirm it with your advisor.",
+        // The card names the short cause, so the student sees it without the long rule of the rail (#330 PM326-2).
+        card: "Prerequisite could not be verified: graduate program admission. Suggested: confirm it with your advisor.",
         heading: "What needs review?",
         suggested: "Suggested: confirm it with your advisor.",
       },
       mixed: {
-        review: "Prerequisite could not be verified. Suggested: confirm it with your advisor.",
+        review: "Prerequisite could not be verified: graduate program admission. Suggested: confirm it with your advisor.",
         unmet: "Prerequisite not met.",
         heading: "What needs attention?",
         suggested: "",
       },
       unmetOnly: "Why is this blocked?",
-      withFix: { card: "Prerequisite could not be verified. Suggested: add CY 5010 to Fall 2026.", suggested: "Suggested: add CY 5010 to Fall 2026." },
+      withFix: { card: "Prerequisite could not be verified: graduate program admission. Suggested: add CY 5010 to Fall 2026.", suggested: "Suggested: add CY 5010 to Fall 2026." },
     },
   );
 });

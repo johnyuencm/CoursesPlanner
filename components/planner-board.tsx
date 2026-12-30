@@ -47,7 +47,7 @@ import { catalogWords } from "@/lib/catalog-words";
 import { termCollision } from "@/lib/drag-collision";
 import { courseDragData, dragAnnouncements, dragInstructions, keyboardSensorOptions, termDropData } from "@/lib/drag-keyboard";
 import { isPlaceholderCourse } from "@/lib/course-pages";
-import { courseRequirementIssue, getEligibility, PLAN_CHECK_LIST, PLAN_ISSUE_LABELS, REVIEW_NEXT_STEP, requirementIssueHeadline } from "@/lib/validation";
+import { courseRequirementIssue, getEligibility, PLAN_CHECK_LIST, PLAN_ISSUE_LABELS, REVIEW_NEXT_STEP, requirementIssueHeadline, requirementIssueSummary } from "@/lib/validation";
 import { useApp, useRoutes } from "./app-provider";
 import { PlanBackup } from "./plan-backup";
 import { CatalogState } from "./catalog-state";
@@ -145,7 +145,7 @@ function PlanCourseCard({
     <span className="plan-course-credits">{course && !isPlaceholderCourse(course) ? `${item.credits ?? course.credits} ${words.credits}` : "Unknown"}</span>
     {course && course.maxCredits !== undefined && course.maxCredits > course.credits && <CreditSelect course={course} value={item.credits ?? course.credits} onChange={onCredits} id={`credits-${semester.id}-${item.code.replace(/\s/g, "-")}`} />}
     {issue && <div className="plan-course-warning" role="status">
-      <p><TriangleAlert size={14} /> {requirementIssueHeadline(issue)}.{step ? ` Suggested: ${step}.` : ""}</p>
+      <p><TriangleAlert size={14} /> {course ? requirementIssueSummary(issue, course) : requirementIssueHeadline(issue)}.{step ? ` Suggested: ${step}.` : ""}</p>
       <div className="button-row">
         {fix ? <button type="button" className="button button-small button-primary" onClick={() => applyFix(fix)}>Apply</button> : null}
         {fix ? <button type="button" className="text-button" onClick={() => viewDependency(fix)}>View dependency</button> : <ViewCourseButtons codes={issue.relatedCourses} />}

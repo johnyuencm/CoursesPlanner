@@ -68,6 +68,23 @@ export function requirementIssueHeadline(issue: Pick<RequirementIssue, "kind" | 
   return `${issue.kind === "corequisite" ? "Corequisite" : "Prerequisite"} ${issue.severity === "error" ? "not met" : "could not be verified"}`;
 }
 
+/** The unverified parts of a rule, such as "graduate program admission". */
+function unverifiedParts(expression: RequirementExpression): string[] {
+  if (expression.type === "unknown") return [withoutFinalPeriod(expression.text) || "unspecified text"];
+  return expression.type === "all" || expression.type === "any" ? expression.items.flatMap(unverifiedParts) : [];
+}
+
+/**
+ * The headline of a prerequisite or corequisite issue. An unverified rule adds its short cause:
+ * "Prerequisite could not be verified: graduate program admission" (#330 PM326-2).
+ */
+export function requirementIssueSummary(issue: Pick<RequirementIssue, "kind" | "severity">, course: Pick<Course, "prerequisites" | "corequisites">): string {
+  const headline = requirementIssueHeadline(issue);
+  // shortcut: names every unverified part, also one in a met alternative. Exact while no rule has two unverified texts; walk with the history if one does.
+  const cause = issue.severity === "warning" ? unique(unverifiedParts(issue.kind === "corequisite" ? course.corequisites : course.prerequisites)).join("; ") : "";
+  return cause ? `${headline}: ${cause}` : headline;
+}
+
 /** The next step for a rule that the planner cannot verify. The path card, the plan card and the issue rail show it after "Suggested:" (#173). */
 export const REVIEW_NEXT_STEP = "confirm it with your advisor";
 

@@ -9,6 +9,7 @@ import {
   getEligibility,
   PLAN_CHECKS,
   PLAN_CHECK_LIST,
+  requirementIssueSummary,
   withoutFinalPeriod,
 } from "../lib/validation";
 import { requirementView, validatePlan } from "../lib/requirements-v2";
@@ -297,6 +298,28 @@ test("an empty OR rule stays locked after the rules are flattened (#160)", () =>
       messages: planned.issues.filter((issue) => issue.courseCode === "CS 6660").map((issue) => issue.message),
     },
     { status: ["locked", "locked"], messages: ["Prerequisite not met: one of an empty requirement list."] },
+  );
+});
+
+test("the short form of a requirement issue names only the unverified part of its own rule (#330 PM326-2)", () => {
+  const target = course("CS 6300", {
+    prerequisites: { type: "any", items: [req("CS 5010", { minimumGrade: "C" }), { type: "unknown", text: "graduate program admission." }] },
+    corequisites: { type: "all", items: [req("CS 6301"), { type: "unknown", text: "instructor permission" }, { type: "unknown", text: "" }, { type: "unknown", text: "instructor permission." }] },
+  });
+  assert.deepEqual(
+    [
+      requirementIssueSummary({ kind: "prerequisite", severity: "warning" }, target),
+      requirementIssueSummary({ kind: "corequisite", severity: "warning" }, target),
+      requirementIssueSummary({ kind: "prerequisite", severity: "error" }, target),
+      requirementIssueSummary({ kind: "corequisite", severity: "warning" }, course("CS 6302")),
+    ],
+    [
+      "Prerequisite could not be verified: graduate program admission",
+      "Corequisite could not be verified: instructor permission; unspecified text",
+      // An unmet rule has no unverified cause to name: the issue rail gives its full rule.
+      "Prerequisite not met",
+      "Corequisite could not be verified",
+    ],
   );
 });
 
