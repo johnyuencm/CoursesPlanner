@@ -7,7 +7,8 @@ import test from "node:test";
 import type { Announcements, KeyboardCoordinateGetter } from "@dnd-kit/core";
 
 import { courseDragData, dragAnnouncements, dragInstructions, keyboardSensorOptions, termDropData } from "../lib/drag-keyboard";
-import type { Semester } from "../lib/types";
+import { MAX_COURSES_PER_SEMESTER } from "../lib/plan";
+import type { Semester, StudentPlan } from "../lib/types";
 
 type Args = Parameters<KeyboardCoordinateGetter>[1];
 
@@ -72,8 +73,11 @@ const course = { id: "course:fall-2026:CS 5100", data: { current: courseDragData
 const term = (semester: Semester) => ({ id: `semester:${semester.id}`, data: { current: termDropData(semester) } });
 const fall = term(fallTerm);
 const spring = term(springTerm);
+/** The plan on the board. The drop message reads it, because the app refuses some moves. */
+const planWith = (spring: Semester): StudentPlan => ({ version: 1, completedCourses: [], waivedCourses: [], completedCredits: {}, semesters: [fallTerm, spring] });
 type Message = "onDragStart" | "onDragOver" | "onDragEnd" | "onDragCancel";
-const say = (message: Message, over: ReturnType<typeof term> | null) => dragAnnouncements[message]({ active: course, over } as unknown as Parameters<Announcements["onDragOver"]>[0]);
+const say = (message: Message, over: ReturnType<typeof term> | null, plan = planWith(springTerm)) =>
+  dragAnnouncements(plan)[message]({ active: course, over } as unknown as Parameters<Announcements["onDragOver"]>[0]);
 
 test("the drag messages name the course and the term in plain words", () => {
   assert.equal(say("onDragStart", null), "Picked up CS 5100 in Fall 2026.");
@@ -86,6 +90,18 @@ test("a drop in the start term or outside every term says that the course stays"
   assert.equal(say("onDragEnd", fall), "Dropped. CS 5100 stays in Fall 2026.");
   assert.equal(say("onDragEnd", null), "Dropped outside the terms. CS 5100 stays in Fall 2026.");
   assert.equal(say("onDragOver", null), "CS 5100 is not over a term.");
+});
+
+test("a drop in a term that already has the course says that the course did not move", () => {
+  // The app keeps the plan and shows no alert for this drop, so this message is the only answer that a user gets.
+  const springWithCourse = { ...springTerm, courses: [{ code: "CS 5100" }] };
+  assert.equal(say("onDragEnd", spring, planWith(springWithCourse)), "Not moved. CS 5100 is already in Spring 2027.");
+});
+
+test("a drop in a full term says that the course did not move", () => {
+  // The app alert gives the reason ("Spring 2027 supports up to 32 planned courses."), so this message does not repeat it.
+  const fullSpring = { ...springTerm, courses: Array.from({ length: MAX_COURSES_PER_SEMESTER }, (_, index) => ({ code: `CS ${7000 + index}` })) };
+  assert.equal(say("onDragEnd", spring, planWith(fullSpring)), "Not moved. CS 5100 stays in Fall 2026.");
 });
 
 test("over its own term, the message says that the term is the current term of the course", () => {

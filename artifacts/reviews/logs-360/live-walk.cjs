@@ -3,6 +3,8 @@
 //   The live region said "Draggable item course:fall-2026:CS 5100 was moved over droppable area semester:spring-2027."
 // The walk drags with the keyboard only: focus a drag handle, Space, arrow keys, Space or Escape.
 // It reads every text of the dnd-kit live region (a MutationObserver) and the term that holds the course after each drop.
+// Fix round 1 (TLPM360-1): the app refuses a drop in a term that already has the course, and a drop in a full term.
+//   The drop message said "Dropped CS 5100 in Spring 2027." for both, and nothing moved.
 // Sizes: 1280x800 (desktop) and 390x844 (phone). The board shows its terms in one row and scrolls sideways at both sizes.
 // Playwright is not in package.json. The cloud image has it preinstalled. Elsewhere: npm install -g playwright, then NODE_PATH="$(npm root -g)".
 // Run from the repository root:
@@ -21,13 +23,15 @@ const PLAN = {
   version: 1, completedCourses: [], waivedCourses: [], completedCredits: {},
   semesters: [term("fall-2026", "Fall 2026", "academic", ["CS 5100", "CS 5010"]), term("spring-2027", "Spring 2027"), term("summer-2027-coop", "Summer 2027 Co-op", "coop"), term("fall-2027", "Fall 2027"), term("spring-2028", "Spring 2028")],
 };
+// A plan that the app refuses a drop into: Spring 2027 holds `spring`.
+const refusing = (spring) => ({ ...PLAN, semesters: [term("fall-2026", "Fall 2026", "academic", ["CS 5100"]), term("spring-2027", "Spring 2027", "academic", spring), ...PLAN.semesters.slice(2)] });
 const INSTRUCTIONS = "To pick up a course, press Space. Press the Left or Right arrow key to move it to the previous or next term. Press Space again to drop it, or press Escape to cancel.";
 const results = [];
 const check = (name, ok, detail = "") => results.push(`${ok ? "PASS" : "FAIL"} ${name}${detail ? ` (${detail})` : ""}`);
 const note = (text) => results.push(`NOTE ${text}`);
 const heard = [];
 
-async function open(browser, width, height) {
+async function open(browser, width, height, plan = PLAN) {
   const context = await browser.newContext({ viewport: { width, height } });
   const page = await context.newPage();
   const errors = [];
@@ -35,10 +39,14 @@ async function open(browser, width, height) {
   page.on("console", (message) => { if (message.type() === "error") errors.push(message.text()); });
   await page.route((url) => url.hostname !== new URL(base).hostname, (route) => route.abort());
   await page.goto(`${base}/${CATALOG}/planner`);
-  await page.evaluate(({ key, plan }) => { localStorage.clear(); localStorage.setItem(key, JSON.stringify(plan)); }, { key: `coursesplanner:v2:${CATALOG}:plan`, plan: PLAN });
+  await page.evaluate(({ key, plan }) => { localStorage.clear(); localStorage.setItem(key, JSON.stringify(plan)); }, { key: `coursesplanner:v2:${CATALOG}:plan`, plan });
   await page.reload();
   await page.waitForSelector("#plan-course-CS-5100 .drag-handle");
   await page.waitForSelector('[id^="DndLiveRegion"]', { state: "attached" });
+  // A drag that starts during the route-in animation (220 ms after the route view mounts) gets the wrong term.
+  // The animation gives .route-view a transform, so the fixed drag overlay is placed and measured inside it (route-anim-repro.cjs).
+  // That is a separate defect. Wait for the animation to end, so that the walk checks only the keyboard drag.
+  await page.waitForFunction(() => !document.querySelector(".route-view")?.getAnimations().length);
   // Keep each text that the live region gets, also the ones that a later text replaces at once.
   // One observer call holds the changes of one task. A later change to the same node holds, as its old value, the text that this change wrote.
   await page.evaluate(() => {
@@ -173,6 +181,39 @@ async function desktop(browser) {
   await context.close();
 }
 
+// The app refuses these drops and keeps the plan. The drop message must not say that the course moved.
+async function refusals(browser) {
+  const where = "1280x800";
+  const cards = (page) => page.evaluate(() => [...document.querySelectorAll(".semester-column")].slice(0, 2).map((column) => `${column.getAttribute("aria-label")}: ${column.querySelectorAll('[id="plan-course-CS-5100"]').length}`).join(", "));
+  const alerts = (page) => page.evaluate(() => [...document.querySelectorAll('.announcement [role="alert"]')].map((alert) => alert.textContent.trim()).filter(Boolean).join(" | "));
+
+  // The plan has CS 5100 in Fall 2026 and in Spring 2027. The validation reports the duplicate, but the plan loads.
+  let { context, page, errors } = await open(browser, 1280, 800, refusing(["CS 5100"]));
+  await pickUp(page, "CS 5100");
+  await key(page, "ArrowRight");
+  await said(page);
+  await key(page, "Space");
+  const duplicate = await said(page);
+  check(`${where}: a drop in a term that already has the course does not move it`, await cards(page) === "Fall 2026: 1, Spring 2027: 1", await cards(page));
+  check(`${where}: the drop message says that the course did not move and why`, last(duplicate) === "Not moved. CS 5100 is already in Spring 2027.", duplicate.join(" | "));
+  note(`${where}: app alert after the duplicate drop: ${await alerts(page) || "none"}`);
+  check(`${where}: no page errors (duplicate)`, errors.length === 0, errors.join(" | "));
+  await context.close();
+
+  // Spring 2027 has 32 courses, the most that a term can have.
+  ({ context, page, errors } = await open(browser, 1280, 800, refusing(Array.from({ length: 32 }, (_, index) => `CS ${7000 + index}`))));
+  await pickUp(page, "CS 5100");
+  await key(page, "ArrowRight");
+  await said(page);
+  await key(page, "Space");
+  const full = await said(page);
+  check(`${where}: a drop in a full term does not move the course`, await termOf(page, "CS 5100") === "Fall 2026", await termOf(page, "CS 5100"));
+  check(`${where}: the drop message says that the course did not move`, last(full) === "Not moved. CS 5100 stays in Fall 2026.", full.join(" | "));
+  check(`${where}: the app alert gives the reason`, await alerts(page) === "Spring 2027 supports up to 32 planned courses.", await alerts(page));
+  check(`${where}: no page errors (full term)`, errors.length === 0, errors.join(" | "));
+  await context.close();
+}
+
 async function phone(browser) {
   const { context, page, errors } = await open(browser, 390, 844);
   const where = "390x844";
@@ -205,6 +246,7 @@ async function phone(browser) {
   const browser = await chromium.launch();
   try {
     await desktop(browser);
+    await refusals(browser);
     await phone(browser);
   } finally {
     await browser.close();
