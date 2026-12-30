@@ -454,7 +454,10 @@ test("the plan card and the issue rail use the same words for an unmet and an un
 test("a course that the catalog lacks shows unknown credits on the plan card and in the picker, not 0 credits (#173)", async () => {
   const key = "northeastern/data-science-ms-ptl-0da0db71be";
   const catalog = await readProgramCatalog(key);
-  const board = await loadedBoard(key, firstTermPlan(["GE 1111", "EECE 2150", "CS 6954", "ZZ 9999"]));
+  const plan = firstTermPlan(["GE 1111", "EECE 2150", "CS 6954", "ZZ 9999"]);
+  // DS 7995 has 1 to 4 credits. Its plan card shows the planned credits, not the range of the picker.
+  plan.semesters[0]?.courses.push({ code: "DS 7995", credits: 3 });
+  const board = await loadedBoard(key, plan);
   /** The credits of `code` on its plan card, in the picker list and in the picker selection. */
   const credits = (code: string) => {
     function Picker() {
@@ -475,6 +478,7 @@ test("a course that the catalog lacks shows unknown credits on the plan card and
   assert.deepEqual(credits("EECE 2150"), { card: "5 credits", list: "5 cr", selection: "5 credits" });
   // CS 6954 is a real course with 0 credits. Only a placeholder has unknown credits.
   assert.deepEqual(credits("CS 6954"), { card: "0 credits", list: "0 cr", selection: "0 credits" });
+  assert.equal(credits("DS 7995").card, "3 credits");
 });
 
 test("a term total with a course of unknown credits says so, not only the known sum (#330 TL326-5)", async () => {
