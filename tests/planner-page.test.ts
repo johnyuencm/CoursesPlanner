@@ -140,6 +140,14 @@ test("every planner description keeps the browser-only sentence in its first 160
   assert.deepEqual(cut, [], "the cut at 160 characters drops the browser-only sentence");
 });
 
+test("every Audit-tier planner description keeps its degree audit in its first 160 characters (#330 TP335-2)", async () => {
+  // The Audit text names the degree audit last. A longer program name pushes it past the cut of a search result.
+  const descriptions = await Promise.all(programParams().map(async (params) => String((await generateMetadata({ params: Promise.resolve(params) })).description)));
+  const audit = descriptions.filter((description) => description.includes("a degree audit."));
+  assert.ok(audit.length >= 1, "no Audit-tier program has a planner description");
+  assert.deepEqual(audit.filter((description) => !description.slice(0, 160).includes("a degree audit.")), [], "the cut at 160 characters drops the degree audit");
+});
+
 test("the prerequisite chain toast points to the live audit only on an Audit-tier program (#126)", async () => {
   const [audit, map] = await Promise.all([readProgramCatalog(DEFAULT_CATALOG_KEY), readProgramCatalog(MAP_KEY)]);
   assert.equal(
