@@ -1,0 +1,11 @@
+# Mutant check for TLPM360-2 on a3061ea: each mutant edits one file, runs npx tsx --test tests/drag-keyboard.test.ts, then restores the file.
+# OK means that the tests passed for a same-behavior change and failed for a real break.
+OK M8 same behavior: option order swapped: tests pass (expected pass)
+OK M9 same behavior: course data key order swapped: tests pass (expected pass)
+OK M10 same behavior: board names the options in a local: tests pass (expected pass)
+OK B1 break: board keyboard sensor has no options: tests fail (expected fail)
+OK B2 break: smooth scroll: tests fail (expected fail)
+OK B3 break: course data has no term name: tests fail (expected fail)
+OK B4 break: term data has no term name: tests fail (expected fail)
+OK B5 break: board drop data is an inline literal again: tests fail (expected fail)
+OK B6 break: board does not give the messages to DndContext: tests fail (expected fail)
