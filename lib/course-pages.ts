@@ -16,9 +16,6 @@ export function courseSlug(code: string, catalog?: Pick<Catalog, "adapter"> | nu
   return catalogCodeGrammar(catalog).slug(code);
 }
 
-// The pages and the components import the placeholder check from here.
-export { isPlaceholderCourse };
-
 /** Courses that get their own page: every course with real catalog text. Placeholder externals stay out (thin). */
 export function publicCourses(catalog: Catalog): Course[] {
   return catalog.courses

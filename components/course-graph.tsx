@@ -50,7 +50,8 @@ import { catalogWords } from "@/lib/catalog-words";
 import { catalogCodeGrammar } from "@/lib/course-code";
 import { programPathways } from "@/lib/pathways";
 import { parseExploreFocus } from "@/lib/routes";
-import { isPlaceholderCourse } from "@/lib/course-pages";
+import { creditLabel } from "@/lib/course-pages";
+import { isPlaceholderCourse } from "@/lib/placeholder-course";
 import { expressionLabel, getEligibility } from "@/lib/validation";
 import { addableLineCourses, emptyPlan } from "@/lib/plan";
 import { prerequisitePathToTarget } from "@/lib/target-path";
@@ -73,7 +74,7 @@ import { CatalogState } from "./catalog-state";
 import { ExploreHeading } from "./explore-heading";
 import { TargetPathCard, SetAsTargetButton, WhyBlockedCard, CriticalPathCard } from "./target-path";
 import { RequirementTree } from "./requirement-tree";
-import { QuietStatus, SlowLoadContext, creditLabel, useBoxHold } from "./ui";
+import { QuietStatus, SlowLoadContext, useBoxHold } from "./ui";
 import { GraphCanvas } from "./graph-canvas";
 
 type GraphData = {

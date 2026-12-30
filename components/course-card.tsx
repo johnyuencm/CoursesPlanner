@@ -6,12 +6,12 @@ import type { Course, StudentPlan } from "@/lib/types";
 import type { CourseDependencyStats } from "@/lib/catalog-view";
 import { catalogTakeStatus, courseDependencyStats } from "@/lib/catalog-view";
 import { catalogWords } from "@/lib/catalog-words";
-import { isPlaceholderCourse } from "@/lib/course-pages";
+import { creditLabel } from "@/lib/course-pages";
 import { programPathways } from "@/lib/pathways";
+import { isPlaceholderCourse } from "@/lib/placeholder-course";
 import { useApp, useRoutes } from "./app-provider";
 import { SetAsTargetButton } from "./target-path";
 import { RequirementChips } from "./requirement-tree";
-import { creditLabel } from "./ui";
 
 export function CodeLinks({ codes, limit = 3, onSelect }: { codes: string[]; limit?: number; onSelect?: (code: string) => void }) {
   const { openCourse } = useApp();

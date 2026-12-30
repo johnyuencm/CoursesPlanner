@@ -4,8 +4,9 @@ import { useMemo, useState } from "react";
 import { Check, CheckCircle2, GitBranch, Info, Plus, Search, ShieldCheck, TriangleAlert, Undo2 } from "lucide-react";
 import { courseDependencyStats } from "@/lib/catalog-view";
 import { catalogWords } from "@/lib/catalog-words";
-import { isPlaceholderCourse } from "@/lib/course-pages";
+import { creditLabel } from "@/lib/course-pages";
 import { programPathways } from "@/lib/pathways";
+import { isPlaceholderCourse } from "@/lib/placeholder-course";
 import { simplifyRequirement } from "@/lib/requirement-logic";
 import { requirementView } from "@/lib/requirements-v2";
 import { corequisiteNote, evaluateRequirement, getEligibility, requirementIssueHeadline, requirementIssueMessage, ruleSeverity } from "@/lib/validation";
@@ -13,7 +14,7 @@ import { useApp, useRoutes } from "./app-provider";
 import { CodeLinks, CourseDependencyFields } from "./course-card";
 import { RequirementTree } from "./requirement-tree";
 import { SetAsTargetButton, WhyBlockedCard } from "./target-path";
-import { CreditSelect, EmptyState, Modal, OfficialLink, creditLabel, useQuietStatus } from "./ui";
+import { CreditSelect, EmptyState, Modal, OfficialLink, useQuietStatus } from "./ui";
 
 export function CourseDetail({ code }: { code: string }) {
   const { catalogKey, catalog, plan, openCourse, openPicker, setCourseStatus, hydrated, setWorkspaceSelection, careerTargetId } = useApp();

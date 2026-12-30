@@ -16,6 +16,7 @@ import type { Course, Pathway } from "@/lib/types";
 import { analyzeResolvedCriticalPath } from "@/lib/critical-path";
 import { requirementView } from "@/lib/requirements-v2";
 import { catalogCodeGrammar } from "@/lib/course-code";
+import { creditLabel } from "@/lib/course-pages";
 import { readCatalogValue, writeCatalogValue } from "@/lib/catalog-key";
 import { catalogWords } from "@/lib/catalog-words";
 import { PERSONA_PROMPT, buildPathwayOverlay, overlayNodeCopy } from "@/lib/pathway-overlay";
@@ -24,7 +25,7 @@ import { getEligibility } from "@/lib/validation";
 import { useApp, useRoutes } from "@/components/app-provider";
 import { CatalogState } from "@/components/catalog-state";
 import { requirementBadge } from "@/components/course-card";
-import { EmptyState, PageHeading, creditLabel } from "@/components/ui";
+import { EmptyState, PageHeading } from "@/components/ui";
 
 function validPathways(value: unknown, catalogKey: string): value is Pathway[] {
   const codePattern = catalogCodeGrammar(null, catalogKey).pattern;

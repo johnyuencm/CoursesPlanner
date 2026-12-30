@@ -215,9 +215,6 @@ export function EmptyState({ icon, title, children, action, role }: { icon?: Rea
   return <div className="empty-state" role={role}>{icon && <div className="empty-icon">{icon}</div>}<h3>{title}</h3><p>{children}</p>{action}</div>;
 }
 
-// One credit label for the components and the pages (#330 TL326-4).
-export { creditLabel };
-
 export function CreditSelect({ course, value, onChange, id }: { course: Course; value: number; onChange: (value: number) => void; id?: string }) {
   const { credits: unit, Credits } = catalogWords(useApp().catalog);
   if (course.maxCredits === undefined || course.maxCredits === course.credits) return <span className="credit-value">{creditLabel(course)} {unit}</span>;

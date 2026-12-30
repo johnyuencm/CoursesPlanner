@@ -46,14 +46,15 @@ import {
 import { catalogWords } from "@/lib/catalog-words";
 import { termCollision } from "@/lib/drag-collision";
 import { courseDragData, dragAnnouncements, dragInstructions, keyboardSensorOptions, termDropData } from "@/lib/drag-keyboard";
-import { isPlaceholderCourse } from "@/lib/course-pages";
+import { creditLabel } from "@/lib/course-pages";
+import { isPlaceholderCourse } from "@/lib/placeholder-course";
 import { courseRequirementIssue, getEligibility, PLAN_CHECK_LIST, PLAN_ISSUE_LABELS, REVIEW_NEXT_STEP, requirementIssueHeadline, requirementIssueSummary } from "@/lib/validation";
 import { useApp, useRoutes } from "./app-provider";
 import { PlanBackup } from "./plan-backup";
 import { CatalogState } from "./catalog-state";
 import { requirementBadge } from "./course-card";
 import { CriticalPathCard, TargetPathCard } from "./target-path";
-import { ConfirmButton, CreditSelect, EmptyState, Meter, PageHeading, ScriptText, SlowLoadContext, creditLabel, useBoxHold, useSlowLoad } from "./ui";
+import { ConfirmButton, CreditSelect, EmptyState, Meter, PageHeading, ScriptText, SlowLoadContext, useBoxHold, useSlowLoad } from "./ui";
 
 const groupTone: Partial<Record<RuleGroupResult["kind"], string>> = { "choose-courses": "core", "choose-areas": "breadth", "choose-credits": "elective" };
 

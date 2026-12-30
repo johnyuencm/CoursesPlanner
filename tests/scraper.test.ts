@@ -6,8 +6,7 @@ import path from "node:path";
 import test from "node:test";
 
 import { validateCatalog } from "../lib/catalog";
-import { isPlaceholderCourse } from "../lib/course-pages";
-import { placeholderText } from "../lib/placeholder-course";
+import { isPlaceholderCourse, placeholderText } from "../lib/placeholder-course";
 import { programCourseCodes, requirementView } from "../lib/requirements-v2";
 import type { Catalog, Course, RequirementExpression } from "../lib/types";
 import {
