@@ -1,0 +1,100 @@
+TAP version 13
+# Subtest: one Right press moves the card into the next term
+ok 1 - one Right press moves the card into the next term
+  ---
+  duration_ms: 2.143703
+  type: 'test'
+  ...
+# Subtest: one Left press moves the card into the previous term
+ok 2 - one Left press moves the card into the previous term
+  ---
+  duration_ms: 0.239091
+  type: 'test'
+  ...
+# Subtest: the next term is the nearest term, not the next one in the map
+ok 3 - the next term is the nearest term, not the next one in the map
+  ---
+  duration_ms: 0.152775
+  type: 'test'
+  ...
+# Subtest: Right in the last term and Left in the first term do not move the card
+ok 4 - Right in the last term and Left in the first term do not move the card
+  ---
+  duration_ms: 0.294561
+  type: 'test'
+  ...
+# Subtest: Up and Down do not move the card, because the board shows its terms in one row
+ok 5 - Up and Down do not move the card, because the board shows its terms in one row
+  ---
+  duration_ms: 0.132585
+  type: 'test'
+  ...
+# Subtest: with no term under the card, an arrow does not move the card
+ok 6 - with no term under the card, an arrow does not move the card
+  ---
+  duration_ms: 0.148128
+  type: 'test'
+  ...
+# Subtest: an arrow key does not scroll the page while a course is picked up
+ok 7 - an arrow key does not scroll the page while a course is picked up
+  ---
+  duration_ms: 0.23602
+  type: 'test'
+  ...
+# Subtest: the keyboard sensor scrolls the board at once
+ok 8 - the keyboard sensor scrolls the board at once
+  ---
+  duration_ms: 0.090892
+  type: 'test'
+  ...
+# Subtest: the drag messages name the course and the term in plain words
+ok 9 - the drag messages name the course and the term in plain words
+  ---
+  duration_ms: 0.75961
+  type: 'test'
+  ...
+# Subtest: a drop in the start term or outside every term says that the course stays
+ok 10 - a drop in the start term or outside every term says that the course stays
+  ---
+  duration_ms: 0.408846
+  type: 'test'
+  ...
+# Subtest: a drop in a term that already has the course says that the course did not move
+ok 11 - a drop in a term that already has the course says that the course did not move
+  ---
+  duration_ms: 0.182145
+  type: 'test'
+  ...
+# Subtest: a drop in a full term says that the course did not move
+ok 12 - a drop in a full term says that the course did not move
+  ---
+  duration_ms: 0.159887
+  type: 'test'
+  ...
+# Subtest: over its own term, the message says that the term is the current term of the course
+ok 13 - over its own term, the message says that the term is the current term of the course
+  ---
+  duration_ms: 0.102817
+  type: 'test'
+  ...
+# Subtest: the screen reader instructions name the keys of a keyboard drag
+ok 14 - the screen reader instructions name the keys of a keyboard drag
+  ---
+  duration_ms: 0.065217
+  type: 'test'
+  ...
+# Subtest: the planner board imports and uses the keyboard sensor options, the drag data builders and the messages
+ok 15 - the planner board imports and uses the keyboard sensor options, the drag data builders and the messages
+  ---
+  duration_ms: 0.594346
+  type: 'test'
+  ...
+1..15
+# tests 15
+# suites 0
+# pass 15
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1081.573968

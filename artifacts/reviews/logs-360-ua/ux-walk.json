@@ -1,0 +1,7 @@
+{
+  "baseUrl": "http://127.0.0.1:3362",
+  "home": { "path": "/northeastern/computer-science-mscs-sea-8b0d00dbda/planner", "ready": ".semester-board" },
+  "screens": [ { "name": "Add course picker from a term", "steps": [{ "click": ".add-term-course" }], "ready": "[role=dialog], dialog[open], .course-picker" } ],
+  "lists": [],
+  "sends": []
+}

@@ -1,0 +1,38 @@
+NOTE 1280x800: Shift+Tab from the course title focuses: Drag CS 5100 to another semester; outline solid 2px rgb(29, 78, 216) offset 2px
+NOTE 1280x800: drag handle name="Drag CS 5100 to another semester" roledescription="draggable"
+NOTE 1280x800: live region text after pickup settles: "CS 5100 is over Fall 2026, its current term."
+NOTE 1280x800: during the drag, focus is on: Drag CS 5100 to another semester
+NOTE 1280x800: Tab during a drag says: CS 5100 is over Spring 2027. | Dropped CS 5100 in Spring 2027.; course now in Spring 2027; focus BODY
+NOTE 1280x800: Move menu to Fall 2026: course in Fall 2026; app messages none; focus BODY
+NOTE 1280x800: Enter on the handle says: Picked up CS 5100 in Fall 2026. | CS 5100 is over Fall 2026, its current term.
+NOTE 1280x800: Left in the first term says: (no text)
+NOTE 1280x800: Down during a drag says: (no text)
+NOTE 1280x800: Escape says: Cancelled. CS 5100 stays in Fall 2026.; focus Drag CS 5100 to another semester
+NOTE 1280x800: focus after a successful drop: BODY; app messages none
+PASS 1280x800: no page errors
+NOTE 1280x800: over a term that already has the course: CS 5100 is over Spring 2027.
+NOTE 1280x800: then drop: Not moved. CS 5100 is already in Spring 2027.; app messages none
+NOTE 1280x800: over a full term: CS 5100 is over Spring 2027.
+NOTE 1280x800: then drop: Not moved. CS 5100 stays in Fall 2026.; app messages Spring 2027 supports up to 32 planned courses.
+PASS 1280x800: pointer drag moves the course to Spring 2027 (Picked up CS 5100 in Fall 2026. | CS 5100 is over Fall 2026, its current term. | CS 5100 is over Spring 2027. | Dropped CS 5100 in Spring 2027.; now in Spring 2027)
+PASS 1280x800: no page errors (pointer)
+NOTE 390x844: Shift+Tab from the course title focuses: Drag CS 5100 to another semester; outline solid 2px rgb(29, 78, 216) offset 2px
+NOTE 390x844: drag handle name="Drag CS 5100 to another semester" roledescription="draggable"
+NOTE 390x844: live region text after pickup settles: "CS 5100 is over Fall 2026, its current term."
+NOTE 390x844: during the drag, focus is on: Drag CS 5100 to another semester
+NOTE 390x844: Tab during a drag says: CS 5100 is over Spring 2027. | Dropped CS 5100 in Spring 2027.; course now in Spring 2027; focus BODY
+NOTE 390x844: Move menu to Fall 2026: course in Fall 2026; app messages none; focus BODY
+NOTE 390x844: Enter on the handle says: Picked up CS 5100 in Fall 2026. | CS 5100 is over Fall 2026, its current term.
+NOTE 390x844: Left in the first term says: (no text)
+NOTE 390x844: Down during a drag says: (no text)
+NOTE 390x844: Escape says: Cancelled. CS 5100 stays in Fall 2026.; focus Drag CS 5100 to another semester
+NOTE 390x844: focus after a successful drop: BODY; app messages none
+PASS 390x844: no page errors
+NOTE 390x844: over a term that already has the course: CS 5100 is over Spring 2027.
+NOTE 390x844: then drop: Not moved. CS 5100 is already in Spring 2027.; app messages none
+NOTE 390x844: over a full term: CS 5100 is over Spring 2027.
+NOTE 390x844: then drop: Not moved. CS 5100 stays in Fall 2026.; app messages Spring 2027 supports up to 32 planned courses.
+PASS 390x844: pointer drag moves the course to Spring 2027 (Picked up CS 5100 in Fall 2026. | CS 5100 is over Fall 2026, its current term. | CS 5100 is over Spring 2027. | Dropped CS 5100 in Spring 2027.; now in Spring 2027)
+PASS 390x844: no page errors (pointer)
+
+6 passed, 0 failed

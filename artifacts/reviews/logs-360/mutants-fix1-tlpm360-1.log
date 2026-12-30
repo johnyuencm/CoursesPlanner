@@ -1,0 +1,8 @@
+# Mutant check for TLPM360-1 on 410f764: each mutant edits one file, runs the drag tests (or typecheck), then restores the file.
+# OK means that the check passed for a same-behavior change and failed for a real break.
+OK S1 same behavior: moved text uses the plan term name: test pass (expected pass)
+OK F1 break: no duplicate text: test fail (expected fail)
+OK F2 break: a full term says moved: test fail (expected fail)
+OK F3 break: the drop text ignores the plan (old code): test fail (expected fail)
+OK F4 break: board does not give the messages to DndContext: test fail (expected fail)
+OK F5 break: board passes the function, not the messages: typecheck fail (expected fail)

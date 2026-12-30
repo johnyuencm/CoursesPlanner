@@ -1,0 +1,33 @@
+FAIL 1280x800: the drag handle help text names the Left and Right arrow keys (
+    To pick up a draggable item, press the space bar.
+    While dragging, use the arrow keys to move the item.
+    Press space again to drop the item in its new position, or press escape to cancel.
+  )
+FAIL 1280x800: the drag note names the Left and Right arrow keys (Drag courses between terms. Keyboard users can focus a drag handle, press Space, use arrow keys, then press Space again. Every course also has a Move menu.)
+NOTE 1280x800: board 628 px shown of 1288 px
+FAIL 1280x800: Space picks up the course, and the over message follows the start message in the same task (Picked up draggable item course:fall-2026:CS 5100. | Draggable item course:fall-2026:CS 5100 was moved over droppable area semester:fall-2026.)
+NOTE 1280x800: the accessibility tree updates after the task, so at pickup a screen reader gets only "Draggable item course:fall-2026:CS 5100 was moved over droppable area semester:fall-2026."
+FAIL 1280x800: one Right press puts the course over the next term
+FAIL 1280x800: Space drops the course in the next term (Fall 2026)
+FAIL 1280x800: the drop message names the course and the term (Draggable item course:fall-2026:CS 5100 was dropped over droppable area semester:fall-2026)
+NOTE 1280x800: focus after the drop: Drag CS 5100 to another semester
+FAIL 1280x800: one Left press puts the course over the previous term
+FAIL 1280x800: Space drops the course in the previous term (Draggable item course:fall-2026:CS 5100 was dropped over droppable area semester:fall-2026)
+FAIL 1280x800: Space with no arrow press says that the course stays (Draggable item course:fall-2026:CS 5100 was dropped over droppable area semester:fall-2026)
+FAIL 1280x800: Escape cancels, and the course stays (Dragging was cancelled. Draggable item course:fall-2026:CS 5100 was dropped.)
+FAIL 1280x800: Right then Left says that the course is over its current term again
+FAIL 1280x800: four Right presses go through each term to the last term ((no text) | (no text) | (no text) | Draggable item course:fall-2026:CS 5100 was moved over droppable area semester:spring-2027.)
+PASS 1280x800: Right in the last term, Up and Down do not move the course (no text)
+FAIL 1280x800: those arrow keys do not scroll the page (0/430 then 0/390)
+FAIL 1280x800: Space drops the course in the last term (Draggable item course:fall-2026:CS 5100 was dropped over droppable area semester:spring-2027)
+FAIL 1280x800: two fast Left presses (30 ms apart) move the course two terms (; now in Spring 2027)
+FAIL 1280x800: two Right presses with no wait move the course two terms (; now in Spring 2027)
+PASS 1280x800: no page errors
+NOTE 390x844: board 366 px shown of 1288 px
+FAIL 390x844: three Right presses go through each term, and the board scrolls ((no text) | (no text) | (no text); board scrollLeft 0)
+FAIL 390x844: Space drops the course in that term (Draggable item course:fall-2026:CS 5010 was dropped over droppable area semester:fall-2026; now in Fall 2026)
+FAIL 390x844: one Left press and Space move the course to the previous term (; now in Fall 2026)
+PASS 390x844: no page errors
+FAIL no live region text names an internal id (Picked up draggable item course:fall-2026:CS 5100. | Draggable item course:fall-2026:CS 5100 was moved over droppable area semester:fall-2026. | Draggable item course:fall-2026:CS 5100 was dropped over droppable area semester:fall-2026)
+
+3 passed, 20 failed

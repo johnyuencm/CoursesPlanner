@@ -1,0 +1,59 @@
+TAP version 13
+# Subtest: one Right press moves the card into the next term
+ok 1 - one Right press moves the card into the next term
+  ---
+  duration_ms: 3.569031
+  type: 'test'
+  ...
+# Subtest: one Left press moves the card into the previous term
+ok 2 - one Left press moves the card into the previous term
+  ---
+  duration_ms: 0.227782
+  type: 'test'
+  ...
+# Subtest: the next term is the nearest term, not the next one in the map
+ok 3 - the next term is the nearest term, not the next one in the map
+  ---
+  duration_ms: 0.094616
+  type: 'test'
+  ...
+# Subtest: Right in the last term and Left in the first term do not move the card
+ok 4 - Right in the last term and Left in the first term do not move the card
+  ---
+  duration_ms: 0.173422
+  type: 'test'
+  ...
+# Subtest: Up and Down do not move the card, because the board shows its terms in one row
+ok 5 - Up and Down do not move the card, because the board shows its terms in one row
+  ---
+  duration_ms: 0.082572
+  type: 'test'
+  ...
+# Subtest: with no term under the card, an arrow does not move the card
+ok 6 - with no term under the card, an arrow does not move the card
+  ---
+  duration_ms: 0.070708
+  type: 'test'
+  ...
+# Subtest: an arrow key does not scroll the page while a course is picked up
+ok 7 - an arrow key does not scroll the page while a course is picked up
+  ---
+  duration_ms: 0.142658
+  type: 'test'
+  ...
+# Subtest: the planner board gives termKeyboardCoordinates to its keyboard sensor
+ok 8 - the planner board gives termKeyboardCoordinates to its keyboard sensor
+  ---
+  duration_ms: 0.314626
+  type: 'test'
+  ...
+1..8
+# tests 8
+# suites 0
+# pass 8
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 204.267901
+exit=0

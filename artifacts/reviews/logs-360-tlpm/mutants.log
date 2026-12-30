@@ -1,0 +1,10 @@
+# pass 12 # fail 1  <- M1 first-in-map not nearest
+(M2 sed did not match: no mutation; see M2b)
+# pass 11 # fail 2  <- M3 ignore direction
+# pass 10 # fail 3  <- M4 25px step
+# pass 12 # fail 1  <- M5 drop own-term text
+# pass 12 # fail 1  <- M6 own-term drop says Dropped in
+# pass 12 # fail 1  <- M7 smooth scroll
+# pass 12 # fail 1  <- M8 equivalent reorder (should PASS)
+# pass 12 # fail 1  <- M9 equivalent data reorder (should PASS)
+# pass 12 # fail 1  <- M2b no preventDefault (fixed sed)
