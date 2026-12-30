@@ -152,6 +152,19 @@ test("the prerequisite chain toast points to the live audit only on an Audit-tie
   );
 });
 
+test("the prerequisite chain toast of a path with only the target names the add, not a path (#330 UA326-2)", async () => {
+  const map = await readProgramCatalog(CYBER_KEY);
+  // A review card adds only CY 5200. Before: "CY 5200 added along the path to CY 5200."
+  assert.equal(
+    chainAddedNotice(map, ["CY 5200"], "CY 5200", []),
+    "CY 5200 added to your plan. Review the plan checks for prerequisites and corequisites.",
+  );
+  assert.equal(
+    chainAddedNotice(map, ["CY 5200"], "CY 5200", ["Fall 2026"]),
+    "CY 5200 added to your plan. Created Fall 2026. Review the plan checks for prerequisites and corequisites.",
+  );
+});
+
 /** The planner board without a catalog, as HTML. `state` changes the catalog load state of the provider's first state. */
 function boardWithoutCatalog(state: Partial<ReturnType<typeof useAppContextValue>> = {}): string {
   function Board() {

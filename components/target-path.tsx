@@ -166,7 +166,8 @@ export function PrerequisiteChainView({
       {preview.canApply ? (
         <form onSubmit={submit} className="target-path-cta">
           <button type="submit" className="button button-primary" disabled={!applyEnabled}>
-            <CalendarPlus size={15} /> Add prerequisite chain to plan
+            {/* A path with only the target adds one course, so the button names it, not a chain (#330 UA326-2). */}
+            <CalendarPlus size={15} /> {preview.addedCodes.length === 1 && preview.addedCodes[0] === preview.code ? `Add ${preview.code} to plan` : "Add prerequisite chain to plan"}
           </button>
           {extraFooter}
         </form>

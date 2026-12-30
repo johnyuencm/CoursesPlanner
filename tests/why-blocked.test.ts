@@ -120,7 +120,9 @@ test("chain view of an unverified course asks for review and keeps the add actio
   assert.doesNotMatch(markup, /Why can(?:'|&apos;|&#x27;)t I take this\?|prerequisites remaining|Earliest term for/);
   // The student can still add it. The placement and the warning of that add stay.
   assert.match(markup, /Fall 2026/);
-  assert.match(markup, /Add prerequisite chain to plan/);
+  // The path adds only CS 5330, so the button names it, not a chain (#330 UA326-2).
+  assert.match(markup, /Add CS 5330 to plan/);
+  assert.doesNotMatch(markup, /Add prerequisite chain to plan/);
   // The why line gives the short cause, and only the warning gives the whole rule, so the rule shows one time (#330 UA326-3).
   assert.deepEqual(listTexts(markup), {
     why: ["Prerequisite could not be verified: graduate program admission."],
@@ -129,5 +131,5 @@ test("chain view of an unverified course asks for review and keeps the add actio
   // With no academic term, the scheduling error shows one time, not as a count in the heading and the reasons.
   const noTerm = view({ ...emptyPlan(), semesters: emptyPlan().semesters.filter((semester) => semester.type === "coop") });
   assert.equal(noTerm.split("Add an academic term to estimate an earliest semester.").length - 1, 1);
-  assert.doesNotMatch(noTerm, /Add prerequisite chain to plan/);
+  assert.doesNotMatch(noTerm, /Add CS 5330 to plan|Add prerequisite chain to plan/);
 });
