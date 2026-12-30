@@ -1,4 +1,6 @@
-import type { Active, Announcements, ClientRect, KeyboardCoordinateGetter, Over, ScreenReaderInstructions } from "@dnd-kit/core";
+import type { Active, Announcements, ClientRect, KeyboardCoordinateGetter, KeyboardSensorOptions, Over, ScreenReaderInstructions } from "@dnd-kit/core";
+
+import type { Semester } from "./types";
 
 const ARROWS = ["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown"];
 
@@ -8,7 +10,7 @@ const ARROWS = ["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown"];
  * The board shows its terms in one row at every width, so Up and Down have no term to go to.
  * The card keeps its place in the term, so closestCenter (termCollision) picks the new term.
  */
-export const termKeyboardCoordinates: KeyboardCoordinateGetter = (event, { currentCoordinates, context: { over, droppableRects } }) => {
+const termKeyboardCoordinates: KeyboardCoordinateGetter = (event, { currentCoordinates, context: { over, droppableRects } }) => {
   if (!ARROWS.includes(event.code)) return undefined;
   // While a course is picked up, an arrow key moves the course, not the page (as in sortableKeyboardCoordinates).
   event.preventDefault();
@@ -23,7 +25,16 @@ export const termKeyboardCoordinates: KeyboardCoordinateGetter = (event, { curre
   return to ? { x: currentCoordinates.x + to.left - from.left, y: currentCoordinates.y } : undefined;
 };
 
-// The planner board puts the course code and the term name in the drag data, because the ids are internal (#360).
+/**
+ * The options of the keyboard sensor of the planner board (#360).
+ * An instant scroll: during a smooth scroll of the board, dnd-kit adds the next arrow press to the scroll position of that moment, so a fast second press was lost.
+ */
+export const keyboardSensorOptions: KeyboardSensorOptions = { coordinateGetter: termKeyboardCoordinates, scrollBehavior: "instant" };
+
+/** The drag data of a course card and of a term column. The messages read the course code and the term name from it, because the ids are internal (#360). */
+export const courseDragData = (semester: Semester, code: string) => ({ kind: "course", semesterId: semester.id, semesterName: semester.name, code });
+export const termDropData = (semester: Semester) => ({ kind: "semester", semesterId: semester.id, semesterName: semester.name });
+
 const code = ({ data }: Active) => data.current?.code;
 const term = ({ data }: Active | Over) => data.current?.semesterName;
 const stays = (active: Active) => `${code(active)} stays in ${term(active)}.`;

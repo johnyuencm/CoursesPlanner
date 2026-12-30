@@ -45,7 +45,7 @@ import {
 } from "@/lib/plan";
 import { catalogWords } from "@/lib/catalog-words";
 import { termCollision } from "@/lib/drag-collision";
-import { dragAnnouncements, dragInstructions, termKeyboardCoordinates } from "@/lib/drag-keyboard";
+import { courseDragData, dragAnnouncements, dragInstructions, keyboardSensorOptions, termDropData } from "@/lib/drag-keyboard";
 import { isPlaceholderCourse } from "@/lib/course-pages";
 import { courseRequirementIssue, getEligibility, PLAN_CHECK_LIST, PLAN_ISSUE_LABELS, REVIEW_NEXT_STEP, requirementIssueHeadline } from "@/lib/validation";
 import { useApp, useRoutes } from "./app-provider";
@@ -102,7 +102,7 @@ function PlanCourseCard({
   const words = catalogWords(catalog);
   const { attributes, listeners, setNodeRef, transform, isDragging } = useDraggable({
     id: `course:${semester.id}:${item.code}`,
-    data: { kind: "course", semesterId: semester.id, semesterName: semester.name, code: item.code },
+    data: courseDragData(semester, item.code),
   });
   const style = transform ? { transform: `translate3d(${transform.x}px, ${transform.y}px, 0)` } : undefined;
   const badge = course ? requirementBadge(course) : null;
@@ -203,7 +203,7 @@ function SemesterColumn({
 }) {
   const { catalog, openPicker } = useApp();
   const words = catalogWords(catalog);
-  const { setNodeRef, isOver } = useDroppable({ id: `semester:${semester.id}`, data: { kind: "semester", semesterId: semester.id, semesterName: semester.name } });
+  const { setNodeRef, isOver } = useDroppable({ id: `semester:${semester.id}`, data: termDropData(semester) });
   const credits = semester.courses.reduce((sum, item) => sum + (item.credits ?? courseMap.get(item.code)?.credits ?? 0), 0);
   return <section ref={setNodeRef} className={`semester-column ${semester.type === "coop" ? "coop-term" : ""} ${isOver ? "drop-target" : ""}`} aria-label={semester.name}>
     <header className="semester-header">
@@ -272,8 +272,7 @@ export default function PlannerBoard() {
   const routes = useRoutes();
   const router = useRouter();
   const [activeCourse, setActiveCourse] = useState<string | null>(null);
-  // An instant scroll: during a smooth scroll of the board, dnd-kit adds the next arrow press to the scroll position of that moment, so a fast second press was lost (#360).
-  const sensors = useSensors(useSensor(PointerSensor, { activationConstraint: { distance: 6 } }), useSensor(KeyboardSensor, { coordinateGetter: termKeyboardCoordinates, scrollBehavior: "instant" }));
+  const sensors = useSensors(useSensor(PointerSensor, { activationConstraint: { distance: 6 } }), useSensor(KeyboardSensor, keyboardSensorOptions));
   const courseMap = useMemo(() => new Map(catalog?.courses.map((course) => [course.code, course]) ?? []), [catalog]);
   useEffect(() => {
     document.getElementById(planCourseDomId(workspaceSelection.selectedCode))?.scrollIntoView({ block: "nearest" });

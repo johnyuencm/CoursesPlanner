@@ -6,7 +6,8 @@ import path from "node:path";
 import test from "node:test";
 import type { Announcements, KeyboardCoordinateGetter } from "@dnd-kit/core";
 
-import { dragAnnouncements, dragInstructions, termKeyboardCoordinates } from "../lib/drag-keyboard";
+import { courseDragData, dragAnnouncements, dragInstructions, keyboardSensorOptions, termDropData } from "../lib/drag-keyboard";
+import type { Semester } from "../lib/types";
 
 type Args = Parameters<KeyboardCoordinateGetter>[1];
 
@@ -14,7 +15,7 @@ const rect = (left: number) => ({ left, width: 248, right: left + 248, top: 100,
 /** Three 248 px terms in one row with a 12 px gap, as the board shows them. */
 const terms = { fall: rect(0), spring: rect(260), summer: rect(520) };
 
-/** A key press while the card is over `overId`. The card starts 9 px inside its term. */
+/** A key press while the card is over `overId`, through the keyboard sensor options of the planner board. The card starts 9 px inside its term. */
 function press(code: string, overId: keyof typeof terms | null, card = { x: 9, y: 140 }, order: (keyof typeof terms)[] = ["fall", "spring", "summer"]) {
   let prevented = false;
   const event = { code, preventDefault: () => { prevented = true; } } as unknown as KeyboardEvent;
@@ -23,7 +24,7 @@ function press(code: string, overId: keyof typeof terms | null, card = { x: 9, y
     currentCoordinates: card,
     context: { over: overId === null ? null : { id: overId }, droppableRects: new Map(order.map((id) => [id, terms[id]])) },
   } as unknown as Args;
-  return { to: termKeyboardCoordinates(event, args), prevented };
+  return { to: keyboardSensorOptions.coordinateGetter!(event, args), prevented };
 }
 
 test("one Right press moves the card into the next term", () => {
@@ -58,18 +59,19 @@ test("an arrow key does not scroll the page while a course is picked up", () => 
   assert.equal(press("KeyA", "fall").prevented, false);
 });
 
-test("the planner board gives termKeyboardCoordinates to its keyboard sensor, with an instant scroll", () => {
+test("the keyboard sensor scrolls the board at once", () => {
   // A smooth scroll of the board took about 300 ms. dnd-kit adds the next step to the scroll position at the key press,
   // so a second press in that time lost the rest of the first scroll, and two fast presses moved the course one term.
-  const board = readFileSync(path.join(process.cwd(), "components", "planner-board.tsx"), "utf8");
-  assert.match(board, /useSensor\(KeyboardSensor, \{ coordinateGetter: termKeyboardCoordinates, scrollBehavior: "instant" \}\)/);
+  assert.equal(keyboardSensorOptions.scrollBehavior, "instant");
 });
 
-/** The drag data of a course card and of a term column, as the planner board gives them. */
-const course = { id: "course:fall-2026:CS 5100", data: { current: { kind: "course", semesterId: "fall-2026", semesterName: "Fall 2026", code: "CS 5100" } } };
-const term = (semesterId: string, semesterName: string) => ({ id: `semester:${semesterId}`, data: { current: { kind: "semester", semesterId, semesterName } } });
-const fall = term("fall-2026", "Fall 2026");
-const spring = term("spring-2027", "Spring 2027");
+/** Two terms of a plan. The drag data of the course card and of the term columns comes from the builders that the planner board uses. */
+const fallTerm: Semester = { id: "fall-2026", name: "Fall 2026", type: "academic", courses: [{ code: "CS 5100" }] };
+const springTerm: Semester = { id: "spring-2027", name: "Spring 2027", type: "academic", courses: [] };
+const course = { id: "course:fall-2026:CS 5100", data: { current: courseDragData(fallTerm, "CS 5100") } };
+const term = (semester: Semester) => ({ id: `semester:${semester.id}`, data: { current: termDropData(semester) } });
+const fall = term(fallTerm);
+const spring = term(springTerm);
 type Message = "onDragStart" | "onDragOver" | "onDragEnd" | "onDragCancel";
 const say = (message: Message, over: ReturnType<typeof term> | null) => dragAnnouncements[message]({ active: course, over } as unknown as Parameters<Announcements["onDragOver"]>[0]);
 
@@ -96,9 +98,11 @@ test("the screen reader instructions name the keys of a keyboard drag", () => {
   assert.equal(dragInstructions.draggable, "To pick up a course, press Space. Press the Left or Right arrow key to move it to the previous or next term. Press Space again to drop it, or press Escape to cancel.");
 });
 
-test("the planner board gives the plain messages to its DndContext and names the term in the drag data", () => {
+test("the planner board imports and uses the keyboard sensor options, the drag data builders and the messages", () => {
+  // The tests above check what each of these does. The fake DOM of the tests has no layout, so a keyboard drag cannot run here.
+  // The live walk runs the drag in Chromium (artifacts/reviews/logs-360/live-walk.cjs).
   const board = readFileSync(path.join(process.cwd(), "components", "planner-board.tsx"), "utf8");
-  assert.match(board, /<DndContext [^\n]*accessibility=\{\{ announcements: dragAnnouncements, screenReaderInstructions: dragInstructions \}\}/);
-  assert.match(board, /useDraggable\(\{[\s\S]*?data: \{ kind: "course", semesterId: semester\.id, semesterName: semester\.name, code: item\.code \}/);
-  assert.match(board, /useDroppable\(\{[\s\S]*?data: \{ kind: "semester", semesterId: semester\.id, semesterName: semester\.name \}/);
+  for (const name of ["keyboardSensorOptions", "courseDragData", "termDropData", "dragAnnouncements", "dragInstructions"]) {
+    assert.ok((board.match(new RegExp(`\\b${name}\\b`, "g")) ?? []).length >= 2, `the board imports and uses ${name}`);
+  }
 });
