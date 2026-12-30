@@ -1,0 +1,112 @@
+TAP version 13
+# Subtest: one Right press moves the card into the next term
+ok 1 - one Right press moves the card into the next term
+  ---
+  duration_ms: 1.405479
+  type: 'test'
+  ...
+# Subtest: one Left press moves the card into the previous term
+ok 2 - one Left press moves the card into the previous term
+  ---
+  duration_ms: 0.135949
+  type: 'test'
+  ...
+# Subtest: the next term is the nearest term, not the next one in the map
+ok 3 - the next term is the nearest term, not the next one in the map
+  ---
+  duration_ms: 0.089578
+  type: 'test'
+  ...
+# Subtest: Right in the last term and Left in the first term do not move the card
+ok 4 - Right in the last term and Left in the first term do not move the card
+  ---
+  duration_ms: 0.152528
+  type: 'test'
+  ...
+# Subtest: Up and Down do not move the card, because the board shows its terms in one row
+ok 5 - Up and Down do not move the card, because the board shows its terms in one row
+  ---
+  duration_ms: 0.085574
+  type: 'test'
+  ...
+# Subtest: with no term under the card, an arrow does not move the card
+ok 6 - with no term under the card, an arrow does not move the card
+  ---
+  duration_ms: 0.06272
+  type: 'test'
+  ...
+# Subtest: an arrow key does not scroll the page while a course is picked up
+ok 7 - an arrow key does not scroll the page while a course is picked up
+  ---
+  duration_ms: 0.19687
+  type: 'test'
+  ...
+# Subtest: the planner board gives termKeyboardCoordinates to its keyboard sensor, with an instant scroll
+ok 8 - the planner board gives termKeyboardCoordinates to its keyboard sensor, with an instant scroll
+  ---
+  duration_ms: 0.24236
+  type: 'test'
+  ...
+# Subtest: the drag messages name the course and the term in plain words
+ok 9 - the drag messages name the course and the term in plain words
+  ---
+  duration_ms: 0.270023
+  type: 'test'
+  ...
+# Subtest: a drop in the start term or outside every term says that the course stays
+ok 10 - a drop in the start term or outside every term says that the course stays
+  ---
+  duration_ms: 0.216251
+  type: 'test'
+  ...
+# Subtest: over its own term, the message says that the term is the current term of the course
+not ok 11 - over its own term, the message says that the term is the current term of the course
+  ---
+  duration_ms: 0.943035
+  type: 'test'
+  location: '/home/user/workspace/CoursesPlanner/.worktrees/360/tests/drag-keyboard.test.ts:89:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    + actual - expected
+    
+    + 'CS 5100 is over Fall 2026.'
+    - 'CS 5100 is over Fall 2026, its current term.'
+                                ^
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 'CS 5100 is over Fall 2026, its current term.'
+  actual: 'CS 5100 is over Fall 2026.'
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/home/user/workspace/CoursesPlanner/.worktrees/360/tests/drag-keyboard.test.ts:92:10)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: the screen reader instructions name the keys of a keyboard drag
+ok 12 - the screen reader instructions name the keys of a keyboard drag
+  ---
+  duration_ms: 0.146491
+  type: 'test'
+  ...
+# Subtest: the planner board gives the plain messages to its DndContext and names the term in the drag data
+ok 13 - the planner board gives the plain messages to its DndContext and names the term in the drag data
+  ---
+  duration_ms: 0.251323
+  type: 'test'
+  ...
+1..13
+# tests 13
+# suites 0
+# pass 12
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 170.551306
+exit=1

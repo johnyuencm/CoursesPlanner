@@ -40,20 +40,25 @@ async function open(browser, width, height) {
   await page.waitForSelector("#plan-course-CS-5100 .drag-handle");
   await page.waitForSelector('[id^="DndLiveRegion"]', { state: "attached" });
   // Keep each text that the live region gets, also the ones that a later text replaces at once.
+  // One observer call holds the changes of one task. A later change to the same node holds, as its old value, the text that this change wrote.
   await page.evaluate(() => {
     window.__said = [];
     const region = document.querySelector('[id^="DndLiveRegion"]');
     new MutationObserver((records) => {
-      for (const record of records) {
-        if (record.type === "characterData") window.__said.push(record.target.data);
-        else for (const node of record.addedNodes) window.__said.push(node.textContent);
-      }
-    }).observe(region, { childList: true, characterData: true, subtree: true });
+      const written = (node, from) => records.slice(from + 1).find((later) => later.type === "characterData" && later.target === node)?.oldValue ?? node.textContent;
+      const batch = [];
+      records.forEach((record, i) => {
+        if (record.type === "characterData") batch.push(written(record.target, i));
+        else for (const node of record.addedNodes) batch.push(written(node, i));
+      });
+      window.__said.push(batch);
+    }).observe(region, { childList: true, characterData: true, characterDataOldValue: true, subtree: true });
   });
   return { context, page, errors };
 }
-// The texts that the live region got since the last call.
-const said = async (page) => { const texts = await page.evaluate(() => window.__said.splice(0)); heard.push(...texts); return texts; };
+// The texts that the live region got since the last call, one list for each task.
+const batches = async (page) => { const list = await page.evaluate(() => window.__said.splice(0)); heard.push(...list.flat()); return list; };
+const said = async (page) => (await batches(page)).flat();
 const termOf = (page, code) => page.evaluate((id) => document.getElementById(id)?.closest(".semester-column")?.getAttribute("aria-label") ?? "not on the board", `plan-course-${code.replaceAll(" ", "-")}`);
 const focused = (page) => page.evaluate(() => { const e = document.activeElement; return e === document.body ? "BODY" : (e.getAttribute("aria-label") || e.textContent || "").trim().slice(0, 50); });
 // Press a key, then wait for the smooth scroll of the board and the page to stop.
@@ -83,8 +88,10 @@ async function desktop(browser) {
   await page.evaluate(() => window.scrollTo({ top: document.querySelector(".drag-note").getBoundingClientRect().top + window.scrollY - 140, behavior: "instant" }));
 
   await pickUp(page, "CS 5100");
-  const start = await said(page);
-  check(`${where}: Space picks up the course and names it and its term`, start.includes("Picked up CS 5100 in Fall 2026.") && last(start) === "CS 5100 is over Fall 2026.", start.join(" | "));
+  const startTasks = await batches(page);
+  const start = startTasks.flat();
+  check(`${where}: Space picks up the course, and the over message follows the start message in the same task`, startTasks.length === 1 && start.join(" | ") === "Picked up CS 5100 in Fall 2026. | CS 5100 is over Fall 2026, its current term.", startTasks.map((texts) => texts.join(" | ")).join(" || "));
+  note(`${where}: the accessibility tree updates after the task, so at pickup a screen reader gets only "${last(start)}"`);
   await key(page, "ArrowRight");
   const one = await said(page);
   check(`${where}: one Right press puts the course over the next term`, last(one) === "CS 5100 is over Spring 2027.", one.join(" | "));
@@ -116,6 +123,15 @@ async function desktop(browser) {
   await key(page, "Escape");
   const cancel = await said(page);
   check(`${where}: Escape cancels, and the course stays`, await termOf(page, "CS 5100") === "Fall 2026" && last(cancel) === "Cancelled. CS 5100 stays in Fall 2026.", cancel.join(" | "));
+
+  await pickUp(page, "CS 5100");
+  await key(page, "ArrowRight");
+  await said(page);
+  await key(page, "ArrowLeft");
+  const home = await said(page);
+  check(`${where}: Right then Left says that the course is over its current term again`, last(home) === "CS 5100 is over Fall 2026, its current term.", home.join(" | "));
+  await key(page, "Escape");
+  await said(page);
 
   await pickUp(page, "CS 5100");
   await said(page);

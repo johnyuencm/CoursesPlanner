@@ -86,6 +86,12 @@ test("a drop in the start term or outside every term says that the course stays"
   assert.equal(say("onDragOver", null), "CS 5100 is not over a term.");
 });
 
+test("over its own term, the message says that the term is the current term of the course", () => {
+  // At pickup, dnd-kit writes this message in the same task as the start message, so a user hears only this message.
+  // It is also the message when the course comes back to its own term.
+  assert.equal(say("onDragOver", fall), "CS 5100 is over Fall 2026, its current term.");
+});
+
 test("the screen reader instructions name the keys of a keyboard drag", () => {
   assert.equal(dragInstructions.draggable, "To pick up a course, press Space. Press the Left or Right arrow key to move it to the previous or next term. Press Space again to drop it, or press Escape to cancel.");
 });
