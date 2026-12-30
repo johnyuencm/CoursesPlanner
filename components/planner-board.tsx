@@ -245,12 +245,15 @@ function AuditPanel({ onApplyFix, onViewDependency }: { onApplyFix: (fix: Prereq
   const addable = addableProgramCodes(catalog.courses);
   // A plan with unmet and unverified issues gets a heading that fits both (#330 PM326-1).
   const reviews = progress.issues.filter((issue) => issue.severity === "warning").length;
-  const kicker = !reviews ? "Why is this blocked?" : reviews === progress.issues.length ? "What needs review?" : "What needs attention?";
+  const mixed = reviews > 0 && reviews < progress.issues.length;
+  const kicker = !reviews ? "Why is this blocked?" : mixed ? "What needs attention?" : "What needs review?";
+  // The mixed kicker already says "attention", so the h2 under it names the two kinds of issue (#330 UA330-2).
+  const title = mixed ? "Plan checks to resolve or review." : "Plan checks that need attention.";
   const count = `${progress.issues.length} issue${progress.issues.length === 1 ? "" : "s"}`;
   return <aside className="audit-panel" id="plan-issue-rail">
     <div className="audit-heading"><span className="section-kicker"><CircleAlert size={15} /> {kicker}</span><span className={`audit-status ${progress.issues.length ? "incomplete" : "complete"}`}>{progress.issues.length ? <Clock3 size={16} /> : <CheckCircle2 size={16} />}{progress.issues.length ? count : "No blocking issues"}</span></div>
     {/* Focus goes to the heading, so it also gives the count to a screen reader (#330 UA337-3). */}
-    <h2 id="plan-issue-heading" tabIndex={-1}>{progress.issues.length ? <>Plan checks that need attention.<span className="sr-only">{` ${count}.`}</span></> : "No plan check issues found."}</h2>
+    <h2 id="plan-issue-heading" tabIndex={-1}>{progress.issues.length ? <>{title}<span className="sr-only">{` ${count}.`}</span></> : "No plan check issues found."}</h2>
     <section className="audit-issues">{progress.issues.length ? progress.issues.map((issue, index) => {
       const fix = suggestedPrerequisiteFix(issue, plan, addable);
       const step = nextStep(issue, fix);

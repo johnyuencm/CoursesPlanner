@@ -92,7 +92,8 @@ test("the Map-tier planner shows plan checks and never says it gives a degree au
     "Corequisite checked separately: CS 2001.",
     "Prerequisite could not be verified: Course details for CS 2500 are unavailable in the cached department sources.",
     // The issue rail shows one issue of every kind, so the "audit" check above also reads the issue text.
-    "Plan checks that need attention.",
+    // The plan has unmet and unverified issues, so the rail heading names both (#330 UA330-2).
+    "Plan checks to resolve or review.",
     "CS 2100: prerequisite",
     "CS 2100: corequisite",
     "CS 2100: duplicate course",
@@ -400,7 +401,8 @@ test("the issue rail heading also gives the issue count to a screen reader (#330
       none: heading(await loadedBoard(MAP_KEY, firstTermPlan([]))),
     },
     {
-      many: 'Plan checks that need attention.<span class="sr-only"> 5 issues.</span>',
+      // PLAN_WITH_ISSUES has unmet and unverified issues (#330 UA330-2).
+      many: 'Plan checks to resolve or review.<span class="sr-only"> 5 issues.</span>',
       one: 'Plan checks that need attention.<span class="sr-only"> 1 issue.</span>',
       none: "No plan check issues found.",
     },
@@ -494,9 +496,10 @@ test("a term total with a course of unknown credits says so, not only the known 
 });
 
 test("an unverified prerequisite names a next step on the plan card and in the issue rail, under a heading for review (#173)", async () => {
-  /** The rail heading, and the Suggested line under the prerequisite message of `code` in the rail. */
+  /** The rail heading, the h2 under it without the count for a screen reader, and the Suggested line under the prerequisite message of `code` in the rail. */
   const rail = (html: string, code: string) => ({
     heading: plainText(html.match(/<div class="audit-heading"><span class="section-kicker">(.*?)<\/span>/)?.[1] ?? ""),
+    subheading: plainText(html.match(/<h2 id="plan-issue-heading"[^>]*>(.*?)<span class="sr-only">/)?.[1] ?? ""),
     suggested: plainText(html.match(new RegExp(`<strong>${code}: prerequisite</strong><p>.*?</p><p class="muted">(.*?)</p>`))?.[1] ?? ""),
   });
   // CY 5200 also accepts "graduate program admission". No plan can show it, so the student confirms it with an advisor.
@@ -511,7 +514,7 @@ test("an unverified prerequisite names a next step on the plan card and in the i
     {
       reviewOnly: { card: prerequisiteTexts(reviewOnly, "CY 5200").card, ...rail(reviewOnly, "CY 5200") },
       mixed: { review: prerequisiteTexts(mixed, "CY 5200").card, unmet: prerequisiteTexts(mixed, "CY 5065").card, ...rail(mixed, "CY 5065") },
-      unmetOnly: rail(unmetOnly, "CY 5065").heading,
+      unmetOnly: rail(unmetOnly, "CY 5065"),
       withFix: { card: prerequisiteTexts(withFix, "CY 5200").card, suggested: rail(withFix, "CY 5200").suggested },
     },
     {
@@ -519,15 +522,18 @@ test("an unverified prerequisite names a next step on the plan card and in the i
         // The card names the short cause, so the student sees it without the long rule of the rail (#330 PM326-2).
         card: "Prerequisite could not be verified: graduate program admission. Suggested: confirm it with your advisor.",
         heading: "What needs review?",
+        subheading: "Plan checks that need attention.",
         suggested: "Suggested: confirm it with your advisor.",
       },
       mixed: {
         review: "Prerequisite could not be verified: graduate program admission. Suggested: confirm it with your advisor.",
         unmet: "Prerequisite not met.",
         heading: "What needs attention?",
+        // The h2 names the two kinds of issue, so the rail does not say "attention" two times (#330 UA330-2).
+        subheading: "Plan checks to resolve or review.",
         suggested: "",
       },
-      unmetOnly: "Why is this blocked?",
+      unmetOnly: { heading: "Why is this blocked?", subheading: "Plan checks that need attention.", suggested: "" },
       withFix: { card: "Prerequisite could not be verified: graduate program admission. Suggested: add CY 5010 to Fall 2026.", suggested: "Suggested: add CY 5010 to Fall 2026." },
     },
   );
