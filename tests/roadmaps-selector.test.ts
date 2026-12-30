@@ -471,11 +471,11 @@ test("the graph inspector shows the rule tree and the prerequisite count of an e
 });
 
 /** The graph inspector on `code` in the catalog of `key`, as static markup. `plan` replaces the default plan. */
-async function inspectorMarkup(key: string, code: string, plan?: StudentPlan): Promise<string> {
+async function inspectorMarkup(key: string, code: string, plan?: StudentPlan, override?: ProgramRoadmap): Promise<string> {
   const catalog = await readProgramCatalog(key);
   function LoadedGraph() {
     const app = useAppContextValue(key);
-    return createElement(AppContext.Provider, { value: { ...app, catalog, plan: plan ?? app.plan } }, createElement(CourseGraph, { requestedFocus: code }));
+    return createElement(AppContext.Provider, { value: { ...app, catalog, plan: plan ?? app.plan } }, createElement(CourseGraph, { requestedFocus: code, roadmap: override }));
   }
   return renderToStaticMarkup(createElement(LoadedGraph));
 }
@@ -568,4 +568,13 @@ test("the inspector gives an earliest take term after the route of the path card
   // A planned alternative is on the route, so the term names it in place of ENGR 155M.
   const planned: StudentPlan = { ...emptyPlan(), semesters: [{ id: "fall", name: "Fall 2026", type: "academic", courses: [{ code: "GE 1502" }] }] };
   assert.equal(await term(planned), "After GE 1502, MATH 2341, PHYS 1155, EECE 2140");
+});
+
+test("on a roadmap the earliest take term ignores the student's plan, as the rest of the inspector does (#330 TL326-2)", async () => {
+  const key = "northeastern/data-science-ms-ptl-0da0db71be";
+  // A roadmap opens on its first program course. The map of a roadmap uses no plan, so a planned GE 1502 is not on the route.
+  const override = roadmap({ programCourseCodes: ["EECE 2150"], courses: (await readProgramCatalog(key)).courses });
+  const planned: StudentPlan = { ...emptyPlan(), semesters: [{ id: "fall", name: "Fall 2026", type: "academic", courses: [{ code: "GE 1502" }] }] };
+  const term = markupText((await inspectorMarkup(key, "EECE 2150", planned, override)).match(/<dt>Earliest take term<\/dt><dd>(.*?)<span/)?.[1] ?? "");
+  assert.equal(term, "After ENGR 155M, MATH 2341, PHYS 1155, EECE 2140");
 });

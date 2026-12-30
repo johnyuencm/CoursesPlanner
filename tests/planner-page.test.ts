@@ -382,6 +382,15 @@ test("each issue rail label names its plan check in the singular, never the kind
   }
 });
 
+test("a course not in the catalog gets no advisor step in the issue rail, on both tiers (#330 TL326-1)", async () => {
+  // A code not in the catalog is a warning, as an unverified rule is. Only an unverified rule gets "Suggested: confirm it with your advisor".
+  for (const key of [DEFAULT_CATALOG_KEY, MAP_KEY]) {
+    const html = await loadedBoard(key, PLAN_WITH_ISSUES);
+    const item = html.match(/<div class="audit-issue warning">(.*?<strong>ZZ 9999: .*?)<\/div><\/div>/)?.[1] ?? "";
+    assert.equal(plainText(item), "ZZ 9999: course not in the catalog ZZ 9999 is not in the current catalog and earns no degree credit. View ZZ 9999", `${key}: no Suggested line`);
+  }
+});
+
 /** The icon at the start of `html`: "info" or "triangle-alert" (lucide names). */
 const iconName = (html: string) => html.match(/^<svg[^>]*class="[^"]*\blucide-(info|triangle-alert)\b/)?.[1] ?? "";
 
