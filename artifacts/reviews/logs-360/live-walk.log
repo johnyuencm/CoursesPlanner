@@ -17,8 +17,16 @@ PASS 1280x800: Right in the last term, Up and Down do not move the course (no te
 PASS 1280x800: those arrow keys do not scroll the page (0/430 then 0/430)
 PASS 1280x800: Space drops the course in the last term (Dropped CS 5100 in Spring 2028.)
 PASS 1280x800: two fast Left presses (30 ms apart) move the course two terms (CS 5100 is over Fall 2027. | CS 5100 is over Summer 2027 Co-op.; now in Summer 2027 Co-op)
-PASS 1280x800: two Right presses with no wait move the course two terms (CS 5100 is over Spring 2028.; now in Spring 2028)
+PASS 1280x800: two Right presses with no wait move the course two terms (CS 5100 is over Fall 2027. | CS 5100 is over Spring 2028.; now in Spring 2028)
 PASS 1280x800: no page errors
+PASS 1280x800: a drop in a term that already has the course does not move it (Fall 2026: 1, Spring 2027: 1)
+PASS 1280x800: the drop message says that the course did not move and why (Not moved. CS 5100 is already in Spring 2027.)
+NOTE 1280x800: app alert after the duplicate drop: none
+PASS 1280x800: no page errors (duplicate)
+PASS 1280x800: a drop in a full term does not move the course (Fall 2026)
+PASS 1280x800: the drop message says that the course did not move (Not moved. CS 5100 stays in Fall 2026.)
+PASS 1280x800: the app alert gives the reason (Spring 2027 supports up to 32 planned courses.)
+PASS 1280x800: no page errors (full term)
 NOTE 390x844: board 366 px shown of 1288 px
 PASS 390x844: three Right presses go through each term, and the board scrolls (CS 5010 is over Spring 2027. | CS 5010 is over Summer 2027 Co-op. | CS 5010 is over Fall 2027.; board scrollLeft 780)
 PASS 390x844: Space drops the course in that term (Dropped CS 5010 in Fall 2027.; now in Fall 2027)
@@ -26,4 +34,4 @@ PASS 390x844: one Left press and Space move the course to the previous term (CS 
 PASS 390x844: no page errors
 PASS no live region text names an internal id
 
-23 passed, 0 failed
+30 passed, 0 failed

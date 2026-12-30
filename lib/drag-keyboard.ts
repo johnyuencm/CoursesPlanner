@@ -1,6 +1,7 @@
 import type { Active, Announcements, ClientRect, KeyboardCoordinateGetter, KeyboardSensorOptions, Over, ScreenReaderInstructions } from "@dnd-kit/core";
 
-import type { Semester } from "./types";
+import { moveCourseToSemester } from "./plan";
+import type { Semester, StudentPlan } from "./types";
 
 const ARROWS = ["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown"];
 
@@ -40,8 +41,11 @@ const term = ({ data }: Active | Over) => data.current?.semesterName;
 const stays = (active: Active) => `${code(active)} stays in ${term(active)}.`;
 const ownTerm = (active: Active, over: Over) => over.data.current?.semesterId === active.data.current?.semesterId;
 
-/** The live region messages of a drag, in plain words (#360). The defaults name the internal ids. */
-export const dragAnnouncements: Announcements = {
+/**
+ * The live region messages of a drag on this plan, in plain words (#360). The defaults name the internal ids.
+ * The drop message asks moveCourseToSemester, as the board does, because the app refuses some drops.
+ */
+export const dragAnnouncements = (plan: StudentPlan): Announcements => ({
   onDragStart: ({ active }) => `Picked up ${code(active)} in ${term(active)}.`,
   // At pickup, dnd-kit writes this message in the same task as the start message, so a user hears only this message.
   onDragOver: ({ active, over }) => {
@@ -50,10 +54,15 @@ export const dragAnnouncements: Announcements = {
   },
   onDragEnd: ({ active, over }) => {
     if (!over) return `Dropped outside the terms. ${stays(active)}`;
-    return ownTerm(active, over) ? `Dropped. ${stays(active)}` : `Dropped ${code(active)} in ${term(over)}.`;
+    const result = moveCourseToSemester(plan, code(active), active.data.current?.semesterId, over.data.current?.semesterId);
+    if (result.ok) return `Dropped ${code(active)} in ${term(over)}.`;
+    if (result.reason === "same-term") return `Dropped. ${stays(active)}`;
+    if (result.reason === "duplicate") return `Not moved. ${code(active)} is already in ${term(over)}.`;
+    // The app alert gives the reason, for example a full term, so this message does not repeat it.
+    return `Not moved. ${stays(active)}`;
   },
   onDragCancel: ({ active }) => `Cancelled. ${stays(active)}`,
-};
+});
 
 /** The hidden help text of each drag handle. It names the keys that termKeyboardCoordinates reads. */
 export const dragInstructions: ScreenReaderInstructions = {
