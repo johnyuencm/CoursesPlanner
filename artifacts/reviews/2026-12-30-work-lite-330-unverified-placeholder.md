@@ -4,6 +4,7 @@ role: implementer
 branch: claude/330-unverified-placeholder-lows
 base_sha: dff65871166c60aa74ad2dd1a112d3761964f923
 code_head_sha: 0c61097c013fcd34b3d0dd29196756bf85c9389e
+fix_round_1_code_head_sha: eb1244568972c41d107ee932dd7cbe4341ea648f
 date: 2026-12-30
 ---
 
@@ -30,9 +31,12 @@ Done when: each item is fixed, or closed with a written reason. A test pins each
 | Fixed in the code | 1, 2, 3, 4, 5, 6, 9, 10, 11, 12, 14, 15, 16, 17, 18, TP337-2, 844x390, UA337-1, UA337-2, UA337-3 |
 | Fixed with a test only (the code was correct) | 7 (TL326-1, TL326-2), TP335-1, TP335-2, TP337-1 |
 | Already fixed on master | UA335-2 |
-| Closed with a reason | 8 (TL326-6), 13, TP335-3, TP335-4, UA335-1, UA335-3, TP337-3 |
+| Closed with a reason | 8 (TL326-6), TP335-3, TP335-4, UA335-1, UA335-3, TP337-3 |
+| Moved to an owner issue | 13 (moved to #384 in fix round 1) |
 
-No item needs a human, except item 13. Item 13 is a layout choice for the owner (see the item table).
+No item needs a human. Item 13 is a layout choice for the owner, so it moved to the owner issue #384 (reason R2).
+
+Fix round 1 changes some sections of this record. The section "Fix round 1" at the end lists the changes.
 
 ## Change
 
@@ -79,7 +83,7 @@ flowchart LR
 |---|---|
 | `lib/validation.ts` | `ruleSeverity`, `requirementIssueMessage`, `requirementIssueSummary`, `corequisiteNote`. The unverified reason does not echo its headline. |
 | `lib/placeholder-course.ts` (new) | `placeholderText` and `isPlaceholderCourse` share one constant |
-| `lib/course-pages.ts` | `creditLabel` moves here. `creditsLabel` uses it. Re-export of `isPlaceholderCourse`. |
+| `lib/course-pages.ts` | `creditLabel` moves here. `creditsLabel` uses it. Re-export of `isPlaceholderCourse` (removed in fix round 1). |
 | `lib/plan.ts` | Path card why line gives the short cause. Blocked reason for an external target. |
 | `lib/catalog-view.ts` | The Credits filter keeps placeholders out |
 | `scraper/parser.ts` | The placeholder uses `placeholderText` |
@@ -88,7 +92,7 @@ flowchart LR
 | `components/target-path.tsx` | Add button names the course when the path has only the target |
 | `components/app-provider.tsx` | Toast for a path with only the target |
 | `components/courses-explorer.tsx` | Credits options leave out placeholders |
-| `components/ui.tsx` | Re-exports `creditLabel` |
+| `components/ui.tsx` | Re-exports `creditLabel` (removed in fix round 1) |
 | 10 test files | New and changed tests, see the item table |
 
 Diff of code and tests: 21 files, 419 lines added, 101 lines removed. No new dependency.
@@ -143,7 +147,7 @@ Line numbers are at the code head `0c61097`.
 | # | Item | Status | Fix | Test | Code |
 |---|---|---|---|---|---|
 | 12 | Placeholder text in one place | Fixed | `placeholderText` and `isPlaceholderCourse` share the constant `PLACEHOLDER_MARK`. The scraper calls `placeholderText`. | `tests/scraper.test.ts:267` | `lib/placeholder-course.ts:3-14`, `scraper/parser.ts:525`, `lib/course-pages.ts:19-20` |
-| 13 | Map band rule | Closed | See reason R2. | none | `lib/graph.ts:482` |
+| 13 | Map band rule | Moved to #384 | See reason R2. | none | `lib/graph.ts:482` |
 | 14 | TP332-1, UA332-1 | Fixed | The rail and the picker use one message builder, `requirementIssueMessage`. The words do not echo. The picker line has only the prerequisite rule. The picker gives a single-course corequisite in its own callout. | `tests/planner-page.test.ts:542` (:564), `tests/planner-page.test.ts:79` (:90), `tests/validation.test.ts:151` | `lib/validation.ts:81-90`, `components/course-dialogs.tsx:74-80` |
 | 15 | TP332-2 | Fixed | The drawer callout title uses the rail headline: `Prerequisite not met` or `Prerequisite could not be verified`. | `tests/planner-page.test.ts:575` | `components/course-dialogs.tsx:43` |
 | 16 | TP332-3 | Fixed | `ruleSeverity` holds the rule "locked is an error, else a warning". The picker and both rail checks call it. | `tests/planner-page.test.ts:542` (:565), `tests/planner-page.test.ts:434` | `lib/validation.ts:76-79`, `:481`, `:495`, `components/course-dialogs.tsx:79` |
@@ -185,12 +189,14 @@ Line numbers are at the code head `0c61097`.
 - **R2 (item 13).** The band choice is a layout choice for the owner. The issue says this.
   A band change also moves the real external courses, for example EECE 2150, on the map.
   The owner must decide. No code changes.
+  In fix round 1 the coordinator moved the item to the owner issue #384, "Decide: should the course map put placeholder courses in their own band?".
 - **R3 (TP335-3).** #214 kept the Audit heading `test prerequisites` on purpose.
   The test at `tests/planner-page.test.ts:63` pins that text.
 - **R4 (TP335-4).** The two texts name two different things. Both are correct.
   The rail label `course not in the catalog` names a planned code that the catalog data does not have.
   The TP335-1 test ties that label to the plan check name.
-  The card badge `Not in this catalog` names a placeholder course. The catalog data has it, without details. The glossary uses this word.
+  The card badge `Not in this catalog` names a placeholder course. The catalog data has it, without details.
+  Fix round 1 adds the entry `Placeholder course` to `GLOSSARY.md`. The entry tells the two words apart.
 - **R5 (UA335-1).** The Map heading wraps to two lines at 1280 px. The reviewer says that it reads well. No change.
 - **R6 (TP337-3).** The live check ran in Chromium only. The image has no Firefox or WebKit, and the task does not let me install browsers.
   Risk: an engine that ignores `scroll-margin-top` for `scrollIntoView` puts the count line under the top bar.
@@ -210,6 +216,7 @@ No commit or text of this branch closes those issues.
    It can also name a part of an alternative that the student already met.
    This is exact while no rule has two unverified texts. A `shortcut:` comment at `lib/validation.ts:104` records this limit.
 3. The picker line has only the prerequisite rule. The plan checks flag a corequisite after the add.
+   Fix round 1: a corequisite that is not one course gets its own Info line in the picker (TLPM330-3).
 4. The count line goes to the top, not the heading. Thus the student sees the count and the heading together.
    The 8 px gap keeps the count line clear of the top bar edge.
 5. The focus stays on the heading. Thus the next Tab goes to the first control after the heading (UA335-3).
@@ -313,10 +320,137 @@ A scan of the log folder found no token, session cookie or cookie header.
 ## Known limits
 
 1. The picker does not show a corequisite that is not a single course. No course in the current data has one. The plan checks flag it after the add.
+   Fixed in fix round 1 (TLPM330-3).
 2. The empty picker status region adds one grid gap (0.5rem) to the dialog.
 3. The Credits option change has no effect on the current data. Real 0-credit courses keep the `0` option.
+   Fix round 1 adds a unit test for it (TLPM330-4).
 4. Only the live check proves the picker status region. The fake DOM of the unit tests cannot render the dialog.
 5. At 844x390 only the top part of the first issue shows. The top bar takes 179 px of 390 px, and only 147 px are free.
 6. The 8 px gap below the top bar costs 8 px. A first issue that fits only without the gap is cut by up to 8 px.
 7. The EECE 5644 placeholder shows two rail issues, prerequisite and corequisite, with the same cause text. They are two plan checks. This is older than this branch.
 8. The live check ran in Chromium only (reason R6).
+
+## Fix round 1
+
+Input: the TL+PM review `artifacts/reviews/2026-12-30-330-tech_lead_project_manager.md` (commit `1de50f8`).
+Its verdict at the code head `0c61097` is PASS-WITH-NITS. The seat killed 19 of 20 mutants. M17 survived.
+
+New code head: `eb12445`. All logs of this round are in `artifacts/reviews/logs-330-fix1/`.
+
+```mermaid
+flowchart LR
+  R["TL+PM review: PASS-WITH-NITS"] --> F1["TLPM330-1: item 13 moved to #384"]
+  R --> F2["TLPM330-2: no action here"]
+  R --> F3["TLPM330-3: picker Info line"]
+  R --> F4["TLPM330-4: creditFilterValues and a test"]
+  R --> F5["TLPM330-5: glossary entry, R4"]
+  R --> F6["TLPM330-6: one import path"]
+```
+
+| Finding | Status | Change | Test | Code |
+|---|---|---|---|---|
+| TLPM330-1 | Done, record only | Item 13 has the status `Moved to #384`. Reason R2 names the issue. No code. | none | none |
+| TLPM330-2 | No action here | The coordinator posts the reasons for the closed items as a comment on #330 at PR time. | none | none |
+| TLPM330-3 | Fixed | A course with no single-course companion gets `corequisiteNote` as its own Info line in the picker selection box. A single-course corequisite keeps its callout and gets no line. A placeholder gets no line, because its corequisite text is its prerequisite text. | `tests/planner-page.test.ts:575` | `components/course-dialogs.tsx:66-67`, `:99` |
+| TLPM330-4 | Fixed | `creditFilterValues` in `lib/catalog-view.ts` makes the Credits options. The explorer calls it. | `tests/catalog-view.test.ts:176` | `lib/catalog-view.ts:73-76`, `components/courses-explorer.tsx:140` |
+| TLPM330-5 | Fixed | `GLOSSARY.md` has the entry `Placeholder course`, with `_Avoid_: course not in the catalog`. Reason R4 points to the entry. | none (document) | `GLOSSARY.md:32-34` |
+| TLPM330-6 | Done | Six files import `isPlaceholderCourse` from `lib/placeholder-course` and `creditLabel` from `lib/course-pages`. The two re-exports are gone. No behavior change. | typecheck, `npm test` | `lib/course-pages.ts`, `components/ui.tsx`, 5 components, `tests/scraper.test.ts` |
+
+### Commits of fix round 1
+
+| Commit | Finding |
+|---|---|
+| `688372e` | TLPM330-3 |
+| `65e8d40` | TLPM330-4 |
+| `18d296f` | TLPM330-5 |
+| `1f1fda9` | TLPM330-6 |
+| `eb12445` | TLPM330-4 (stronger fixture), code head |
+
+Diff from `0c61097` to `eb12445`, without `artifacts/`: 13 files, 67 lines added, 23 lines removed. No new dependency.
+
+### Red and green proof of fix round 1
+
+| Slice | Red | Green |
+|---|---|---|
+| TLPM330-3 | `red-tlpm330-3.log`: 1 fail. The `any` case gives no line (`any: []`). | `green-tlpm330-3.log`: 2 of 2 picker tests pass |
+| TLPM330-4 | `red-tlpm330-4.log`: the test file does not load. `lib/catalog-view` has no export `creditFilterValues`. | `green-tlpm330-4.log`: 7 of 7 pass |
+
+The first TLPM330-4 fixture had a gap. Its variable course had 1 to 4 credits, and CS 5800 also has 4.
+Thus a change that drops `maxCredits` passed. `mutant-maxcredits-first-fixture.log` shows this.
+Commit `eb12445` changes the variable course to 1 to 3 credits. Now the same change fails.
+
+### Mutants of fix round 1
+
+`mutants-fix1.sh`, `mutants-fix1.log`: 7 mutants, 7 killed.
+
+| Mutant | Test | Result |
+|---|---|---|
+| M17: the Credits options keep the placeholder 0 | `tests/catalog-view.test.ts`, "TLPM330-4" | killed, 1 fail |
+| The Credits options drop the highest value of a variable course | `tests/catalog-view.test.ts`, "TLPM330-4" | killed, 1 fail |
+| The Credits options are not sorted | `tests/catalog-view.test.ts`, "TLPM330-4" | killed, 1 fail |
+| The picker drops the corequisite line | `tests/planner-page.test.ts`, "TLPM330-3" | killed, 1 fail |
+| The corequisite line gets the warning icon | `tests/planner-page.test.ts`, "TLPM330-3" | killed, 1 fail |
+| A single-course corequisite also gets the line | `tests/planner-page.test.ts`, "TLPM330-3" | killed, 1 fail |
+| A placeholder also gets the line (the guard in `corequisiteNote` is gone) | `tests/planner-page.test.ts`, "TLPM330-3" | killed, 1 fail |
+
+### Verify of fix round 1
+
+Head `eb12445`, Node 22.23.5.
+
+| Command | Result | Log |
+|---|---|---|
+| `npm run typecheck` | exit 0 | `verify-typecheck.log` |
+| `npm test` | exit 0, 650 of 650 pass (648 before this round) | `verify-test.log` |
+| `npm run build` | exit 0, `Build complete.` | `verify-build.log` |
+| Picker live check, Chromium, `vite preview` (workerd) | exit 0, 46 pass, 0 fail, 4 s | `live-picker.log`, `live-preview.log` |
+
+The build output (`dist`, `.vinext`, `.next`, `.cloudflare`, `next-env.d.ts`, `tsconfig.tsbuildinfo`) was deleted after the live check.
+The preview server was stopped. A scan of the log folder found no token, session cookie or cookie header.
+
+### Picker live check
+
+Command: `node artifacts/reviews/logs-330-fix1/live-picker.cjs http://127.0.0.1:8894`. It runs at 1280x800 and 390x844.
+No committed catalog has a corequisite of more than one course.
+Thus the script changes the catalog response in the browser: CY 5065 gets the corequisite "CY 5001 or CY 6740". The server data does not change.
+
+| Selected course | Lines in the selection box | Status region line |
+|---|---|---|
+| CY 5065 (changed corequisite) | Info icon, `Corequisite checked separately: (CY 5001 OR CY 6740).` | warning triangle, `Prerequisite not met: CY 5010 (minimum grade C-).` and the tail, as in round 0 |
+| CY 5200 | none | Info icon, `Prerequisite could not be verified:` and the rule, as in round 0 |
+| CIS 200M (placeholder) | warning triangle, `External prerequisite. Not automatically eligible for degree credit.` No corequisite line. | Info icon, as in round 0 |
+| CS 5001 (single-course corequisite) | the external line only. The callout `CS 5001 must be taken with CS 5003.` shows. | none |
+
+The script also checks that the new line makes no sideways overflow in the selection box and the dialog body. It checks that the page has no errors.
+Screenshots: `live-picker-1280x800.png`, `live-picker-390x844.png`.
+
+### Found during the live check (not in this ticket)
+
+1. At 390x844, with CS 5001 selected, the list of matching courses is 2 px high. The selection box takes the space, so the student cannot see the search results.
+   This round adds no line for CS 5001. With the status region hidden, the list is still 2 px. Thus the round 0 status region is not the cause.
+   With CY 5065 and its new line, the list is 61 px. The `INFO` lines of `live-picker.log` give the heights.
+   It is a candidate for a new issue about the dialog layout.
+2. A Playwright `fill` just after the dialog opens can lose its value. Key presses keep the value.
+   A probe with key presses lost no value at 0, 200, 500 and 1000 ms after the open. Thus this is a test tool effect, not a product defect, as far as checked.
+   The script fills again until the value stays.
+
+### Changes to the sections above
+
+- Front matter: the new field `fix_round_1_code_head_sha`.
+- Result table and the line below it: item 13 is `Moved to an owner issue`.
+- Change table: the two re-exports have the note "removed in fix round 1".
+- Item 13 row: the status `Moved to #384`.
+- R2 names #384. R4 points to the new glossary entry.
+- Decision 3, known limits 1 and 3: each has a note about this round.
+
+### Files in `logs-330-fix1/`
+
+| File | Content |
+|---|---|
+| `red-tlpm330-3.log`, `green-tlpm330-3.log` | TLPM330-3 red and green |
+| `red-tlpm330-4.log`, `green-tlpm330-4.log` | TLPM330-4 red and green |
+| `mutant-maxcredits-first-fixture.log` | The first TLPM330-4 fixture lets a mutant pass. The new fixture kills it. |
+| `tlpm330-6-typecheck.log`, `tlpm330-6-tests.log` | Typecheck and the related test files after the import change: exit 0, 87 of 87 pass |
+| `mutants-fix1.sh`, `mutants-fix1.log` | 7 mutants, 7 killed |
+| `verify-head.txt`, `verify-typecheck.log`, `verify-test.log`, `verify-build.log` | Verify at the head |
+| `live-picker.cjs`, `live-picker.log`, `live-preview.log` | Picker live check script, result and preview server output |
+| `live-picker-1280x800.png`, `live-picker-390x844.png` | The picker with CY 5065 and its new line |

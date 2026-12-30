@@ -1,0 +1,51 @@
+TAP version 13
+# Subtest: the course picker gives a corequisite that is not one course in its own Info line (\#330 TLPM330-3)
+not ok 1 - the course picker gives a corequisite that is not one course in its own Info line (\#330 TLPM330-3)
+  ---
+  duration_ms: 38.51802
+  type: 'test'
+  location: '/home/user/workspace/CoursesPlanner/.worktrees/330/tests/planner-page.test.ts:575:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly deep-equal:
+    + actual - expected
+    
+      {
+    +   any: [],
+    -   any: [
+    -     'info: Corequisite checked separately: (CY 5001 OR CY 6740).'
+    -   ],
+        placeholder: [
+          'triangle-alert: External prerequisite. Not automatically eligible for degree credit.'
+        ],
+        single: []
+      }
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+    any:
+      0: 'info: Corequisite checked separately: (CY 5001 OR CY 6740).'
+    single:
+    placeholder:
+      0: 'triangle-alert: External prerequisite. Not automatically eligible for degree credit.'
+  actual:
+    any:
+    single:
+    placeholder:
+      0: 'triangle-alert: External prerequisite. Not automatically eligible for degree credit.'
+  operator: 'deepStrictEqual'
+  stack: |-
+    TestContext.<anonymous> (/home/user/workspace/CoursesPlanner/.worktrees/330/tests/planner-page.test.ts:589:10)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:296:3)
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 0
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 704.108345

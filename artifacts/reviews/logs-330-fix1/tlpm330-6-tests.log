@@ -1,0 +1,532 @@
+TAP version 13
+# Subtest: dependency stats lead with prereqs, unlocks, required-by pathways, and terms
+ok 1 - dependency stats lead with prereqs, unlocks, required-by pathways, and terms
+  ---
+  duration_ms: 8.785272
+  type: 'test'
+  ...
+# Subtest: catalog cards render dependency fields and an Explore focus link
+ok 2 - catalog cards render dependency fields and an Explore focus link
+  ---
+  duration_ms: 11.390478
+  type: 'test'
+  ...
+# Subtest: I can take now and Blocked filters use completed/waived plan history
+ok 3 - I can take now and Blocked filters use completed/waived plan history
+  ---
+  duration_ms: 5.194205
+  type: 'test'
+  ...
+# Subtest: No prereqs, Area, and Unlocks > N filters compose with plan+catalog state
+ok 4 - No prereqs, Area, and Unlocks > N filters compose with plan+catalog state
+  ---
+  duration_ms: 3.454307
+  type: 'test'
+  ...
+# Subtest: the Credits filter keeps a placeholder out: its 0 credits are not known (\#330 TL326-3)
+ok 5 - the Credits filter keeps a placeholder out: its 0 credits are not known (\#330 TL326-3)
+  ---
+  duration_ms: 2.989615
+  type: 'test'
+  ...
+# Subtest: the Credits options leave out a placeholder: its 0 credits are not known (\#330 TLPM330-4)
+ok 6 - the Credits options leave out a placeholder: its 0 credits are not known (\#330 TLPM330-4)
+  ---
+  duration_ms: 0.208096
+  type: 'test'
+  ...
+# Subtest: Explore focus deep-link parses course codes and is consumed once
+ok 7 - Explore focus deep-link parses course codes and is consumed once
+  ---
+  duration_ms: 0.377561
+  type: 'test'
+  ...
+# Subtest: the Audit-tier planner (MSCS Seattle) keeps its degree audit text (\#126)
+ok 8 - the Audit-tier planner (MSCS Seattle) keeps its degree audit text (\#126)
+  ---
+  duration_ms: 138.036458
+  type: 'test'
+  ...
+# Subtest: the Map-tier planner shows plan checks and never says it gives a degree audit (\#126)
+ok 9 - the Map-tier planner shows plan checks and never says it gives a degree audit (\#126)
+  ---
+  duration_ms: 79.570144
+  type: 'test'
+  ...
+# Subtest: each text that lists the plan checks lists all of them, on both tiers (\#141)
+ok 10 - each text that lists the plan checks lists all of them, on both tiers (\#141)
+  ---
+  duration_ms: 105.303042
+  type: 'test'
+  ...
+# Subtest: the Map heading is short, and on the board only the status card and the rail list the plan checks (\#214 N-c)
+ok 11 - the Map heading is short, and on the board only the status card and the rail list the plan checks (\#214 N-c)
+  ---
+  duration_ms: 11.833996
+  type: 'test'
+  ...
+# Subtest: every planner description keeps the browser-only sentence in its first 160 characters (\#141)
+ok 12 - every planner description keeps the browser-only sentence in its first 160 characters (\#141)
+  ---
+  duration_ms: 6.391732
+  type: 'test'
+  ...
+# Subtest: every Audit-tier planner description keeps its degree audit in its first 160 characters (\#330 TP335-2)
+ok 13 - every Audit-tier planner description keeps its degree audit in its first 160 characters (\#330 TP335-2)
+  ---
+  duration_ms: 0.460397
+  type: 'test'
+  ...
+# Subtest: the prerequisite chain toast points to the live audit only on an Audit-tier program (\#126)
+ok 14 - the prerequisite chain toast points to the live audit only on an Audit-tier program (\#126)
+  ---
+  duration_ms: 0.275053
+  type: 'test'
+  ...
+# Subtest: the prerequisite chain toast of a path with only the target names the add, not a path (\#330 UA326-2)
+ok 15 - the prerequisite chain toast of a path with only the target names the add, not a path (\#330 UA326-2)
+  ---
+  duration_ms: 0.100683
+  type: 'test'
+  ...
+# Subtest: while the catalog loads, the planner HTML has the loading text, which shows after the delay, and a silent status, not the unavailable text (\#140, \#212, \#226)
+ok 16 - while the catalog loads, the planner HTML has the loading text, which shows after the delay, and a silent status, not the unavailable text (\#140, \#212, \#226)
+  ---
+  duration_ms: 4.647732
+  type: 'test'
+  ...
+# Subtest: with no JavaScript, the loading box says that the course map needs JavaScript, and links to the course index (\#238)
+ok 17 - with no JavaScript, the loading box says that the course map needs JavaScript, and links to the course index (\#238)
+  ---
+  duration_ms: 2.159515
+  type: 'test'
+  ...
+# Subtest: with no JavaScript, the planner says only what is true: no loading text, and the heading and the backup panel say what needs JavaScript (\#249)
+ok 18 - with no JavaScript, the planner says only what is true: no loading text, and the heading and the backup panel say what needs JavaScript (\#249)
+  ---
+  duration_ms: 16.226879
+  type: 'test'
+  ...
+# Subtest: after the request fails, the planner says so once, and only the failure card speaks, as an alert (\#140, \#145)
+ok 19 - after the request fails, the planner says so once, and only the failure card speaks, as an alert (\#140, \#145)
+  ---
+  duration_ms: 2.947013
+  type: 'test'
+  ...
+# Subtest: the failure card says what failed and what to do in one plain sentence, not the raw error (\#145)
+ok 20 - the failure card says what failed and what to do in one plain sentence, not the raw error (\#145)
+  ---
+  duration_ms: 2.25835
+  type: 'test'
+  ...
+# Subtest: after a failure, Try again comes before the backup panel, so a phone shows it without scrolling (\#145)
+ok 21 - after a failure, Try again comes before the backup panel, so a phone shows it without scrolling (\#145)
+  ---
+  duration_ms: 2.474674
+  type: 'test'
+  ...
+# Subtest: the reason Restore backup is off is visible text that describes the button, not only a tooltip (\#145)
+ok 22 - the reason Restore backup is off is visible text that describes the button, not only a tooltip (\#145)
+  ---
+  duration_ms: 8.916841
+  type: 'test'
+  ...
+# Subtest: a disabled Restore backup always shows its reason, in every load state of the plan and the catalog (\#149)
+ok 23 - a disabled Restore backup always shows its reason, in every load state of the plan and the catalog (\#149)
+  ---
+  duration_ms: 14.457309
+  type: 'test'
+  ...
+# Subtest: while the catalog loads, a placeholder one screen tall holds the place of the board (\#144)
+ok 24 - while the catalog loads, a placeholder one screen tall holds the place of the board (\#144)
+  ---
+  duration_ms: 3.304805
+  type: 'test'
+  ...
+# Subtest: the Plan validity card text matches the plan state, on both tiers (\#141)
+ok 25 - the Plan validity card text matches the plan state, on both tiers (\#141)
+  ---
+  duration_ms: 76.537482
+  type: 'test'
+  ...
+# Subtest: each issue rail label names its plan check in the singular, never the kind id, on both tiers (\#214 N-b)
+ok 26 - each issue rail label names its plan check in the singular, never the kind id, on both tiers (\#214 N-b)
+  ---
+  duration_ms: 13.356275
+  type: 'test'
+  ...
+# Subtest: the issue rail heading also gives the issue count to a screen reader (\#330 UA337-3)
+ok 27 - the issue rail heading also gives the issue count to a screen reader (\#330 UA337-3)
+  ---
+  duration_ms: 15.453727
+  type: 'test'
+  ...
+# Subtest: a course not in the catalog gets no advisor step in the issue rail, on both tiers (\#330 TL326-1)
+ok 28 - a course not in the catalog gets no advisor step in the issue rail, on both tiers (\#330 TL326-1)
+  ---
+  duration_ms: 8.387121
+  type: 'test'
+  ...
+# Subtest: the plan card and the issue rail use the same words for an unmet and an unverified prerequisite (\#166)
+ok 29 - the plan card and the issue rail use the same words for an unmet and an unverified prerequisite (\#166)
+  ---
+  duration_ms: 6.369159
+  type: 'test'
+  ...
+# Subtest: a course that the catalog lacks shows unknown credits on the plan card and in the picker, not 0 credits (\#173)
+ok 30 - a course that the catalog lacks shows unknown credits on the plan card and in the picker, not 0 credits (\#173)
+  ---
+  duration_ms: 6.484341
+  type: 'test'
+  ...
+# Subtest: a term total with a course of unknown credits says so, not only the known sum (\#330 TL326-5)
+ok 31 - a term total with a course of unknown credits says so, not only the known sum (\#330 TL326-5)
+  ---
+  duration_ms: 6.282819
+  type: 'test'
+  ...
+# Subtest: an unverified prerequisite names a next step on the plan card and in the issue rail, under a heading for review (\#173)
+ok 32 - an unverified prerequisite names a next step on the plan card and in the issue rail, under a heading for review (\#173)
+  ---
+  duration_ms: 21.003575
+  type: 'test'
+  ...
+# Subtest: the add notice uses the issue rail's words for an unmet and an unverified prerequisite (\#166)
+ok 33 - the add notice uses the issue rail's words for an unmet and an unverified prerequisite (\#166)
+  ---
+  duration_ms: 0.362212
+  type: 'test'
+  ...
+# Subtest: the course picker uses the issue rail's words for an unmet and an unverified prerequisite (\#172)
+ok 34 - the course picker uses the issue rail's words for an unmet and an unverified prerequisite (\#172)
+  ---
+  duration_ms: 4.3793
+  type: 'test'
+  ...
+# Subtest: the course picker gives a corequisite that is not one course in its own Info line (\#330 TLPM330-3)
+ok 35 - the course picker gives a corequisite that is not one course in its own Info line (\#330 TLPM330-3)
+  ---
+  duration_ms: 2.182109
+  type: 'test'
+  ...
+# Subtest: the course drawer uses the issue rail's headline for an unmet and an unverified prerequisite (\#330 TP332-2)
+ok 36 - the course drawer uses the issue rail's headline for an unmet and an unverified prerequisite (\#330 TP332-2)
+  ---
+  duration_ms: 11.595415
+  type: 'test'
+  ...
+# Subtest: a course with an unverified prerequisite and an unmet corequisite shows the unmet rule first
+ok 37 - a course with an unverified prerequisite and an unmet corequisite shows the unmet rule first
+  ---
+  duration_ms: 5.303643
+  type: 'test'
+  ...
+# Subtest: the add notice of several courses names an unmet rule before an unverified one of an earlier course
+ok 38 - the add notice of several courses names an unmet rule before an unverified one of an earlier course
+  ---
+  duration_ms: 0.287803
+  type: 'test'
+  ...
+# Subtest: a first-term issue with many courses shows a short list of View buttons and the grade one time (\#166)
+ok 39 - a first-term issue with many courses shows a short list of View buttons and the grade one time (\#166)
+  ---
+  duration_ms: 13.023968
+  type: 'test'
+  ...
+# Subtest: on a phone, no box around the page text clips overflow except html, so Chrome does not count scroll anchoring as layout shift (\#147)
+ok 40 - on a phone, no box around the page text clips overflow except html, so Chrome does not count scroll anchoring as layout shift (\#147)
+  ---
+  duration_ms: 19.041504
+  type: 'test'
+  ...
+# Subtest: the MSCS Seattle snapshot names no calendar or unit, so it stays on semesters and semester hours
+ok 41 - the MSCS Seattle snapshot names no calendar or unit, so it stays on semesters and semester hours
+  ---
+  duration_ms: 3.458841
+  type: 'test'
+  ...
+# Subtest: a catalog snapshot accepts each known credit unit and term calendar
+ok 42 - a catalog snapshot accepts each known credit unit and term calendar
+  ---
+  duration_ms: 8.372638
+  type: 'test'
+  ...
+# Subtest: a catalog snapshot rejects an unknown credit unit or term calendar
+ok 43 - a catalog snapshot rejects an unknown credit unit or term calendar
+  ---
+  duration_ms: 17.347388
+  type: 'test'
+  ...
+# Subtest: a roadmap snapshot accepts each known credit unit and term calendar
+ok 44 - a roadmap snapshot accepts each known credit unit and term calendar
+  ---
+  duration_ms: 19.671518
+  type: 'test'
+  ...
+# Subtest: a roadmap snapshot rejects an unknown credit unit or term calendar
+ok 45 - a roadmap snapshot rejects an unknown credit unit or term calendar
+  ---
+  duration_ms: 8.907662
+  type: 'test'
+  ...
+# Subtest: a roadmap catalog keeps the roadmap's credit unit and term calendar
+ok 46 - a roadmap catalog keeps the roadmap's credit unit and term calendar
+  ---
+  duration_ms: 2.708708
+  type: 'test'
+  ...
+# Subtest: a quarter calendar gives a default plan of quarters over the same two years
+ok 47 - a quarter calendar gives a default plan of quarters over the same two years
+  ---
+  duration_ms: 0.909754
+  type: 'test'
+  ...
+# Subtest: the semester calendar keeps the MSCS default plan
+ok 48 - the semester calendar keeps the MSCS default plan
+  ---
+  duration_ms: 0.164541
+  type: 'test'
+  ...
+# Subtest: a quarter catalog places a prerequisite chain in quarters
+ok 49 - a quarter catalog places a prerequisite chain in quarters
+  ---
+  duration_ms: 27.332276
+  type: 'test'
+  ...
+# Subtest: a quarter catalog creates the next quarters when the plan runs out of terms
+ok 50 - a quarter catalog creates the next quarters when the plan runs out of terms
+  ---
+  duration_ms: 4.899707
+  type: 'test'
+  ...
+# Subtest: a quarter catalog delays a bottleneck course by one quarter
+ok 51 - a quarter catalog delays a bottleneck course by one quarter
+  ---
+  duration_ms: 2.280109
+  type: 'test'
+  ...
+# Subtest: a quarter catalog gives the same critical path through a course target
+ok 52 - a quarter catalog gives the same critical path through a course target
+  ---
+  duration_ms: 1.542383
+  type: 'test'
+  ...
+# Subtest: a Winter term name now reads in a semester catalog too, and the academic term after it is Spring
+ok 53 - a Winter term name now reads in a semester catalog too, and the academic term after it is Spring
+  ---
+  duration_ms: 0.117595
+  type: 'test'
+  ...
+# Subtest: a catalog in units counts the degree audit in units
+ok 54 - a catalog in units counts the degree audit in units
+  ---
+  duration_ms: 4.103054
+  type: 'test'
+  ...
+# Subtest: the credit limits of a plan check name the catalog's unit
+ok 55 - the credit limits of a plan check name the catalog's unit
+  ---
+  duration_ms: 2.23082
+  type: 'test'
+  ...
+# Subtest: the audit notes name the catalog's terms and unit
+ok 56 - the audit notes name the catalog's terms and unit
+  ---
+  duration_ms: 1.960828
+  type: 'test'
+  ...
+# Subtest: the typical term load is in the catalog's unit
+ok 57 - the typical term load is in the catalog's unit
+  ---
+  duration_ms: 11.587258
+  type: 'test'
+  ...
+# Subtest: with no academic term, a quarter catalog asks for a term to find the earliest quarter
+ok 58 - with no academic term, a quarter catalog asks for a term to find the earliest quarter
+  ---
+  duration_ms: 4.659839
+  type: 'test'
+  ...
+# Subtest: a course's credit label names the catalog's unit
+ok 59 - a course's credit label names the catalog's unit
+  ---
+  duration_ms: 3.713759
+  type: 'test'
+  ...
+# Subtest: every page part of a quarter catalog in quarter units says quarters and units
+ok 60 - every page part of a quarter catalog in quarter units says quarters and units
+  ---
+  duration_ms: 549.906937
+  type: 'test'
+  ...
+# Subtest: every page part of MSCS Seattle keeps its semester and credit words
+ok 61 - every page part of MSCS Seattle keeps its semester and credit words
+  ---
+  duration_ms: 165.930649
+  type: 'test'
+  ...
+# Subtest: the course status messages of a quarter catalog in quarter units say quarters and units
+ok 62 - the course status messages of a quarter catalog in quarter units say quarters and units
+  ---
+  duration_ms: 50.114616
+  type: 'test'
+  ...
+# Subtest: the course status messages of MSCS Seattle keep semesters and credits
+ok 63 - the course status messages of MSCS Seattle keep semesters and credits
+  ---
+  duration_ms: 14.527378
+  type: 'test'
+  ...
+# Subtest: an untouched default plan follows the catalog's term calendar, and a changed plan stays as it is
+ok 64 - an untouched default plan follows the catalog's term calendar, and a changed plan stays as it is
+  ---
+  duration_ms: 0.548288
+  type: 'test'
+  ...
+# Subtest: a new visitor of a quarter catalog gets the quarter default plan, and the browser saves it
+ok 65 - a new visitor of a quarter catalog gets the quarter default plan, and the browser saves it
+  ---
+  duration_ms: 9.864268
+  type: 'test'
+  ...
+# Subtest: a saved default semester plan becomes the quarter default plan in a quarter catalog
+ok 66 - a saved default semester plan becomes the quarter default plan in a quarter catalog
+  ---
+  duration_ms: 4.484446
+  type: 'test'
+  ...
+# Subtest: a saved plan with a change stays as it is in a quarter catalog
+ok 67 - a saved plan with a change stays as it is in a quarter catalog
+  ---
+  duration_ms: 4.686402
+  type: 'test'
+  ...
+# Subtest: MSCS Seattle keeps its semester default plan
+ok 68 - MSCS Seattle keeps its semester default plan
+  ---
+  duration_ms: 4.010014
+  type: 'test'
+  ...
+# Subtest: Reset gives the quarter default plan in a quarter catalog, and Undo gives the plan back
+ok 69 - Reset gives the quarter default plan in a quarter catalog, and Undo gives the plan back
+  ---
+  duration_ms: 5.317839
+  type: 'test'
+  ...
+# Subtest: a Reset before a quarter catalog loads keeps its Undo, and Undo gives the saved plan back
+ok 70 - a Reset before a quarter catalog loads keeps its Undo, and Undo gives the saved plan back
+  ---
+  duration_ms: 5.322879
+  type: 'test'
+  ...
+# Subtest: the banner Reset of unreadable saved data before a quarter catalog loads keeps its Undo, and Undo puts the saved text back
+ok 71 - the banner Reset of unreadable saved data before a quarter catalog loads keeps its Undo, and Undo puts the saved text back
+  ---
+  duration_ms: 5.846835
+  type: 'test'
+  ...
+# Subtest: after a Reset before a quarter catalog loads, the next plan change still withdraws the Undo
+ok 72 - after a Reset before a quarter catalog loads, the next plan change still withdraws the Undo
+  ---
+  duration_ms: 5.810774
+  type: 'test'
+  ...
+# Subtest: parses official MSCS Seattle program requirements from cached HTML
+ok 73 - parses official MSCS Seattle program requirements from cached HTML
+  ---
+  duration_ms: 104.526585
+  type: 'test'
+  ...
+# Subtest: parses reciprocal corequisites and grouped prerequisites from cached bulk CS HTML
+ok 74 - parses reciprocal corequisites and grouped prerequisites from cached bulk CS HTML
+  ---
+  duration_ms: 82.760872
+  type: 'test'
+  ...
+# Subtest: parses letter-grade floors that include a trailing minus
+ok 75 - parses letter-grade floors that include a trailing minus
+  ---
+  duration_ms: 0.177147
+  type: 'test'
+  ...
+# Subtest: a (Graduate)/(Undergraduate) level after a grade belongs to that grade, not a new clause
+ok 76 - a (Graduate)/(Undergraduate) level after a grade belongs to that grade, not a new clause
+  ---
+  duration_ms: 4.886812
+  type: 'test'
+  ...
+# Subtest: a grade floor after the concurrency note belongs to the course before it (\#165)
+ok 77 - a grade floor after the concurrency note belongs to the course before it (\#165)
+  ---
+  duration_ms: 0.175573
+  type: 'test'
+  ...
+# Subtest: a grade floor with no course right before it is dropped, not kept as a requirement (\#165)
+ok 78 - a grade floor with no course right before it is dropped, not kept as a requirement (\#165)
+  ---
+  duration_ms: 0.109602
+  type: 'test'
+  ...
+# Subtest: a grade floor next to an operator stays an unknown node, so the courses around it stay (past-commit review 2026-12-12 N1)
+ok 79 - a grade floor next to an operator stays an unknown node, so the courses around it stay (past-commit review 2026-12-12 N1)
+  ---
+  duration_ms: 0.194718
+  type: 'test'
+  ...
+# Subtest: a kept grade floor is its own unknown node, so the course code after it stays (past-commit review 2026-12-13 N3)
+ok 80 - a kept grade floor is its own unknown node, so the course code after it stays (past-commit review 2026-12-13 N3)
+  ---
+  duration_ms: 0.195891
+  type: 'test'
+  ...
+# Subtest: no committed catalog keeps a grade floor as its own requirement node (\#165)
+ok 81 - no committed catalog keeps a grade floor as its own requirement node (\#165)
+  ---
+  duration_ms: 7.418739
+  type: 'test'
+  ...
+# Subtest: committed catalogs hold what the parser makes from their saved requirement text
+ok 82 - committed catalogs hold what the parser makes from their saved requirement text
+  ---
+  duration_ms: 7.365388
+  type: 'test'
+  ...
+# Subtest: keeps unsupported or malformed requirement clauses explicitly unknown
+ok 83 - keeps unsupported or malformed requirement clauses explicitly unknown
+  ---
+  duration_ms: 0.16453
+  type: 'test'
+  ...
+# Subtest: builds downstream prerequisite unlocks without adding corequisite unlocks
+ok 84 - builds downstream prerequisite unlocks without adding corequisite unlocks
+  ---
+  duration_ms: 65.509779
+  type: 'test'
+  ...
+# Subtest: the scraper writes the placeholder text that the placeholder check reads, from one constant (\#330)
+ok 85 - the scraper writes the placeholder text that the placeholder check reads, from one constant (\#330)
+  ---
+  duration_ms: 64.535275
+  type: 'test'
+  ...
+# Subtest: catalog validation rejects unsafe official links and mismatched relationship indexes
+ok 86 - catalog validation rejects unsafe official links and mismatched relationship indexes
+  ---
+  duration_ms: 71.135748
+  type: 'test'
+  ...
+# Subtest: forced refresh retains usable cached sources when the catalog is offline
+ok 87 - forced refresh retains usable cached sources when the catalog is offline
+  ---
+  duration_ms: 83.998553
+  type: 'test'
+  ...
+1..87
+# tests 87
+# suites 0
+# pass 87
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 2171.874866

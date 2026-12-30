@@ -1,0 +1,22 @@
+TAP version 13
+# Subtest: the course picker uses the issue rail's words for an unmet and an unverified prerequisite (\#172)
+ok 1 - the course picker uses the issue rail's words for an unmet and an unverified prerequisite (\#172)
+  ---
+  duration_ms: 44.830139
+  type: 'test'
+  ...
+# Subtest: the course picker gives a corequisite that is not one course in its own Info line (\#330 TLPM330-3)
+ok 2 - the course picker gives a corequisite that is not one course in its own Info line (\#330 TLPM330-3)
+  ---
+  duration_ms: 10.718442
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 744.988002

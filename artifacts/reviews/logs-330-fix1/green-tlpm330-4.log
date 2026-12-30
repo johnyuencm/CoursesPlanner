@@ -1,0 +1,52 @@
+TAP version 13
+# Subtest: dependency stats lead with prereqs, unlocks, required-by pathways, and terms
+ok 1 - dependency stats lead with prereqs, unlocks, required-by pathways, and terms
+  ---
+  duration_ms: 8.951863
+  type: 'test'
+  ...
+# Subtest: catalog cards render dependency fields and an Explore focus link
+ok 2 - catalog cards render dependency fields and an Explore focus link
+  ---
+  duration_ms: 11.174155
+  type: 'test'
+  ...
+# Subtest: I can take now and Blocked filters use completed/waived plan history
+ok 3 - I can take now and Blocked filters use completed/waived plan history
+  ---
+  duration_ms: 5.208319
+  type: 'test'
+  ...
+# Subtest: No prereqs, Area, and Unlocks > N filters compose with plan+catalog state
+ok 4 - No prereqs, Area, and Unlocks > N filters compose with plan+catalog state
+  ---
+  duration_ms: 3.654323
+  type: 'test'
+  ...
+# Subtest: the Credits filter keeps a placeholder out: its 0 credits are not known (\#330 TL326-3)
+ok 5 - the Credits filter keeps a placeholder out: its 0 credits are not known (\#330 TL326-3)
+  ---
+  duration_ms: 3.094153
+  type: 'test'
+  ...
+# Subtest: the Credits options leave out a placeholder: its 0 credits are not known (\#330 TLPM330-4)
+ok 6 - the Credits options leave out a placeholder: its 0 credits are not known (\#330 TLPM330-4)
+  ---
+  duration_ms: 0.212091
+  type: 'test'
+  ...
+# Subtest: Explore focus deep-link parses course codes and is consumed once
+ok 7 - Explore focus deep-link parses course codes and is consumed once
+  ---
+  duration_ms: 0.382748
+  type: 'test'
+  ...
+1..7
+# tests 7
+# suites 0
+# pass 7
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 518.628899

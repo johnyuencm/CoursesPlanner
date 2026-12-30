@@ -1,0 +1,7 @@
+KILLED M17 the Credits options keep the placeholder 0: 1 fail, 0 pass (tests/catalog-view.test.ts, pattern "TLPM330-4")
+KILLED TLPM330-4 the Credits options drop the highest value of a variable course: 1 fail, 0 pass (tests/catalog-view.test.ts, pattern "TLPM330-4")
+KILLED TLPM330-4 the Credits options are not sorted: 1 fail, 0 pass (tests/catalog-view.test.ts, pattern "TLPM330-4")
+KILLED TLPM330-3 the picker drops the corequisite line: 1 fail, 0 pass (tests/planner-page.test.ts, pattern "TLPM330-3")
+KILLED TLPM330-3 the corequisite line gets the warning icon: 1 fail, 0 pass (tests/planner-page.test.ts, pattern "TLPM330-3")
+KILLED TLPM330-3 a single-course corequisite also gets the line: 1 fail, 0 pass (tests/planner-page.test.ts, pattern "TLPM330-3")
+KILLED TLPM330-3 a placeholder also gets the line: 1 fail, 0 pass (tests/planner-page.test.ts, pattern "TLPM330-3")
