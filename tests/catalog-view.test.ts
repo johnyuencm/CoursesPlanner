@@ -10,6 +10,7 @@ import {
   catalogTakeStatus,
   consumeExploreFocus,
   courseDependencyStats,
+  creditFilterValues,
   DEFAULT_CATALOG_FILTERS,
   filterCatalogCourses,
 } from "../lib/catalog-view";
@@ -170,6 +171,12 @@ test("the Credits filter keeps a placeholder out: its 0 credits are not known (#
     { placeholder: found("CIS 200M", "all"), placeholderAt0: found("CIS 200M", "0"), realAt0: found("CS 5003", "0") },
     { placeholder: true, placeholderAt0: false, realAt0: true },
   );
+});
+
+test("the Credits options leave out a placeholder: its 0 credits are not known (#330 TLPM330-4)", () => {
+  // CIS 200M is the scraper's placeholder and the only course here with 0 credits. A variable course gives its lowest and highest value.
+  const variable: Course = { ...course("CS 5800"), code: "CS 9990", credits: 1, maxCredits: 4 };
+  assert.deepEqual(creditFilterValues([course("CIS 200M"), course("CS 5800"), variable]), [1, 4]);
 });
 
 test("Explore focus deep-link parses course codes and is consumed once", () => {
