@@ -1,0 +1,823 @@
+PASS 1280x800 mixed plan: rail heading
+PASS 1280x800 mixed plan: CY 5200 card line
+PASS 1280x800 mixed plan: CY 5065 card line
+PASS 1280x800 mixed plan: rail heading text with the spoken count
+PASS 1280x800 drawer CY 5200: callout title
+PASS 1280x800 mixed plan: no page errors
+PASS 1280x800 picker: the status region is in the page, empty, before a selection
+PASS 1280x800 picker CY 5200: line and icon in the status region
+PASS 1280x800 picker CY 5065: line and icon in the status region
+PASS 1280x800 picker CIS 200M: line and icon in the status region
+PASS 1280x800 path card CY 5200: why title
+PASS 1280x800 path card CY 5200: the short cause shows (Path to CY 5200 Clear target Why does this need review? Prerequisite could not be verified: graduate program admission. Suggested: confirm it with your advisor. CY 5200 Target Fall 2026 CY 5200 4 cr Prerequisite could not be verified: (CS 2550 (minimum grade D-) OR CY 2550 (minimum grade D-) OR IA 5)
+PASS 1280x800 path card CY 5200: the long rule shows one time
+PASS 1280x800 path card CY 5200: the button names the course
+PASS 1280x800 path card CY 5200: toast
+PASS 1280x800 picker and path card: no page errors
+PASS 1280x800 term total: placeholder GE 1111 and CS 6954 (0 credits)
+PASS 1280x800 term total: no page errors
+PASS 1280x800 path card GE 1111: the cause shows one time
+PASS 1280x800 path card GE 1111: the card says why the path adds no course (Path to GE 1111 Clear target Why does this need review? Prerequisite could not be verified: Course details for GE 1111 are unavailable in the cached department sources. Suggested: confirm it with your advisor. GE 1111 Target GE 1111 is not in this catalog, so the path adds no course. Catalog term offerings are unknown. Earliest term packs remaining courses into your academic plan terms.)
+PASS 1280x800 path card GE 1111: no page errors
+PASS 1280x800 explorer Credits 0: CS 6954 shows (CS 6954 0 credits, CS 6955 0 credits, CS 6964 0 credits, CS 6965 0 credits, EEAM 6954 0 credits, EEAM 6955 0 credits, EEAM 6964 0 credits, EEAM 6965 0 credits)
+PASS 1280x800 explorer Credits 0: every card says 0 credits (no placeholder) (CS 6954 0 credits, CS 6955 0 credits, CS 6964 0 credits, CS 6965 0 credits, EEAM 6954 0 credits, EEAM 6955 0 credits, EEAM 6964 0 credits, EEAM 6965 0 credits)
+PASS 1280x800 explorer: no page errors
+PASS 390x844 mixed plan: rail heading
+PASS 390x844 mixed plan: CY 5200 card line
+PASS 390x844 mixed plan: CY 5065 card line
+PASS 390x844 mixed plan: rail heading text with the spoken count
+PASS 390x844 drawer CY 5200: callout title
+PASS 390x844 mixed plan: no page errors
+PASS 390x844 picker: the status region is in the page, empty, before a selection
+PASS 390x844 picker CY 5200: line and icon in the status region
+PASS 390x844 picker CY 5065: line and icon in the status region
+PASS 390x844 picker CIS 200M: line and icon in the status region
+PASS 390x844 path card CY 5200: why title
+PASS 390x844 path card CY 5200: the short cause shows (Path to CY 5200 Clear target Why does this need review? Prerequisite could not be verified: graduate program admission. Suggested: confirm it with your advisor. CY 5200 Target Fall 2026 CY 5200 4 cr Prerequisite could not be verified: (CS 2550 (minimum grade D-) OR CY 2550 (minimum grade D-) OR IA 5)
+PASS 390x844 path card CY 5200: the long rule shows one time
+PASS 390x844 path card CY 5200: the button names the course
+PASS 390x844 path card CY 5200: toast
+PASS 390x844 picker and path card: no page errors
+PASS 390x844 term total: placeholder GE 1111 and CS 6954 (0 credits)
+PASS 390x844 term total: no page errors
+PASS 390x844 path card GE 1111: the cause shows one time
+PASS 390x844 path card GE 1111: the card says why the path adds no course (Path to GE 1111 Clear target Why does this need review? Prerequisite could not be verified: Course details for GE 1111 are unavailable in the cached department sources. Suggested: confirm it with your advisor. GE 1111 Target GE 1111 is not in this catalog, so the path adds no course. Catalog term offerings are unknown. Earliest term packs remaining courses into your academic plan terms.)
+PASS 390x844 path card GE 1111: no page errors
+PASS 390x844 explorer Credits 0: CS 6954 shows (CS 6954 0 credits, CS 6955 0 credits, CS 6964 0 credits, CS 6965 0 credits, EEAM 6954 0 credits, EEAM 6955 0 credits, EEAM 6964 0 credits, EEAM 6965 0 credits)
+PASS 390x844 explorer Credits 0: every card says 0 credits (no placeholder) (CS 6954 0 credits, CS 6955 0 credits, CS 6964 0 credits, CS 6965 0 credits, EEAM 6954 0 credits, EEAM 6955 0 credits, EEAM 6964 0 credits, EEAM 6965 0 credits)
+PASS 390x844 explorer: no page errors
+PASS 390x844 Map with issues: keyboard on "Review plan checks" puts focus on the rail heading
+PASS 390x844 Map with issues: keyboard: the rail heading shows the focus ring
+PASS 390x844 Map with issues: keyboard: the count line shows below the top bar (count 186..205, top bar 179, free space to 780, viewport 844)
+PASS 390x844 Map with issues: keyboard: the rail heading shows below the top bar (heading 217..238, top bar 179, free space to 780, viewport 844)
+PASS 390x844 Map with issues: keyboard: the first issue shows in full (audit-issue error 271..401, scrollY 2361, rail scroll 0)
+PASS 390x844 Map with issues: keyboard: the heading text has the issue count (Plan checks that need attention. 5 issues.)
+PASS 390x844 Map with issues: keyboard: the next Tab goes to the first control after the heading (View CS 5001, an action of the first issue)
+PASS 390x844 Map with issues: click on "Review plan checks" puts focus on the rail heading
+PASS 390x844 Map with issues: click: the count line shows below the top bar (count 186..205, top bar 179, free space to 780, viewport 844)
+PASS 390x844 Map with issues: click: the rail heading shows below the top bar (heading 217..238, top bar 179, free space to 780, viewport 844)
+PASS 390x844 Map with issues: click: the first issue shows in full (audit-issue error 271..401, scrollY 2361, rail scroll 0)
+PASS 390x844 Map with issues: click: the heading text has the issue count (Plan checks that need attention. 5 issues.)
+PASS 390x844 Map with issues: no page errors
+PASS 390x844 Map empty plan: keyboard on "Review plan checks" puts focus on the rail heading
+PASS 390x844 Map empty plan: keyboard: the rail heading shows the focus ring
+PASS 390x844 Map empty plan: keyboard: the count line shows below the top bar (count 187..205, top bar 179, free space to 780, viewport 844)
+PASS 390x844 Map empty plan: keyboard: the rail heading shows below the top bar (heading 217..239, top bar 179, free space to 780, viewport 844)
+PASS 390x844 Map empty plan: keyboard: the "Checked" message shows in full (audit-clear 272..324, scrollY 1590, rail scroll 0)
+PASS 390x844 Map empty plan: click on "Review plan checks" puts focus on the rail heading
+PASS 390x844 Map empty plan: click: the count line shows below the top bar (count 187..205, top bar 179, free space to 780, viewport 844)
+PASS 390x844 Map empty plan: click: the rail heading shows below the top bar (heading 217..239, top bar 179, free space to 780, viewport 844)
+PASS 390x844 Map empty plan: click: the "Checked" message shows in full (audit-clear 272..324, scrollY 1590, rail scroll 0)
+PASS 390x844 Map empty plan: no page errors
+PASS 390x844 Audit with issues: keyboard on "Review audit" puts focus on the rail heading
+PASS 390x844 Audit with issues: keyboard: the rail heading shows the focus ring
+PASS 390x844 Audit with issues: keyboard: the count line shows below the top bar (count 187..205, top bar 179, free space to 780, viewport 844)
+PASS 390x844 Audit with issues: keyboard: the rail heading shows below the top bar (heading 217..239, top bar 179, free space to 780, viewport 844)
+PASS 390x844 Audit with issues: keyboard: the first issue shows in full (audit-issue error 272..402, scrollY 2302, rail scroll 0)
+PASS 390x844 Audit with issues: keyboard: the heading text has the issue count (Plan checks that need attention. 5 issues.)
+PASS 390x844 Audit with issues: keyboard: the next Tab goes to the first control after the heading (View CS 5001, an action of the first issue)
+PASS 390x844 Audit with issues: click on "Review audit" puts focus on the rail heading
+PASS 390x844 Audit with issues: click: the count line shows below the top bar (count 187..205, top bar 179, free space to 780, viewport 844)
+PASS 390x844 Audit with issues: click: the rail heading shows below the top bar (heading 217..239, top bar 179, free space to 780, viewport 844)
+PASS 390x844 Audit with issues: click: the first issue shows in full (audit-issue error 272..402, scrollY 2302, rail scroll 0)
+PASS 390x844 Audit with issues: click: the heading text has the issue count (Plan checks that need attention. 5 issues.)
+PASS 390x844 Audit with issues: no page errors
+PASS 390x844 Audit empty plan: keyboard on "Review audit" puts focus on the rail heading
+PASS 390x844 Audit empty plan: keyboard: the rail heading shows the focus ring
+PASS 390x844 Audit empty plan: keyboard: the count line shows below the top bar (count 186..205, top bar 179, free space to 780, viewport 844)
+PASS 390x844 Audit empty plan: keyboard: the rail heading shows below the top bar (heading 217..238, top bar 179, free space to 780, viewport 844)
+PASS 390x844 Audit empty plan: keyboard: the "Checked" message shows in full (audit-clear 271..323, scrollY 1549, rail scroll 0)
+PASS 390x844 Audit empty plan: click on "Review audit" puts focus on the rail heading
+PASS 390x844 Audit empty plan: click: the count line shows below the top bar (count 186..205, top bar 179, free space to 780, viewport 844)
+PASS 390x844 Audit empty plan: click: the rail heading shows below the top bar (heading 217..238, top bar 179, free space to 780, viewport 844)
+PASS 390x844 Audit empty plan: click: the "Checked" message shows in full (audit-clear 271..323, scrollY 1549, rail scroll 0)
+PASS 390x844 Audit empty plan: no page errors
+PASS 390x844 Audit long first issue EECE 5644: keyboard on "Review audit" puts focus on the rail heading
+PASS 390x844 Audit long first issue EECE 5644: keyboard: the rail heading shows the focus ring
+PASS 390x844 Audit long first issue EECE 5644: keyboard: the count line shows below the top bar (count 187..205, top bar 179, free space to 780, viewport 844)
+PASS 390x844 Audit long first issue EECE 5644: keyboard: the rail heading shows below the top bar (heading 217..239, top bar 179, free space to 780, viewport 844)
+PASS 390x844 Audit long first issue EECE 5644: keyboard: the first issue shows in full (audit-issue warning 272..379, scrollY 1767, rail scroll 0)
+PASS 390x844 Audit long first issue EECE 5644: keyboard: the heading text has the issue count (Plan checks that need attention. 2 issues.)
+PASS 390x844 Audit long first issue EECE 5644: keyboard: the next Tab goes to the first control after the heading (What this audit cannot verify)
+PASS 390x844 Audit long first issue EECE 5644: click on "Review audit" puts focus on the rail heading
+PASS 390x844 Audit long first issue EECE 5644: click: the count line shows below the top bar (count 187..205, top bar 179, free space to 780, viewport 844)
+PASS 390x844 Audit long first issue EECE 5644: click: the rail heading shows below the top bar (heading 217..239, top bar 179, free space to 780, viewport 844)
+PASS 390x844 Audit long first issue EECE 5644: click: the first issue shows in full (audit-issue warning 272..379, scrollY 1767, rail scroll 0)
+PASS 390x844 Audit long first issue EECE 5644: click: the heading text has the issue count (Plan checks that need attention. 2 issues.)
+PASS 390x844 Audit long first issue EECE 5644: no page errors
+PASS 390x844 Map long first issue EECE 2150: keyboard on "Review plan checks" puts focus on the rail heading
+PASS 390x844 Map long first issue EECE 2150: keyboard: the rail heading shows the focus ring
+PASS 390x844 Map long first issue EECE 2150: keyboard: the count line shows below the top bar (count 186..205, top bar 179, free space to 780, viewport 844)
+PASS 390x844 Map long first issue EECE 2150: keyboard: the rail heading shows below the top bar (heading 217..238, top bar 179, free space to 780, viewport 844)
+PASS 390x844 Map long first issue EECE 2150: keyboard: the first issue shows in full (audit-issue error 271..549, scrollY 1913, rail scroll 0)
+PASS 390x844 Map long first issue EECE 2150: keyboard: the heading text has the issue count (Plan checks that need attention. 1 issue.)
+PASS 390x844 Map long first issue EECE 2150: keyboard: the next Tab goes to the first control after the heading (View GE 1111, an action of the first issue)
+PASS 390x844 Map long first issue EECE 2150: click on "Review plan checks" puts focus on the rail heading
+PASS 390x844 Map long first issue EECE 2150: click: the count line shows below the top bar (count 186..205, top bar 179, free space to 780, viewport 844)
+PASS 390x844 Map long first issue EECE 2150: click: the rail heading shows below the top bar (heading 217..238, top bar 179, free space to 780, viewport 844)
+PASS 390x844 Map long first issue EECE 2150: click: the first issue shows in full (audit-issue error 271..549, scrollY 1913, rail scroll 0)
+PASS 390x844 Map long first issue EECE 2150: click: the heading text has the issue count (Plan checks that need attention. 1 issue.)
+PASS 390x844 Map long first issue EECE 2150: no page errors
+PASS 390x844 reduced motion Map with issues: keyboard on "Review plan checks" puts focus on the rail heading
+PASS 390x844 reduced motion Map with issues: keyboard: the rail heading shows the focus ring
+PASS 390x844 reduced motion Map with issues: keyboard: the count line shows below the top bar (count 186..205, top bar 179, free space to 780, viewport 844)
+PASS 390x844 reduced motion Map with issues: keyboard: the rail heading shows below the top bar (heading 217..238, top bar 179, free space to 780, viewport 844)
+PASS 390x844 reduced motion Map with issues: keyboard: the first issue shows in full (audit-issue error 271..401, scrollY 2361, rail scroll 0)
+PASS 390x844 reduced motion Map with issues: keyboard: the heading text has the issue count (Plan checks that need attention. 5 issues.)
+PASS 390x844 reduced motion Map with issues: keyboard: the next Tab goes to the first control after the heading (View CS 5001, an action of the first issue)
+PASS 390x844 reduced motion Map with issues: click on "Review plan checks" puts focus on the rail heading
+PASS 390x844 reduced motion Map with issues: click: the count line shows below the top bar (count 186..205, top bar 179, free space to 780, viewport 844)
+PASS 390x844 reduced motion Map with issues: click: the rail heading shows below the top bar (heading 217..238, top bar 179, free space to 780, viewport 844)
+PASS 390x844 reduced motion Map with issues: click: the first issue shows in full (audit-issue error 271..401, scrollY 2361, rail scroll 0)
+PASS 390x844 reduced motion Map with issues: click: the heading text has the issue count (Plan checks that need attention. 5 issues.)
+PASS 390x844 reduced motion Map with issues: no page errors
+PASS 390x844 reduced motion Map empty plan: keyboard on "Review plan checks" puts focus on the rail heading
+PASS 390x844 reduced motion Map empty plan: keyboard: the rail heading shows the focus ring
+PASS 390x844 reduced motion Map empty plan: keyboard: the count line shows below the top bar (count 187..205, top bar 179, free space to 780, viewport 844)
+PASS 390x844 reduced motion Map empty plan: keyboard: the rail heading shows below the top bar (heading 217..239, top bar 179, free space to 780, viewport 844)
+PASS 390x844 reduced motion Map empty plan: keyboard: the "Checked" message shows in full (audit-clear 272..324, scrollY 1590, rail scroll 0)
+PASS 390x844 reduced motion Map empty plan: click on "Review plan checks" puts focus on the rail heading
+PASS 390x844 reduced motion Map empty plan: click: the count line shows below the top bar (count 187..205, top bar 179, free space to 780, viewport 844)
+PASS 390x844 reduced motion Map empty plan: click: the rail heading shows below the top bar (heading 217..239, top bar 179, free space to 780, viewport 844)
+PASS 390x844 reduced motion Map empty plan: click: the "Checked" message shows in full (audit-clear 272..324, scrollY 1590, rail scroll 0)
+PASS 390x844 reduced motion Map empty plan: no page errors
+PASS 390x844 reduced motion Audit with issues: keyboard on "Review audit" puts focus on the rail heading
+PASS 390x844 reduced motion Audit with issues: keyboard: the rail heading shows the focus ring
+PASS 390x844 reduced motion Audit with issues: keyboard: the count line shows below the top bar (count 187..205, top bar 179, free space to 780, viewport 844)
+PASS 390x844 reduced motion Audit with issues: keyboard: the rail heading shows below the top bar (heading 217..239, top bar 179, free space to 780, viewport 844)
+PASS 390x844 reduced motion Audit with issues: keyboard: the first issue shows in full (audit-issue error 272..402, scrollY 2302, rail scroll 0)
+PASS 390x844 reduced motion Audit with issues: keyboard: the heading text has the issue count (Plan checks that need attention. 5 issues.)
+PASS 390x844 reduced motion Audit with issues: keyboard: the next Tab goes to the first control after the heading (View CS 5001, an action of the first issue)
+PASS 390x844 reduced motion Audit with issues: click on "Review audit" puts focus on the rail heading
+PASS 390x844 reduced motion Audit with issues: click: the count line shows below the top bar (count 187..205, top bar 179, free space to 780, viewport 844)
+PASS 390x844 reduced motion Audit with issues: click: the rail heading shows below the top bar (heading 217..239, top bar 179, free space to 780, viewport 844)
+PASS 390x844 reduced motion Audit with issues: click: the first issue shows in full (audit-issue error 272..402, scrollY 2302, rail scroll 0)
+PASS 390x844 reduced motion Audit with issues: click: the heading text has the issue count (Plan checks that need attention. 5 issues.)
+PASS 390x844 reduced motion Audit with issues: no page errors
+PASS 390x844 reduced motion Audit empty plan: keyboard on "Review audit" puts focus on the rail heading
+PASS 390x844 reduced motion Audit empty plan: keyboard: the rail heading shows the focus ring
+PASS 390x844 reduced motion Audit empty plan: keyboard: the count line shows below the top bar (count 186..205, top bar 179, free space to 780, viewport 844)
+PASS 390x844 reduced motion Audit empty plan: keyboard: the rail heading shows below the top bar (heading 217..238, top bar 179, free space to 780, viewport 844)
+PASS 390x844 reduced motion Audit empty plan: keyboard: the "Checked" message shows in full (audit-clear 271..323, scrollY 1549, rail scroll 0)
+PASS 390x844 reduced motion Audit empty plan: click on "Review audit" puts focus on the rail heading
+PASS 390x844 reduced motion Audit empty plan: click: the count line shows below the top bar (count 186..205, top bar 179, free space to 780, viewport 844)
+PASS 390x844 reduced motion Audit empty plan: click: the rail heading shows below the top bar (heading 217..238, top bar 179, free space to 780, viewport 844)
+PASS 390x844 reduced motion Audit empty plan: click: the "Checked" message shows in full (audit-clear 271..323, scrollY 1549, rail scroll 0)
+PASS 390x844 reduced motion Audit empty plan: no page errors
+PASS 390x844 reduced motion Audit long first issue EECE 5644: keyboard on "Review audit" puts focus on the rail heading
+PASS 390x844 reduced motion Audit long first issue EECE 5644: keyboard: the rail heading shows the focus ring
+PASS 390x844 reduced motion Audit long first issue EECE 5644: keyboard: the count line shows below the top bar (count 187..205, top bar 179, free space to 780, viewport 844)
+PASS 390x844 reduced motion Audit long first issue EECE 5644: keyboard: the rail heading shows below the top bar (heading 217..239, top bar 179, free space to 780, viewport 844)
+PASS 390x844 reduced motion Audit long first issue EECE 5644: keyboard: the first issue shows in full (audit-issue warning 272..379, scrollY 1767, rail scroll 0)
+PASS 390x844 reduced motion Audit long first issue EECE 5644: keyboard: the heading text has the issue count (Plan checks that need attention. 2 issues.)
+PASS 390x844 reduced motion Audit long first issue EECE 5644: keyboard: the next Tab goes to the first control after the heading (What this audit cannot verify)
+PASS 390x844 reduced motion Audit long first issue EECE 5644: click on "Review audit" puts focus on the rail heading
+PASS 390x844 reduced motion Audit long first issue EECE 5644: click: the count line shows below the top bar (count 187..205, top bar 179, free space to 780, viewport 844)
+PASS 390x844 reduced motion Audit long first issue EECE 5644: click: the rail heading shows below the top bar (heading 217..239, top bar 179, free space to 780, viewport 844)
+PASS 390x844 reduced motion Audit long first issue EECE 5644: click: the first issue shows in full (audit-issue warning 272..379, scrollY 1767, rail scroll 0)
+PASS 390x844 reduced motion Audit long first issue EECE 5644: click: the heading text has the issue count (Plan checks that need attention. 2 issues.)
+PASS 390x844 reduced motion Audit long first issue EECE 5644: no page errors
+PASS 390x844 reduced motion Map long first issue EECE 2150: keyboard on "Review plan checks" puts focus on the rail heading
+PASS 390x844 reduced motion Map long first issue EECE 2150: keyboard: the rail heading shows the focus ring
+PASS 390x844 reduced motion Map long first issue EECE 2150: keyboard: the count line shows below the top bar (count 186..205, top bar 179, free space to 780, viewport 844)
+PASS 390x844 reduced motion Map long first issue EECE 2150: keyboard: the rail heading shows below the top bar (heading 217..238, top bar 179, free space to 780, viewport 844)
+PASS 390x844 reduced motion Map long first issue EECE 2150: keyboard: the first issue shows in full (audit-issue error 271..549, scrollY 1913, rail scroll 0)
+PASS 390x844 reduced motion Map long first issue EECE 2150: keyboard: the heading text has the issue count (Plan checks that need attention. 1 issue.)
+PASS 390x844 reduced motion Map long first issue EECE 2150: keyboard: the next Tab goes to the first control after the heading (View GE 1111, an action of the first issue)
+PASS 390x844 reduced motion Map long first issue EECE 2150: click on "Review plan checks" puts focus on the rail heading
+PASS 390x844 reduced motion Map long first issue EECE 2150: click: the count line shows below the top bar (count 186..205, top bar 179, free space to 780, viewport 844)
+PASS 390x844 reduced motion Map long first issue EECE 2150: click: the rail heading shows below the top bar (heading 217..238, top bar 179, free space to 780, viewport 844)
+PASS 390x844 reduced motion Map long first issue EECE 2150: click: the first issue shows in full (audit-issue error 271..549, scrollY 1913, rail scroll 0)
+PASS 390x844 reduced motion Map long first issue EECE 2150: click: the heading text has the issue count (Plan checks that need attention. 1 issue.)
+PASS 390x844 reduced motion Map long first issue EECE 2150: no page errors
+PASS 844x390 Map with issues: keyboard on "Review plan checks" puts focus on the rail heading
+PASS 844x390 Map with issues: keyboard: the rail heading shows the focus ring
+PASS 844x390 Map with issues: keyboard: the count line shows below the top bar (count 186..205, top bar 179, free space to 326, viewport 390)
+PASS 844x390 Map with issues: keyboard: the rail heading shows below the top bar (heading 217..238, top bar 179, free space to 326, viewport 390)
+PASS 844x390 Map with issues: keyboard: the top part of the first issue shows (the count line, the heading and it need more than the 147 px free space) (audit-issue error 271..385, scrollY 1862, rail scroll 0, top bar 179, free space to 326, viewport 390)
+PASS 844x390 Map with issues: keyboard: the heading text has the issue count (Plan checks that need attention. 5 issues.)
+PASS 844x390 Map with issues: keyboard: the next Tab goes to the first control after the heading (View CS 5001, an action of the first issue)
+PASS 844x390 Map with issues: click on "Review plan checks" puts focus on the rail heading
+PASS 844x390 Map with issues: click: the count line shows below the top bar (count 186..205, top bar 179, free space to 326, viewport 390)
+PASS 844x390 Map with issues: click: the rail heading shows below the top bar (heading 217..238, top bar 179, free space to 326, viewport 390)
+PASS 844x390 Map with issues: click: the top part of the first issue shows (the count line, the heading and it need more than the 147 px free space) (audit-issue error 271..385, scrollY 1862, rail scroll 0, top bar 179, free space to 326, viewport 390)
+PASS 844x390 Map with issues: click: the heading text has the issue count (Plan checks that need attention. 5 issues.)
+PASS 844x390 Map with issues: no page errors
+PASS 844x390 Map empty plan: keyboard on "Review plan checks" puts focus on the rail heading
+PASS 844x390 Map empty plan: keyboard: the rail heading shows the focus ring
+PASS 844x390 Map empty plan: keyboard: the count line shows below the top bar (count 187..205, top bar 179, free space to 326, viewport 390)
+PASS 844x390 Map empty plan: keyboard: the rail heading shows below the top bar (heading 217..239, top bar 179, free space to 326, viewport 390)
+PASS 844x390 Map empty plan: keyboard: the "Checked" message shows in full (audit-clear 272..290, scrollY 1112, rail scroll 0)
+PASS 844x390 Map empty plan: click on "Review plan checks" puts focus on the rail heading
+PASS 844x390 Map empty plan: click: the count line shows below the top bar (count 187..205, top bar 179, free space to 326, viewport 390)
+PASS 844x390 Map empty plan: click: the rail heading shows below the top bar (heading 217..239, top bar 179, free space to 326, viewport 390)
+PASS 844x390 Map empty plan: click: the "Checked" message shows in full (audit-clear 272..290, scrollY 1112, rail scroll 0)
+PASS 844x390 Map empty plan: no page errors
+PASS 844x390 Audit with issues: keyboard on "Review audit" puts focus on the rail heading
+PASS 844x390 Audit with issues: keyboard: the rail heading shows the focus ring
+PASS 844x390 Audit with issues: keyboard: the count line shows below the top bar (count 187..205, top bar 179, free space to 326, viewport 390)
+PASS 844x390 Audit with issues: keyboard: the rail heading shows below the top bar (heading 217..239, top bar 179, free space to 326, viewport 390)
+PASS 844x390 Audit with issues: keyboard: the top part of the first issue shows (the count line, the heading and it need more than the 147 px free space) (audit-issue error 272..386, scrollY 1827, rail scroll 0, top bar 179, free space to 326, viewport 390)
+PASS 844x390 Audit with issues: keyboard: the heading text has the issue count (Plan checks that need attention. 5 issues.)
+PASS 844x390 Audit with issues: keyboard: the next Tab goes to the first control after the heading (View CS 5001, an action of the first issue)
+PASS 844x390 Audit with issues: click on "Review audit" puts focus on the rail heading
+PASS 844x390 Audit with issues: click: the count line shows below the top bar (count 187..205, top bar 179, free space to 326, viewport 390)
+PASS 844x390 Audit with issues: click: the rail heading shows below the top bar (heading 217..239, top bar 179, free space to 326, viewport 390)
+PASS 844x390 Audit with issues: click: the top part of the first issue shows (the count line, the heading and it need more than the 147 px free space) (audit-issue error 272..386, scrollY 1827, rail scroll 0, top bar 179, free space to 326, viewport 390)
+PASS 844x390 Audit with issues: click: the heading text has the issue count (Plan checks that need attention. 5 issues.)
+PASS 844x390 Audit with issues: no page errors
+PASS 844x390 Audit empty plan: keyboard on "Review audit" puts focus on the rail heading
+PASS 844x390 Audit empty plan: keyboard: the rail heading shows the focus ring
+PASS 844x390 Audit empty plan: keyboard: the count line shows below the top bar (count 186..205, top bar 179, free space to 326, viewport 390)
+PASS 844x390 Audit empty plan: keyboard: the rail heading shows below the top bar (heading 217..238, top bar 179, free space to 326, viewport 390)
+PASS 844x390 Audit empty plan: keyboard: the "Checked" message shows in full (audit-clear 271..289, scrollY 1095, rail scroll 0)
+PASS 844x390 Audit empty plan: click on "Review audit" puts focus on the rail heading
+PASS 844x390 Audit empty plan: click: the count line shows below the top bar (count 186..205, top bar 179, free space to 326, viewport 390)
+PASS 844x390 Audit empty plan: click: the rail heading shows below the top bar (heading 217..238, top bar 179, free space to 326, viewport 390)
+PASS 844x390 Audit empty plan: click: the "Checked" message shows in full (audit-clear 271..289, scrollY 1095, rail scroll 0)
+PASS 844x390 Audit empty plan: no page errors
+PASS 844x390 Audit long first issue EECE 5644: keyboard on "Review audit" puts focus on the rail heading
+PASS 844x390 Audit long first issue EECE 5644: keyboard: the rail heading shows the focus ring
+PASS 844x390 Audit long first issue EECE 5644: keyboard: the count line shows below the top bar (count 186..205, top bar 179, free space to 326, viewport 390)
+PASS 844x390 Audit long first issue EECE 5644: keyboard: the rail heading shows below the top bar (heading 217..239, top bar 179, free space to 326, viewport 390)
+PASS 844x390 Audit long first issue EECE 5644: keyboard: the top part of the first issue shows (the count line, the heading and it need more than the 147 px free space) (audit-issue warning 272..363, scrollY 1306, rail scroll 0, top bar 179, free space to 326, viewport 390)
+PASS 844x390 Audit long first issue EECE 5644: keyboard: the heading text has the issue count (Plan checks that need attention. 2 issues.)
+PASS 844x390 Audit long first issue EECE 5644: keyboard: the next Tab goes to the first control after the heading (What this audit cannot verify)
+PASS 844x390 Audit long first issue EECE 5644: click on "Review audit" puts focus on the rail heading
+PASS 844x390 Audit long first issue EECE 5644: click: the count line shows below the top bar (count 186..205, top bar 179, free space to 326, viewport 390)
+PASS 844x390 Audit long first issue EECE 5644: click: the rail heading shows below the top bar (heading 217..239, top bar 179, free space to 326, viewport 390)
+PASS 844x390 Audit long first issue EECE 5644: click: the top part of the first issue shows (the count line, the heading and it need more than the 147 px free space) (audit-issue warning 272..363, scrollY 1306, rail scroll 0, top bar 179, free space to 326, viewport 390)
+PASS 844x390 Audit long first issue EECE 5644: click: the heading text has the issue count (Plan checks that need attention. 2 issues.)
+PASS 844x390 Audit long first issue EECE 5644: no page errors
+PASS 844x390 Map long first issue EECE 2150: keyboard on "Review plan checks" puts focus on the rail heading
+PASS 844x390 Map long first issue EECE 2150: keyboard: the rail heading shows the focus ring
+PASS 844x390 Map long first issue EECE 2150: keyboard: the count line shows below the top bar (count 186..205, top bar 179, free space to 326, viewport 390)
+PASS 844x390 Map long first issue EECE 2150: keyboard: the rail heading shows below the top bar (heading 217..238, top bar 179, free space to 326, viewport 390)
+PASS 844x390 Map long first issue EECE 2150: keyboard: the top part of the first issue shows (the count line, the heading and it need more than the 147 px free space) (audit-issue error 271..417, scrollY 1428, rail scroll 0, top bar 179, free space to 326, viewport 390)
+PASS 844x390 Map long first issue EECE 2150: keyboard: the heading text has the issue count (Plan checks that need attention. 1 issue.)
+PASS 844x390 Map long first issue EECE 2150: keyboard: the next Tab goes to the first control after the heading (View GE 1111, an action of the first issue)
+PASS 844x390 Map long first issue EECE 2150: click on "Review plan checks" puts focus on the rail heading
+PASS 844x390 Map long first issue EECE 2150: click: the count line shows below the top bar (count 186..205, top bar 179, free space to 326, viewport 390)
+PASS 844x390 Map long first issue EECE 2150: click: the rail heading shows below the top bar (heading 217..238, top bar 179, free space to 326, viewport 390)
+PASS 844x390 Map long first issue EECE 2150: click: the top part of the first issue shows (the count line, the heading and it need more than the 147 px free space) (audit-issue error 271..417, scrollY 1428, rail scroll 0, top bar 179, free space to 326, viewport 390)
+PASS 844x390 Map long first issue EECE 2150: click: the heading text has the issue count (Plan checks that need attention. 1 issue.)
+PASS 844x390 Map long first issue EECE 2150: no page errors
+PASS 375x667 Map with issues: keyboard on "Review plan checks" puts focus on the rail heading
+PASS 375x667 Map with issues: keyboard: the rail heading shows the focus ring
+PASS 375x667 Map with issues: keyboard: the count line shows below the top bar (count 186..205, top bar 179, free space to 603, viewport 667)
+PASS 375x667 Map with issues: keyboard: the rail heading shows below the top bar (heading 217..238, top bar 179, free space to 603, viewport 667)
+PASS 375x667 Map with issues: keyboard: the first issue shows in full (audit-issue error 271..401, scrollY 2361, rail scroll 0)
+PASS 375x667 Map with issues: keyboard: the heading text has the issue count (Plan checks that need attention. 5 issues.)
+PASS 375x667 Map with issues: keyboard: the next Tab goes to the first control after the heading (View CS 5001, an action of the first issue)
+PASS 375x667 Map with issues: click on "Review plan checks" puts focus on the rail heading
+PASS 375x667 Map with issues: click: the count line shows below the top bar (count 186..205, top bar 179, free space to 603, viewport 667)
+PASS 375x667 Map with issues: click: the rail heading shows below the top bar (heading 217..238, top bar 179, free space to 603, viewport 667)
+PASS 375x667 Map with issues: click: the first issue shows in full (audit-issue error 271..401, scrollY 2361, rail scroll 0)
+PASS 375x667 Map with issues: click: the heading text has the issue count (Plan checks that need attention. 5 issues.)
+PASS 375x667 Map with issues: no page errors
+PASS 375x667 Map empty plan: keyboard on "Review plan checks" puts focus on the rail heading
+PASS 375x667 Map empty plan: keyboard: the rail heading shows the focus ring
+PASS 375x667 Map empty plan: keyboard: the count line shows below the top bar (count 187..205, top bar 179, free space to 603, viewport 667)
+PASS 375x667 Map empty plan: keyboard: the rail heading shows below the top bar (heading 217..239, top bar 179, free space to 603, viewport 667)
+PASS 375x667 Map empty plan: keyboard: the "Checked" message shows in full (audit-clear 272..324, scrollY 1590, rail scroll 0)
+PASS 375x667 Map empty plan: click on "Review plan checks" puts focus on the rail heading
+PASS 375x667 Map empty plan: click: the count line shows below the top bar (count 187..205, top bar 179, free space to 603, viewport 667)
+PASS 375x667 Map empty plan: click: the rail heading shows below the top bar (heading 217..239, top bar 179, free space to 603, viewport 667)
+PASS 375x667 Map empty plan: click: the "Checked" message shows in full (audit-clear 272..324, scrollY 1590, rail scroll 0)
+PASS 375x667 Map empty plan: no page errors
+PASS 375x667 Audit with issues: keyboard on "Review audit" puts focus on the rail heading
+PASS 375x667 Audit with issues: keyboard: the rail heading shows the focus ring
+PASS 375x667 Audit with issues: keyboard: the count line shows below the top bar (count 202..221, top bar 195, free space to 603, viewport 667)
+PASS 375x667 Audit with issues: keyboard: the rail heading shows below the top bar (heading 233..255, top bar 195, free space to 603, viewport 667)
+PASS 375x667 Audit with issues: keyboard: the first issue shows in full (audit-issue error 288..417, scrollY 2302, rail scroll 0)
+PASS 375x667 Audit with issues: keyboard: the heading text has the issue count (Plan checks that need attention. 5 issues.)
+PASS 375x667 Audit with issues: keyboard: the next Tab goes to the first control after the heading (View CS 5001, an action of the first issue)
+PASS 375x667 Audit with issues: click on "Review audit" puts focus on the rail heading
+PASS 375x667 Audit with issues: click: the count line shows below the top bar (count 202..221, top bar 195, free space to 603, viewport 667)
+PASS 375x667 Audit with issues: click: the rail heading shows below the top bar (heading 233..255, top bar 195, free space to 603, viewport 667)
+PASS 375x667 Audit with issues: click: the first issue shows in full (audit-issue error 288..417, scrollY 2302, rail scroll 0)
+PASS 375x667 Audit with issues: click: the heading text has the issue count (Plan checks that need attention. 5 issues.)
+PASS 375x667 Audit with issues: no page errors
+PASS 375x667 Audit empty plan: keyboard on "Review audit" puts focus on the rail heading
+PASS 375x667 Audit empty plan: keyboard: the rail heading shows the focus ring
+PASS 375x667 Audit empty plan: keyboard: the count line shows below the top bar (count 202..221, top bar 195, free space to 603, viewport 667)
+PASS 375x667 Audit empty plan: keyboard: the rail heading shows below the top bar (heading 233..254, top bar 195, free space to 603, viewport 667)
+PASS 375x667 Audit empty plan: keyboard: the "Checked" message shows in full (audit-clear 287..339, scrollY 1549, rail scroll 0)
+PASS 375x667 Audit empty plan: click on "Review audit" puts focus on the rail heading
+PASS 375x667 Audit empty plan: click: the count line shows below the top bar (count 202..221, top bar 195, free space to 603, viewport 667)
+PASS 375x667 Audit empty plan: click: the rail heading shows below the top bar (heading 233..254, top bar 195, free space to 603, viewport 667)
+PASS 375x667 Audit empty plan: click: the "Checked" message shows in full (audit-clear 287..339, scrollY 1549, rail scroll 0)
+PASS 375x667 Audit empty plan: no page errors
+PASS 375x667 Audit long first issue EECE 5644: keyboard on "Review audit" puts focus on the rail heading
+PASS 375x667 Audit long first issue EECE 5644: keyboard: the rail heading shows the focus ring
+PASS 375x667 Audit long first issue EECE 5644: keyboard: the count line shows below the top bar (count 202..221, top bar 195, free space to 603, viewport 667)
+PASS 375x667 Audit long first issue EECE 5644: keyboard: the rail heading shows below the top bar (heading 233..255, top bar 195, free space to 603, viewport 667)
+PASS 375x667 Audit long first issue EECE 5644: keyboard: the first issue shows in full (audit-issue warning 288..411, scrollY 1767, rail scroll 0)
+PASS 375x667 Audit long first issue EECE 5644: keyboard: the heading text has the issue count (Plan checks that need attention. 2 issues.)
+PASS 375x667 Audit long first issue EECE 5644: keyboard: the next Tab goes to the first control after the heading (What this audit cannot verify)
+PASS 375x667 Audit long first issue EECE 5644: click on "Review audit" puts focus on the rail heading
+PASS 375x667 Audit long first issue EECE 5644: click: the count line shows below the top bar (count 202..221, top bar 195, free space to 603, viewport 667)
+PASS 375x667 Audit long first issue EECE 5644: click: the rail heading shows below the top bar (heading 233..255, top bar 195, free space to 603, viewport 667)
+PASS 375x667 Audit long first issue EECE 5644: click: the first issue shows in full (audit-issue warning 288..411, scrollY 1767, rail scroll 0)
+PASS 375x667 Audit long first issue EECE 5644: click: the heading text has the issue count (Plan checks that need attention. 2 issues.)
+PASS 375x667 Audit long first issue EECE 5644: no page errors
+PASS 375x667 Map long first issue EECE 2150: keyboard on "Review plan checks" puts focus on the rail heading
+PASS 375x667 Map long first issue EECE 2150: keyboard: the rail heading shows the focus ring
+PASS 375x667 Map long first issue EECE 2150: keyboard: the count line shows below the top bar (count 186..205, top bar 179, free space to 603, viewport 667)
+PASS 375x667 Map long first issue EECE 2150: keyboard: the rail heading shows below the top bar (heading 217..238, top bar 179, free space to 603, viewport 667)
+PASS 375x667 Map long first issue EECE 2150: keyboard: the first issue shows in full (audit-issue error 271..549, scrollY 1913, rail scroll 0)
+PASS 375x667 Map long first issue EECE 2150: keyboard: the heading text has the issue count (Plan checks that need attention. 1 issue.)
+PASS 375x667 Map long first issue EECE 2150: keyboard: the next Tab goes to the first control after the heading (View GE 1111, an action of the first issue)
+PASS 375x667 Map long first issue EECE 2150: click on "Review plan checks" puts focus on the rail heading
+PASS 375x667 Map long first issue EECE 2150: click: the count line shows below the top bar (count 186..205, top bar 179, free space to 603, viewport 667)
+PASS 375x667 Map long first issue EECE 2150: click: the rail heading shows below the top bar (heading 217..238, top bar 179, free space to 603, viewport 667)
+PASS 375x667 Map long first issue EECE 2150: click: the first issue shows in full (audit-issue error 271..549, scrollY 1913, rail scroll 0)
+PASS 375x667 Map long first issue EECE 2150: click: the heading text has the issue count (Plan checks that need attention. 1 issue.)
+PASS 375x667 Map long first issue EECE 2150: no page errors
+PASS 360x800 Map with issues: keyboard on "Review plan checks" puts focus on the rail heading
+PASS 360x800 Map with issues: keyboard: the rail heading shows the focus ring
+PASS 360x800 Map with issues: keyboard: the count line shows below the top bar (count 187..206, top bar 179, free space to 736, viewport 800)
+PASS 360x800 Map with issues: keyboard: the rail heading shows below the top bar (heading 218..239, top bar 179, free space to 736, viewport 800)
+PASS 360x800 Map with issues: keyboard: the first issue shows in full (audit-issue error 272..402, scrollY 2378, rail scroll 0)
+PASS 360x800 Map with issues: keyboard: the heading text has the issue count (Plan checks that need attention. 5 issues.)
+PASS 360x800 Map with issues: keyboard: the next Tab goes to the first control after the heading (View CS 5001, an action of the first issue)
+PASS 360x800 Map with issues: click on "Review plan checks" puts focus on the rail heading
+PASS 360x800 Map with issues: click: the count line shows below the top bar (count 187..206, top bar 179, free space to 736, viewport 800)
+PASS 360x800 Map with issues: click: the rail heading shows below the top bar (heading 218..239, top bar 179, free space to 736, viewport 800)
+PASS 360x800 Map with issues: click: the first issue shows in full (audit-issue error 272..402, scrollY 2378, rail scroll 0)
+PASS 360x800 Map with issues: click: the heading text has the issue count (Plan checks that need attention. 5 issues.)
+PASS 360x800 Map with issues: no page errors
+PASS 360x800 Map empty plan: keyboard on "Review plan checks" puts focus on the rail heading
+PASS 360x800 Map empty plan: keyboard: the rail heading shows the focus ring
+PASS 360x800 Map empty plan: keyboard: the count line shows below the top bar (count 187..206, top bar 179, free space to 736, viewport 800)
+PASS 360x800 Map empty plan: keyboard: the rail heading shows below the top bar (heading 218..239, top bar 179, free space to 736, viewport 800)
+PASS 360x800 Map empty plan: keyboard: the "Checked" message shows in full (audit-clear 272..324, scrollY 1607, rail scroll 0)
+PASS 360x800 Map empty plan: click on "Review plan checks" puts focus on the rail heading
+PASS 360x800 Map empty plan: click: the count line shows below the top bar (count 187..206, top bar 179, free space to 736, viewport 800)
+PASS 360x800 Map empty plan: click: the rail heading shows below the top bar (heading 218..239, top bar 179, free space to 736, viewport 800)
+PASS 360x800 Map empty plan: click: the "Checked" message shows in full (audit-clear 272..324, scrollY 1607, rail scroll 0)
+PASS 360x800 Map empty plan: no page errors
+PASS 360x800 Audit with issues: keyboard on "Review audit" puts focus on the rail heading
+PASS 360x800 Audit with issues: keyboard: the rail heading shows the focus ring
+PASS 360x800 Audit with issues: keyboard: the count line shows below the top bar (count 202..221, top bar 195, free space to 736, viewport 800)
+PASS 360x800 Audit with issues: keyboard: the rail heading shows below the top bar (heading 233..255, top bar 195, free space to 736, viewport 800)
+PASS 360x800 Audit with issues: keyboard: the first issue shows in full (audit-issue error 288..417, scrollY 2354, rail scroll 0)
+PASS 360x800 Audit with issues: keyboard: the heading text has the issue count (Plan checks that need attention. 5 issues.)
+PASS 360x800 Audit with issues: keyboard: the next Tab goes to the first control after the heading (View CS 5001, an action of the first issue)
+PASS 360x800 Audit with issues: click on "Review audit" puts focus on the rail heading
+PASS 360x800 Audit with issues: click: the count line shows below the top bar (count 202..221, top bar 195, free space to 736, viewport 800)
+PASS 360x800 Audit with issues: click: the rail heading shows below the top bar (heading 233..255, top bar 195, free space to 736, viewport 800)
+PASS 360x800 Audit with issues: click: the first issue shows in full (audit-issue error 288..417, scrollY 2354, rail scroll 0)
+PASS 360x800 Audit with issues: click: the heading text has the issue count (Plan checks that need attention. 5 issues.)
+PASS 360x800 Audit with issues: no page errors
+PASS 360x800 Audit empty plan: keyboard on "Review audit" puts focus on the rail heading
+PASS 360x800 Audit empty plan: keyboard: the rail heading shows the focus ring
+PASS 360x800 Audit empty plan: keyboard: the count line shows below the top bar (count 202..221, top bar 195, free space to 736, viewport 800)
+PASS 360x800 Audit empty plan: keyboard: the rail heading shows below the top bar (heading 233..254, top bar 195, free space to 736, viewport 800)
+PASS 360x800 Audit empty plan: keyboard: the "Checked" message shows in full (audit-clear 287..339, scrollY 1601, rail scroll 0)
+PASS 360x800 Audit empty plan: click on "Review audit" puts focus on the rail heading
+PASS 360x800 Audit empty plan: click: the count line shows below the top bar (count 202..221, top bar 195, free space to 736, viewport 800)
+PASS 360x800 Audit empty plan: click: the rail heading shows below the top bar (heading 233..254, top bar 195, free space to 736, viewport 800)
+PASS 360x800 Audit empty plan: click: the "Checked" message shows in full (audit-clear 287..339, scrollY 1601, rail scroll 0)
+PASS 360x800 Audit empty plan: no page errors
+PASS 360x800 Audit long first issue EECE 5644: keyboard on "Review audit" puts focus on the rail heading
+PASS 360x800 Audit long first issue EECE 5644: keyboard: the rail heading shows the focus ring
+PASS 360x800 Audit long first issue EECE 5644: keyboard: the count line shows below the top bar (count 202..221, top bar 195, free space to 736, viewport 800)
+PASS 360x800 Audit long first issue EECE 5644: keyboard: the rail heading shows below the top bar (heading 233..255, top bar 195, free space to 736, viewport 800)
+PASS 360x800 Audit long first issue EECE 5644: keyboard: the first issue shows in full (audit-issue warning 288..411, scrollY 1819, rail scroll 0)
+PASS 360x800 Audit long first issue EECE 5644: keyboard: the heading text has the issue count (Plan checks that need attention. 2 issues.)
+PASS 360x800 Audit long first issue EECE 5644: keyboard: the next Tab goes to the first control after the heading (What this audit cannot verify)
+PASS 360x800 Audit long first issue EECE 5644: click on "Review audit" puts focus on the rail heading
+PASS 360x800 Audit long first issue EECE 5644: click: the count line shows below the top bar (count 202..221, top bar 195, free space to 736, viewport 800)
+PASS 360x800 Audit long first issue EECE 5644: click: the rail heading shows below the top bar (heading 233..255, top bar 195, free space to 736, viewport 800)
+PASS 360x800 Audit long first issue EECE 5644: click: the first issue shows in full (audit-issue warning 288..411, scrollY 1819, rail scroll 0)
+PASS 360x800 Audit long first issue EECE 5644: click: the heading text has the issue count (Plan checks that need attention. 2 issues.)
+PASS 360x800 Audit long first issue EECE 5644: no page errors
+PASS 360x800 Map long first issue EECE 2150: keyboard on "Review plan checks" puts focus on the rail heading
+PASS 360x800 Map long first issue EECE 2150: keyboard: the rail heading shows the focus ring
+PASS 360x800 Map long first issue EECE 2150: keyboard: the count line shows below the top bar (count 187..205, top bar 179, free space to 736, viewport 800)
+PASS 360x800 Map long first issue EECE 2150: keyboard: the rail heading shows below the top bar (heading 217..239, top bar 179, free space to 736, viewport 800)
+PASS 360x800 Map long first issue EECE 2150: keyboard: the first issue shows in full (audit-issue error 272..565, scrollY 1930, rail scroll 0)
+PASS 360x800 Map long first issue EECE 2150: keyboard: the heading text has the issue count (Plan checks that need attention. 1 issue.)
+PASS 360x800 Map long first issue EECE 2150: keyboard: the next Tab goes to the first control after the heading (View GE 1111, an action of the first issue)
+PASS 360x800 Map long first issue EECE 2150: click on "Review plan checks" puts focus on the rail heading
+PASS 360x800 Map long first issue EECE 2150: click: the count line shows below the top bar (count 187..205, top bar 179, free space to 736, viewport 800)
+PASS 360x800 Map long first issue EECE 2150: click: the rail heading shows below the top bar (heading 217..239, top bar 179, free space to 736, viewport 800)
+PASS 360x800 Map long first issue EECE 2150: click: the first issue shows in full (audit-issue error 272..565, scrollY 1930, rail scroll 0)
+PASS 360x800 Map long first issue EECE 2150: click: the heading text has the issue count (Plan checks that need attention. 1 issue.)
+PASS 360x800 Map long first issue EECE 2150: no page errors
+PASS 1000x800 Map with issues: keyboard on "Review plan checks" puts focus on the rail heading
+PASS 1000x800 Map with issues: keyboard: the rail heading shows the focus ring
+PASS 1000x800 Map with issues: keyboard: the count line shows below the top bar (count 102..120, top bar 94, free space to 800, viewport 800)
+PASS 1000x800 Map with issues: keyboard: the rail heading shows below the top bar (heading 132..154, top bar 94, free space to 800, viewport 800)
+PASS 1000x800 Map with issues: keyboard: the first issue shows in full (audit-issue error 187..281, scrollY 1634, rail scroll 0)
+PASS 1000x800 Map with issues: keyboard: the heading text has the issue count (Plan checks that need attention. 5 issues.)
+PASS 1000x800 Map with issues: keyboard: the next Tab goes to the first control after the heading (View CS 5001, an action of the first issue)
+PASS 1000x800 Map with issues: click on "Review plan checks" puts focus on the rail heading
+PASS 1000x800 Map with issues: click: the count line shows below the top bar (count 102..120, top bar 94, free space to 800, viewport 800)
+PASS 1000x800 Map with issues: click: the rail heading shows below the top bar (heading 132..154, top bar 94, free space to 800, viewport 800)
+PASS 1000x800 Map with issues: click: the first issue shows in full (audit-issue error 187..281, scrollY 1634, rail scroll 0)
+PASS 1000x800 Map with issues: click: the heading text has the issue count (Plan checks that need attention. 5 issues.)
+PASS 1000x800 Map with issues, rail scrolled to its end: keyboard on "Review plan checks" puts focus on the rail heading
+PASS 1000x800 Map with issues, rail scrolled to its end: keyboard: the rail heading shows the focus ring
+PASS 1000x800 Map with issues, rail scrolled to its end: keyboard: the count line shows below the top bar (count 102..120, top bar 94, free space to 800, viewport 800)
+PASS 1000x800 Map with issues, rail scrolled to its end: keyboard: the rail heading shows below the top bar (heading 132..154, top bar 94, free space to 800, viewport 800)
+PASS 1000x800 Map with issues, rail scrolled to its end: keyboard: the first issue shows in full (audit-issue error 187..281, scrollY 1634, rail scroll 0)
+PASS 1000x800 Map with issues, rail scrolled to its end: keyboard: the heading text has the issue count (Plan checks that need attention. 5 issues.)
+PASS 1000x800 Map with issues, rail scrolled to its end: keyboard: the next Tab goes to the first control after the heading (View CS 5001, an action of the first issue)
+PASS 1000x800 Map with issues, rail scrolled to its end: click on "Review plan checks" puts focus on the rail heading
+PASS 1000x800 Map with issues, rail scrolled to its end: click: the count line shows below the top bar (count 102..120, top bar 94, free space to 800, viewport 800)
+PASS 1000x800 Map with issues, rail scrolled to its end: click: the rail heading shows below the top bar (heading 132..154, top bar 94, free space to 800, viewport 800)
+PASS 1000x800 Map with issues, rail scrolled to its end: click: the first issue shows in full (audit-issue error 187..281, scrollY 1634, rail scroll 0)
+PASS 1000x800 Map with issues, rail scrolled to its end: click: the heading text has the issue count (Plan checks that need attention. 5 issues.)
+PASS 1000x800 Map with issues: no page errors
+PASS 1000x800 Map empty plan: keyboard on "Review plan checks" puts focus on the rail heading
+PASS 1000x800 Map empty plan: keyboard: the rail heading shows the focus ring
+PASS 1000x800 Map empty plan: keyboard: the count line shows below the top bar (count 102..120, top bar 94, free space to 800, viewport 800)
+PASS 1000x800 Map empty plan: keyboard: the rail heading shows below the top bar (heading 132..154, top bar 94, free space to 800, viewport 800)
+PASS 1000x800 Map empty plan: keyboard: the "Checked" message shows in full (audit-clear 187..205, scrollY 1028, rail scroll 0)
+PASS 1000x800 Map empty plan: click on "Review plan checks" puts focus on the rail heading
+PASS 1000x800 Map empty plan: click: the count line shows below the top bar (count 102..120, top bar 94, free space to 800, viewport 800)
+PASS 1000x800 Map empty plan: click: the rail heading shows below the top bar (heading 132..154, top bar 94, free space to 800, viewport 800)
+PASS 1000x800 Map empty plan: click: the "Checked" message shows in full (audit-clear 187..205, scrollY 1028, rail scroll 0)
+PASS 1000x800 Map empty plan, rail scrolled to its end: keyboard on "Review plan checks" puts focus on the rail heading
+PASS 1000x800 Map empty plan, rail scrolled to its end: keyboard: the rail heading shows the focus ring
+PASS 1000x800 Map empty plan, rail scrolled to its end: keyboard: the count line shows below the top bar (count 102..120, top bar 94, free space to 800, viewport 800)
+PASS 1000x800 Map empty plan, rail scrolled to its end: keyboard: the rail heading shows below the top bar (heading 132..154, top bar 94, free space to 800, viewport 800)
+PASS 1000x800 Map empty plan, rail scrolled to its end: keyboard: the "Checked" message shows in full (audit-clear 187..205, scrollY 1028, rail scroll 0)
+PASS 1000x800 Map empty plan, rail scrolled to its end: click on "Review plan checks" puts focus on the rail heading
+PASS 1000x800 Map empty plan, rail scrolled to its end: click: the count line shows below the top bar (count 102..120, top bar 94, free space to 800, viewport 800)
+PASS 1000x800 Map empty plan, rail scrolled to its end: click: the rail heading shows below the top bar (heading 132..154, top bar 94, free space to 800, viewport 800)
+PASS 1000x800 Map empty plan, rail scrolled to its end: click: the "Checked" message shows in full (audit-clear 187..205, scrollY 1028, rail scroll 0)
+PASS 1000x800 Map empty plan: no page errors
+PASS 1000x800 Audit with issues: keyboard on "Review audit" puts focus on the rail heading
+PASS 1000x800 Audit with issues: keyboard: the rail heading shows the focus ring
+PASS 1000x800 Audit with issues: keyboard: the count line shows below the top bar (count 102..121, top bar 94, free space to 800, viewport 800)
+PASS 1000x800 Audit with issues: keyboard: the rail heading shows below the top bar (heading 133..155, top bar 94, free space to 800, viewport 800)
+PASS 1000x800 Audit with issues: keyboard: the first issue shows in full (audit-issue error 188..281, scrollY 1581, rail scroll 0)
+PASS 1000x800 Audit with issues: keyboard: the heading text has the issue count (Plan checks that need attention. 5 issues.)
+PASS 1000x800 Audit with issues: keyboard: the next Tab goes to the first control after the heading (View CS 5001, an action of the first issue)
+PASS 1000x800 Audit with issues: click on "Review audit" puts focus on the rail heading
+PASS 1000x800 Audit with issues: click: the count line shows below the top bar (count 102..121, top bar 94, free space to 800, viewport 800)
+PASS 1000x800 Audit with issues: click: the rail heading shows below the top bar (heading 133..155, top bar 94, free space to 800, viewport 800)
+PASS 1000x800 Audit with issues: click: the first issue shows in full (audit-issue error 188..281, scrollY 1581, rail scroll 0)
+PASS 1000x800 Audit with issues: click: the heading text has the issue count (Plan checks that need attention. 5 issues.)
+PASS 1000x800 Audit with issues, rail scrolled to its end: keyboard on "Review audit" puts focus on the rail heading
+PASS 1000x800 Audit with issues, rail scrolled to its end: keyboard: the rail heading shows the focus ring
+PASS 1000x800 Audit with issues, rail scrolled to its end: keyboard: the count line shows below the top bar (count 102..121, top bar 94, free space to 800, viewport 800)
+PASS 1000x800 Audit with issues, rail scrolled to its end: keyboard: the rail heading shows below the top bar (heading 133..155, top bar 94, free space to 800, viewport 800)
+PASS 1000x800 Audit with issues, rail scrolled to its end: keyboard: the first issue shows in full (audit-issue error 188..281, scrollY 1581, rail scroll 0)
+PASS 1000x800 Audit with issues, rail scrolled to its end: keyboard: the heading text has the issue count (Plan checks that need attention. 5 issues.)
+PASS 1000x800 Audit with issues, rail scrolled to its end: keyboard: the next Tab goes to the first control after the heading (View CS 5001, an action of the first issue)
+PASS 1000x800 Audit with issues, rail scrolled to its end: click on "Review audit" puts focus on the rail heading
+PASS 1000x800 Audit with issues, rail scrolled to its end: click: the count line shows below the top bar (count 102..121, top bar 94, free space to 800, viewport 800)
+PASS 1000x800 Audit with issues, rail scrolled to its end: click: the rail heading shows below the top bar (heading 133..155, top bar 94, free space to 800, viewport 800)
+PASS 1000x800 Audit with issues, rail scrolled to its end: click: the first issue shows in full (audit-issue error 188..281, scrollY 1581, rail scroll 0)
+PASS 1000x800 Audit with issues, rail scrolled to its end: click: the heading text has the issue count (Plan checks that need attention. 5 issues.)
+PASS 1000x800 Audit with issues: no page errors
+PASS 1000x800 Audit empty plan: keyboard on "Review audit" puts focus on the rail heading
+PASS 1000x800 Audit empty plan: keyboard: the rail heading shows the focus ring
+PASS 1000x800 Audit empty plan: keyboard: the count line shows below the top bar (count 102..121, top bar 94, free space to 800, viewport 800)
+PASS 1000x800 Audit empty plan: keyboard: the rail heading shows below the top bar (heading 133..154, top bar 94, free space to 800, viewport 800)
+PASS 1000x800 Audit empty plan: keyboard: the "Checked" message shows in full (audit-clear 187..205, scrollY 993, rail scroll 0)
+PASS 1000x800 Audit empty plan: click on "Review audit" puts focus on the rail heading
+PASS 1000x800 Audit empty plan: click: the count line shows below the top bar (count 102..121, top bar 94, free space to 800, viewport 800)
+PASS 1000x800 Audit empty plan: click: the rail heading shows below the top bar (heading 133..154, top bar 94, free space to 800, viewport 800)
+PASS 1000x800 Audit empty plan: click: the "Checked" message shows in full (audit-clear 187..205, scrollY 993, rail scroll 0)
+PASS 1000x800 Audit empty plan, rail scrolled to its end: keyboard on "Review audit" puts focus on the rail heading
+PASS 1000x800 Audit empty plan, rail scrolled to its end: keyboard: the rail heading shows the focus ring
+PASS 1000x800 Audit empty plan, rail scrolled to its end: keyboard: the count line shows below the top bar (count 102..121, top bar 94, free space to 800, viewport 800)
+PASS 1000x800 Audit empty plan, rail scrolled to its end: keyboard: the rail heading shows below the top bar (heading 133..154, top bar 94, free space to 800, viewport 800)
+PASS 1000x800 Audit empty plan, rail scrolled to its end: keyboard: the "Checked" message shows in full (audit-clear 187..205, scrollY 993, rail scroll 0)
+PASS 1000x800 Audit empty plan, rail scrolled to its end: click on "Review audit" puts focus on the rail heading
+PASS 1000x800 Audit empty plan, rail scrolled to its end: click: the count line shows below the top bar (count 102..121, top bar 94, free space to 800, viewport 800)
+PASS 1000x800 Audit empty plan, rail scrolled to its end: click: the rail heading shows below the top bar (heading 133..154, top bar 94, free space to 800, viewport 800)
+PASS 1000x800 Audit empty plan, rail scrolled to its end: click: the "Checked" message shows in full (audit-clear 187..205, scrollY 993, rail scroll 0)
+PASS 1000x800 Audit empty plan: no page errors
+PASS 1000x800 Audit long first issue EECE 5644: keyboard on "Review audit" puts focus on the rail heading
+PASS 1000x800 Audit long first issue EECE 5644: keyboard: the rail heading shows the focus ring
+PASS 1000x800 Audit long first issue EECE 5644: keyboard: the count line shows below the top bar (count 102..121, top bar 94, free space to 800, viewport 800)
+PASS 1000x800 Audit long first issue EECE 5644: keyboard: the rail heading shows below the top bar (heading 133..154, top bar 94, free space to 800, viewport 800)
+PASS 1000x800 Audit long first issue EECE 5644: keyboard: the first issue shows in full (audit-issue warning 187..279, scrollY 1183, rail scroll 0)
+PASS 1000x800 Audit long first issue EECE 5644: keyboard: the heading text has the issue count (Plan checks that need attention. 2 issues.)
+PASS 1000x800 Audit long first issue EECE 5644: keyboard: the next Tab goes to the first control after the heading (What this audit cannot verify)
+PASS 1000x800 Audit long first issue EECE 5644: click on "Review audit" puts focus on the rail heading
+PASS 1000x800 Audit long first issue EECE 5644: click: the count line shows below the top bar (count 102..121, top bar 94, free space to 800, viewport 800)
+PASS 1000x800 Audit long first issue EECE 5644: click: the rail heading shows below the top bar (heading 133..154, top bar 94, free space to 800, viewport 800)
+PASS 1000x800 Audit long first issue EECE 5644: click: the first issue shows in full (audit-issue warning 187..279, scrollY 1183, rail scroll 0)
+PASS 1000x800 Audit long first issue EECE 5644: click: the heading text has the issue count (Plan checks that need attention. 2 issues.)
+PASS 1000x800 Audit long first issue EECE 5644, rail scrolled to its end: keyboard on "Review audit" puts focus on the rail heading
+PASS 1000x800 Audit long first issue EECE 5644, rail scrolled to its end: keyboard: the rail heading shows the focus ring
+PASS 1000x800 Audit long first issue EECE 5644, rail scrolled to its end: keyboard: the count line shows below the top bar (count 102..121, top bar 94, free space to 800, viewport 800)
+PASS 1000x800 Audit long first issue EECE 5644, rail scrolled to its end: keyboard: the rail heading shows below the top bar (heading 133..154, top bar 94, free space to 800, viewport 800)
+PASS 1000x800 Audit long first issue EECE 5644, rail scrolled to its end: keyboard: the first issue shows in full (audit-issue warning 187..279, scrollY 1183, rail scroll 0)
+PASS 1000x800 Audit long first issue EECE 5644, rail scrolled to its end: keyboard: the heading text has the issue count (Plan checks that need attention. 2 issues.)
+PASS 1000x800 Audit long first issue EECE 5644, rail scrolled to its end: keyboard: the next Tab goes to the first control after the heading (What this audit cannot verify)
+PASS 1000x800 Audit long first issue EECE 5644, rail scrolled to its end: click on "Review audit" puts focus on the rail heading
+PASS 1000x800 Audit long first issue EECE 5644, rail scrolled to its end: click: the count line shows below the top bar (count 102..121, top bar 94, free space to 800, viewport 800)
+PASS 1000x800 Audit long first issue EECE 5644, rail scrolled to its end: click: the rail heading shows below the top bar (heading 133..154, top bar 94, free space to 800, viewport 800)
+PASS 1000x800 Audit long first issue EECE 5644, rail scrolled to its end: click: the first issue shows in full (audit-issue warning 187..279, scrollY 1183, rail scroll 0)
+PASS 1000x800 Audit long first issue EECE 5644, rail scrolled to its end: click: the heading text has the issue count (Plan checks that need attention. 2 issues.)
+PASS 1000x800 Audit long first issue EECE 5644: no page errors
+PASS 1000x800 Map long first issue EECE 2150: keyboard on "Review plan checks" puts focus on the rail heading
+PASS 1000x800 Map long first issue EECE 2150: keyboard: the rail heading shows the focus ring
+PASS 1000x800 Map long first issue EECE 2150: keyboard: the count line shows below the top bar (count 102..121, top bar 94, free space to 800, viewport 800)
+PASS 1000x800 Map long first issue EECE 2150: keyboard: the rail heading shows below the top bar (heading 133..154, top bar 94, free space to 800, viewport 800)
+PASS 1000x800 Map long first issue EECE 2150: keyboard: the first issue shows in full (audit-issue error 187..313, scrollY 1257, rail scroll 0)
+PASS 1000x800 Map long first issue EECE 2150: keyboard: the heading text has the issue count (Plan checks that need attention. 1 issue.)
+PASS 1000x800 Map long first issue EECE 2150: keyboard: the next Tab goes to the first control after the heading (View GE 1111, an action of the first issue)
+PASS 1000x800 Map long first issue EECE 2150: click on "Review plan checks" puts focus on the rail heading
+PASS 1000x800 Map long first issue EECE 2150: click: the count line shows below the top bar (count 102..121, top bar 94, free space to 800, viewport 800)
+PASS 1000x800 Map long first issue EECE 2150: click: the rail heading shows below the top bar (heading 133..154, top bar 94, free space to 800, viewport 800)
+PASS 1000x800 Map long first issue EECE 2150: click: the first issue shows in full (audit-issue error 187..313, scrollY 1257, rail scroll 0)
+PASS 1000x800 Map long first issue EECE 2150: click: the heading text has the issue count (Plan checks that need attention. 1 issue.)
+PASS 1000x800 Map long first issue EECE 2150, rail scrolled to its end: keyboard on "Review plan checks" puts focus on the rail heading
+PASS 1000x800 Map long first issue EECE 2150, rail scrolled to its end: keyboard: the rail heading shows the focus ring
+PASS 1000x800 Map long first issue EECE 2150, rail scrolled to its end: keyboard: the count line shows below the top bar (count 102..121, top bar 94, free space to 800, viewport 800)
+PASS 1000x800 Map long first issue EECE 2150, rail scrolled to its end: keyboard: the rail heading shows below the top bar (heading 133..154, top bar 94, free space to 800, viewport 800)
+PASS 1000x800 Map long first issue EECE 2150, rail scrolled to its end: keyboard: the first issue shows in full (audit-issue error 187..313, scrollY 1257, rail scroll 0)
+PASS 1000x800 Map long first issue EECE 2150, rail scrolled to its end: keyboard: the heading text has the issue count (Plan checks that need attention. 1 issue.)
+PASS 1000x800 Map long first issue EECE 2150, rail scrolled to its end: keyboard: the next Tab goes to the first control after the heading (View GE 1111, an action of the first issue)
+PASS 1000x800 Map long first issue EECE 2150, rail scrolled to its end: click on "Review plan checks" puts focus on the rail heading
+PASS 1000x800 Map long first issue EECE 2150, rail scrolled to its end: click: the count line shows below the top bar (count 102..121, top bar 94, free space to 800, viewport 800)
+PASS 1000x800 Map long first issue EECE 2150, rail scrolled to its end: click: the rail heading shows below the top bar (heading 133..154, top bar 94, free space to 800, viewport 800)
+PASS 1000x800 Map long first issue EECE 2150, rail scrolled to its end: click: the first issue shows in full (audit-issue error 187..313, scrollY 1257, rail scroll 0)
+PASS 1000x800 Map long first issue EECE 2150, rail scrolled to its end: click: the heading text has the issue count (Plan checks that need attention. 1 issue.)
+PASS 1000x800 Map long first issue EECE 2150: no page errors
+PASS 1280x800 Map with issues: keyboard on "Review plan checks" puts focus on the rail heading
+PASS 1280x800 Map with issues: keyboard: the rail heading shows the focus ring
+PASS 1280x800 Map with issues: keyboard: the count line shows below the top bar (count 97..116, top bar 65, free space to 800, viewport 800)
+PASS 1280x800 Map with issues: keyboard: the rail heading shows below the top bar (heading 128..149, top bar 65, free space to 800, viewport 800)
+PASS 1280x800 Map with issues: keyboard: the first issue shows in full (audit-issue error 182..292, scrollY 516, rail scroll 0)
+PASS 1280x800 Map with issues: keyboard: the heading text has the issue count (Plan checks that need attention. 5 issues.)
+PASS 1280x800 Map with issues: keyboard: the next Tab goes to the first control after the heading (View CS 5001, an action of the first issue)
+PASS 1280x800 Map with issues: click on "Review plan checks" puts focus on the rail heading
+PASS 1280x800 Map with issues: click: the count line shows below the top bar (count 97..116, top bar 65, free space to 800, viewport 800)
+PASS 1280x800 Map with issues: click: the rail heading shows below the top bar (heading 128..149, top bar 65, free space to 800, viewport 800)
+PASS 1280x800 Map with issues: click: the first issue shows in full (audit-issue error 182..292, scrollY 516, rail scroll 0)
+PASS 1280x800 Map with issues: click: the heading text has the issue count (Plan checks that need attention. 5 issues.)
+PASS 1280x800 Map with issues, rail scrolled to its end: keyboard on "Review plan checks" puts focus on the rail heading
+PASS 1280x800 Map with issues, rail scrolled to its end: keyboard: the rail heading shows the focus ring
+PASS 1280x800 Map with issues, rail scrolled to its end: keyboard: the count line shows below the top bar (count 97..116, top bar 65, free space to 800, viewport 800)
+PASS 1280x800 Map with issues, rail scrolled to its end: keyboard: the rail heading shows below the top bar (heading 128..149, top bar 65, free space to 800, viewport 800)
+PASS 1280x800 Map with issues, rail scrolled to its end: keyboard: the first issue shows in full (audit-issue error 182..292, scrollY 516, rail scroll 0)
+PASS 1280x800 Map with issues, rail scrolled to its end: keyboard: the heading text has the issue count (Plan checks that need attention. 5 issues.)
+PASS 1280x800 Map with issues, rail scrolled to its end: keyboard: the next Tab goes to the first control after the heading (View CS 5001, an action of the first issue)
+PASS 1280x800 Map with issues, rail scrolled to its end: click on "Review plan checks" puts focus on the rail heading
+PASS 1280x800 Map with issues, rail scrolled to its end: click: the count line shows below the top bar (count 97..116, top bar 65, free space to 800, viewport 800)
+PASS 1280x800 Map with issues, rail scrolled to its end: click: the rail heading shows below the top bar (heading 128..149, top bar 65, free space to 800, viewport 800)
+PASS 1280x800 Map with issues, rail scrolled to its end: click: the first issue shows in full (audit-issue error 182..292, scrollY 516, rail scroll 0)
+PASS 1280x800 Map with issues, rail scrolled to its end: click: the heading text has the issue count (Plan checks that need attention. 5 issues.)
+PASS 1280x800 Map with issues: no page errors
+PASS 1280x800 Map empty plan: keyboard on "Review plan checks" puts focus on the rail heading
+PASS 1280x800 Map empty plan: keyboard: the rail heading shows the focus ring
+PASS 1280x800 Map empty plan: keyboard: the count line shows below the top bar (count 73..92, top bar 65, free space to 800, viewport 800)
+PASS 1280x800 Map empty plan: keyboard: the rail heading shows below the top bar (heading 104..125, top bar 65, free space to 800, viewport 800)
+PASS 1280x800 Map empty plan: keyboard: the "Checked" message shows in full (audit-clear 158..228, scrollY 516, rail scroll 0)
+PASS 1280x800 Map empty plan: click on "Review plan checks" puts focus on the rail heading
+PASS 1280x800 Map empty plan: click: the count line shows below the top bar (count 73..92, top bar 65, free space to 800, viewport 800)
+PASS 1280x800 Map empty plan: click: the rail heading shows below the top bar (heading 104..125, top bar 65, free space to 800, viewport 800)
+PASS 1280x800 Map empty plan: click: the "Checked" message shows in full (audit-clear 158..228, scrollY 516, rail scroll 0)
+PASS 1280x800 Map empty plan, rail scrolled to its end: keyboard on "Review plan checks" puts focus on the rail heading
+PASS 1280x800 Map empty plan, rail scrolled to its end: keyboard: the rail heading shows the focus ring
+PASS 1280x800 Map empty plan, rail scrolled to its end: keyboard: the count line shows below the top bar (count 73..92, top bar 65, free space to 800, viewport 800)
+PASS 1280x800 Map empty plan, rail scrolled to its end: keyboard: the rail heading shows below the top bar (heading 104..125, top bar 65, free space to 800, viewport 800)
+PASS 1280x800 Map empty plan, rail scrolled to its end: keyboard: the "Checked" message shows in full (audit-clear 158..228, scrollY 516, rail scroll 0)
+PASS 1280x800 Map empty plan, rail scrolled to its end: click on "Review plan checks" puts focus on the rail heading
+PASS 1280x800 Map empty plan, rail scrolled to its end: click: the count line shows below the top bar (count 73..92, top bar 65, free space to 800, viewport 800)
+PASS 1280x800 Map empty plan, rail scrolled to its end: click: the rail heading shows below the top bar (heading 104..125, top bar 65, free space to 800, viewport 800)
+PASS 1280x800 Map empty plan, rail scrolled to its end: click: the "Checked" message shows in full (audit-clear 158..228, scrollY 516, rail scroll 0)
+PASS 1280x800 Map empty plan: no page errors
+PASS 1280x800 Audit with issues: keyboard on "Review audit" puts focus on the rail heading
+PASS 1280x800 Audit with issues: keyboard: the rail heading shows the focus ring
+PASS 1280x800 Audit with issues: keyboard: the count line shows below the top bar (count 97..116, top bar 65, free space to 800, viewport 800)
+PASS 1280x800 Audit with issues: keyboard: the rail heading shows below the top bar (heading 128..149, top bar 65, free space to 800, viewport 800)
+PASS 1280x800 Audit with issues: keyboard: the first issue shows in full (audit-issue error 182..292, scrollY 464, rail scroll 0)
+PASS 1280x800 Audit with issues: keyboard: the heading text has the issue count (Plan checks that need attention. 5 issues.)
+PASS 1280x800 Audit with issues: keyboard: the next Tab goes to the first control after the heading (View CS 5001, an action of the first issue)
+PASS 1280x800 Audit with issues: click on "Review audit" puts focus on the rail heading
+PASS 1280x800 Audit with issues: click: the count line shows below the top bar (count 97..116, top bar 65, free space to 800, viewport 800)
+PASS 1280x800 Audit with issues: click: the rail heading shows below the top bar (heading 128..149, top bar 65, free space to 800, viewport 800)
+PASS 1280x800 Audit with issues: click: the first issue shows in full (audit-issue error 182..292, scrollY 464, rail scroll 0)
+PASS 1280x800 Audit with issues: click: the heading text has the issue count (Plan checks that need attention. 5 issues.)
+PASS 1280x800 Audit with issues, rail scrolled to its end: keyboard on "Review audit" puts focus on the rail heading
+PASS 1280x800 Audit with issues, rail scrolled to its end: keyboard: the rail heading shows the focus ring
+PASS 1280x800 Audit with issues, rail scrolled to its end: keyboard: the count line shows below the top bar (count 97..116, top bar 65, free space to 800, viewport 800)
+PASS 1280x800 Audit with issues, rail scrolled to its end: keyboard: the rail heading shows below the top bar (heading 128..149, top bar 65, free space to 800, viewport 800)
+PASS 1280x800 Audit with issues, rail scrolled to its end: keyboard: the first issue shows in full (audit-issue error 182..292, scrollY 464, rail scroll 0)
+PASS 1280x800 Audit with issues, rail scrolled to its end: keyboard: the heading text has the issue count (Plan checks that need attention. 5 issues.)
+PASS 1280x800 Audit with issues, rail scrolled to its end: keyboard: the next Tab goes to the first control after the heading (View CS 5001, an action of the first issue)
+PASS 1280x800 Audit with issues, rail scrolled to its end: click on "Review audit" puts focus on the rail heading
+PASS 1280x800 Audit with issues, rail scrolled to its end: click: the count line shows below the top bar (count 97..116, top bar 65, free space to 800, viewport 800)
+PASS 1280x800 Audit with issues, rail scrolled to its end: click: the rail heading shows below the top bar (heading 128..149, top bar 65, free space to 800, viewport 800)
+PASS 1280x800 Audit with issues, rail scrolled to its end: click: the first issue shows in full (audit-issue error 182..292, scrollY 464, rail scroll 0)
+PASS 1280x800 Audit with issues, rail scrolled to its end: click: the heading text has the issue count (Plan checks that need attention. 5 issues.)
+PASS 1280x800 Audit with issues: no page errors
+PASS 1280x800 Audit empty plan: keyboard on "Review audit" puts focus on the rail heading
+PASS 1280x800 Audit empty plan: keyboard: the rail heading shows the focus ring
+PASS 1280x800 Audit empty plan: keyboard: the count line shows below the top bar (count 73..92, top bar 65, free space to 800, viewport 800)
+PASS 1280x800 Audit empty plan: keyboard: the rail heading shows below the top bar (heading 104..125, top bar 65, free space to 800, viewport 800)
+PASS 1280x800 Audit empty plan: keyboard: the "Checked" message shows in full (audit-clear 158..228, scrollY 516, rail scroll 0)
+PASS 1280x800 Audit empty plan: click on "Review audit" puts focus on the rail heading
+PASS 1280x800 Audit empty plan: click: the count line shows below the top bar (count 73..92, top bar 65, free space to 800, viewport 800)
+PASS 1280x800 Audit empty plan: click: the rail heading shows below the top bar (heading 104..125, top bar 65, free space to 800, viewport 800)
+PASS 1280x800 Audit empty plan: click: the "Checked" message shows in full (audit-clear 158..228, scrollY 516, rail scroll 0)
+PASS 1280x800 Audit empty plan, rail scrolled to its end: keyboard on "Review audit" puts focus on the rail heading
+PASS 1280x800 Audit empty plan, rail scrolled to its end: keyboard: the rail heading shows the focus ring
+PASS 1280x800 Audit empty plan, rail scrolled to its end: keyboard: the count line shows below the top bar (count 73..92, top bar 65, free space to 800, viewport 800)
+PASS 1280x800 Audit empty plan, rail scrolled to its end: keyboard: the rail heading shows below the top bar (heading 104..125, top bar 65, free space to 800, viewport 800)
+PASS 1280x800 Audit empty plan, rail scrolled to its end: keyboard: the "Checked" message shows in full (audit-clear 158..228, scrollY 516, rail scroll 0)
+PASS 1280x800 Audit empty plan, rail scrolled to its end: click on "Review audit" puts focus on the rail heading
+PASS 1280x800 Audit empty plan, rail scrolled to its end: click: the count line shows below the top bar (count 73..92, top bar 65, free space to 800, viewport 800)
+PASS 1280x800 Audit empty plan, rail scrolled to its end: click: the rail heading shows below the top bar (heading 104..125, top bar 65, free space to 800, viewport 800)
+PASS 1280x800 Audit empty plan, rail scrolled to its end: click: the "Checked" message shows in full (audit-clear 158..228, scrollY 516, rail scroll 0)
+PASS 1280x800 Audit empty plan: no page errors
+PASS 1280x800 Audit long first issue EECE 5644: keyboard on "Review audit" puts focus on the rail heading
+PASS 1280x800 Audit long first issue EECE 5644: keyboard: the rail heading shows the focus ring
+PASS 1280x800 Audit long first issue EECE 5644: keyboard: the count line shows below the top bar (count 73..92, top bar 65, free space to 800, viewport 800)
+PASS 1280x800 Audit long first issue EECE 5644: keyboard: the rail heading shows below the top bar (heading 104..125, top bar 65, free space to 800, viewport 800)
+PASS 1280x800 Audit long first issue EECE 5644: keyboard: the first issue shows in full (audit-issue warning 158..282, scrollY 464, rail scroll 0)
+PASS 1280x800 Audit long first issue EECE 5644: keyboard: the heading text has the issue count (Plan checks that need attention. 2 issues.)
+PASS 1280x800 Audit long first issue EECE 5644: keyboard: the next Tab goes to the first control after the heading (What this audit cannot verify)
+PASS 1280x800 Audit long first issue EECE 5644: click on "Review audit" puts focus on the rail heading
+PASS 1280x800 Audit long first issue EECE 5644: click: the count line shows below the top bar (count 73..92, top bar 65, free space to 800, viewport 800)
+PASS 1280x800 Audit long first issue EECE 5644: click: the rail heading shows below the top bar (heading 104..125, top bar 65, free space to 800, viewport 800)
+PASS 1280x800 Audit long first issue EECE 5644: click: the first issue shows in full (audit-issue warning 158..282, scrollY 464, rail scroll 0)
+PASS 1280x800 Audit long first issue EECE 5644: click: the heading text has the issue count (Plan checks that need attention. 2 issues.)
+PASS 1280x800 Audit long first issue EECE 5644, rail scrolled to its end: keyboard on "Review audit" puts focus on the rail heading
+PASS 1280x800 Audit long first issue EECE 5644, rail scrolled to its end: keyboard: the rail heading shows the focus ring
+PASS 1280x800 Audit long first issue EECE 5644, rail scrolled to its end: keyboard: the count line shows below the top bar (count 73..92, top bar 65, free space to 800, viewport 800)
+PASS 1280x800 Audit long first issue EECE 5644, rail scrolled to its end: keyboard: the rail heading shows below the top bar (heading 104..125, top bar 65, free space to 800, viewport 800)
+PASS 1280x800 Audit long first issue EECE 5644, rail scrolled to its end: keyboard: the first issue shows in full (audit-issue warning 158..282, scrollY 464, rail scroll 0)
+PASS 1280x800 Audit long first issue EECE 5644, rail scrolled to its end: keyboard: the heading text has the issue count (Plan checks that need attention. 2 issues.)
+PASS 1280x800 Audit long first issue EECE 5644, rail scrolled to its end: keyboard: the next Tab goes to the first control after the heading (What this audit cannot verify)
+PASS 1280x800 Audit long first issue EECE 5644, rail scrolled to its end: click on "Review audit" puts focus on the rail heading
+PASS 1280x800 Audit long first issue EECE 5644, rail scrolled to its end: click: the count line shows below the top bar (count 73..92, top bar 65, free space to 800, viewport 800)
+PASS 1280x800 Audit long first issue EECE 5644, rail scrolled to its end: click: the rail heading shows below the top bar (heading 104..125, top bar 65, free space to 800, viewport 800)
+PASS 1280x800 Audit long first issue EECE 5644, rail scrolled to its end: click: the first issue shows in full (audit-issue warning 158..282, scrollY 464, rail scroll 0)
+PASS 1280x800 Audit long first issue EECE 5644, rail scrolled to its end: click: the heading text has the issue count (Plan checks that need attention. 2 issues.)
+PASS 1280x800 Audit long first issue EECE 5644: no page errors
+PASS 1280x800 Map long first issue EECE 2150: keyboard on "Review plan checks" puts focus on the rail heading
+PASS 1280x800 Map long first issue EECE 2150: keyboard: the rail heading shows the focus ring
+PASS 1280x800 Map long first issue EECE 2150: keyboard: the count line shows below the top bar (count 73..92, top bar 65, free space to 800, viewport 800)
+PASS 1280x800 Map long first issue EECE 2150: keyboard: the rail heading shows below the top bar (heading 104..125, top bar 65, free space to 800, viewport 800)
+PASS 1280x800 Map long first issue EECE 2150: keyboard: the first issue shows in full (audit-issue error 158..412, scrollY 516, rail scroll 0)
+PASS 1280x800 Map long first issue EECE 2150: keyboard: the heading text has the issue count (Plan checks that need attention. 1 issue.)
+PASS 1280x800 Map long first issue EECE 2150: keyboard: the next Tab goes to the first control after the heading (View GE 1111, an action of the first issue)
+PASS 1280x800 Map long first issue EECE 2150: click on "Review plan checks" puts focus on the rail heading
+PASS 1280x800 Map long first issue EECE 2150: click: the count line shows below the top bar (count 73..92, top bar 65, free space to 800, viewport 800)
+PASS 1280x800 Map long first issue EECE 2150: click: the rail heading shows below the top bar (heading 104..125, top bar 65, free space to 800, viewport 800)
+PASS 1280x800 Map long first issue EECE 2150: click: the first issue shows in full (audit-issue error 158..412, scrollY 516, rail scroll 0)
+PASS 1280x800 Map long first issue EECE 2150: click: the heading text has the issue count (Plan checks that need attention. 1 issue.)
+PASS 1280x800 Map long first issue EECE 2150, rail scrolled to its end: keyboard on "Review plan checks" puts focus on the rail heading
+PASS 1280x800 Map long first issue EECE 2150, rail scrolled to its end: keyboard: the rail heading shows the focus ring
+PASS 1280x800 Map long first issue EECE 2150, rail scrolled to its end: keyboard: the count line shows below the top bar (count 73..92, top bar 65, free space to 800, viewport 800)
+PASS 1280x800 Map long first issue EECE 2150, rail scrolled to its end: keyboard: the rail heading shows below the top bar (heading 104..125, top bar 65, free space to 800, viewport 800)
+PASS 1280x800 Map long first issue EECE 2150, rail scrolled to its end: keyboard: the first issue shows in full (audit-issue error 158..412, scrollY 516, rail scroll 0)
+PASS 1280x800 Map long first issue EECE 2150, rail scrolled to its end: keyboard: the heading text has the issue count (Plan checks that need attention. 1 issue.)
+PASS 1280x800 Map long first issue EECE 2150, rail scrolled to its end: keyboard: the next Tab goes to the first control after the heading (View GE 1111, an action of the first issue)
+PASS 1280x800 Map long first issue EECE 2150, rail scrolled to its end: click on "Review plan checks" puts focus on the rail heading
+PASS 1280x800 Map long first issue EECE 2150, rail scrolled to its end: click: the count line shows below the top bar (count 73..92, top bar 65, free space to 800, viewport 800)
+PASS 1280x800 Map long first issue EECE 2150, rail scrolled to its end: click: the rail heading shows below the top bar (heading 104..125, top bar 65, free space to 800, viewport 800)
+PASS 1280x800 Map long first issue EECE 2150, rail scrolled to its end: click: the first issue shows in full (audit-issue error 158..412, scrollY 516, rail scroll 0)
+PASS 1280x800 Map long first issue EECE 2150, rail scrolled to its end: click: the heading text has the issue count (Plan checks that need attention. 1 issue.)
+PASS 1280x800 Map long first issue EECE 2150: no page errors
+PASS 1280x700 Map with issues: keyboard on "Review plan checks" puts focus on the rail heading
+PASS 1280x700 Map with issues: keyboard: the rail heading shows the focus ring
+PASS 1280x700 Map with issues: keyboard: the count line shows below the top bar (count 97..116, top bar 65, free space to 700, viewport 700)
+PASS 1280x700 Map with issues: keyboard: the rail heading shows below the top bar (heading 128..149, top bar 65, free space to 700, viewport 700)
+PASS 1280x700 Map with issues: keyboard: the first issue shows in full (audit-issue error 182..292, scrollY 516, rail scroll 0)
+PASS 1280x700 Map with issues: keyboard: the heading text has the issue count (Plan checks that need attention. 5 issues.)
+PASS 1280x700 Map with issues: keyboard: the next Tab goes to the first control after the heading (View CS 5001, an action of the first issue)
+PASS 1280x700 Map with issues: click on "Review plan checks" puts focus on the rail heading
+PASS 1280x700 Map with issues: click: the count line shows below the top bar (count 97..116, top bar 65, free space to 700, viewport 700)
+PASS 1280x700 Map with issues: click: the rail heading shows below the top bar (heading 128..149, top bar 65, free space to 700, viewport 700)
+PASS 1280x700 Map with issues: click: the first issue shows in full (audit-issue error 182..292, scrollY 516, rail scroll 0)
+PASS 1280x700 Map with issues: click: the heading text has the issue count (Plan checks that need attention. 5 issues.)
+PASS 1280x700 Map with issues, rail scrolled to its end: keyboard on "Review plan checks" puts focus on the rail heading
+PASS 1280x700 Map with issues, rail scrolled to its end: keyboard: the rail heading shows the focus ring
+PASS 1280x700 Map with issues, rail scrolled to its end: keyboard: the count line shows below the top bar (count 97..116, top bar 65, free space to 700, viewport 700)
+PASS 1280x700 Map with issues, rail scrolled to its end: keyboard: the rail heading shows below the top bar (heading 128..149, top bar 65, free space to 700, viewport 700)
+PASS 1280x700 Map with issues, rail scrolled to its end: keyboard: the first issue shows in full (audit-issue error 182..292, scrollY 516, rail scroll 0)
+PASS 1280x700 Map with issues, rail scrolled to its end: keyboard: the heading text has the issue count (Plan checks that need attention. 5 issues.)
+PASS 1280x700 Map with issues, rail scrolled to its end: keyboard: the next Tab goes to the first control after the heading (View CS 5001, an action of the first issue)
+PASS 1280x700 Map with issues, rail scrolled to its end: click on "Review plan checks" puts focus on the rail heading
+PASS 1280x700 Map with issues, rail scrolled to its end: click: the count line shows below the top bar (count 97..116, top bar 65, free space to 700, viewport 700)
+PASS 1280x700 Map with issues, rail scrolled to its end: click: the rail heading shows below the top bar (heading 128..149, top bar 65, free space to 700, viewport 700)
+PASS 1280x700 Map with issues, rail scrolled to its end: click: the first issue shows in full (audit-issue error 182..292, scrollY 516, rail scroll 0)
+PASS 1280x700 Map with issues, rail scrolled to its end: click: the heading text has the issue count (Plan checks that need attention. 5 issues.)
+PASS 1280x700 Map with issues: no page errors
+PASS 1280x700 Map empty plan: keyboard on "Review plan checks" puts focus on the rail heading
+PASS 1280x700 Map empty plan: keyboard: the rail heading shows the focus ring
+PASS 1280x700 Map empty plan: keyboard: the count line shows below the top bar (count 73..92, top bar 65, free space to 700, viewport 700)
+PASS 1280x700 Map empty plan: keyboard: the rail heading shows below the top bar (heading 104..125, top bar 65, free space to 700, viewport 700)
+PASS 1280x700 Map empty plan: keyboard: the "Checked" message shows in full (audit-clear 158..228, scrollY 516, rail scroll 0)
+PASS 1280x700 Map empty plan: click on "Review plan checks" puts focus on the rail heading
+PASS 1280x700 Map empty plan: click: the count line shows below the top bar (count 73..92, top bar 65, free space to 700, viewport 700)
+PASS 1280x700 Map empty plan: click: the rail heading shows below the top bar (heading 104..125, top bar 65, free space to 700, viewport 700)
+PASS 1280x700 Map empty plan: click: the "Checked" message shows in full (audit-clear 158..228, scrollY 516, rail scroll 0)
+PASS 1280x700 Map empty plan, rail scrolled to its end: keyboard on "Review plan checks" puts focus on the rail heading
+PASS 1280x700 Map empty plan, rail scrolled to its end: keyboard: the rail heading shows the focus ring
+PASS 1280x700 Map empty plan, rail scrolled to its end: keyboard: the count line shows below the top bar (count 73..92, top bar 65, free space to 700, viewport 700)
+PASS 1280x700 Map empty plan, rail scrolled to its end: keyboard: the rail heading shows below the top bar (heading 104..125, top bar 65, free space to 700, viewport 700)
+PASS 1280x700 Map empty plan, rail scrolled to its end: keyboard: the "Checked" message shows in full (audit-clear 158..228, scrollY 516, rail scroll 0)
+PASS 1280x700 Map empty plan, rail scrolled to its end: click on "Review plan checks" puts focus on the rail heading
+PASS 1280x700 Map empty plan, rail scrolled to its end: click: the count line shows below the top bar (count 73..92, top bar 65, free space to 700, viewport 700)
+PASS 1280x700 Map empty plan, rail scrolled to its end: click: the rail heading shows below the top bar (heading 104..125, top bar 65, free space to 700, viewport 700)
+PASS 1280x700 Map empty plan, rail scrolled to its end: click: the "Checked" message shows in full (audit-clear 158..228, scrollY 516, rail scroll 0)
+PASS 1280x700 Map empty plan: no page errors
+PASS 1280x700 Audit with issues: keyboard on "Review audit" puts focus on the rail heading
+PASS 1280x700 Audit with issues: keyboard: the rail heading shows the focus ring
+PASS 1280x700 Audit with issues: keyboard: the count line shows below the top bar (count 97..116, top bar 65, free space to 700, viewport 700)
+PASS 1280x700 Audit with issues: keyboard: the rail heading shows below the top bar (heading 128..149, top bar 65, free space to 700, viewport 700)
+PASS 1280x700 Audit with issues: keyboard: the first issue shows in full (audit-issue error 182..292, scrollY 464, rail scroll 0)
+PASS 1280x700 Audit with issues: keyboard: the heading text has the issue count (Plan checks that need attention. 5 issues.)
+PASS 1280x700 Audit with issues: keyboard: the next Tab goes to the first control after the heading (View CS 5001, an action of the first issue)
+PASS 1280x700 Audit with issues: click on "Review audit" puts focus on the rail heading
+PASS 1280x700 Audit with issues: click: the count line shows below the top bar (count 97..116, top bar 65, free space to 700, viewport 700)
+PASS 1280x700 Audit with issues: click: the rail heading shows below the top bar (heading 128..149, top bar 65, free space to 700, viewport 700)
+PASS 1280x700 Audit with issues: click: the first issue shows in full (audit-issue error 182..292, scrollY 464, rail scroll 0)
+PASS 1280x700 Audit with issues: click: the heading text has the issue count (Plan checks that need attention. 5 issues.)
+PASS 1280x700 Audit with issues, rail scrolled to its end: keyboard on "Review audit" puts focus on the rail heading
+PASS 1280x700 Audit with issues, rail scrolled to its end: keyboard: the rail heading shows the focus ring
+PASS 1280x700 Audit with issues, rail scrolled to its end: keyboard: the count line shows below the top bar (count 97..116, top bar 65, free space to 700, viewport 700)
+PASS 1280x700 Audit with issues, rail scrolled to its end: keyboard: the rail heading shows below the top bar (heading 128..149, top bar 65, free space to 700, viewport 700)
+PASS 1280x700 Audit with issues, rail scrolled to its end: keyboard: the first issue shows in full (audit-issue error 182..292, scrollY 464, rail scroll 0)
+PASS 1280x700 Audit with issues, rail scrolled to its end: keyboard: the heading text has the issue count (Plan checks that need attention. 5 issues.)
+PASS 1280x700 Audit with issues, rail scrolled to its end: keyboard: the next Tab goes to the first control after the heading (View CS 5001, an action of the first issue)
+PASS 1280x700 Audit with issues, rail scrolled to its end: click on "Review audit" puts focus on the rail heading
+PASS 1280x700 Audit with issues, rail scrolled to its end: click: the count line shows below the top bar (count 97..116, top bar 65, free space to 700, viewport 700)
+PASS 1280x700 Audit with issues, rail scrolled to its end: click: the rail heading shows below the top bar (heading 128..149, top bar 65, free space to 700, viewport 700)
+PASS 1280x700 Audit with issues, rail scrolled to its end: click: the first issue shows in full (audit-issue error 182..292, scrollY 464, rail scroll 0)
+PASS 1280x700 Audit with issues, rail scrolled to its end: click: the heading text has the issue count (Plan checks that need attention. 5 issues.)
+PASS 1280x700 Audit with issues: no page errors
+PASS 1280x700 Audit empty plan: keyboard on "Review audit" puts focus on the rail heading
+PASS 1280x700 Audit empty plan: keyboard: the rail heading shows the focus ring
+PASS 1280x700 Audit empty plan: keyboard: the count line shows below the top bar (count 73..92, top bar 65, free space to 700, viewport 700)
+PASS 1280x700 Audit empty plan: keyboard: the rail heading shows below the top bar (heading 104..125, top bar 65, free space to 700, viewport 700)
+PASS 1280x700 Audit empty plan: keyboard: the "Checked" message shows in full (audit-clear 158..228, scrollY 516, rail scroll 0)
+PASS 1280x700 Audit empty plan: click on "Review audit" puts focus on the rail heading
+PASS 1280x700 Audit empty plan: click: the count line shows below the top bar (count 73..92, top bar 65, free space to 700, viewport 700)
+PASS 1280x700 Audit empty plan: click: the rail heading shows below the top bar (heading 104..125, top bar 65, free space to 700, viewport 700)
+PASS 1280x700 Audit empty plan: click: the "Checked" message shows in full (audit-clear 158..228, scrollY 516, rail scroll 0)
+PASS 1280x700 Audit empty plan, rail scrolled to its end: keyboard on "Review audit" puts focus on the rail heading
+PASS 1280x700 Audit empty plan, rail scrolled to its end: keyboard: the rail heading shows the focus ring
+PASS 1280x700 Audit empty plan, rail scrolled to its end: keyboard: the count line shows below the top bar (count 73..92, top bar 65, free space to 700, viewport 700)
+PASS 1280x700 Audit empty plan, rail scrolled to its end: keyboard: the rail heading shows below the top bar (heading 104..125, top bar 65, free space to 700, viewport 700)
+PASS 1280x700 Audit empty plan, rail scrolled to its end: keyboard: the "Checked" message shows in full (audit-clear 158..228, scrollY 516, rail scroll 0)
+PASS 1280x700 Audit empty plan, rail scrolled to its end: click on "Review audit" puts focus on the rail heading
+PASS 1280x700 Audit empty plan, rail scrolled to its end: click: the count line shows below the top bar (count 73..92, top bar 65, free space to 700, viewport 700)
+PASS 1280x700 Audit empty plan, rail scrolled to its end: click: the rail heading shows below the top bar (heading 104..125, top bar 65, free space to 700, viewport 700)
+PASS 1280x700 Audit empty plan, rail scrolled to its end: click: the "Checked" message shows in full (audit-clear 158..228, scrollY 516, rail scroll 0)
+PASS 1280x700 Audit empty plan: no page errors
+PASS 1280x700 Audit long first issue EECE 5644: keyboard on "Review audit" puts focus on the rail heading
+PASS 1280x700 Audit long first issue EECE 5644: keyboard: the rail heading shows the focus ring
+PASS 1280x700 Audit long first issue EECE 5644: keyboard: the count line shows below the top bar (count 73..92, top bar 65, free space to 700, viewport 700)
+PASS 1280x700 Audit long first issue EECE 5644: keyboard: the rail heading shows below the top bar (heading 104..125, top bar 65, free space to 700, viewport 700)
+PASS 1280x700 Audit long first issue EECE 5644: keyboard: the first issue shows in full (audit-issue warning 158..282, scrollY 464, rail scroll 0)
+PASS 1280x700 Audit long first issue EECE 5644: keyboard: the heading text has the issue count (Plan checks that need attention. 2 issues.)
+PASS 1280x700 Audit long first issue EECE 5644: keyboard: the next Tab goes to the first control after the heading (What this audit cannot verify)
+PASS 1280x700 Audit long first issue EECE 5644: click on "Review audit" puts focus on the rail heading
+PASS 1280x700 Audit long first issue EECE 5644: click: the count line shows below the top bar (count 73..92, top bar 65, free space to 700, viewport 700)
+PASS 1280x700 Audit long first issue EECE 5644: click: the rail heading shows below the top bar (heading 104..125, top bar 65, free space to 700, viewport 700)
+PASS 1280x700 Audit long first issue EECE 5644: click: the first issue shows in full (audit-issue warning 158..282, scrollY 464, rail scroll 0)
+PASS 1280x700 Audit long first issue EECE 5644: click: the heading text has the issue count (Plan checks that need attention. 2 issues.)
+PASS 1280x700 Audit long first issue EECE 5644, rail scrolled to its end: keyboard on "Review audit" puts focus on the rail heading
+PASS 1280x700 Audit long first issue EECE 5644, rail scrolled to its end: keyboard: the rail heading shows the focus ring
+PASS 1280x700 Audit long first issue EECE 5644, rail scrolled to its end: keyboard: the count line shows below the top bar (count 73..92, top bar 65, free space to 700, viewport 700)
+PASS 1280x700 Audit long first issue EECE 5644, rail scrolled to its end: keyboard: the rail heading shows below the top bar (heading 104..125, top bar 65, free space to 700, viewport 700)
+PASS 1280x700 Audit long first issue EECE 5644, rail scrolled to its end: keyboard: the first issue shows in full (audit-issue warning 158..282, scrollY 464, rail scroll 0)
+PASS 1280x700 Audit long first issue EECE 5644, rail scrolled to its end: keyboard: the heading text has the issue count (Plan checks that need attention. 2 issues.)
+PASS 1280x700 Audit long first issue EECE 5644, rail scrolled to its end: keyboard: the next Tab goes to the first control after the heading (What this audit cannot verify)
+PASS 1280x700 Audit long first issue EECE 5644, rail scrolled to its end: click on "Review audit" puts focus on the rail heading
+PASS 1280x700 Audit long first issue EECE 5644, rail scrolled to its end: click: the count line shows below the top bar (count 73..92, top bar 65, free space to 700, viewport 700)
+PASS 1280x700 Audit long first issue EECE 5644, rail scrolled to its end: click: the rail heading shows below the top bar (heading 104..125, top bar 65, free space to 700, viewport 700)
+PASS 1280x700 Audit long first issue EECE 5644, rail scrolled to its end: click: the first issue shows in full (audit-issue warning 158..282, scrollY 464, rail scroll 0)
+PASS 1280x700 Audit long first issue EECE 5644, rail scrolled to its end: click: the heading text has the issue count (Plan checks that need attention. 2 issues.)
+PASS 1280x700 Audit long first issue EECE 5644: no page errors
+PASS 1280x700 Map long first issue EECE 2150: keyboard on "Review plan checks" puts focus on the rail heading
+PASS 1280x700 Map long first issue EECE 2150: keyboard: the rail heading shows the focus ring
+PASS 1280x700 Map long first issue EECE 2150: keyboard: the count line shows below the top bar (count 73..92, top bar 65, free space to 700, viewport 700)
+PASS 1280x700 Map long first issue EECE 2150: keyboard: the rail heading shows below the top bar (heading 104..125, top bar 65, free space to 700, viewport 700)
+PASS 1280x700 Map long first issue EECE 2150: keyboard: the first issue shows in full (audit-issue error 158..412, scrollY 516, rail scroll 0)
+PASS 1280x700 Map long first issue EECE 2150: keyboard: the heading text has the issue count (Plan checks that need attention. 1 issue.)
+PASS 1280x700 Map long first issue EECE 2150: keyboard: the next Tab goes to the first control after the heading (View GE 1111, an action of the first issue)
+PASS 1280x700 Map long first issue EECE 2150: click on "Review plan checks" puts focus on the rail heading
+PASS 1280x700 Map long first issue EECE 2150: click: the count line shows below the top bar (count 73..92, top bar 65, free space to 700, viewport 700)
+PASS 1280x700 Map long first issue EECE 2150: click: the rail heading shows below the top bar (heading 104..125, top bar 65, free space to 700, viewport 700)
+PASS 1280x700 Map long first issue EECE 2150: click: the first issue shows in full (audit-issue error 158..412, scrollY 516, rail scroll 0)
+PASS 1280x700 Map long first issue EECE 2150: click: the heading text has the issue count (Plan checks that need attention. 1 issue.)
+PASS 1280x700 Map long first issue EECE 2150, rail scrolled to its end: keyboard on "Review plan checks" puts focus on the rail heading
+PASS 1280x700 Map long first issue EECE 2150, rail scrolled to its end: keyboard: the rail heading shows the focus ring
+PASS 1280x700 Map long first issue EECE 2150, rail scrolled to its end: keyboard: the count line shows below the top bar (count 73..92, top bar 65, free space to 700, viewport 700)
+PASS 1280x700 Map long first issue EECE 2150, rail scrolled to its end: keyboard: the rail heading shows below the top bar (heading 104..125, top bar 65, free space to 700, viewport 700)
+PASS 1280x700 Map long first issue EECE 2150, rail scrolled to its end: keyboard: the first issue shows in full (audit-issue error 158..412, scrollY 516, rail scroll 0)
+PASS 1280x700 Map long first issue EECE 2150, rail scrolled to its end: keyboard: the heading text has the issue count (Plan checks that need attention. 1 issue.)
+PASS 1280x700 Map long first issue EECE 2150, rail scrolled to its end: keyboard: the next Tab goes to the first control after the heading (View GE 1111, an action of the first issue)
+PASS 1280x700 Map long first issue EECE 2150, rail scrolled to its end: click on "Review plan checks" puts focus on the rail heading
+PASS 1280x700 Map long first issue EECE 2150, rail scrolled to its end: click: the count line shows below the top bar (count 73..92, top bar 65, free space to 700, viewport 700)
+PASS 1280x700 Map long first issue EECE 2150, rail scrolled to its end: click: the rail heading shows below the top bar (heading 104..125, top bar 65, free space to 700, viewport 700)
+PASS 1280x700 Map long first issue EECE 2150, rail scrolled to its end: click: the first issue shows in full (audit-issue error 158..412, scrollY 516, rail scroll 0)
+PASS 1280x700 Map long first issue EECE 2150, rail scrolled to its end: click: the heading text has the issue count (Plan checks that need attention. 1 issue.)
+PASS 1280x700 Map long first issue EECE 2150: no page errors
+822 PASS, 0 FAIL

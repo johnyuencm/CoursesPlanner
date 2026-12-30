@@ -1,0 +1,8 @@
+KILLED TL326-1 drop the kind guard of nextStep: 1 fail, 0 pass (tests/planner-page.test.ts, pattern "TL326-1")
+KILLED TL326-2 the inspector route reads the student plan on a roadmap: 1 fail, 0 pass (tests/roadmaps-selector.test.ts, pattern "TL326-2")
+KILLED TP335-1 rename one plan check name and not its label: 1 fail, 0 pass (tests/validation.test.ts, pattern "TP335-1")
+KILLED TP335-2 a longer Audit description: 1 fail, 0 pass (tests/planner-page.test.ts, pattern "TP335-2")
+KILLED TP337-1 the focus scrolls the page: 4 fail, 0 pass (tests/set-target-focus.test.ts, pattern "Review")
+KILLED TP337-2 the base scroll: center the heading: 4 fail, 0 pass (tests/set-target-focus.test.ts, pattern "Review")
+KILLED TP337-2 no gap below the top bar: 4 fail, 0 pass (tests/set-target-focus.test.ts, pattern "Review")
+KILLED UA337-3 no spoken count: 1 fail, 0 pass (tests/planner-page.test.ts, pattern "UA337-3")
