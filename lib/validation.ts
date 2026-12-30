@@ -73,6 +73,22 @@ export function requirementIssueHeadline(issue: Pick<RequirementIssue, "kind" | 
   return `${issue.kind === "corequisite" ? "Corequisite" : "Prerequisite"} ${issue.severity === "error" ? "not met" : "could not be verified"}`;
 }
 
+/** The severity of a rule that is not met: an error when it is locked, a warning when it could not be verified. */
+export function ruleSeverity(status: Eligibility["status"]): PlanIssue["severity"] {
+  return status === "locked" ? "error" : "warning";
+}
+
+/**
+ * The message of a prerequisite or corequisite rule that is not met: its headline, its rule, and its other reasons.
+ * The issue rail and the course picker use it (#330 TP332-1).
+ */
+export function requirementIssueMessage(kind: RequirementIssue["kind"], rule: RequirementExpression, result: Eligibility): string {
+  // A rule that is only an unverified text gives the text, not "could not be verified: unverified requirement: X" (#330).
+  const label = rule.type === "unknown" ? unverifiedPart(rule) : expressionLabel(rule);
+  // The first reason states the rule again, so the message keeps only the label and the other reasons (#160).
+  return [`${requirementIssueHeadline({ kind, severity: ruleSeverity(result.status) })}: ${label}.`, ...result.reasons.slice(1)].join(" ");
+}
+
 /** The unverified parts of a rule, such as "graduate program admission". */
 function unverifiedParts(expression: RequirementExpression): string[] {
   if (expression.type === "unknown") return [unverifiedPart(expression)];
@@ -460,13 +476,11 @@ export function auditPlanCourses(plan: StudentPlan, catalog: Catalog, degreeCode
       const prerequisites = simplifyRequirement(course.prerequisites);
       const prerequisite = evaluateRequirement(prerequisites, prior, concurrent);
       if (prerequisite.status !== "eligible") {
-        const severity = prerequisite.status === "locked" ? "error" : "warning";
         addIssue(
           "prerequisite",
-          severity,
+          ruleSeverity(prerequisite.status),
           code,
-          // The first reason states the rule again, so the message keeps only the label and the other reasons (#160).
-          [`${requirementIssueHeadline({ kind: "prerequisite", severity })}: ${expressionLabel(prerequisites)}.`, ...prerequisite.reasons.slice(1)].join(" "),
+          requirementIssueMessage("prerequisite", prerequisites, prerequisite),
           prerequisite.missing,
           semester.id,
         );
@@ -476,12 +490,11 @@ export function auditPlanCourses(plan: StudentPlan, catalog: Catalog, degreeCode
       const corequisites = simplifyRequirement(course.corequisites);
       const corequisite = evaluateRequirement(corequisites, priorOrConcurrent);
       if (corequisite.status !== "eligible") {
-        const severity = corequisite.status === "locked" ? "error" : "warning";
         addIssue(
           "corequisite",
-          severity,
+          ruleSeverity(corequisite.status),
           code,
-          [`${requirementIssueHeadline({ kind: "corequisite", severity })}: ${expressionLabel(corequisites)}.`, ...corequisite.reasons.slice(1)].join(" "),
+          requirementIssueMessage("corequisite", corequisites, corequisite),
           corequisite.missing,
           semester.id,
         );

@@ -6,13 +6,14 @@ import { courseDependencyStats } from "@/lib/catalog-view";
 import { catalogWords } from "@/lib/catalog-words";
 import { isPlaceholderCourse } from "@/lib/course-pages";
 import { programPathways } from "@/lib/pathways";
+import { simplifyRequirement } from "@/lib/requirement-logic";
 import { requirementView } from "@/lib/requirements-v2";
-import { expressionLabel, getEligibility, requirementIssueHeadline } from "@/lib/validation";
+import { evaluateRequirement, getEligibility, requirementIssueMessage, ruleSeverity } from "@/lib/validation";
 import { useApp, useRoutes } from "./app-provider";
 import { CodeLinks, CourseDependencyFields } from "./course-card";
 import { RequirementTree } from "./requirement-tree";
 import { SetAsTargetButton, WhyBlockedCard } from "./target-path";
-import { CreditSelect, EmptyState, Modal, OfficialLink, creditLabel } from "./ui";
+import { CreditSelect, EmptyState, Modal, OfficialLink, creditLabel, useQuietStatus } from "./ui";
 
 export function CourseDetail({ code }: { code: string }) {
   const { catalogKey, catalog, plan, openCourse, openPicker, setCourseStatus, hydrated, setWorkspaceSelection, careerTargetId } = useApp();
@@ -70,7 +71,13 @@ export function CoursePicker() {
   const prior = new Set([...plan.completedCourses, ...plan.waivedCourses, ...plan.semesters.slice(0, Math.max(0, targetIndex)).flatMap((term) => term.courses.map((course) => course.code))]);
   const concurrent = new Set(plan.semesters.find((term) => term.id === semesterId)?.courses.map((course) => course.code) ?? []);
   if (includeCorequisite && companion) concurrent.add(companion);
-  const eligibility = selectedCourse ? getEligibility(selectedCourse, prior, concurrent) : null;
+  // Only the prerequisite rule: the corequisite has its own callout, and the plan checks flag it after the add (#330 TP332-1).
+  const prerequisites = selectedCourse ? simplifyRequirement(selectedCourse.prerequisites) : null;
+  const prerequisite = prerequisites ? evaluateRequirement(prerequisites, prior, concurrent) : null;
+  // The status region is in the page, empty, before the student selects a course, so a screen reader hears the line (#330 UA332-3).
+  const [plainLine, spokenLine] = useQuietStatus(prerequisites && prerequisite && prerequisite.status !== "eligible"
+    ? <p className="inline-warning">{ruleSeverity(prerequisite.status) === "error" ? <TriangleAlert size={15} /> : <Info size={15} />}<span>{requirementIssueMessage("prerequisite", prerequisites, prerequisite)} You can still add this course and resolve the {progress?.tier === "audit" ? "audit" : "plan check"} issues.</span></p>
+    : null);
   const createSemester = () => {
     if (plan.semesters.length >= 32) {
       announce("This local plan supports up to 32 terms. Remove a term to add another.", { tone: "warning" });
@@ -86,6 +93,7 @@ export function CoursePicker() {
     <details className="new-semester-disclosure" open={plan.semesters.length === 0}><summary>Create a new {words.term}</summary><div className="input-action-row"><input aria-label={`New ${words.term} name`} value={newName} placeholder={`${words.Term} ${plan.semesters.length + 1}`} maxLength={100} onChange={(event) => setNewName(event.target.value)} /><button className="button button-secondary" disabled={plan.semesters.length >= 32} onClick={createSemester}><Plus size={15} /> Create</button></div></details>
     <label className="field-label" htmlFor="picker-search">Find a course</label><div className="search-field"><Search size={18} /><input id="picker-search" type="search" value={search} placeholder="Search course code or title…" onChange={(event) => setSearch(event.target.value)} /></div>
     <div className="picker-results" aria-label="Matching courses">{matches.length ? matches.map((course) => <button className={`picker-result ${selected === course.code ? "selected" : ""}`} key={course.code} disabled={present.has(course.code)} onClick={() => { setSelected(course.code); setCredits(course.credits); setIncludeCorequisite(false); }}><span><strong>{course.code}</strong><span>{course.title}</span></span><span>{present.has(course.code) ? "Already recorded" : `${creditLabel(course)} ${words.cr}`}{selected === course.code && <CheckCircle2 size={17} />}</span></button>) : <EmptyState title="No matching courses">Try a different title or course code.</EmptyState>}</div><p className="muted small-text">Showing up to 50 matches. Search to narrow the catalog.</p>
-    {selectedCourse && <div className="picker-selection"><div className="section-heading"><h3>{selectedCourse.code} selected</h3><CreditSelect course={selectedCourse} value={credits} onChange={setCredits} /></div>{selectedCourse.requirementType === "external" && <p className="inline-warning"><TriangleAlert size={15} /> External prerequisite. Not automatically eligible for degree credit.</p>}{companion && !companionSatisfied && <div className="callout callout-warning"><Info size={17} /><div><strong>{selected} must be taken with {companion}.</strong>{companionTerm ? <p>Move {companion} from {companionTerm.name} into the same {words.term} to satisfy the corequisite.</p> : <label className="checkbox-label"><input type="checkbox" checked={includeCorequisite} onChange={(event) => setIncludeCorequisite(event.target.checked)} /> Also add {companion}{companionCourse ? ` (${companionCourse.title}, ${creditLabel(companionCourse)} ${words.credits})` : ""}</label>}</div></div>}{eligibility && eligibility.status !== "eligible" && <p className="inline-warning"><TriangleAlert size={15} /><span>{requirementIssueHeadline({ kind: "prerequisite", severity: eligibility.status === "locked" ? "error" : "warning" })}. {eligibility.reasons.join(" ") || expressionLabel(selectedCourse.prerequisites)} You can still add this course and resolve the {progress?.tier === "audit" ? "audit" : "plan check"} warnings.</span></p>}</div>}
+    {selectedCourse && <div className="picker-selection"><div className="section-heading"><h3>{selectedCourse.code} selected</h3><CreditSelect course={selectedCourse} value={credits} onChange={setCredits} /></div>{selectedCourse.requirementType === "external" && <p className="inline-warning"><TriangleAlert size={15} /> External prerequisite. Not automatically eligible for degree credit.</p>}{companion && !companionSatisfied && <div className="callout callout-warning"><Info size={17} /><div><strong>{selected} must be taken with {companion}.</strong>{companionTerm ? <p>Move {companion} from {companionTerm.name} into the same {words.term} to satisfy the corequisite.</p> : <label className="checkbox-label"><input type="checkbox" checked={includeCorequisite} onChange={(event) => setIncludeCorequisite(event.target.checked)} /> Also add {companion}{companionCourse ? ` (${companionCourse.title}, ${creditLabel(companionCourse)} ${words.credits})` : ""}</label>}</div></div>}</div>}
+    <div className="picker-status">{plainLine}<div role="status">{spokenLine}</div></div>
   </div><footer className="modal-footer"><span className="muted small-text">Catalog only. Offerings not verified.</span><button className="button button-primary" disabled={!selectedCourse || !semesterId || present.has(selected)} onClick={() => { if (selectedCourse && semesterId) { addCourse(selected, semesterId, credits, includeCorequisite); closePicker(); } }}><Plus size={16} /> Add to {words.term}</button></footer></Modal>;
 }

@@ -158,7 +158,7 @@ test("an unverified requirement ends in one period, and its plan issue says it o
     plan({ semesters: [{ id: "fall-2026", name: "Fall 2026", type: "academic", courses: [{ code: "CS 2500" }] }] }),
     catalog([external]),
   );
-  const unverified = "unverified requirement: Course details for CS 2500 are unavailable in the cached department sources.";
+  const unverified = "Course details for CS 2500 are unavailable in the cached department sources.";
   assert.deepEqual(
     {
       reasons: getEligibility(external, new Set()).reasons,
@@ -167,6 +167,7 @@ test("an unverified requirement ends in one period, and its plan issue says it o
     {
       // The reason does not echo "could not be verified", and the corequisite repeats the same text, so it gets no note (#330).
       reasons: ["Unverified requirement: Course details for CS 2500 are unavailable in the cached department sources."],
+      // A rule that is only the text gives the text, not "could not be verified: unverified requirement: ..." (#330).
       messages: [`Prerequisite could not be verified: ${unverified}`, `Corequisite could not be verified: ${unverified}`],
     },
   );

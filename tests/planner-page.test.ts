@@ -37,8 +37,8 @@ const PLAN_WITH_ISSUES: StudentPlan = {
 /**
  * The planner page of `key` after its catalog has loaded, as plain text, and the page description.
  * The page shows once with an empty plan and once with PLAN_WITH_ISSUES.
- * Each render shows the corequisite note of a course on three surfaces:
- * the Add course dialog on CS 5004 (prerequisites not met), the course detail dialog on CS 2000,
+ * Each render shows the corequisite of a course on three surfaces: the Add course dialog on CS 5004
+ * (prerequisites not met, the corequisite in its own callout), the course detail dialog on CS 2000,
  * and the target path card on CS 2500 (prerequisites not verified). The placeholder CS 2500 repeats its
  * prerequisite text as its corequisite, so its path card gives the cause one time, with no note (#330).
  */
@@ -68,7 +68,8 @@ test("the Audit-tier planner (MSCS Seattle) keeps its degree audit text (#126)",
     "Review audit",
     "What this audit cannot verify",
     "It also counts your credits against the degree rules below.",
-    "You can still add this course and resolve the audit warnings.",
+    // "issues", not "warnings": the line fits an unmet and an unverified rule (#330 UA332-2).
+    "You can still add this course and resolve the audit issues.",
     // Before #214: "The planner checks prerequisites and degree rules.", a shorter list than the plan checks, which run on every tier.
     // The whole description is 160 characters, so a search result or link preview does not cut it.
     "The planner saves the plan only in your browser. It runs plan checks and a degree audit.",
@@ -84,9 +85,10 @@ test("the Map-tier planner shows plan checks and never says it gives a degree au
   for (const shown of [
     "Review plan checks",
     "What the plan checks cannot verify",
-    "You can still add this course and resolve the plan check warnings.",
-    // One corequisite note per surface, so the "audit" check above sees them (#126 review H1).
-    "Corequisite checked separately: CS 5005.",
+    "You can still add this course and resolve the plan check issues.",
+    // One corequisite text per surface, so the "audit" check above sees them (#126 review H1).
+    // The Add course dialog gives the corequisite in its own callout, not under the prerequisite line (#330 TP332-1).
+    "CS 5004 must be taken with CS 5005.",
     "Corequisite checked separately: CS 2001.",
     "Prerequisite could not be verified: Course details for CS 2500 are unavailable in the cached department sources.",
     // The issue rail shows one issue of every kind, so the "audit" check above also reads the issue text.
@@ -474,7 +476,11 @@ test("the add notice uses the issue rail's words for an unmet and an unverified 
 
 test("the course picker uses the issue rail's words for an unmet and an unverified prerequisite (#172)", async () => {
   const catalog = await readProgramCatalog(CYBER_KEY);
-  /** The prerequisite line of the Add course dialog with `code` selected for Fall 2026. Empty when the rule is met. */
+  /**
+   * The icon and the text of the prerequisite line of the Add course dialog with `code` selected for Fall 2026. Empty when the rule is met.
+   * The line is in a status box. Its status region is in the page, empty, also with no course selected,
+   * so a screen reader hears the line when the student selects a course (#330 UA332-3).
+   */
   const pickerLine = (code: string, completedCourses: string[] = []) => {
     const plan = { ...firstTermPlan([]), completedCourses };
     function Picker() {
@@ -482,13 +488,20 @@ test("the course picker uses the issue rail's words for an unmet and an unverifi
       return createElement(AppContext.Provider, { value }, createElement(CoursePicker));
     }
     const html = renderToStaticMarkup(createElement(Picker));
-    return plainText(html.match(/<p class="inline-warning"><svg.*?<\/svg><span>(.*?)<\/span><\/p>/)?.[1] ?? "");
+    const line = html.match(/<div class="picker-status">(?:<p class="inline-warning">(<svg(?:(?!<p[ >]).)*?<\/svg>)<span>(.*?)<\/span><\/p>)?<div role="status"><\/div><\/div>/);
+    assert.ok(line, `the Add course dialog with "${code}" has the status box, with its empty status region`);
+    return line[1] ? `${iconName(line[1])}: ${plainText(line[2])}` : "";
   };
   assert.deepEqual(
-    { unverified: pickerLine("CY 5200"), unmet: pickerLine("CY 5065"), met: pickerLine("CY 5065", ["CY 5010"]) },
+    { none: pickerLine(""), unverified: pickerLine("CY 5200"), placeholder: pickerLine("CIS 200M"), unmet: pickerLine("CY 5065"), met: pickerLine("CY 5065", ["CY 5010"]) },
     {
-      unverified: "Prerequisite could not be verified. Requires one of the alternatives in (CS 2550 (minimum grade D-) OR CY 2550 (minimum grade D-) OR IA 5010 (minimum grade C-) OR CY 5010 (minimum grade C-) OR unverified requirement: graduate program admission). You can still add this course and resolve the plan check warnings.",
-      unmet: "Prerequisite not met. Missing CY 5010 (minimum grade C-). You can still add this course and resolve the plan check warnings.",
+      none: "",
+      // The rail's message: the headline and the rule one time, with no reason that says them again (#330 TP332-1, UA332-1).
+      // "issues" fits an unmet and an unverified rule, and the icon is the rail's icon (#330 UA332-2).
+      unverified: "info: Prerequisite could not be verified: (CS 2550 (minimum grade D-) OR CY 2550 (minimum grade D-) OR IA 5010 (minimum grade C-) OR CY 5010 (minimum grade C-) OR unverified requirement: graduate program admission). You can still add this course and resolve the plan check issues.",
+      // A placeholder says its text one time, and its copy of the text as a corequisite is not under the prerequisite headline.
+      placeholder: "info: Prerequisite could not be verified: Course details for CIS 200M are unavailable in the cached department sources. You can still add this course and resolve the plan check issues.",
+      unmet: "triangle-alert: Prerequisite not met: CY 5010 (minimum grade C-). You can still add this course and resolve the plan check issues.",
       met: "",
     },
   );
