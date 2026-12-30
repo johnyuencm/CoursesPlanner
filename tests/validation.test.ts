@@ -9,6 +9,7 @@ import {
   getEligibility,
   PLAN_CHECKS,
   PLAN_CHECK_LIST,
+  PLAN_ISSUE_LABELS,
   requirementIssueSummary,
   withoutFinalPeriod,
 } from "../lib/validation";
@@ -438,6 +439,15 @@ test("the plan checks name one check for each kind of issue that the planner rai
   assert.deepEqual(raised, ["corequisite", "credits", "duplicate", "prerequisite", "unknown"]);
   assert.deepEqual(Object.keys(PLAN_CHECKS).sort(), raised);
   assert.equal(PLAN_CHECK_LIST, "prerequisites, corequisites, duplicate courses, courses not in the catalog, and credit values");
+});
+
+test("each issue rail label is the name of its plan check in the singular (#330 TP335-1)", () => {
+  // Two maps hold the words. A rename of one plan check name must also rename its label.
+  for (const [kind, name] of Object.entries(PLAN_CHECKS) as [keyof typeof PLAN_CHECKS, string][]) {
+    // The singular drops one final "s" of a word: "courses not in the catalog" -> "course not in the catalog".
+    const singulars = [...name.matchAll(/s\b/g)].map((match) => name.slice(0, match.index) + name.slice(match.index + 1));
+    assert.ok(singulars.includes(PLAN_ISSUE_LABELS[kind]), `${kind}: the label "${PLAN_ISSUE_LABELS[kind]}" is not "${name}" in the singular`);
+  }
 });
 
 test("breadth allocation uses three unique courses across category ids and leaves extra breadth for electives", () => {
