@@ -58,9 +58,11 @@ test("an arrow key does not scroll the page while a course is picked up", () => 
   assert.equal(press("KeyA", "fall").prevented, false);
 });
 
-test("the planner board gives termKeyboardCoordinates to its keyboard sensor", () => {
+test("the planner board gives termKeyboardCoordinates to its keyboard sensor, with an instant scroll", () => {
+  // A smooth scroll of the board took about 300 ms. dnd-kit adds the next step to the scroll position at the key press,
+  // so a second press in that time lost the rest of the first scroll, and two fast presses moved the course one term.
   const board = readFileSync(path.join(process.cwd(), "components", "planner-board.tsx"), "utf8");
-  assert.match(board, /useSensor\(KeyboardSensor, \{ coordinateGetter: termKeyboardCoordinates \}\)/);
+  assert.match(board, /useSensor\(KeyboardSensor, \{ coordinateGetter: termKeyboardCoordinates, scrollBehavior: "instant" \}\)/);
 });
 
 /** The drag data of a course card and of a term column, as the planner board gives them. */
