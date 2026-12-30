@@ -2,6 +2,7 @@ import { catalogWords } from "./catalog-words";
 import { catalogCodeGrammar } from "./course-code";
 import { programPathways } from "./pathways";
 import { simplifyRequirement } from "./requirement-logic";
+import { isPlaceholderCourse } from "./placeholder-course";
 import { requirementView } from "./requirements-v2";
 import { legacyRedirects, programRoutes } from "./routes";
 import type { Catalog, Course, Pathway, RequirementExpression } from "./types";
@@ -15,10 +16,8 @@ export function courseSlug(code: string, catalog?: Pick<Catalog, "adapter"> | nu
   return catalogCodeGrammar(catalog).slug(code);
 }
 
-/** True for the scraper's placeholder of a course that the cached sources lack. It has no text, credits or rule (#166). */
-export function isPlaceholderCourse(course: Pick<Course, "description">): boolean {
-  return course.description.includes("unavailable in the cached"); // the scraper's placeholder text
-}
+// The pages and the components import the placeholder check from here.
+export { isPlaceholderCourse };
 
 /** Courses that get their own page: every course with real catalog text. Placeholder externals stay out (thin). */
 export function publicCourses(catalog: Catalog): Course[] {
