@@ -143,7 +143,8 @@ function PlanCourseCard({
     {/* An unverified rule is not unmet. It gets the "Needs review" status that the rest of the app uses (#166). */}
     <span className={`status-pill ${!issue ? "planned" : issue.severity === "warning" ? "review" : "locked"}`}>{!issue ? "Planned" : issue.severity === "warning" ? "Needs review" : issue.kind === "prerequisite" ? "Prereq unmet" : "Needs fix"}</span>
     <div className="plan-course-chips">{badge && <span className={badge.className}>{badge.label}</span>}{topic && <span className="topic-chip">{topic}</span>}</div>
-    <span className="plan-course-credits">{course && !isPlaceholderCourse(course) ? `${item.credits ?? course.credits} ${words.credits}` : "Unknown"}</span>
+    {/* The planned credits of a variable course, so not creditLabel (a range). The words match it: "Unknown credits" (#330 UA330-1). */}
+    <span className="plan-course-credits">{`${course && !isPlaceholderCourse(course) ? item.credits ?? course.credits : "Unknown"} ${words.credits}`}</span>
     {course && course.maxCredits !== undefined && course.maxCredits > course.credits && <CreditSelect course={course} value={item.credits ?? course.credits} onChange={onCredits} id={`credits-${semester.id}-${item.code.replace(/\s/g, "-")}`} />}
     {issue && <div className="plan-course-warning" role="status">
       <p>{issue.severity === "warning" ? <Info size={14} /> : <TriangleAlert size={14} />} {course ? requirementIssueSummary(issue, course) : requirementIssueHeadline(issue)}.{step ? ` Suggested: ${step}.` : ""}</p>
