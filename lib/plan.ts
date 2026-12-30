@@ -6,6 +6,7 @@ import { corequisiteNote, getEligibility, requirementIssueSummary } from "./vali
 import { type CourseCodeGrammar, catalogCodeGrammar } from "./course-code";
 import { catalogStorageKey, DEFAULT_CATALOG_KEY, readCatalogValue, writeCatalogValue } from "./catalog-key";
 import { catalogWords } from "./catalog-words";
+import { isPlaceholderCourse } from "./placeholder-course";
 
 /** LocalStorage key of the plan for one catalog key (plan storage v2, #69). */
 export const planStorageKey = (catalogKey: string) => catalogStorageKey("plan", catalogKey);
@@ -375,7 +376,10 @@ export function previewChainInsert(
       }
       if (!addedCodes.length) {
         canApply = false;
-        applyBlockedReason = "Every course on this path is already in your plan or history, or cannot be added.";
+        // The path never adds an external target (addableLineCourses), so say that (#330 PM326-3).
+        applyBlockedReason = course?.requirementType === "external"
+          ? `${code} is ${isPlaceholderCourse(course) ? "not in this catalog" : "an external prerequisite"}, so the path adds no course.`
+          : "Every course on this path is already in your plan or history, or cannot be added.";
       }
     }
   } else if (!applyBlockedReason && snapshot.earliest.reason !== "already-recorded") {

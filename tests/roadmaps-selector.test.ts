@@ -509,12 +509,14 @@ test("the inspector card of an unverified course says it needs review and names 
     "GE 1111 needs review Why does this need review? " +
       "Prerequisite could not be verified: Course details for GE 1111 are unavailable in the cached department sources. " +
       "Suggested: confirm it with your advisor. " +
-      "GE 1111 Target Every course on this path is already in your plan or history, or cannot be added.",
+      // The path never adds a course outside the program, so the card says that, not "already in your plan or history" (#330 PM326-3).
+      "GE 1111 Target GE 1111 is not in this catalog, so the path adds no course.",
   );
   // EECE 2150 has a known rule that is not met. Its card stays a blocked card, with the count and the earliest term.
   const eece = await card("EECE 2150");
   assert.match(eece, /^EECE 2150 is blocked 4 prerequisites remaining · earliest Spring 2027 Why can't I take this\? You still need ENGR 155M, MATH 2341, PHYS 1155, EECE 2140 before EECE 2150 is open\./);
   assert.match(eece, /Earliest term for EECE 2150: Spring 2027 \./);
+  assert.match(eece, /Spring 2027 \. EECE 2150 is an external prerequisite, so the path adds no course\.$/);
   assert.doesNotMatch(eece, /needs review|Suggested/);
 });
 
