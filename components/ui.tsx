@@ -3,7 +3,7 @@
 import { createContext, isValidElement, useContext, useEffect, useId, useLayoutEffect, useReducer, useRef, useState, type ReactNode } from "react";
 import { ArrowUpRight, LoaderCircle, X } from "lucide-react";
 import { catalogWords } from "@/lib/catalog-words";
-import { isPlaceholderCourse } from "@/lib/course-pages";
+import { creditLabel } from "@/lib/course-pages";
 import type { Course } from "@/lib/types";
 import { useApp, useRoutes } from "./app-provider";
 
@@ -215,10 +215,8 @@ export function EmptyState({ icon, title, children, action, role }: { icon?: Rea
   return <div className="empty-state" role={role}>{icon && <div className="empty-icon">{icon}</div>}<h3>{title}</h3><p>{children}</p>{action}</div>;
 }
 
-export function creditLabel(course: Pick<Course, "credits" | "maxCredits" | "description">) {
-  if (isPlaceholderCourse(course)) return "Unknown"; // the scraper gives a placeholder 0 credits, but the real value is unknown (#173)
-  return course.maxCredits !== undefined && course.maxCredits !== course.credits ? `${course.credits}–${course.maxCredits}` : String(course.credits);
-}
+// One credit label for the components and the pages (#330 TL326-4).
+export { creditLabel };
 
 export function CreditSelect({ course, value, onChange, id }: { course: Course; value: number; onChange: (value: number) => void; id?: string }) {
   const { credits: unit, Credits } = catalogWords(useApp().catalog);

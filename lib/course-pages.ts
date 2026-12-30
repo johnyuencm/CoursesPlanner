@@ -158,9 +158,14 @@ export function unmetRequirements(expr: RequirementExpression, have: ReadonlySet
   return children.reduce((best, child) => (child.length < best.length ? child : best));
 }
 
+/** "4", "1–4", or "Unknown": the credit number of a course, without its unit. The cards, the pages and the planner use it (#330 TL326-4). */
+export function creditLabel(course: Pick<Course, "credits" | "maxCredits" | "description">) {
+  if (isPlaceholderCourse(course)) return "Unknown"; // the scraper gives a placeholder 0 credits, but the real value is unknown (#173)
+  return course.maxCredits !== undefined && course.maxCredits !== course.credits ? `${course.credits}–${course.maxCredits}` : String(course.credits);
+}
+
 /** "4 credits", "1–4 units": the course's credit number in the catalog's own unit (#76). */
 export function creditsLabel(course: Course, catalog: Pick<Catalog, "creditUnit">): string {
-  const credits = course.maxCredits && course.maxCredits !== course.credits ? `${course.credits}–${course.maxCredits}` : `${course.credits}`;
   const words = catalogWords(catalog);
-  return `${credits} ${course.credits === 1 && !course.maxCredits ? words.credit : words.credits}`;
+  return `${creditLabel(course)} ${course.credits === 1 && !course.maxCredits ? words.credit : words.credits}`;
 }
