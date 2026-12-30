@@ -1,0 +1,35 @@
+PASS 1280x800 gap=250ms: 11 Right presses reach the last term (CS 5100 is over Term 12. ; board=2480 win=0,503)
+PASS 1280x800 gap=250ms: Right in the last term stays (CS 5100 is over Term 12.)
+PASS 1280x800 gap=250ms: 5 Left presses go back 5 terms (CS 5100 is over Term 07. ; board=1180 win=0,503)
+FAIL 1280x800 gap=250ms: arrows do not scroll the window vertically
+PASS 1280x800 gap=250ms: drop lands in the announced term (Term 07)
+PASS 1280x800 gap=250ms: no internal id in the live region (Term 11. | CS 5100 is over Term 12. | CS 5100 is over Term 11. | CS 5100 is over Term 10. | CS 5100 is over Term 09. | CS 5100 is over Term 08. | CS 5100 is over Term 07. | Dropped CS 5100 in Term 07.)
+PASS 1280x800 gap=250ms: no page error
+PASS 1280x800 gap=30ms: 11 Right presses reach the last term (CS 5100 is over Term 12. ; board=2480 win=0,503)
+PASS 1280x800 gap=30ms: Right in the last term stays (CS 5100 is over Term 12.)
+PASS 1280x800 gap=30ms: 5 Left presses go back 5 terms (CS 5100 is over Term 07. ; board=1180 win=0,503)
+FAIL 1280x800 gap=30ms: arrows do not scroll the window vertically
+PASS 1280x800 gap=30ms: drop lands in the announced term (Term 07)
+PASS 1280x800 gap=30ms: no internal id in the live region (Term 11. | CS 5100 is over Term 12. | CS 5100 is over Term 11. | CS 5100 is over Term 10. | CS 5100 is over Term 09. | CS 5100 is over Term 08. | CS 5100 is over Term 07. | Dropped CS 5100 in Term 07.)
+PASS 1280x800 gap=30ms: no page error
+PASS 390x844 gap=250ms: 11 Right presses reach the last term (CS 5100 is over Term 12. ; board=2742 win=0,1241)
+PASS 390x844 gap=250ms: Right in the last term stays (CS 5100 is over Term 12.)
+PASS 390x844 gap=250ms: 5 Left presses go back 5 terms (CS 5100 is over Term 07. ; board=1442 win=0,1241)
+FAIL 390x844 gap=250ms: arrows do not scroll the window vertically
+PASS 390x844 gap=250ms: drop lands in the announced term (Term 07)
+PASS 390x844 gap=250ms: no internal id in the live region (Term 11. | CS 5100 is over Term 12. | CS 5100 is over Term 11. | CS 5100 is over Term 10. | CS 5100 is over Term 09. | CS 5100 is over Term 08. | CS 5100 is over Term 07. | Dropped CS 5100 in Term 07.)
+PASS 390x844 gap=250ms: no page error
+PASS 390x844 gap=30ms: 11 Right presses reach the last term (CS 5100 is over Term 12. ; board=2742 win=0,1241)
+PASS 390x844 gap=30ms: Right in the last term stays (CS 5100 is over Term 12.)
+PASS 390x844 gap=30ms: 5 Left presses go back 5 terms (CS 5100 is over Term 07. ; board=1442 win=0,1241)
+FAIL 390x844 gap=30ms: arrows do not scroll the window vertically
+PASS 390x844 gap=30ms: drop lands in the announced term (Term 07)
+PASS 390x844 gap=30ms: no internal id in the live region (Term 11. | CS 5100 is over Term 12. | CS 5100 is over Term 11. | CS 5100 is over Term 10. | CS 5100 is over Term 09. | CS 5100 is over Term 08. | CS 5100 is over Term 07. | Dropped CS 5100 in Term 07.)
+PASS 390x844 gap=30ms: no page error
+PASS 390x844 scrolled start: Left x3 then Right x1 walks one term each (CS 5100 is over Term 11. | CS 5100 is over Term 10. | CS 5100 is over Term 09. | CS 5100 is over Term 10.)
+PASS 390x844 scrolled start: Escape keeps the course
+INFO duplicate drop: live region="Dropped CS 5100 in Spring 2027." columns=Fall 2026:1,Spring 2027:1,Summer 2027:0 app alerts=""
+FAIL duplicate refused drop: live region does not claim a move that did not happen (Dropped CS 5100 in Spring 2027.)
+FAIL pointer drag moves the course (Fall 2026)
+INFO pointer drop live region: ""
+PASS Move menu moves the course (Summer 2027)

@@ -1,0 +1,13 @@
+load board=0 winY=0
+focus board=0 winY=0
+space+ 50 board=0 winY=21
+space+ 300 board=0 winY=21
+space+ 800 board=0 winY=21
+space+ 1500 board=0 winY=21
+right board=0 winY=21
+right board=260 winY=21
+right board=520 winY=21
+down board=520 winY=21
+handle {"x":303.71875,"y":767.53125,"width":28,"height":32} target {"x":545.71875,"y":583.578125,"width":248,"height":646.0625}
+region during CS 5100 is over Term 2.
+after pointer Term 2 Dropped CS 5100 in Term 2.

@@ -1,0 +1,24 @@
+load board=0 winY=0
+focus board=0 winY=0
+space+ 50 board=0 winY=31
+space+ 300 board=0 winY=502
+space+ 800 board=0 winY=503
+space+ 1500 board=0 winY=503
+right board=0 winY=503
+right board=260 winY=503
+right board=520 winY=503
+right board=780 winY=503
+right board=1040 winY=503
+right board=1300 winY=503
+right board=1560 winY=503
+right board=1820 winY=503
+right board=2080 winY=503
+right board=2340 winY=503
+right board=2480 winY=503
+right board=2480 winY=503
+left board=2220 winY=503
+left board=1960 winY=503
+left board=1700 winY=503
+left board=1440 winY=503
+left board=1180 winY=503
+down board=1180 winY=503
