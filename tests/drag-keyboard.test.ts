@@ -110,6 +110,15 @@ test("over its own term, the message says that the term is the current term of t
   assert.equal(say("onDragOver", fall), "CS 5100 is over Fall 2026, its current term.");
 });
 
+test("two terms with the same name get their place on the board, so each move changes the message", () => {
+  // Each "Add internship / co-op" names the term "Internship / Co-op". A live region does not say the same text again.
+  const coop = (id: string): Semester => ({ id, name: "Internship / Co-op", type: "coop", courses: [] });
+  const plan: StudentPlan = { ...planWith(springTerm), semesters: [fallTerm, coop("a"), coop("b")] };
+  assert.equal(say("onDragOver", term(coop("a")), plan), "CS 5100 is over Internship / Co-op (term 2 of 3).");
+  assert.equal(say("onDragOver", term(coop("b")), plan), "CS 5100 is over Internship / Co-op (term 3 of 3).");
+  assert.equal(say("onDragEnd", term(coop("b")), plan), "Dropped CS 5100 in Internship / Co-op (term 3 of 3).");
+});
+
 test("the screen reader instructions name the keys of a keyboard drag", () => {
   assert.equal(dragInstructions.draggable, "To pick up a course, press Space. Press the Left or Right arrow key to move it to the previous or next term. Press Space again to drop it, or press Escape to cancel.");
 });
