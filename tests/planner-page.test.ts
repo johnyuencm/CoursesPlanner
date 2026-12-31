@@ -481,6 +481,16 @@ test("a course that the catalog lacks shows unknown credits on the plan card and
   assert.equal(credits("DS 7995").card, "3 credits");
 });
 
+test("on a phone the credit text of a plan card does not make the title column narrower (#330 UA330-1)", () => {
+  const css = readFileSync(path.join(process.cwd(), "app", "globals.css"), "utf8");
+  // The block of phone rules, not the one-line 620 px rule of the overview above it.
+  const phone = css.slice(css.indexOf("@media (max-width: 620px) {\n"));
+  // Up to 620 px the credit text was in grid column 3, with the status pill. "Unknown credits" is wider than the "Planned" pill,
+  // so column 3 got wider: at 390 px the title column lost 36 px and "EECE 2150" broke into two lines.
+  // A grid item that spans the flexible title column does not change the width of column 3 (artifacts/reviews/logs-330-fix2/measure-card.log).
+  assert.match(phone.slice(0, phone.indexOf("\n}\n")), /\.plan-course-credits \{ grid-column: 2 \/ 4; justify-self: end; \}/);
+});
+
 test("a term total with a course of unknown credits says so, not only the known sum (#330 TL326-5)", async () => {
   // Fall is the live case: the placeholder GE 1111 ("Unknown") and CS 6954 (0 credits). ZZ 9999 is not in the catalog.
   const plan: StudentPlan = {

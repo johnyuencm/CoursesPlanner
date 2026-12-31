@@ -959,7 +959,8 @@ textarea { resize: vertical; }
   .graph-inspector { display: block; }
   .inspector-relationships { margin-top: 1rem; padding: 1rem 0 0; border-left: 0; border-top: 1px solid var(--line); }
   .plan-course { grid-template-columns: auto minmax(0, 1fr) auto; }
-  .plan-course-credits { grid-column: 3; }
+  /* The credit text spans the flexible title column, so "Unknown credits" does not make the pill column wider and the title narrower (#330 UA330-1). */
+  .plan-course-credits { grid-column: 2 / 4; justify-self: end; }
   .plan-course > .credit-select { grid-column: 2 / 4; }
   .plan-course-actions { grid-column: 1 / 4; justify-content: flex-end; border-top: 1px solid var(--line); padding-top: 0.375rem; }
   .compact-select { margin-right: auto; }
