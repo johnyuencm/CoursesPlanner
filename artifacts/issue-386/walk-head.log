@@ -1,0 +1,33 @@
+PASS 390x844 search "CS 500", CS 5001 selected: 3 results show ({"height":258,"rows":5,"shown":4,"sideways":false})
+PASS 390x844 no sideways scroll in the dialog
+PASS 390x844 term select is reachable
+PASS 390x844 search field is reachable
+PASS 390x844 credit line is reachable
+PASS 390x844 companion checkbox is reachable
+PASS 390x844 last warning is reachable
+PASS 390x844 Add button is reachable
+PASS 390x844 Close button is reachable
+PASS 390x844 search "CS 5001", CS 5001 selected: both results show ({"height":119,"rows":2,"shown":2,"sideways":false})
+PASS 390x844 no page errors
+PASS 390x667 search "CS 500", CS 5001 selected: 3 results show ({"height":258,"rows":5,"shown":4,"sideways":false})
+PASS 390x667 no sideways scroll in the dialog
+PASS 390x667 term select is reachable
+PASS 390x667 search field is reachable
+PASS 390x667 credit line is reachable
+PASS 390x667 companion checkbox is reachable
+PASS 390x667 last warning is reachable
+PASS 390x667 Add button is reachable
+PASS 390x667 Close button is reachable
+PASS 390x667 search "CS 5001", CS 5001 selected: both results show ({"height":119,"rows":2,"shown":2,"sideways":false})
+PASS 390x667 no page errors
+PASS 1280x800 search "CS 500", CS 5001 selected: 3 results show ({"height":258,"rows":5,"shown":4,"sideways":false})
+PASS 1280x800 no sideways scroll in the dialog
+PASS 1280x800 term select is reachable
+PASS 1280x800 search field is reachable
+PASS 1280x800 credit line is reachable
+PASS 1280x800 companion checkbox is reachable
+PASS 1280x800 last warning is reachable
+PASS 1280x800 Add button is reachable
+PASS 1280x800 Close button is reachable
+PASS 1280x800 search "CS 5001", CS 5001 selected: both results show ({"height":119,"rows":2,"shown":2,"sideways":false})
+PASS 1280x800 no page errors
