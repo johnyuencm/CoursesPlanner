@@ -56,3 +56,4 @@
 - 2026-12-24 | fix | [[work-lite-2026-12-24-328-audit-record-nits]] | Fix round 1: Issue states table for #321 and #324, exit test 16, tests 14 and 15 reject the old wording (#328).
 - 2026-12-24 | fix | [[work-lite-2026-12-24-simplefp-250-rivian-net-income]] | Net income uses NetIncomeLoss before ProfitLoss (SImpleFP#250, PR #271).
 - 2026-12-25 | fix | [[work-lite-2026-12-25-321-audit-recheck]] | Audit recheck: the same 14 findings, next on 2027-01-25 (#361); loop string test; issue actions only in the Issue states table (#321).
+- 2026-12-30 | fix | [[work-lite-2026-12-30-330-unverified-placeholder]] | Unverified and placeholder follow-ups: one message helper, placeholder glossary entry, 2 fix rounds; follow-ups #384 to #388 (#330).

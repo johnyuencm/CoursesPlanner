@@ -55,3 +55,4 @@ Newest record first. The date is the date in the file name.
 - [[work-lite-2026-11-19-127-build-tracked-only]] — [The build and the app read only tracked catalog files (#127).](work-lite-2026-11-19-127-build-tracked-only.md)
 - [[work-lite-2026-09-12-plan-backup]] — [Added safe JSON backup and restore for local plans.](work-lite-2026-09-12-plan-backup.md)
 - [[work-lite-2026-12-23-331-explore-fast-load]]: Explore fast load shows no loading box (#331, PR #339).
+- [[work-lite-2026-12-30-330-unverified-placeholder]] — [Unverified and placeholder follow-ups: 20 fixed, 5 test-only, 6 closed with reasons, 1 to #384 (#330).](work-lite-2026-12-30-330-unverified-placeholder.md)
