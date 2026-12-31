@@ -41,7 +41,7 @@ The draggable data gained `semesterName`. The board `dragEnd` reads `kind`, `cod
 - `lib/drag-keyboard.ts:40` at head.
 - Failure: each "Add internship / co-op" names the term `Internship / Co-op`. Move a course between two such terms. The message text does not change, so the live region says nothing. The drop message does not say which term.
 - Evidence: a new test gave `CS 5100 is over Internship / Co-op.` for both terms. The silence in a screen reader is PLAUSIBLE, not run.
-- Fixed in the branch `claude/review-fixes-2026-12-31-0512` (commit `e2776c2`).
+- Fixed in PR #391 (commit `e2776c2`).
 
 ### Items that are already tracked
 
@@ -82,7 +82,7 @@ No suggestion. The code was already clean.
 ## Architecture
 
 Report: `artifacts/reviews/2026-12-31-0512-architecture-review.html`.
-Top recommendation: one planner drag module. Strength: Worth exploring. No fix PR.
+Top recommendation: one planner drag module. Strength: Worth exploring. No fix PR. Issue #392.
 
 ## Verification
 
