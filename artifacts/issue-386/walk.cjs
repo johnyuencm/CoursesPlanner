@@ -1,6 +1,8 @@
 // Live walk for #386 on the production runtime (vite preview with workerd).
 // #386: in the Add course dialog, the selection lines took the height, and the result list was 2 px high on a phone.
-// Each viewport selects CS 5001 (external line and companion callout), then checks the result list and the dialog.
+// Each viewport selects CS 5001 (external line and companion callout), then checks what shows with no scroll by the script.
+// Required: 3 results (or all matches) and the callout with "Also add CS 5003". The full selection block also shows,
+// except at 390x667, where it does not fit with 3 results.
 // Playwright is not in package.json. The cloud image has it preinstalled. Elsewhere: npm install -g playwright.
 // Run from the repository root:
 //   1. npm run build
@@ -15,17 +17,19 @@ const PLAN = { version: 1, completedCourses: [], waivedCourses: [], completedCre
 const results = [];
 const check = (name, ok, detail = "") => results.push(`${ok ? "PASS" : "FAIL"} ${name}${detail ? ` (${detail})` : ""}`);
 
-// The list height, and the rows that show in full without a scroll: inside the list, inside the dialog body.
+// What shows now, with no scroll: the px of each box inside the dialog body and the viewport, and the rows that show in full.
 const measure = (page) => page.evaluate(() => {
+  const body = document.querySelector(".picker-body");
+  const edge = body.getBoundingClientRect();
+  const clip = (top, bottom) => Math.max(0, Math.round(Math.min(bottom, edge.bottom, innerHeight) - Math.max(top, edge.top, 0)));
+  const part = (selector) => { const rect = document.querySelector(selector).getBoundingClientRect(); return { shown: clip(rect.top, rect.bottom), height: Math.round(rect.height) }; };
   const list = document.querySelector(".picker-results");
   const box = list.getBoundingClientRect();
-  const body = document.querySelector(".picker-body").getBoundingClientRect();
-  const top = Math.max(box.top, body.top);
-  const bottom = Math.min(box.bottom, body.bottom);
   const rows = [...list.querySelectorAll(".picker-result")];
-  const shown = rows.filter((row) => { const rect = row.getBoundingClientRect(); return rect.top >= top - 0.5 && rect.bottom <= bottom + 0.5; });
-  return { height: Math.round(list.clientHeight), rows: rows.length, shown: shown.length, sideways: document.querySelector(".picker-body").scrollWidth > document.querySelector(".picker-body").clientWidth };
+  const full = rows.filter((row) => { const rect = row.getBoundingClientRect(); return clip(Math.max(rect.top, box.top), Math.min(rect.bottom, box.bottom)) >= Math.round(rect.height) - 1; });
+  return { rows: rows.length, fullRows: full.length, list: part(".picker-results"), callout: part(".picker-selection .callout"), selection: part(".picker-selection"), sideways: body.scrollWidth > body.clientWidth };
 });
+const whole = (part) => part.shown >= part.height - 1;
 // A control is reachable when a scroll brings it in full into the viewport and the point at its center hits it.
 async function reachable(locator) {
   await locator.scrollIntoViewIfNeeded();
@@ -51,17 +55,26 @@ async function walk(browser, width, height) {
   }, { catalog: CATALOG, plan: PLAN });
   await page.reload();
   await page.waitForLoadState("networkidle");
-  await page.locator(".heading-actions button", { hasText: "Add course" }).click();
   const search = page.locator("#picker-search");
-  await search.fill("CS 500");
-  await page.locator(".picker-result", { has: page.locator("strong", { hasText: /^CS 5001$/ }) }).click();
-  await page.locator(".picker-selection .callout").waitFor();
-  // At 390x667 the dialog body is short: scroll the list to the top of it, then count.
-  if (height < 700) await page.locator(".picker-results").evaluate((list) => list.scrollIntoView({ block: "start" }));
-  const picked = await measure(page);
-  await page.screenshot({ path: `${process.env.SHOTS || "/tmp"}/386-${size}.png` });
-  check(`${size} search "CS 500", CS 5001 selected: 3 results show`, picked.shown >= 3, JSON.stringify(picked));
-  check(`${size} no sideways scroll in the dialog`, !picked.sideways);
+  const picked = {};
+  // "CS 5001" is the issue's own search: CS 5001 and its recitation. "CS 500" gives more than 3 results.
+  for (const query of ["CS 5001", "CS 500"]) {
+    if (picked["CS 5001"]) await page.locator(".modal-header button").click();
+    await page.locator(".heading-actions button", { hasText: "Add course" }).click();
+    await search.fill(query);
+    await page.locator(".picker-result", { has: page.locator("strong", { hasText: /^CS 5001$/ }) }).click();
+    await page.locator(".picker-selection .callout", { hasText: "Also add CS 5003" }).waitFor();
+    await page.waitForTimeout(300);
+    const now = await measure(page);
+    picked[query] = now;
+    await page.screenshot({ path: `${process.env.SHOTS || "/tmp"}/386-${size}-${query.slice(3)}.png` });
+    const label = `${size} "${query}"`;
+    check(`${label} results show (3 or all)`, now.fullRows >= Math.min(3, now.rows), `${now.fullRows} of ${now.rows} rows, list ${now.list.shown}/${now.list.height} px`);
+    check(`${label} callout shows in full`, whole(now.callout), `${now.callout.shown}/${now.callout.height} px`);
+    if (height >= 700) check(`${label} selection block shows in full`, whole(now.selection), `${now.selection.shown}/${now.selection.height} px`);
+    else results.push(`INFO ${label} selection block ${now.selection.shown}/${now.selection.height} px`);
+  }
+  check(`${size} no sideways scroll in the dialog`, !picked["CS 500"].sideways);
   for (const [name, locator] of [
     ["term select", page.locator("#picker-semester")],
     ["search field", search],
@@ -71,12 +84,6 @@ async function walk(browser, width, height) {
     ["Add button", page.locator(".modal-footer .button")],
     ["Close button", page.locator(".modal-header button")],
   ]) check(`${size} ${name} is reachable`, await reachable(locator));
-  // The issue's own search. It gives CS 5001 and its recitation, and both must show.
-  await search.fill("CS 5001");
-  await search.scrollIntoViewIfNeeded();
-  if (height < 700) await page.locator(".picker-results").evaluate((list) => list.scrollIntoView({ block: "start" }));
-  const one = await measure(page);
-  check(`${size} search "CS 5001", CS 5001 selected: both results show`, one.rows === 2 && one.shown === 2, JSON.stringify(one));
   check(`${size} no page errors`, errors.length === 0, errors.join(" | "));
   await context.close();
 }
