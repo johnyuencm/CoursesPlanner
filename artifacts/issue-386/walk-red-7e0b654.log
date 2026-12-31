@@ -1,0 +1,5 @@
+FAIL 390x844 preselected: the dialog opens at the top (scrollTop 111)
+FAIL 390x844 preselected: term select and search field show (term 0/44 px, search 44/44 px)
+FAIL 390x667 preselected: the dialog opens at the top (scrollTop 221)
+FAIL 390x667 preselected: term select and search field show (term 0/44 px, search 0/44 px)
+walk 1

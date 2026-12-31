@@ -12,6 +12,9 @@ PASS 390x844 companion checkbox is reachable
 PASS 390x844 last warning is reachable
 PASS 390x844 Add button is reachable
 PASS 390x844 Close button is reachable
+PASS 390x844 preselected: the dialog opens at the top (scrollTop 0)
+PASS 390x844 preselected: term select and search field show (term 44/44 px, search 44/44 px)
+INFO 390x844 preselected: list 121/121 px, callout 112/112 px
 PASS 390x844 no page errors
 PASS 390x667 "CS 5001" results show (3 or all) (2 of 2 rows, list 120/121 px)
 PASS 390x667 "CS 5001" callout shows in full (112/112 px)
@@ -27,6 +30,9 @@ PASS 390x667 companion checkbox is reachable
 PASS 390x667 last warning is reachable
 PASS 390x667 Add button is reachable
 PASS 390x667 Close button is reachable
+PASS 390x667 preselected: the dialog opens at the top (scrollTop 0)
+PASS 390x667 preselected: term select and search field show (term 44/44 px, search 44/44 px)
+INFO 390x667 preselected: list 121/121 px, callout 0/112 px
 PASS 390x667 no page errors
 PASS 1280x800 "CS 5001" results show (3 or all) (2 of 2 rows, list 121/121 px)
 PASS 1280x800 "CS 5001" callout shows in full (48/48 px)
@@ -42,4 +48,7 @@ PASS 1280x800 companion checkbox is reachable
 PASS 1280x800 last warning is reachable
 PASS 1280x800 Add button is reachable
 PASS 1280x800 Close button is reachable
+PASS 1280x800 preselected: the dialog opens at the top (scrollTop 0)
+PASS 1280x800 preselected: term select and search field show (term 37/37 px, search 37/37 px)
+INFO 1280x800 preselected: list 121/121 px, callout 48/48 px
 PASS 1280x800 no page errors

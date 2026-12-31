@@ -84,6 +84,25 @@ async function walk(browser, width, height) {
     ["Add button", page.locator(".modal-footer .button")],
     ["Close button", page.locator(".modal-header button")],
   ]) check(`${size} ${name} is reachable`, await reachable(locator));
+  // UA386-1: Courses, CS 5001, "Add to my plan". The dialog opens with CS 5001 preselected and must open at the top.
+  await page.goto(`${base}/${CATALOG}/courses`);
+  await page.waitForLoadState("networkidle");
+  await page.getByPlaceholder("Search by course code").fill("CS 5001");
+  await page.locator(".course-title-button", { has: page.locator(".course-code", { hasText: /^CS 5001$/ }) }).click();
+  await page.locator(".modal-footer button", { hasText: "Add to my plan" }).click();
+  await page.locator(".picker-selection").waitFor();
+  await page.waitForTimeout(300);
+  const opened = await measure(page);
+  const fields = await page.evaluate(() => {
+    const edge = document.querySelector(".picker-body").getBoundingClientRect();
+    const shown = (selector) => { const rect = document.querySelector(selector).getBoundingClientRect(); return `${Math.max(0, Math.round(Math.min(rect.bottom, edge.bottom) - Math.max(rect.top, edge.top)))}/${Math.round(rect.height)}`; };
+    return { scrollTop: document.querySelector(".picker-body").scrollTop, term: shown("#picker-semester"), search: shown("#picker-search") };
+  });
+  const full = (value) => { const [shown, height] = value.split("/").map(Number); return shown >= height - 1; };
+  await page.screenshot({ path: `${process.env.SHOTS || "/tmp"}/386-${size}-preselected.png` });
+  check(`${size} preselected: the dialog opens at the top`, fields.scrollTop === 0, `scrollTop ${fields.scrollTop}`);
+  check(`${size} preselected: term select and search field show`, full(fields.term) && full(fields.search), `term ${fields.term} px, search ${fields.search} px`);
+  results.push(`INFO ${size} preselected: list ${opened.list.shown}/${opened.list.height} px, callout ${opened.callout.shown}/${opened.callout.height} px`);
   check(`${size} no page errors`, errors.length === 0, errors.join(" | "));
   await context.close();
 }
