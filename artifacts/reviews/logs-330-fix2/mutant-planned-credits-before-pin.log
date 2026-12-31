@@ -1,0 +1,9 @@
+# mutant item.credits ?? course.credits -> course.credits (plan card line only), with tests/planner-page.test.ts of 329f0cb (before the pin), rest of the tree at 561dea9
+ components/planner-board.tsx |  2 +-
+ tests/planner-page.test.ts   | 16 +---------------
+ 2 files changed, 2 insertions(+), 16 deletions(-)
+$ npm test
+# tests 650
+# pass 650
+# fail 0
+npm test exit 0

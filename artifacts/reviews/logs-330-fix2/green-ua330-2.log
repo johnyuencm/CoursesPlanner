@@ -1,0 +1,55 @@
+# green UA330-2 at d835536 + test and code edits
+$ npx tsx --test --test-name-pattern="Map-tier planner shows plan checks|issue rail heading also gives|unverified prerequisite names a next step|focuses the issue rail heading" tests/planner-page.test.ts tests/set-target-focus.test.ts
+TAP version 13
+# Subtest: the Map-tier planner shows plan checks and never says it gives a degree audit (\#126)
+ok 1 - the Map-tier planner shows plan checks and never says it gives a degree audit (\#126)
+  ---
+  duration_ms: 108.085984
+  type: 'test'
+  ...
+# Subtest: the issue rail heading also gives the issue count to a screen reader (\#330 UA337-3)
+ok 2 - the issue rail heading also gives the issue count to a screen reader (\#330 UA337-3)
+  ---
+  duration_ms: 54.632399
+  type: 'test'
+  ...
+# Subtest: an unverified prerequisite names a next step on the plan card and in the issue rail, under a heading for review (\#173)
+ok 3 - an unverified prerequisite names a next step on the plan card and in the issue rail, under a heading for review (\#173)
+  ---
+  duration_ms: 50.836349
+  type: 'test'
+  ...
+# Subtest: "Review plan checks" focuses the issue rail heading and shows the rail from its count line, with a plan issue (\#336, \#330)
+ok 4 - "Review plan checks" focuses the issue rail heading and shows the rail from its count line, with a plan issue (\#336, \#330)
+  ---
+  duration_ms: 115.629474
+  type: 'test'
+  ...
+# Subtest: "Review plan checks" focuses the issue rail heading and shows the rail from its count line, also with no plan issues (\#336, \#330)
+ok 5 - "Review plan checks" focuses the issue rail heading and shows the rail from its count line, also with no plan issues (\#336, \#330)
+  ---
+  duration_ms: 38.888984
+  type: 'test'
+  ...
+# Subtest: "Review audit" focuses the issue rail heading and shows the rail from its count line, with a plan issue (\#336, \#330)
+ok 6 - "Review audit" focuses the issue rail heading and shows the rail from its count line, with a plan issue (\#336, \#330)
+  ---
+  duration_ms: 58.793669
+  type: 'test'
+  ...
+# Subtest: "Review audit" focuses the issue rail heading and shows the rail from its count line, also with no plan issues (\#336, \#330)
+ok 7 - "Review audit" focuses the issue rail heading and shows the rail from its count line, also with no plan issues (\#336, \#330)
+  ---
+  duration_ms: 49.351551
+  type: 'test'
+  ...
+1..7
+# tests 7
+# suites 0
+# pass 7
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1045.354013
+exit 0

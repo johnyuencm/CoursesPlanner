@@ -1,0 +1,43 @@
+# green UA330-1 phone column at 8ce43b8 + test and CSS edits
+$ npx tsx --test --test-name-pattern="credit text of a plan card does not make|unknown credits on the plan card|clip" tests/planner-page.test.ts tests/css-clips.test.ts
+TAP version 13
+# Subtest: the \#147 clip finder gives the selector of each rule that clips overflow
+ok 1 - the \#147 clip finder gives the selector of each rule that clips overflow
+  ---
+  duration_ms: 3.995448
+  type: 'test'
+  ...
+# Subtest: the \#147 clip finder reads Tailwind classes and inline styles
+ok 2 - the \#147 clip finder reads Tailwind classes and inline styles
+  ---
+  duration_ms: 0.419301
+  type: 'test'
+  ...
+# Subtest: a course that the catalog lacks shows unknown credits on the plan card and in the picker, not 0 credits (\#173)
+ok 3 - a course that the catalog lacks shows unknown credits on the plan card and in the picker, not 0 credits (\#173)
+  ---
+  duration_ms: 76.250506
+  type: 'test'
+  ...
+# Subtest: on a phone the credit text of a plan card does not make the title column narrower (\#330 UA330-1)
+ok 4 - on a phone the credit text of a plan card does not make the title column narrower (\#330 UA330-1)
+  ---
+  duration_ms: 0.418492
+  type: 'test'
+  ...
+# Subtest: on a phone, no box around the page text clips overflow except html, so Chrome does not count scroll anchoring as layout shift (\#147)
+ok 5 - on a phone, no box around the page text clips overflow except html, so Chrome does not count scroll anchoring as layout shift (\#147)
+  ---
+  duration_ms: 44.412822
+  type: 'test'
+  ...
+1..5
+# tests 5
+# suites 0
+# pass 5
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 743.525224
+exit 0

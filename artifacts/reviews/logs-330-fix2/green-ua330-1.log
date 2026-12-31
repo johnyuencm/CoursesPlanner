@@ -1,0 +1,22 @@
+TAP version 13
+# Subtest: a course that the catalog lacks shows unknown credits on the plan card and in the picker, not 0 credits (\#173)
+ok 1 - a course that the catalog lacks shows unknown credits on the plan card and in the picker, not 0 credits (\#173)
+  ---
+  duration_ms: 70.427146
+  type: 'test'
+  ...
+# Subtest: a term total with a course of unknown credits says so, not only the known sum (\#330 TL326-5)
+ok 2 - a term total with a course of unknown credits says so, not only the known sum (\#330 TL326-5)
+  ---
+  duration_ms: 26.473129
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 811.17671

@@ -5,6 +5,7 @@ branch: claude/330-unverified-placeholder-lows
 base_sha: dff65871166c60aa74ad2dd1a112d3761964f923
 code_head_sha: 0c61097c013fcd34b3d0dd29196756bf85c9389e
 fix_round_1_code_head_sha: eb1244568972c41d107ee932dd7cbe4341ea648f
+fix_round_2_code_head_sha: 561dea9281624944a599f36de306e155ab95e6bf
 date: 2026-12-30
 ---
 
@@ -37,6 +38,7 @@ Done when: each item is fixed, or closed with a written reason. A test pins each
 No item needs a human. Item 13 is a layout choice for the owner, so it moved to the owner issue #384 (reason R2).
 
 Fix round 1 changes some sections of this record. The section "Fix round 1" at the end lists the changes.
+Fix round 2 also changes some sections. The section "Fix round 2" lists the changes.
 
 ## Change
 
@@ -129,12 +131,12 @@ Line numbers are at the code head `0c61097`.
 
 | # | Item | Status | Fix | Test | Code |
 |---|---|---|---|---|---|
-| 1 | PM326-1 | Fixed | The rail heading follows the issue mix. Only unmet: `Why is this blocked?`. Only unverified: `What needs review?`. Both: `What needs attention?`. | `tests/planner-page.test.ts:493` (assertion at :501) | `components/planner-board.tsx:244-246` |
+| 1 | PM326-1 | Fixed | The rail heading follows the issue mix. Only unmet: `Why is this blocked?`. Only unverified: `What needs review?`. Both: `What needs attention?`. Fix round 2: under this kicker the h2 reads `Plan checks to resolve or review.` (UA330-2). | `tests/planner-page.test.ts:493` (assertion at :501) | `components/planner-board.tsx:244-246` |
 | 2 | PM326-2 | Fixed | The plan card names the short cause: `Prerequisite could not be verified: graduate program admission.` The cause comes from the unverified parts of the course's own rule. | `tests/validation.test.ts:307`, `tests/planner-page.test.ts:516` | `lib/validation.ts:98-107`, `components/planner-board.tsx:148` |
 | 3 | PM326-3 | Fixed | The GE 1111 path card gives the cause one time. A corequisite with the same unverified text gets no note. The reason is `Unverified requirement: X.`, not `Could not verify unverified requirement: X.` The blocked reason is `GE 1111 is not in this catalog, so the path adds no course.` A real external target gets `<code> is an external prerequisite, so the path adds no course.` | `tests/roadmaps-selector.test.ts:495` (:508, :512), `tests/validation.test.ts:151` (:169-171) | `lib/validation.ts:109-119`, `lib/validation.ts:145-151`, `lib/plan.ts:377-383` |
 | 4 | TL326-3 | Fixed | A placeholder matches no credit value in the Credits filter. The options leave out the 0 of a placeholder. | `tests/catalog-view.test.ts:165` | `lib/catalog-view.ts:87-94`, `components/courses-explorer.tsx:141` |
 | 5 | TL326-5 | Fixed | A term with a course of unknown credits reads `0 planned credits + unknown`. The unknown course adds 0 to the sum. | `tests/planner-page.test.ts:475` | `components/planner-board.tsx:207-210`, `:215` |
-| 6 | TL326-4 | Fixed | One credit label. `creditLabel` moves to `lib/course-pages.ts`. `creditsLabel` calls it, so a placeholder reads `Unknown credits` on every surface. | `tests/quarter-calendar.test.ts:260` (:264) | `lib/course-pages.ts:161-171`, `components/ui.tsx:218-219` |
+| 6 | TL326-4 | Fixed | One credit label. `creditLabel` moves to `lib/course-pages.ts`. `creditsLabel` calls it, so each credit label of a placeholder starts with `Unknown`, for example `Unknown credits` in the picker selection and `Unknown cr` in the picker list. The plan card shows the planned credits, not a credit label. Until fix round 2 it read `Unknown` with no credit word. Now it reads `Unknown credits` (UA330-1). | `tests/quarter-calendar.test.ts:260` (:264) | `lib/course-pages.ts:161-171`, `components/ui.tsx:218-219` |
 | 7a | TL326-1 | Fixed, test only | The test pins the kind guard of `nextStep`: a code not in the catalog gets no advisor step, on both tiers. | `tests/planner-page.test.ts:410` | `components/planner-board.tsx:66-68` |
 | 7b | TL326-2 | Fixed, test only | The test pins the roadmap plan of the inspector route. On a roadmap, the earliest take term ignores the student plan. | `tests/roadmaps-selector.test.ts:573` | `components/course-graph.tsx:724` |
 | 8 | TL326-6 (optional) | Closed | See reason R1. | none | `components/planner-board.tsx:67`, `components/target-path.tsx:104`, `:345` |
@@ -176,7 +178,7 @@ Line numbers are at the code head `0c61097`.
 | 844x390 | Fixed (limit) | The count line and the heading show below the top bar. The top part of the first issue shows. Only 147 px are free, so no scroll position fits all three. See known limit 5. | `live-check.log` | `components/planner-board.tsx:229-238` |
 | UA337-1 | Fixed | At 375x667 and 360x800, the long first issue of EECE 2150 and EECE 5644 shows in full. | `live-check.log` | `components/planner-board.tsx:229-238` |
 | UA337-2 | Fixed | At 844x390, the count line shows at 186..205 px, below the top bar (179 px). | `live-check.log` | `components/planner-board.tsx:229-238` |
-| UA337-3 | Fixed | The rail heading has a hidden count for a screen reader: `Plan checks that need attention. 2 issues.` | `tests/planner-page.test.ts:393`, `tests/set-target-focus.test.ts:452` | `components/planner-board.tsx:247-251` |
+| UA337-3 | Fixed | The rail heading has a hidden count for a screen reader: `Plan checks that need attention. 2 issues.` Since fix round 2 a mixed plan reads `Plan checks to resolve or review. 2 issues.` (UA330-2). | `tests/planner-page.test.ts:393`, `tests/set-target-focus.test.ts:452` | `components/planner-board.tsx:247-251` |
 
 ### Reasons for the closed items
 
@@ -282,7 +284,7 @@ It uses 6 plan shapes, and at 1000 px and wider also with the rail scrolled to i
 Part A also checks each time:
 
 - Focus goes to the rail heading. A keyboard press shows the focus ring.
-- The heading text has the count, for example `Plan checks that need attention. 5 issues.`
+- The heading text has the count, for example `Plan checks that need attention. 5 issues.` Since fix round 2 this mixed plan reads `Plan checks to resolve or review. 5 issues.` (UA330-2).
 - After a keyboard press, the next Tab goes to the first control after the heading.
   That is `View CS 5001` for a plan with 5 issues. EECE 5644 is a placeholder, so its issues have no action and the Tab goes to `What this audit cannot verify`.
 - No page errors.
@@ -292,7 +294,7 @@ Part B checks the changed texts on the live pages at 1280x800 and 390x844. All p
 | Surface | Text on the live page |
 |---|---|
 | Rail heading, mixed plan | `What needs attention?` |
-| Rail heading text | `Plan checks that need attention. 2 issues.` |
+| Rail heading text | `Plan checks that need attention. 2 issues.` Since fix round 2: `Plan checks to resolve or review. 2 issues.` (UA330-2) |
 | CY 5200 plan card | Info icon, `Prerequisite could not be verified: graduate program admission. Suggested: confirm it with your advisor.` |
 | CY 5065 plan card | warning triangle, `Prerequisite not met.` |
 | CY 5200 drawer callout | `Prerequisite could not be verified` |
@@ -454,3 +456,179 @@ Screenshots: `live-picker-1280x800.png`, `live-picker-390x844.png`.
 | `verify-head.txt`, `verify-typecheck.log`, `verify-test.log`, `verify-build.log` | Verify at the head |
 | `live-picker.cjs`, `live-picker.log`, `live-preview.log` | Picker live check script, result and preview server output |
 | `live-picker-1280x800.png`, `live-picker-390x844.png` | The picker with CY 5065 and its new line |
+
+## Fix round 2
+
+Input: the UA review `artifacts/reviews/2026-12-30-330-user_advocate.md` (commit `41d2667`).
+Its verdict at the code head `eb12445` is PASS-WITH-NITS, after a live walk.
+
+New code head: `561dea9`. All logs of this round are in `artifacts/reviews/logs-330-fix2/`.
+
+```mermaid
+flowchart LR
+  R["UA review: PASS-WITH-NITS"] --> F1["UA330-1: plan card says Unknown credits"]
+  F1 --> P["Pin: planned credits of a variable course"]
+  F1 --> C["Phone layout: credit text spans the title column"]
+  R --> F2["UA330-2: mixed rail h2 names both kinds of issue"]
+  R --> N["UA330-3, UA330-4, total-credits note: not in this round"]
+```
+
+| Finding | Status | Change | Test | Code |
+|---|---|---|---|---|
+| UA330-1 (low) | Fixed | The plan card of a placeholder (GE 1111) and of a code not in the catalog (ZZ 9999) now says `Unknown credits`, as the picker selection does. The card adds its credit word (`words.credits`), as for a known course (`5 credits`). | `tests/planner-page.test.ts:454` (:475, :477) | `components/planner-board.tsx:146-147` |
+| UA330-1, planned credits | Fixed, test only | The plan card keeps the planned credits of a variable course: `3 credits` for DS 7995 (1 to 4 credits). Thus the card does not call `creditLabel`, because that gives the range. Before this pin, a mutant that shows the catalog credits passed all 650 tests. | `tests/planner-page.test.ts:481` | `components/planner-board.tsx:147` |
+| UA330-1, phone layout | Fixed | Found during the live check of this round. Up to 620 px the credit text was in grid column 3, with the status pill. `Unknown credits` is wider than the `Planned` and `Needs review` pills, so column 3 got wider and the title column narrower. At 390 px the ZZ 9999 title went from 96 px to 60 px, and a long code such as `EECE 2150` broke into two lines. Now the credit text spans columns 2 and 3 and sits at the end of the row. | `tests/planner-page.test.ts:484` | `app/globals.css:962-963` |
+| UA330-2 (low, nit) | Fixed | The kicker of a mixed plan stays `What needs attention?`. The h2 under it now reads `Plan checks to resolve or review.`, so the rail says "attention" one time. A plan with one kind of issue keeps `Plan checks that need attention.`. The app already uses the two words: `resolve the plan check issues`, `Review plan checks` and `What needs review?`. | `tests/planner-page.test.ts:512` (:539, :547, :550), `:394` (:405-406), `:79` (:96) | `components/planner-board.tsx:246-251`, `:255` |
+| UA330-3, UA330-4, total-credits note | Not in this round | The coordinator files issues for these items. This round does not change them. | none | none |
+
+The phone layout change is in its own commit, `561dea9`. You can revert it alone. Then `Unknown credits` makes the title narrower on phones again.
+
+### Commits of fix round 2
+
+| Commit | Finding |
+|---|---|
+| `d835536` | UA330-1, the card text |
+| `329f0cb` | UA330-2 |
+| `8ce43b8` | UA330-1, the planned credits pin (test only) |
+| `561dea9` | UA330-1, the phone layout, code head |
+
+Diff from `eb12445` to `561dea9`, without `artifacts/`: 3 files, 39 lines added, 11 lines removed. No new dependency.
+
+### Red and green proof of fix round 2
+
+| Slice | Red | Green |
+|---|---|---|
+| UA330-1, card text | `red-ua330-1.log`: 1 fail. The card gives `Unknown`, and the test wants `Unknown credits`. | `green-ua330-1.log`: 2 of 2 pass |
+| UA330-2 | `red-ua330-2.log`: 3 fail. Only the h2 of the mixed plan differs. | `green-ua330-2.log`: 7 of 7 pass, with the 4 focus tests of `tests/set-target-focus.test.ts` |
+| UA330-1, planned credits | Test only. `mutant-planned-credits-before-pin.log`: with the test file before the pin, the mutant passes all 650 tests. | `green-ua330-1-planned-credits.log`: the pin passes. The same mutant then fails with `1 credits`, want `3 credits`. |
+| UA330-1, phone layout | `red-ua330-1-phone-column.log`: 1 fail. The phone rule puts the credit text in column 3. | `green-ua330-1-phone-column.log`: 5 of 5 pass, with the tests of `tests/css-clips.test.ts` |
+
+### Mutants of fix round 2
+
+`mutants-fix2.sh`, `mutants-fix2.log`: 9 mutants at `561dea9`, 9 killed.
+
+| Mutant | Test | Result |
+|---|---|---|
+| The plan card drops the credit word for a placeholder (the old code) | "unknown credits on the plan card" | killed, 1 fail |
+| The plan card shows the placeholder 0 credits | same | killed, 1 fail |
+| The plan card shows the lowest catalog credits of a variable course | same | killed, 1 fail |
+| The mixed h2 keeps the old text | the 3 rail heading tests | killed, 3 fail |
+| Every h2 names the two kinds of issue | same | killed, 2 fail |
+| A review-only plan counts as mixed | same | killed, 2 fail |
+| An unmet-only plan counts as mixed | same | killed, 1 fail |
+| The phone credit text goes back to the pill column | "credit text of a plan card does not make" | killed, 1 fail |
+| The phone credit text spans the two columns but sits at their start | same | killed, 1 fail |
+
+### Verify of fix round 2
+
+Head `561dea9`, Node 22.23.5.
+
+| Command | Result | Log |
+|---|---|---|
+| `npm run typecheck` | exit 0 | `verify-typecheck.log` |
+| `npm test` | exit 0, 651 of 651 pass (650 before this round) | `verify-test.log` |
+| `npm run build` | exit 0, `Build complete.` | `verify-build.log` |
+| Live check, Chromium, `vite preview` (workerd) | 3 runs, each exit 0, 60 pass, 0 fail | `live-ua330.log`, `live-preview.log` |
+
+The live check ran on a second build of the same head. The build output was deleted after the live check.
+The preview server was stopped. A scan of the log folder found no token, session cookie or cookie header.
+
+### Live check of fix round 2
+
+Command: `node artifacts/reviews/logs-330-fix2/live-ua330.cjs http://127.0.0.1:8894`. It runs at 390x844 and 1280x800.
+The script puts the plan in the browser storage on `robots.txt`. Then it opens the planner and waits for the exact cards.
+
+| Check | 390x844 | 1280x800 |
+|---|---|---|
+| GE 1111 and ZZ 9999 cards | `Unknown credits` | `Unknown credits` |
+| EECE 2150 and DS 7995 cards | `5 credits`, `3 credits` | same |
+| Credit text inside its card, no overlap with other parts | pass | pass |
+| Title width, the same as with the old text `Unknown` | GE 1111 66.9 px, ZZ 9999 96.3 px | GE 1111 82.9 px, ZZ 9999 112.3 px |
+| Long code `EECE 2150` in an `Unknown credits` card | 1 line | 1 line |
+| Side scroll of the page | none | none |
+| Mixed rail (CY 5200 unverified, CY 5065 unmet) | `What needs attention?`, h2 `Plan checks to resolve or review.`, hidden count `2 issues.` | same |
+| Review-only rail (CY 5200) | `What needs review?`, h2 `Plan checks that need attention.`, hidden count `1 issue.` | same |
+| Unmet-only rail (CY 5065) | `Why is this blocked?`, h2 `Plan checks that need attention.`, hidden count `1 issue.` | same |
+| `Review plan checks` on the mixed plan | focus on the h2 | same |
+| Accessibility tree, mixed plan | `heading "Plan checks to resolve or review. 2 issues." [level=2]` | same |
+| Page errors and console errors | none | none |
+
+Screenshots: `live-ua330-1-card-390x844.png`, `live-ua330-1-card-1280x800.png`, `live-ua330-2-rail-390x844.png`, `live-ua330-2-rail-1280x800.png`.
+
+The script measures the credit text with a DOM range, not only the box of its grid cell.
+At 1280x800 the GE 1111 text is 95.5 px wide, and its grid cell is 82.9 px wide. The text runs 12.6 px into the empty cell at its right.
+It ends 91.5 px from the right edge of the card and overlaps no other part. At 390x844 the text and its box have the same width.
+
+Two script problems were found and fixed during the round:
+
+1. Storage race. The first script version put the plan in the storage while a planner page was open.
+   An open planner saves its own plan after hydration (`components/app-provider.tsx:394`). That save replaced the plan of the next case.
+   `live-ua330-storage-race.log` shows 46 pass, 2 fail: the 1280x800 review-only case showed the mixed plan. The script now uses `robots.txt`.
+2. Box measure. The first three runs at `561dea9` measured the box of the credit text, not the text. They also gave 60 pass, 0 fail.
+   Above 620 px that box is the grid cell, and the text can be wider than the cell. `live-ua330.log` has the three new runs with the text measure.
+
+### Layout measures
+
+`measure-card.cjs` and `measure-code-wrap.cjs` measure the plan cards. For a what-if, they put the old text `Unknown` or a long code in a card. Then they put the real text back.
+
+| Card | Before the CSS change (`8ce43b8`) | After the CSS change (`561dea9`) |
+|---|---|---|
+| GE 1111 at 390x844 (`Needs review` pill) | title 60 px, with `Unknown` 67 px | title 67 px with both texts |
+| ZZ 9999 at 390x844 (`Planned` pill) | title 60 px, with `Unknown` 96 px | title 96 px with both texts |
+| `EECE 2150` in the ZZ 9999 title, at 390x844 and 620x900 | 2 lines, with `Unknown` 1 line | 1 line with both texts |
+| All four cards at 1280x800 | titles: GE 1111 83 px, ZZ 9999 112 px, EECE 2150 83 px, DS 7995 56 px | no change |
+
+Logs: `measure-card-before-css.log`, `measure-card.log`, `measure-code-wrap-before-css.log`, `measure-code-wrap.log`.
+The `its left edge shows` field of `measure-card.log` uses `elementFromPoint`. It is not reliable for a card outside the viewport, so this record does not use it.
+
+The live check with the new checks on the `8ce43b8` build gives 59 pass, 5 fail (`live-ua330-before-css.log`).
+Four fails are the title width and code line checks of GE 1111 and ZZ 9999 at 390x844.
+The fifth fail is the code line of DS 7995 at 1280x800. There the credit select of a variable course takes column 3 (116 px).
+That CSS and that card text did not change in this branch. Thus the script now checks the code line only in the `Unknown credits` cards.
+
+### Found during the live check (not in this ticket)
+
+1. At 390x844 the `Move to` select of each plan card starts 15 px left of the card and 6 px left of the term column.
+   The term column has `overflow-x: hidden`, so the left edge of the select is cut. `found-move-select-390x844.png` shows it.
+   The actions row ends at the right (`justify-content: flex-end`) and has 44 px touch buttons. This CSS did not change in this branch.
+2. Above 620 px the credit select of a variable course sits in grid column 3 (116 px). The title of that card is then 56 px wide.
+   A code with a four-letter subject and four digits can break into two lines. No variable course in the current catalogs has a four-letter subject.
+
+Both are candidates for new issues. This round does not change them.
+
+### Known limits of fix round 2
+
+1. Above 620 px the text `Unknown credits` can be wider than its grid cell (see the live check). It stays inside the card. A placeholder has no credit select, so nothing else uses the cell at its right.
+2. On a phone the credit text of each card now ends at the right edge of the row. Before this round it started at the left edge of the pill column.
+3. The plan card does not call `creditLabel`. It builds the same words from the planned credits. The test at `tests/planner-page.test.ts:475` pins the card text and the picker text, so a change to one of them fails the test.
+4. The live check ran in Chromium only (reason R6).
+5. No build of master was measured. The claims about older behavior rest on the diff: the select and column rules did not change in this branch.
+
+### Changes to the sections above
+
+- Front matter: the new field `fix_round_2_code_head_sha`.
+- Result: a line that points to this section.
+- Item 1 (PM326-1): the h2 of a mixed plan.
+- Item 6 (TL326-4): the claim "on every surface" was not true for the plan card until this round. The row now says so.
+- UA337-3 row: the text of a mixed plan.
+- Live check, part A and part B: a note on the h2 of a mixed plan.
+
+### Files in `logs-330-fix2/`
+
+| File | Content |
+|---|---|
+| `red-ua330-1.log`, `green-ua330-1.log` | UA330-1 card text, red and green |
+| `red-ua330-2.log`, `green-ua330-2.log` | UA330-2, red and green |
+| `mutant-planned-credits-before-pin.log` | The planned credits mutant passes all 650 tests before the pin |
+| `green-ua330-1-planned-credits.log` | The pin passes. The same mutant then fails. |
+| `red-ua330-1-phone-column.log`, `green-ua330-1-phone-column.log` | UA330-1 phone layout, red and green |
+| `mutants-fix2.sh`, `mutants-fix2.log` | 9 mutants, 9 killed |
+| `verify-head.txt`, `verify-typecheck.log`, `verify-test.log`, `verify-build.log` | Verify at the head |
+| `live-ua330.cjs`, `live-ua330.log`, `live-preview.log` | Live check script, result of 3 runs and preview server output |
+| `live-ua330-before-css.log` | The live check with the new checks on the `8ce43b8` build: 59 pass, 5 fail |
+| `live-ua330-storage-race.log` | The first script version: 46 pass, 2 fail from the storage race |
+| `live-ua330-1-card-390x844.png`, `live-ua330-1-card-1280x800.png` | The GE 1111 plan card |
+| `live-ua330-2-rail-390x844.png`, `live-ua330-2-rail-1280x800.png` | The rail of the mixed plan |
+| `measure-card.cjs`, `measure-card-before-css.log`, `measure-card.log` | Plan card widths before and after the CSS change |
+| `measure-code-wrap.cjs`, `measure-code-wrap-before-css.log`, `measure-code-wrap.log` | Line count of a long code before and after the CSS change |
+| `found-move-select-390x844.png` | The cut `Move to` select at 390x844 (not in this ticket) |

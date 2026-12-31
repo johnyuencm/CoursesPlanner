@@ -1,0 +1,11 @@
+# mutants at 561dea9
+KILLED UA330-1 the plan card drops the credit word for a placeholder (the old code): 1 fail, 0 pass (tests/planner-page.test.ts, pattern "unknown credits on the plan card")
+KILLED UA330-1 the plan card shows the placeholder 0 credits: 1 fail, 0 pass (tests/planner-page.test.ts, pattern "unknown credits on the plan card")
+KILLED UA330-1 the plan card shows the lowest catalog credits of a variable course: 1 fail, 0 pass (tests/planner-page.test.ts, pattern "unknown credits on the plan card")
+KILLED UA330-2 the mixed h2 keeps the old text: 3 fail, 0 pass (tests/planner-page.test.ts, pattern "Map-tier planner shows plan checks|issue rail heading also gives|unverified prerequisite names a next step")
+KILLED UA330-2 every h2 names the two kinds of issue: 2 fail, 1 pass (tests/planner-page.test.ts, pattern "Map-tier planner shows plan checks|issue rail heading also gives|unverified prerequisite names a next step")
+KILLED UA330-2 a review-only plan counts as mixed: 2 fail, 1 pass (tests/planner-page.test.ts, pattern "Map-tier planner shows plan checks|issue rail heading also gives|unverified prerequisite names a next step")
+KILLED UA330-2 an unmet-only plan counts as mixed: 1 fail, 2 pass (tests/planner-page.test.ts, pattern "Map-tier planner shows plan checks|issue rail heading also gives|unverified prerequisite names a next step")
+KILLED UA330-1 the phone credit text goes back to the pill column: 1 fail, 0 pass (tests/planner-page.test.ts, pattern "credit text of a plan card does not make")
+KILLED UA330-1 the phone credit text spans the two columns but sits at their start: 1 fail, 0 pass (tests/planner-page.test.ts, pattern "credit text of a plan card does not make")
+exit 0
