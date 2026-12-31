@@ -1,0 +1,3 @@
+OBS t~300ms ["empty-state loading-state|330..570|Loading the course catalog Reading the official catalog and the plan saved in th"]
+OBS t~1000ms ["empty-state loading-state|330..570|Loading the course catalog Reading the official catalog and the plan saved in th"]
+OBS t~2000ms []

@@ -2,10 +2,11 @@ import type { Catalog, Course, Eligibility, PlannedCourse, PlanIssue, Semester, 
 import type { TargetPathNode, TermPlacement } from "./target-path";
 import { targetPathSnapshot, termSlug } from "./target-path";
 import { validatePlan } from "./requirements-v2";
-import { getEligibility } from "./validation";
+import { corequisiteNote, getEligibility, requirementIssueSummary } from "./validation";
 import { type CourseCodeGrammar, catalogCodeGrammar } from "./course-code";
 import { catalogStorageKey, DEFAULT_CATALOG_KEY, readCatalogValue, writeCatalogValue } from "./catalog-key";
 import { catalogWords } from "./catalog-words";
+import { isPlaceholderCourse } from "./placeholder-course";
 
 /** LocalStorage key of the plan for one catalog key (plan storage v2, #69). */
 export const planStorageKey = (catalogKey: string) => catalogStorageKey("plan", catalogKey);
@@ -223,6 +224,7 @@ function semesterCreditTotal(
 }
 
 function blockedWhy(
+  course: Course | undefined,
   eligibility: Eligibility,
   remainingCodes: readonly string[],
   reusedCodes: readonly string[],
@@ -240,10 +242,12 @@ function blockedWhy(
     why.push(...eligibility.reasons.filter(Boolean));
     if (!why.length) why.push("Prerequisites are not met from completed or waived history.");
   }
-  if (eligibility.status === "uncertain") {
+  if (eligibility.status === "uncertain" && course) {
     // The unverified rule is the reason for the review, so it shows also next to remaining courses (#173).
-    const reasons = eligibility.reasons.filter(Boolean);
-    why.push(...(reasons.length ? reasons : ["Prerequisite text could not be fully verified."]));
+    // Only its short cause: the warning of the target gives the whole rule (#330 UA326-3).
+    why.push(`${requirementIssueSummary({ kind: "prerequisite", severity: "warning" }, course)}.`);
+    const note = corequisiteNote(course);
+    if (note) why.push(note);
   } else if (summary && !why.includes(summary)) {
     // Not for a review: the count and the earliest term take an unverified rule as met (#173).
     why.push(summary);
@@ -268,7 +272,7 @@ export function previewChainInsert(
   const reusedCodes = snapshot.path.nodes
     .filter((node) => node.role === "completed" || node.role === "waived" || node.role === "planned")
     .map((node) => node.code);
-  const why = blockedWhy(eligibility, remainingCodes, reusedCodes, snapshot.earliest.summary, code);
+  const why = blockedWhy(course, eligibility, remainingCodes, reusedCodes, snapshot.earliest.summary, code);
   const blocked =
     snapshot.earliest.reason !== "already-recorded" &&
     (eligibility.status !== "eligible" ||
@@ -372,7 +376,10 @@ export function previewChainInsert(
       }
       if (!addedCodes.length) {
         canApply = false;
-        applyBlockedReason = "Every course on this path is already in your plan or history, or cannot be added.";
+        // The path never adds an external target (addableLineCourses), so say that (#330 PM326-3).
+        applyBlockedReason = course?.requirementType === "external"
+          ? `${code} is ${isPlaceholderCourse(course) ? "not in this catalog" : "an external prerequisite"}, so the path adds no course.`
+          : "Every course on this path is already in your plan or history, or cannot be added.";
       }
     }
   } else if (!applyBlockedReason && snapshot.earliest.reason !== "already-recorded") {

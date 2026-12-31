@@ -1,0 +1,6 @@
+390x844 mixed: {"kicker":"What needs attention?","status":"3 issues","h2":"Plan checks to resolve or review. 3 issues.","h2Visible":"Plan checks to resolve or review.","pills":["Needs review","Prereq unmet"]}
+390x844 reviewOnly: {"kicker":"What needs review?","status":"2 issues","h2":"Plan checks that need attention. 2 issues.","h2Visible":"Plan checks that need attention.","pills":["Needs review"]}
+390x844 unmetOnly: {"kicker":"Why is this blocked?","status":"1 issue","h2":"Plan checks that need attention. 1 issue.","h2Visible":"Plan checks that need attention.","pills":["Prereq unmet"]}
+1280x800 mixed: {"kicker":"What needs attention?","status":"3 issues","h2":"Plan checks to resolve or review. 3 issues.","h2Visible":"Plan checks to resolve or review.","pills":["Needs review","Prereq unmet"]}
+1280x800 reviewOnly: {"kicker":"What needs review?","status":"2 issues","h2":"Plan checks that need attention. 2 issues.","h2Visible":"Plan checks that need attention.","pills":["Needs review"]}
+1280x800 unmetOnly: {"kicker":"Why is this blocked?","status":"1 issue","h2":"Plan checks that need attention. 1 issue.","h2Visible":"Plan checks that need attention.","pills":["Prereq unmet"]}

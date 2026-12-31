@@ -432,31 +432,40 @@ test("on Paths, Set as target replaces the Undo of Restore all defaults, so leav
 });
 
 // Before #336, the press focused the whole issue rail, and Chrome centered it. At 390 px the rail is about 1968 px tall,
-// so its heading and its issues were above the screen. block "start" puts the heading under the sticky top bar (179 px tall at 390 px).
+// so its heading and its issues were above the screen. A plain block "start" puts the heading under the sticky top bar (179 px tall at 390 px).
+// #336 centered the heading. That hid the issue count at 844x390 and cut a long first issue on a small phone (#330 TP337-2, UA337-1, UA337-2).
+// Now the count line of the rail goes to the top, 8 px below the top bar, so the most issues show.
 // A plain focus() does not scroll when the heading shows, even when the first issue below it does not.
-// shortcut: the fake DOM has no layout, so this test checks the focus and the scroll request; artifacts/issue-336/live-walk.cjs checks the positions.
+// shortcut: the fake DOM has no layout, so this test checks the focus and the scroll request; artifacts/reviews/logs-330/live-check.cjs checks the positions.
 for (const [label, catalogKey] of [["Review plan checks", MAP_KEY], ["Review audit", DEFAULT_CATALOG_KEY]] as const) {
   for (const issues of [true, false]) {
-    test(`"${label}" focuses the issue rail heading and centers it, ${issues ? "with a plan issue" : "also with no plan issues"} (#336)`, async (t) => {
+    test(`"${label}" focuses the issue rail heading and shows the rail from its count line, ${issues ? "with a plan issue" : "also with no plan issues"} (#336, #330)`, async (t) => {
       const scrolls: { element: unknown; block?: ScrollLogicalPosition }[] = [];
-      const element = FakeElement.prototype as unknown as { scrollIntoView?: (options?: ScrollIntoViewOptions) => void };
+      const element = FakeElement.prototype as unknown as { scrollIntoView?: (options?: ScrollIntoViewOptions) => void; getBoundingClientRect?: () => { bottom: number } };
       element.scrollIntoView = function (this: unknown, options?: ScrollIntoViewOptions) { scrolls.push({ element: this, block: options?.block }); };
-      t.after(() => { delete element.scrollIntoView; });
+      // The fake DOM has no layout. The top bar is 179 px tall, as at 390 px.
+      element.getBoundingClientRect = function (this: FakeElement) { return { bottom: this.getAttribute("class") === "topbar" ? 179 : 0 }; };
+      t.after(() => { delete element.scrollIntoView; delete element.getBoundingClientRect; });
       const catalog = await readProgramCatalog(catalogKey);
       const plan: StudentPlan = { version: 1, completedCourses: [], waivedCourses: [], completedCredits: {}, semesters: [{ id: "fall", name: "Fall 2026", type: "academic", courses: issues ? [{ code: "ZZ 9999" }] : [] }] };
       const { document, button } = await mountShell(t, catalogKey, createElement(PlannerBoard), catalog, plan);
-      const title = issues ? "Plan checks that need attention." : "No plan check issues found.";
+      // The heading also gives the count to a screen reader (#330 UA337-3).
+      const title = issues ? "Plan checks that need attention. 1 issue." : "No plan check issues found.";
       const heading = [...document.elements()].find((item) => item.nodeName === "H2" && item.textContent === title);
       const press = button(label);
-      assert.ok(heading && press, `the board shows the rail heading "${title}" and "${label}"`);
+      const count = [...document.elements()].find((item) => item.getAttribute("class") === "audit-heading");
+      assert.ok(heading && press && count, `the board shows the rail heading "${title}", its count line and "${label}"`);
       // A browser gives a click from the keyboard (Enter) the click count 0, and a mouse click or a tap the count 1.
       for (const detail of [0, 1]) {
         press.focus();
         scrolls.length = 0;
+        document.scrolledIntoView = null;
         await act(async () => press.dispatch("click", { detail }));
         assert.ok(document.activeElement === heading, `focus goes to the rail heading, not to ${document.activeElement.nodeName} (click count ${detail})`);
-        assert.ok(scrolls.length === 1 && scrolls[0].element === heading, `the press scrolls the rail heading into view, and nothing else (click count ${detail})`);
-        assert.equal(scrolls[0].block, "center", `the heading is centered, so it is clear of the top bar and the first issue shows below it (click count ${detail})`);
+        // The focus does not scroll by itself (preventScroll), so only the scroll request below moves the page (#330 TP337-1).
+        assert.ok(document.scrolledIntoView === null, `the focus does not scroll the page (click count ${detail})`);
+        assert.ok(scrolls.length === 1 && scrolls[0].element === count, `the press scrolls the count line of the rail into view, and nothing else (click count ${detail})`);
+        assert.deepEqual({ block: scrolls[0].block, margin: count.style.scrollMarginTop }, { block: "start", margin: "187px" }, `the count line goes to the top, 8 px below the top bar (click count ${detail})`);
       }
     });
   }

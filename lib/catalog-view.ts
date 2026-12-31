@@ -1,4 +1,5 @@
 import { pathwayRelevance } from "./graph";
+import { isPlaceholderCourse } from "./placeholder-course";
 import { recordedCourseCodes } from "./plan";
 import type { Course, Pathway, StudentPlan } from "./types";
 import { getEligibility } from "./validation";
@@ -69,6 +70,11 @@ export function catalogTakeStatus(course: Course, plan: StudentPlan): CatalogTak
   return "can-take-now";
 }
 
+/** The values of the Credits filter: the credits of each course, and the lowest and highest of a variable course. A placeholder's 0 credits are not known (#330 TL326-3). */
+export function creditFilterValues(courses: readonly Course[]): number[] {
+  return Array.from(new Set(courses.filter((course) => !isPlaceholderCourse(course)).flatMap((course) => [course.credits, course.maxCredits ?? course.credits]))).sort((a, b) => a - b);
+}
+
 export function matchesCatalogFilters(course: Course, plan: StudentPlan, filters: CatalogFilterState): boolean {
   const normalized = filters.search.toLowerCase().replace(/\s/g, "");
   if (course.requirementType === "external" && !normalized) return false;
@@ -86,7 +92,8 @@ export function matchesCatalogFilters(course: Course, plan: StudentPlan, filters
   if (
     filters.credits !== "all" &&
     filters.credits !== "variable" &&
-    (Number(filters.credits) < course.credits || Number(filters.credits) > (course.maxCredits ?? course.credits))
+    // A placeholder's 0 credits are not known, so it matches no credit value (#330 TL326-3).
+    (isPlaceholderCourse(course) || Number(filters.credits) < course.credits || Number(filters.credits) > (course.maxCredits ?? course.credits))
   ) {
     return false;
   }

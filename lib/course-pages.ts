@@ -2,6 +2,7 @@ import { catalogWords } from "./catalog-words";
 import { catalogCodeGrammar } from "./course-code";
 import { programPathways } from "./pathways";
 import { simplifyRequirement } from "./requirement-logic";
+import { isPlaceholderCourse } from "./placeholder-course";
 import { requirementView } from "./requirements-v2";
 import { legacyRedirects, programRoutes } from "./routes";
 import type { Catalog, Course, Pathway, RequirementExpression } from "./types";
@@ -13,11 +14,6 @@ export const SITE_URL = "https://coursesplanner.johnyc.com";
 /** URL segment for /courses/<slug>, from the catalog's code grammar ("CS 5010" -> "cs-5010"). */
 export function courseSlug(code: string, catalog?: Pick<Catalog, "adapter"> | null): string {
   return catalogCodeGrammar(catalog).slug(code);
-}
-
-/** True for the scraper's placeholder of a course that the cached sources lack. It has no text, credits or rule (#166). */
-export function isPlaceholderCourse(course: Pick<Course, "description">): boolean {
-  return course.description.includes("unavailable in the cached"); // the scraper's placeholder text
 }
 
 /** Courses that get their own page: every course with real catalog text. Placeholder externals stay out (thin). */
@@ -159,9 +155,14 @@ export function unmetRequirements(expr: RequirementExpression, have: ReadonlySet
   return children.reduce((best, child) => (child.length < best.length ? child : best));
 }
 
+/** "4", "1–4", or "Unknown": the credit number of a course, without its unit. The cards, the pages and the planner use it (#330 TL326-4). */
+export function creditLabel(course: Pick<Course, "credits" | "maxCredits" | "description">) {
+  if (isPlaceholderCourse(course)) return "Unknown"; // the scraper gives a placeholder 0 credits, but the real value is unknown (#173)
+  return course.maxCredits !== undefined && course.maxCredits !== course.credits ? `${course.credits}–${course.maxCredits}` : String(course.credits);
+}
+
 /** "4 credits", "1–4 units": the course's credit number in the catalog's own unit (#76). */
 export function creditsLabel(course: Course, catalog: Pick<Catalog, "creditUnit">): string {
-  const credits = course.maxCredits && course.maxCredits !== course.credits ? `${course.credits}–${course.maxCredits}` : `${course.credits}`;
   const words = catalogWords(catalog);
-  return `${credits} ${course.credits === 1 && !course.maxCredits ? words.credit : words.credits}`;
+  return `${creditLabel(course)} ${course.credits === 1 && !course.maxCredits ? words.credit : words.credits}`;
 }

@@ -28,3 +28,7 @@ The unit of every credit number in a catalog snapshot: semester hours, quarter u
 **Catalog edition**:
 The catalog year that the rules of a program come from, for example 2026-2027. A catalog snapshot names it in `requirements.catalogYear`. A plan backup names it in `edition`, so a restore can warn that some rules may have changed.
 _Avoid_: snapshot date. The `edition` of the snapshot manifest is the snapshot date (`lastUpdated`), not the catalog edition.
+
+**Placeholder course**:
+A course that a program or a prerequisite rule names, but that the cached department sources do not describe. The catalog data keeps its code, with placeholder values for its credits, text and rules. A course card shows it with the badge `Not in this catalog`.
+_Avoid_: course not in the catalog. That plan check names a planned code that the catalog data does not have.

@@ -1,0 +1,18 @@
+# plan card measures at 8ce43b8, vite preview (workerd) on http://127.0.0.1:8894, Playwright chromium
+390x844 GE 1111: card 230 px; title 60 px, pill 96 px, credits 96 px; with the old text "Unknown": title 67 px, credits 89 px
+390x844 GE 1111: actions row overflow 0 px; the select starts 15 px left of the card and 6 px left of the term column; its left edge shows: false
+390x844 ZZ 9999: card 230 px; title 60 px, pill 96 px, credits 96 px; with the old text "Unknown": title 96 px, credits 60 px
+390x844 ZZ 9999: actions row overflow 0 px; the select starts 15 px left of the card and 6 px left of the term column; its left edge shows: false
+390x844 EECE 2150: card 230 px; title 67 px, pill 89 px, credits 89 px
+390x844 EECE 2150: actions row overflow 0 px; the select starts 15 px left of the card and 6 px left of the term column; its left edge shows: false
+390x844 DS 7995: card 230 px; title 96 px, pill 60 px, credits 60 px
+390x844 DS 7995: actions row overflow 0 px; the select starts 15 px left of the card and 6 px left of the term column; its left edge shows: false
+1280x800 GE 1111: card 230 px; title 83 px, pill 89 px, credits 83 px; with the old text "Unknown": title 83 px, credits 83 px
+1280x800 GE 1111: actions row overflow 0 px; the select starts -21 px left of the card and -30 px left of the term column; its left edge shows: false
+1280x800 ZZ 9999: card 230 px; title 112 px, pill 60 px, credits 112 px; with the old text "Unknown": title 112 px, credits 112 px
+1280x800 ZZ 9999: actions row overflow 0 px; the select starts -21 px left of the card and -30 px left of the term column; its left edge shows: false
+1280x800 EECE 2150: card 230 px; title 83 px, pill 89 px, credits 83 px
+1280x800 EECE 2150: actions row overflow 0 px; the select starts -21 px left of the card and -30 px left of the term column; its left edge shows: false
+1280x800 DS 7995: card 230 px; title 56 px, pill 116 px, credits 56 px
+1280x800 DS 7995: actions row overflow 0 px; the select starts -21 px left of the card and -30 px left of the term column; its left edge shows: false
+exit 0

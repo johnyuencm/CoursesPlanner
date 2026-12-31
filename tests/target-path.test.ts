@@ -438,7 +438,7 @@ test("planned-but-incomplete chain explains blocked without unused OR alternativ
   assert.ok(!preview.addedCodes.includes("CS 5500"));
 });
 
-test("an unverified rule stays in the why list next to the remaining courses, without the count (#173)", () => {
+test("an unverified rule stays in the why list next to the remaining courses, without the count (#173), in its short form (#330)", () => {
   // T needs an admission that the planner cannot verify, and corequisite A, which is not in the plan.
   const courses = [
     course("A"),
@@ -449,7 +449,7 @@ test("an unverified rule stays in the why list next to the remaining courses, wi
   assert.deepEqual(preview.remainingCodes, ["A"]);
   assert.deepEqual(preview.why, [
     "You still need A before T is open.",
-    "Could not verify unverified requirement: graduate program admission.",
+    "Prerequisite could not be verified: graduate program admission.",
     "Corequisite checked separately: A.",
   ]);
 });

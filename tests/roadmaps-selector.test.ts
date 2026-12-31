@@ -471,11 +471,11 @@ test("the graph inspector shows the rule tree and the prerequisite count of an e
 });
 
 /** The graph inspector on `code` in the catalog of `key`, as static markup. `plan` replaces the default plan. */
-async function inspectorMarkup(key: string, code: string, plan?: StudentPlan): Promise<string> {
+async function inspectorMarkup(key: string, code: string, plan?: StudentPlan, override?: ProgramRoadmap): Promise<string> {
   const catalog = await readProgramCatalog(key);
   function LoadedGraph() {
     const app = useAppContextValue(key);
-    return createElement(AppContext.Provider, { value: { ...app, catalog, plan: plan ?? app.plan } }, createElement(CourseGraph, { requestedFocus: code }));
+    return createElement(AppContext.Provider, { value: { ...app, catalog, plan: plan ?? app.plan } }, createElement(CourseGraph, { requestedFocus: code, roadmap: override }));
   }
   return renderToStaticMarkup(createElement(LoadedGraph));
 }
@@ -505,16 +505,18 @@ test("the inspector card of an unverified course says it needs review and names 
   // It does not say "blocked", and it does not count "0 prerequisites remaining" or give an earliest term for an unknown rule.
   assert.equal(
     await card("GE 1111"),
+    // The cause shows one time: the corequisite of a placeholder repeats the same text, so it gets no note (#330 PM326-3).
     "GE 1111 needs review Why does this need review? " +
-      "Could not verify unverified requirement: Course details for GE 1111 are unavailable in the cached department sources. " +
-      "Corequisite checked separately: unverified requirement: Course details for GE 1111 are unavailable in the cached department sources. " +
+      "Prerequisite could not be verified: Course details for GE 1111 are unavailable in the cached department sources. " +
       "Suggested: confirm it with your advisor. " +
-      "GE 1111 Target Every course on this path is already in your plan or history, or cannot be added.",
+      // The path never adds a course outside the program, so the card says that, not "already in your plan or history" (#330 PM326-3).
+      "GE 1111 Target GE 1111 is not in this catalog, so the path adds no course.",
   );
   // EECE 2150 has a known rule that is not met. Its card stays a blocked card, with the count and the earliest term.
   const eece = await card("EECE 2150");
   assert.match(eece, /^EECE 2150 is blocked 4 prerequisites remaining · earliest Spring 2027 Why can't I take this\? You still need ENGR 155M, MATH 2341, PHYS 1155, EECE 2140 before EECE 2150 is open\./);
   assert.match(eece, /Earliest term for EECE 2150: Spring 2027 \./);
+  assert.match(eece, /Spring 2027 \. EECE 2150 is an external prerequisite, so the path adds no course\.$/);
   assert.doesNotMatch(eece, /needs review|Suggested/);
 });
 
@@ -566,4 +568,13 @@ test("the inspector gives an earliest take term after the route of the path card
   // A planned alternative is on the route, so the term names it in place of ENGR 155M.
   const planned: StudentPlan = { ...emptyPlan(), semesters: [{ id: "fall", name: "Fall 2026", type: "academic", courses: [{ code: "GE 1502" }] }] };
   assert.equal(await term(planned), "After GE 1502, MATH 2341, PHYS 1155, EECE 2140");
+});
+
+test("on a roadmap the earliest take term ignores the student's plan, as the rest of the inspector does (#330 TL326-2)", async () => {
+  const key = "northeastern/data-science-ms-ptl-0da0db71be";
+  // A roadmap opens on its first program course. The map of a roadmap uses no plan, so a planned GE 1502 is not on the route.
+  const override = roadmap({ programCourseCodes: ["EECE 2150"], courses: (await readProgramCatalog(key)).courses });
+  const planned: StudentPlan = { ...emptyPlan(), semesters: [{ id: "fall", name: "Fall 2026", type: "academic", courses: [{ code: "GE 1502" }] }] };
+  const term = markupText((await inspectorMarkup(key, "EECE 2150", planned, override)).match(/<dt>Earliest take term<\/dt><dd>(.*?)<span/)?.[1] ?? "");
+  assert.equal(term, "After ENGR 155M, MATH 2341, PHYS 1155, EECE 2140");
 });

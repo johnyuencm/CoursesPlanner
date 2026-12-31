@@ -1,0 +1,4 @@
+OBS A2 double tap "Add CY 5200 to plan": plan courses ["CY 5200"] | cards 1 | toasts 1 | focus BODY
+OBS L2/L3 Add course dialog via Escape: focus on open BUTTON "Close dialog" | dialog open after 0 | url /northeastern/cybersecurity-ms-429a5fa183/planner | focus after BUTTON "Add course"
+OBS L2/L3 Add course dialog via close button: focus on open BUTTON "Close dialog" | dialog open after 0 | url /northeastern/cybersecurity-ms-429a5fa183/planner | focus after BUTTON "Add course"
+OBS L2/L3 Add course dialog via browser back: focus on open BUTTON "Close dialog" | dialog open after 0 | url /northeastern/cybersecurity-ms-429a5fa183/planner | focus after BUTTON "Add course"

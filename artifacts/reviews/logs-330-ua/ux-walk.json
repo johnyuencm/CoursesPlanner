@@ -1,0 +1,14 @@
+{
+  "baseUrl": "http://127.0.0.1:8931",
+  "home": { "path": "/northeastern/cybersecurity-ms-429a5fa183/planner", "ready": "#plan-issue-heading" },
+  "screens": [
+    { "name": "Add course dialog", "steps": [{ "click": "main button:has-text('Add course')" }], "ready": "#picker-search" },
+    { "name": "Add course dialog, CY 5200 selected", "steps": [{ "click": "main button:has-text('Add course')" }, { "fill": "#picker-search", "value": "CY 5200" }, { "click": ".picker-result:has-text('CY 5200')" }], "ready": ".picker-status [role=status] p" },
+    { "name": "Courses explorer", "steps": [{ "click": "a[href$='/courses']" }], "ready": "label.sort-select select" }
+  ],
+  "lists": [
+    { "name": "Plan check rail (catalog)", "path": "/northeastern/cybersecurity-ms-429a5fa183/planner", "api": "/api/catalog", "empty": ".audit-clear", "content": "#plan-issue-heading" },
+    { "name": "Courses explorer (catalog)", "path": "/northeastern/cybersecurity-ms-429a5fa183/courses", "api": "/api/catalog", "empty": ".empty-state", "content": ".course-card" }
+  ],
+  "throttleMs": 2500
+}

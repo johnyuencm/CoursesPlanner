@@ -29,12 +29,17 @@ function courseDetails(course: { minimumGrade?: string; concurrent?: boolean }):
   return details.join(", ");
 }
 
+/** The text of an unverified rule without its final period, such as "graduate program admission". */
+function unverifiedPart(expression: { text: string }): string {
+  return withoutFinalPeriod(expression.text) || "unspecified text";
+}
+
 function formatExpression(expression: RequirementExpression): string {
   switch (expression.type) {
     case "none":
       return "no requirement";
     case "unknown":
-      return `unverified requirement: ${withoutFinalPeriod(expression.text) || "unspecified text"}`;
+      return `unverified requirement: ${unverifiedPart(expression)}`;
     case "course": {
       const details = courseDetails(expression);
       return details ? `${expression.code} (${details})` : expression.code;
@@ -68,6 +73,51 @@ export function requirementIssueHeadline(issue: Pick<RequirementIssue, "kind" | 
   return `${issue.kind === "corequisite" ? "Corequisite" : "Prerequisite"} ${issue.severity === "error" ? "not met" : "could not be verified"}`;
 }
 
+/** The severity of a rule that is not met: an error when it is locked, a warning when it could not be verified. */
+export function ruleSeverity(status: Eligibility["status"]): PlanIssue["severity"] {
+  return status === "locked" ? "error" : "warning";
+}
+
+/**
+ * The message of a prerequisite or corequisite rule that is not met: its headline, its rule, and its other reasons.
+ * The issue rail and the course picker use it (#330 TP332-1).
+ */
+export function requirementIssueMessage(kind: RequirementIssue["kind"], rule: RequirementExpression, result: Eligibility): string {
+  // A rule that is only an unverified text gives the text, not "could not be verified: unverified requirement: X" (#330).
+  const label = rule.type === "unknown" ? unverifiedPart(rule) : expressionLabel(rule);
+  // The first reason states the rule again, so the message keeps only the label and the other reasons (#160).
+  return [`${requirementIssueHeadline({ kind, severity: ruleSeverity(result.status) })}: ${label}.`, ...result.reasons.slice(1)].join(" ");
+}
+
+/** The unverified parts of a rule, such as "graduate program admission". */
+function unverifiedParts(expression: RequirementExpression): string[] {
+  if (expression.type === "unknown") return [unverifiedPart(expression)];
+  return expression.type === "all" || expression.type === "any" ? expression.items.flatMap(unverifiedParts) : [];
+}
+
+/**
+ * The headline of a prerequisite or corequisite issue. An unverified rule adds its short cause:
+ * "Prerequisite could not be verified: graduate program admission" (#330 PM326-2).
+ */
+export function requirementIssueSummary(issue: Pick<RequirementIssue, "kind" | "severity">, course: Pick<Course, "prerequisites" | "corequisites">): string {
+  const headline = requirementIssueHeadline(issue);
+  // shortcut: names every unverified part, also one in a met alternative. Exact while no rule has two unverified texts; walk with the history if one does.
+  const cause = issue.severity === "warning" ? unique(unverifiedParts(issue.kind === "corequisite" ? course.corequisites : course.prerequisites)).join("; ") : "";
+  return cause ? `${headline}: ${cause}` : headline;
+}
+
+/**
+ * The note that the corequisite is checked separately from the prerequisite. None when the course has no corequisite,
+ * or when the corequisite is the same unverified text as the prerequisite, as on a placeholder course (#330 PM326-3).
+ */
+export function corequisiteNote(course: Pick<Course, "prerequisites" | "corequisites">): string | null {
+  const prerequisites = simplifyRequirement(course.prerequisites);
+  const corequisites = simplifyRequirement(course.corequisites);
+  if (corequisites.type === "none") return null;
+  if (corequisites.type === "unknown" && prerequisites.type === "unknown" && corequisites.text === prerequisites.text) return null;
+  return `Corequisite checked separately: ${expressionLabel(corequisites)}.`;
+}
+
 /** The next step for a rule that the planner cannot verify. The path card, the plan card and the issue rail show it after "Suggested:" (#173). */
 export const REVIEW_NEXT_STEP = "confirm it with your advisor";
 
@@ -96,7 +146,8 @@ export function evaluateRequirement(
       return {
         status: "uncertain",
         missing: [],
-        reasons: [`Could not verify ${expressionLabel(expression)}.`],
+        // Not "Could not verify unverified requirement": the headline already says "could not be verified" (#330).
+        reasons: [`Unverified requirement: ${unverifiedPart(expression)}.`],
       };
     case "course": {
       if (prior.has(expression.code)) {
@@ -170,14 +221,8 @@ export function getEligibility(
 ): Eligibility {
   // Flatten "(A OR B) OR C" to one list. The result stays the same, also for an empty group (#160).
   const eligibility = evaluateRequirement(simplifyRequirement(course.prerequisites), prior, concurrent);
-  if (course.corequisites.type === "none") return eligibility;
-  return {
-    ...eligibility,
-    reasons: [
-      ...eligibility.reasons,
-      `Corequisite checked separately: ${expressionLabel(simplifyRequirement(course.corequisites))}.`,
-    ],
-  };
+  const note = corequisiteNote(course);
+  return note ? { ...eligibility, reasons: [...eligibility.reasons, note] } : eligibility;
 }
 
 function expressionCodes(expression: RequirementExpression): Set<string> {
@@ -431,13 +476,11 @@ export function auditPlanCourses(plan: StudentPlan, catalog: Catalog, degreeCode
       const prerequisites = simplifyRequirement(course.prerequisites);
       const prerequisite = evaluateRequirement(prerequisites, prior, concurrent);
       if (prerequisite.status !== "eligible") {
-        const severity = prerequisite.status === "locked" ? "error" : "warning";
         addIssue(
           "prerequisite",
-          severity,
+          ruleSeverity(prerequisite.status),
           code,
-          // The first reason states the rule again, so the message keeps only the label and the other reasons (#160).
-          [`${requirementIssueHeadline({ kind: "prerequisite", severity })}: ${expressionLabel(prerequisites)}.`, ...prerequisite.reasons.slice(1)].join(" "),
+          requirementIssueMessage("prerequisite", prerequisites, prerequisite),
           prerequisite.missing,
           semester.id,
         );
@@ -447,12 +490,11 @@ export function auditPlanCourses(plan: StudentPlan, catalog: Catalog, degreeCode
       const corequisites = simplifyRequirement(course.corequisites);
       const corequisite = evaluateRequirement(corequisites, priorOrConcurrent);
       if (corequisite.status !== "eligible") {
-        const severity = corequisite.status === "locked" ? "error" : "warning";
         addIssue(
           "corequisite",
-          severity,
+          ruleSeverity(corequisite.status),
           code,
-          [`${requirementIssueHeadline({ kind: "corequisite", severity })}: ${expressionLabel(corequisites)}.`, ...corequisite.reasons.slice(1)].join(" "),
+          requirementIssueMessage("corequisite", corequisites, corequisite),
           corequisite.missing,
           semester.id,
         );

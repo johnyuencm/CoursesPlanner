@@ -1,0 +1,63 @@
+# live check at 8ce43b8, vite preview (workerd) on http://127.0.0.1:8894, Playwright chromium
+PASS 390x844 UA330-1 the GE 1111 card says "Unknown credits"
+PASS 390x844 UA330-1 the GE 1111 credit text stays inside its card and overlaps no other part
+INFO 390x844 the GE 1111 card badge: "Not in this catalog"
+PASS 390x844 UA330-1 the ZZ 9999 card says "Unknown credits"
+PASS 390x844 UA330-1 the ZZ 9999 credit text stays inside its card and overlaps no other part
+PASS 390x844 UA330-1 the EECE 2150 card says "5 credits"
+PASS 390x844 UA330-1 the EECE 2150 credit text stays inside its card and overlaps no other part
+INFO 390x844 the EECE 2150 card badge: "External + Networks / Security"
+PASS 390x844 UA330-1 the DS 7995 card says "3 credits"
+PASS 390x844 UA330-1 the DS 7995 credit text stays inside its card and overlaps no other part
+INFO 390x844 the DS 7995 card badge: "Program + Data"
+PASS 390x844 UA330-1 the planner page has no side scroll
+PASS 390x844 UA330-2 mixed (CY 5200 unverified, CY 5065 unmet): the kicker
+PASS 390x844 UA330-2 mixed (CY 5200 unverified, CY 5065 unmet): the h2
+PASS 390x844 UA330-2 mixed (CY 5200 unverified, CY 5065 unmet): the h2 gives the count of the count line to a screen reader
+PASS 390x844 UA330-2 mixed (CY 5200 unverified, CY 5065 unmet): the h2 stays inside the rail
+INFO 390x844 mixed (CY 5200 unverified, CY 5065 unmet): the h2 takes 1 line(s); the count line says "2 issues"
+PASS 390x844 UA330-2 mixed: "Review plan checks" puts focus on the h2
+PASS 390x844 UA330-2 mixed: the h2 in the accessibility tree
+PASS 390x844 UA330-2 review-only (CY 5200): the kicker
+PASS 390x844 UA330-2 review-only (CY 5200): the h2
+PASS 390x844 UA330-2 review-only (CY 5200): the h2 gives the count of the count line to a screen reader
+PASS 390x844 UA330-2 review-only (CY 5200): the h2 stays inside the rail
+INFO 390x844 review-only (CY 5200): the h2 takes 1 line(s); the count line says "1 issue"
+PASS 390x844 UA330-2 unmet-only (CY 5065): the kicker
+PASS 390x844 UA330-2 unmet-only (CY 5065): the h2
+PASS 390x844 UA330-2 unmet-only (CY 5065): the h2 gives the count of the count line to a screen reader
+PASS 390x844 UA330-2 unmet-only (CY 5065): the h2 stays inside the rail
+INFO 390x844 unmet-only (CY 5065): the h2 takes 1 line(s); the count line says "1 issue"
+PASS 390x844 the browser shows no page error or console error
+PASS 1280x800 UA330-1 the GE 1111 card says "Unknown credits"
+PASS 1280x800 UA330-1 the GE 1111 credit text stays inside its card and overlaps no other part
+INFO 1280x800 the GE 1111 card badge: "Not in this catalog"
+PASS 1280x800 UA330-1 the ZZ 9999 card says "Unknown credits"
+PASS 1280x800 UA330-1 the ZZ 9999 credit text stays inside its card and overlaps no other part
+PASS 1280x800 UA330-1 the EECE 2150 card says "5 credits"
+PASS 1280x800 UA330-1 the EECE 2150 credit text stays inside its card and overlaps no other part
+INFO 1280x800 the EECE 2150 card badge: "External + Networks / Security"
+PASS 1280x800 UA330-1 the DS 7995 card says "3 credits"
+PASS 1280x800 UA330-1 the DS 7995 credit text stays inside its card and overlaps no other part
+INFO 1280x800 the DS 7995 card badge: "Program + Data"
+PASS 1280x800 UA330-1 the planner page has no side scroll
+PASS 1280x800 UA330-2 mixed (CY 5200 unverified, CY 5065 unmet): the kicker
+PASS 1280x800 UA330-2 mixed (CY 5200 unverified, CY 5065 unmet): the h2
+PASS 1280x800 UA330-2 mixed (CY 5200 unverified, CY 5065 unmet): the h2 gives the count of the count line to a screen reader
+PASS 1280x800 UA330-2 mixed (CY 5200 unverified, CY 5065 unmet): the h2 stays inside the rail
+INFO 1280x800 mixed (CY 5200 unverified, CY 5065 unmet): the h2 takes 1 line(s); the count line says "2 issues"
+PASS 1280x800 UA330-2 mixed: "Review plan checks" puts focus on the h2
+PASS 1280x800 UA330-2 mixed: the h2 in the accessibility tree
+FAIL 1280x800 UA330-2 review-only (CY 5200): the kicker (got "What needs attention?", want "What needs review?")
+FAIL 1280x800 UA330-2 review-only (CY 5200): the h2 (got "Plan checks to resolve or review.", want "Plan checks that need attention.")
+PASS 1280x800 UA330-2 review-only (CY 5200): the h2 gives the count of the count line to a screen reader
+PASS 1280x800 UA330-2 review-only (CY 5200): the h2 stays inside the rail
+INFO 1280x800 review-only (CY 5200): the h2 takes 1 line(s); the count line says "2 issues"
+PASS 1280x800 UA330-2 unmet-only (CY 5065): the kicker
+PASS 1280x800 UA330-2 unmet-only (CY 5065): the h2
+PASS 1280x800 UA330-2 unmet-only (CY 5065): the h2 gives the count of the count line to a screen reader
+PASS 1280x800 UA330-2 unmet-only (CY 5065): the h2 stays inside the rail
+INFO 1280x800 unmet-only (CY 5065): the h2 takes 1 line(s); the count line says "1 issue"
+PASS 1280x800 the browser shows no page error or console error
+46 PASS 2 FAIL
+exit 1

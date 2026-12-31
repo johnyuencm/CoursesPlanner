@@ -46,14 +46,15 @@ import {
 import { catalogWords } from "@/lib/catalog-words";
 import { termCollision } from "@/lib/drag-collision";
 import { courseDragData, dragAnnouncements, dragInstructions, keyboardSensorOptions, termDropData } from "@/lib/drag-keyboard";
-import { isPlaceholderCourse } from "@/lib/course-pages";
-import { courseRequirementIssue, getEligibility, PLAN_CHECK_LIST, PLAN_ISSUE_LABELS, REVIEW_NEXT_STEP, requirementIssueHeadline } from "@/lib/validation";
+import { creditLabel } from "@/lib/course-pages";
+import { isPlaceholderCourse } from "@/lib/placeholder-course";
+import { courseRequirementIssue, getEligibility, PLAN_CHECK_LIST, PLAN_ISSUE_LABELS, REVIEW_NEXT_STEP, requirementIssueHeadline, requirementIssueSummary } from "@/lib/validation";
 import { useApp, useRoutes } from "./app-provider";
 import { PlanBackup } from "./plan-backup";
 import { CatalogState } from "./catalog-state";
 import { requirementBadge } from "./course-card";
 import { CriticalPathCard, TargetPathCard } from "./target-path";
-import { ConfirmButton, CreditSelect, EmptyState, Meter, PageHeading, ScriptText, SlowLoadContext, creditLabel, useBoxHold, useSlowLoad } from "./ui";
+import { ConfirmButton, CreditSelect, EmptyState, Meter, PageHeading, ScriptText, SlowLoadContext, useBoxHold, useSlowLoad } from "./ui";
 
 const groupTone: Partial<Record<RuleGroupResult["kind"], string>> = { "choose-courses": "core", "choose-areas": "breadth", "choose-credits": "elective" };
 
@@ -142,10 +143,11 @@ function PlanCourseCard({
     {/* An unverified rule is not unmet. It gets the "Needs review" status that the rest of the app uses (#166). */}
     <span className={`status-pill ${!issue ? "planned" : issue.severity === "warning" ? "review" : "locked"}`}>{!issue ? "Planned" : issue.severity === "warning" ? "Needs review" : issue.kind === "prerequisite" ? "Prereq unmet" : "Needs fix"}</span>
     <div className="plan-course-chips">{badge && <span className={badge.className}>{badge.label}</span>}{topic && <span className="topic-chip">{topic}</span>}</div>
-    <span className="plan-course-credits">{course && !isPlaceholderCourse(course) ? `${item.credits ?? course.credits} ${words.credits}` : "Unknown"}</span>
+    {/* The planned credits of a variable course, so not creditLabel (a range). The words match it: "Unknown credits" (#330 UA330-1). */}
+    <span className="plan-course-credits">{`${course && !isPlaceholderCourse(course) ? item.credits ?? course.credits : "Unknown"} ${words.credits}`}</span>
     {course && course.maxCredits !== undefined && course.maxCredits > course.credits && <CreditSelect course={course} value={item.credits ?? course.credits} onChange={onCredits} id={`credits-${semester.id}-${item.code.replace(/\s/g, "-")}`} />}
     {issue && <div className="plan-course-warning" role="status">
-      <p><TriangleAlert size={14} /> {requirementIssueHeadline(issue)}.{step ? ` Suggested: ${step}.` : ""}</p>
+      <p>{issue.severity === "warning" ? <Info size={14} /> : <TriangleAlert size={14} />} {course ? requirementIssueSummary(issue, course) : requirementIssueHeadline(issue)}.{step ? ` Suggested: ${step}.` : ""}</p>
       <div className="button-row">
         {fix ? <button type="button" className="button button-small button-primary" onClick={() => applyFix(fix)}>Apply</button> : null}
         {fix ? <button type="button" className="text-button" onClick={() => viewDependency(fix)}>View dependency</button> : <ViewCourseButtons codes={issue.relatedCourses} />}
@@ -204,12 +206,15 @@ function SemesterColumn({
   const { catalog, openPicker } = useApp();
   const words = catalogWords(catalog);
   const { setNodeRef, isOver } = useDroppable({ id: `semester:${semester.id}`, data: termDropData(semester) });
-  const credits = semester.courses.reduce((sum, item) => sum + (item.credits ?? courseMap.get(item.code)?.credits ?? 0), 0);
+  // A card that says "Unknown" adds nothing to the sum, and the total says that it holds an unknown value (#330 TL326-5).
+  const known = (code: string) => { const course = courseMap.get(code); return !!course && !isPlaceholderCourse(course); };
+  const credits = semester.courses.reduce((sum, item) => sum + (known(item.code) ? item.credits ?? courseMap.get(item.code)!.credits : 0), 0);
+  const unknown = semester.courses.some((item) => !known(item.code));
   return <section ref={setNodeRef} className={`semester-column ${semester.type === "coop" ? "coop-term" : ""} ${isOver ? "drop-target" : ""}`} aria-label={semester.name}>
     <header className="semester-header">
       <div className="semester-order"><span>{String(index + 1).padStart(2, "0")}</span><button className="icon-button" disabled={index === 0} aria-label={`Move ${semester.name} earlier`} onClick={() => onMoveTerm(-1)}><ArrowUp size={14} /></button><button className="icon-button" disabled={index === terms.length - 1} aria-label={`Move ${semester.name} later`} onClick={() => onMoveTerm(1)}><ArrowDown size={14} /></button></div>
       <SemesterName name={semester.name} label={`${words.Term} name`} onCommit={onRename} />
-      <div className="semester-meta"><label><span className="sr-only">{words.Term} type</span><select value={semester.type} onChange={(event) => onType(event.target.value as Semester["type"])}><option value="academic">Academic term</option><option value="coop">Internship / co-op</option></select></label><span>{semester.type === "coop" ? "Experience term" : `${credits} planned ${words.credits}`}</span></div>
+      <div className="semester-meta"><label><span className="sr-only">{words.Term} type</span><select value={semester.type} onChange={(event) => onType(event.target.value as Semester["type"])}><option value="academic">Academic term</option><option value="coop">Internship / co-op</option></select></label><span>{semester.type === "coop" ? "Experience term" : `${credits} planned ${words.credits}${unknown ? " + unknown" : ""}`}</span></div>
       <button className="icon-button danger semester-remove" aria-label={`Remove ${semester.name}`} onClick={onRemoveTerm}><Trash2 size={15} /></button>
     </header>
     {semester.type === "coop" ? <div className="coop-card"><BriefcaseBusiness size={28} /><strong>Internship / co-op</strong><p>Experience term. Courses remain optional and count only when the catalog marks them eligible.</p></div> : null}
@@ -226,16 +231,29 @@ function SemesterColumn({
 function showPlanIssues() {
   const heading = document.getElementById("plan-issue-heading");
   heading?.focus({ preventScroll: true });
-  heading?.scrollIntoView({ block: "center" });
+  // The count line goes to the top, 8 px below the sticky top bar. A centered heading hid the count at 844x390
+  // and cut a long first issue on a small phone (#330 TP337-2, UA337-1, UA337-2).
+  const count = document.querySelector<HTMLElement>(".audit-heading");
+  if (!count) return;
+  count.style.scrollMarginTop = `${(document.querySelector(".topbar")?.getBoundingClientRect().bottom ?? 0) + 8}px`;
+  count.scrollIntoView({ block: "start" });
 }
 
 function AuditPanel({ onApplyFix, onViewDependency }: { onApplyFix: (fix: PrerequisiteFix) => void; onViewDependency: (fix: PrerequisiteFix) => void }) {
   const { catalog, progress, plan } = useApp();
   if (!catalog || !progress) return null;
   const addable = addableProgramCodes(catalog.courses);
+  // A plan with unmet and unverified issues gets a heading that fits both (#330 PM326-1).
+  const reviews = progress.issues.filter((issue) => issue.severity === "warning").length;
+  const mixed = reviews > 0 && reviews < progress.issues.length;
+  const kicker = !reviews ? "Why is this blocked?" : mixed ? "What needs attention?" : "What needs review?";
+  // The mixed kicker already says "attention", so the h2 under it names the two kinds of issue (#330 UA330-2).
+  const title = mixed ? "Plan checks to resolve or review." : "Plan checks that need attention.";
+  const count = `${progress.issues.length} issue${progress.issues.length === 1 ? "" : "s"}`;
   return <aside className="audit-panel" id="plan-issue-rail">
-    <div className="audit-heading"><span className="section-kicker"><CircleAlert size={15} /> {progress.issues.length && progress.issues.every((issue) => issue.severity === "warning") ? "What needs review?" : "Why is this blocked?"}</span><span className={`audit-status ${progress.issues.length ? "incomplete" : "complete"}`}>{progress.issues.length ? <Clock3 size={16} /> : <CheckCircle2 size={16} />}{progress.issues.length ? `${progress.issues.length} issue${progress.issues.length === 1 ? "" : "s"}` : "No blocking issues"}</span></div>
-    <h2 id="plan-issue-heading" tabIndex={-1}>{progress.issues.length ? "Plan checks that need attention." : "No plan check issues found."}</h2>
+    <div className="audit-heading"><span className="section-kicker"><CircleAlert size={15} /> {kicker}</span><span className={`audit-status ${progress.issues.length ? "incomplete" : "complete"}`}>{progress.issues.length ? <Clock3 size={16} /> : <CheckCircle2 size={16} />}{progress.issues.length ? count : "No blocking issues"}</span></div>
+    {/* Focus goes to the heading, so it also gives the count to a screen reader (#330 UA337-3). */}
+    <h2 id="plan-issue-heading" tabIndex={-1}>{progress.issues.length ? <>{title}<span className="sr-only">{` ${count}.`}</span></> : "No plan check issues found."}</h2>
     <section className="audit-issues">{progress.issues.length ? progress.issues.map((issue, index) => {
       const fix = suggestedPrerequisiteFix(issue, plan, addable);
       const step = nextStep(issue, fix);

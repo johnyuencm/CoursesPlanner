@@ -3,6 +3,9 @@
 // Each viewport selects CS 5001 (external line and companion callout), then checks what shows with no scroll by the script.
 // Required: 3 results (or all matches) and the callout with "Also add CS 5003". The full selection block also shows,
 // except at 390x667, where it does not fit with 3 results.
+// #394: the prerequisite warning is in .picker-status, below the selection block. After a click it also shows in full.
+// CS 5004 has all the warnings (external line, companion callout, prerequisite). CY 5065 has the prerequisite warning only.
+// At 390x667, CS 5004 does not fit with its results, so only the reach of its warning is required there.
 // Playwright is not in package.json. The cloud image has it preinstalled. Elsewhere: npm install -g playwright.
 // Run from the repository root:
 //   1. npm run build
@@ -58,6 +61,7 @@ async function walk(browser, width, height) {
   const search = page.locator("#picker-search");
   const picked = {};
   // "CS 5001" is the issue's own search: CS 5001 and its recitation. "CS 500" gives more than 3 results.
+  // The first fill has no pointer or key event before it. It must not be lost (#394).
   for (const query of ["CS 5001", "CS 500"]) {
     if (picked["CS 5001"]) await page.locator(".modal-header button").click();
     await page.locator(".heading-actions button", { hasText: "Add course" }).click();
@@ -84,6 +88,30 @@ async function walk(browser, width, height) {
     ["Add button", page.locator(".modal-footer .button")],
     ["Close button", page.locator(".modal-header button")],
   ]) check(`${size} ${name} is reachable`, await reachable(locator));
+  // #394: the prerequisite warning, now in .picker-status.
+  for (const code of ["CS 5004", "CY 5065"]) {
+    await page.locator(".modal-header button").click();
+    await page.locator(".heading-actions button", { hasText: "Add course" }).click();
+    await search.fill(code);
+    await page.locator(".picker-result", { has: page.locator("strong", { hasText: new RegExp(`^${code}$`) }) }).click();
+    const warning = page.locator(".picker-status .inline-warning");
+    await warning.waitFor();
+    await page.waitForTimeout(300);
+    const now = await page.evaluate(() => {
+      const edge = document.querySelector(".picker-body").getBoundingClientRect();
+      const part = (element) => { const rect = element.getBoundingClientRect(); return { shown: Math.max(0, Math.round(Math.min(rect.bottom, edge.bottom, innerHeight) - Math.max(rect.top, edge.top, 0))), height: Math.round(rect.height) }; };
+      const list = document.querySelector(".picker-results");
+      const rows = [...list.querySelectorAll(".picker-result")];
+      return { rows: rows.length, list: part(list), warning: part(document.querySelector(".picker-status .inline-warning")) };
+    });
+    await page.screenshot({ path: `${process.env.SHOTS || "/tmp"}/386-${size}-${code.replace(" ", "")}.png` });
+    check(`${size} "${code}" result list does not collapse or scroll away`, whole(now.list), `list ${now.list.shown}/${now.list.height} px, ${now.rows} rows`);
+    const line = `${now.warning.shown}/${now.warning.height} px`;
+    if (code === "CS 5004" && height < 700) results.push(`INFO ${size} "${code}" prerequisite warning ${line}`);
+    else check(`${size} "${code}" prerequisite warning shows in full`, whole(now.warning), line);
+    check(`${size} "${code}" prerequisite warning is reachable`, await reachable(warning));
+    check(`${size} "${code}" prerequisite warning is in the status region`, await page.locator(".picker-status [role=status] .inline-warning").count() === 1);
+  }
   // UA386-1: Courses, CS 5001, "Add to my plan". The dialog opens with CS 5001 preselected and must open at the top.
   await page.goto(`${base}/${CATALOG}/courses`);
   await page.waitForLoadState("networkidle");

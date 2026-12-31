@@ -1,5 +1,6 @@
 import * as cheerio from "cheerio";
 import { courseLeafConfig, courseLeafLayout, type CourseLeafLayout } from "../catalog-service/courseleaf";
+import { placeholderText } from "../lib/placeholder-course";
 import { programCourseCodes, requirementView } from "../lib/requirements-v2";
 import type {
   BreadthCategory,
@@ -521,7 +522,7 @@ export function parseProgramRequirements(
 }
 
 function externalPlaceholder(code: string, placeholderUrl: string): Course {
-  const unavailable = `Course details for ${code} are unavailable in the cached department sources.`;
+  const unavailable = placeholderText(code);
   return {
     code,
     title: `External course (${code})`,

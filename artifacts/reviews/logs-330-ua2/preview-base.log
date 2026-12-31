@@ -1,0 +1,246 @@
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - import "./lib/snapshot-manifest" without a file extension (vite.config.ts:5:55). Add the file extension
+  - import "./catalog" without a file extension (lib/snapshot-manifest.ts:3:29). Add the file extension
+  - import "./catalog-key" without a file extension (lib/snapshot-manifest.ts:4:47). Add the file extension
+  - import "./course-pages" without a file extension (lib/snapshot-manifest.ts:5:34). Add the file extension
+  - import "./program-catalog" without a file extension (lib/snapshot-manifest.ts:6:36). Add the file extension
+  - import "./requirements-v2" without a file extension (lib/snapshot-manifest.ts:7:33). Add the file extension
+  - import "./roadmap-reader" without a file extension (lib/snapshot-manifest.ts:8:119). Add the file extension
+  - import "./snapshot-assets" without a file extension (lib/snapshot-manifest.ts:9:36). Add the file extension
+  - import "./university-directory" without a file extension (lib/snapshot-manifest.ts:11:41). Add the file extension
+  - import "./catalog-words" without a file extension (lib/course-pages.ts:1:30). Add the file extension
+  - import "./catalog" without a file extension (lib/roadmap-reader.ts:5:8). Add the file extension
+  - import "./validation" without a file extension (lib/requirements-v2.ts:11:98). Add the file extension
+  - import "./catalog" without a file extension (lib/program-catalog.ts:6:53). Add the file extension
+  - import "./course-code" without a file extension (lib/catalog.ts:3:60). Add the file extension
+  - import "./snapshot-assets" without a file extension (lib/university-directory.ts:3:31). Add the file extension
+  - import "./course-code" without a file extension (lib/course-pages.ts:2:36). Add the file extension
+  - import "./snapshot-assets" without a file extension (lib/roadmap-reader.ts:13:31). Add the file extension
+  - import "./catalog-words" without a file extension (lib/requirements-v2.ts:12:49). Add the file extension
+  - import "./catalog-key" without a file extension (lib/program-catalog.ts:7:37). Add the file extension
+  - import "./snapshot-assets" without a file extension (lib/catalog.ts:4:31). Add the file extension
+  - import "./source-types" without a file extension (lib/university-directory.ts:4:135). Add the file extension
+  - import "./pathways" without a file extension (lib/course-pages.ts:3:33). Add the file extension
+  - import "./read-bounded-file" without a file extension (lib/roadmap-reader.ts:14:33). Add the file extension
+  - import "./roadmap-reader" without a file extension (lib/program-catalog.ts:8:47). Add the file extension
+  - import "./catalog-words" without a file extension (lib/validation.ts:1:49). Add the file extension
+  - import "./requirement-logic" without a file extension (lib/course-pages.ts:4:37). Add the file extension
+  - import "./snapshot-assets" without a file extension (lib/program-catalog.ts:9:31). Add the file extension
+  - import "./course-code" without a file extension (lib/source-types.ts:24:35). Add the file extension
+  - import "./requirement-logic" without a file extension (lib/validation.ts:2:37). Add the file extension
+  - import "./requirements-v2" without a file extension (lib/course-pages.ts:5:33). Add the file extension
+  - import "./university-directory" without a file extension (lib/program-catalog.ts:11:41). Add the file extension
+  - import "./routes" without a file extension (lib/course-pages.ts:6:48). Add the file extension
+  - import "./catalog-key" without a file extension (lib/course-code.ts:13:68). Add the file extension
+  - import "./validation" without a file extension (lib/course-pages.ts:8:36). Add the file extension
+  - JSON import "../config/pathways.json" without import attributes (lib/pathways.ts:5:25). Add `with { type: 'json' }`
+  - import "./catalog-key" without a file extension (lib/routes.ts:1:37). Add the file extension
+  - import "./course-code" without a file extension (lib/routes.ts:2:36). Add the file extension
+  - import "./catalog-key" without a file extension (lib/pathways.ts:6:37). Add the file extension
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+  ➜  Local:   http://localhost:8932/
+  ➜  Network: use --host to expose
+  ➜  Debug:   http://localhost:8932/__debug
+
+The Cloudflare Vite plugin detected this preview session is running in an AI agent.
+The Local Explorer API is available at http://localhost:8932/cdn-cgi/local/explorer/api
+Useful routes:
+  GET http://localhost:8932/cdn-cgi/local/explorer/api/local/workers - local Workers and bindings
+  POST http://localhost:8932/cdn-cgi/local/explorer/api/local/scheduled?worker=<name> - invoke a Worker's scheduled handler; cron is required (see the OpenAPI schema for the full request)
+  GET http://localhost:8932/cdn-cgi/local/explorer/api/storage/kv/namespaces - KV namespaces
+  GET http://localhost:8932/cdn-cgi/local/explorer/api/d1/database - D1 databases
+  GET http://localhost:8932/cdn-cgi/local/explorer/api/r2/buckets - R2 buckets
+  GET http://localhost:8932/cdn-cgi/local/explorer/api/workers/durable_objects/namespaces - Durable Object namespaces
+  GET http://localhost:8932/cdn-cgi/local/explorer/api/workflows - Workflows
+  POST http://localhost:8932/cdn-cgi/local/explorer/api/local/observability/query - run a read-only SQL query (SELECT/WITH only) over captured request traces and console logs. Tables: spans, logs (read attributes via json(attributes)). Example:
+    curl -X POST http://localhost:8932/cdn-cgi/local/explorer/api/local/observability/query -H 'Content-Type: application/json' -d '{"sql":"SELECT service, name, outcome, duration_ms FROM spans WHERE parent_id IS NULL LIMIT 20"}'
+  POST http://localhost:8932/cdn-cgi/local/explorer/api/local/observability/clear - clear all captured traces and logs
+If the routes above don't cover what you need, fetch the full OpenAPI schema (large - use only as a last resort):
+  GET http://localhost:8932/cdn-cgi/local/explorer/api - OpenAPI schema
+
+✨ Parsed 1 valid header rule.
+GET /robots.txt 200 OK (28ms)
+GET /robots.txt 200 OK (3ms)
+GET /northeastern/data-science-ms-ptl-0da0db71be/planner 200 OK (14ms)
+GET /_next/static/css/Cc04bcgE.css 200 OK (2ms)
+GET /_next/static/chunks/UHBrr3bi.js 200 OK (2ms)
+GET /_next/static/chunks/D1LBcbs1.js 200 OK (1ms)
+GET /_next/static/chunks/tTUAJOLu.js 200 OK (1ms)
+GET /_next/static/chunks/C-c6id2K.js 200 OK (1ms)
+GET /_next/static/chunks/DexSrIn5.js 200 OK (1ms)
+GET /_next/static/chunks/DuFmI9z8.js 200 OK (4ms)
+GET /_next/static/chunks/DBm4mx6X.js 200 OK (5ms)
+GET /_next/static/chunks/CF2svLzy.js 200 OK (6ms)
+GET /_next/static/chunks/CAdKs0d9.js 200 OK (3ms)
+GET /_next/static/chunks/Bw2pGOc8.js 200 OK (3ms)
+GET /_next/static/chunks/DZsxYl9l.js 200 OK (3ms)
+GET /_next/static/chunks/iCK4iqk_.js 200 OK (2ms)
+GET /_next/static/chunks/CJoss52Z.js 200 OK (1ms)
+GET /_next/static/chunks/WZUDbkHR.js 200 OK (1ms)
+GET /_next/static/chunks/C8rtjphq.js 200 OK (1ms)
+GET /_next/static/chunks/amQZepeg.js 200 OK (3ms)
+GET /_next/static/chunks/CXFPzYkO.js 200 OK (3ms)
+GET /_next/static/chunks/CJNmM3sy.js 200 OK (3ms)
+GET /_next/static/chunks/BJhOSaBI.js 200 OK (1ms)
+GET /_next/static/chunks/CGGE6aQl.js 200 OK (2ms)
+GET /api/catalog 200 OK (18ms)
+GET /northeastern/data-science-ms-ptl-0da0db71be/explore 200 OK (11ms)
+GET /northeastern/data-science-ms-ptl-0da0db71be/pathways 200 OK (12ms)
+GET /northeastern/data-science-ms-ptl-0da0db71be/courses 200 OK (12ms)
+GET /_next/static/chunks/ga5O0qn7.js 200 OK (2ms)
+GET /_next/static/chunks/BlWeolRz.js 200 OK (2ms)
+GET /_next/static/chunks/8fqVQzPo.js 200 OK (2ms)
+GET /robots.txt 200 OK (4ms)
+GET /northeastern/data-science-ms-ptl-0da0db71be/planner 200 OK (6ms)
+GET /_next/static/css/Cc04bcgE.css 200 OK (2ms)
+GET /_next/static/chunks/UHBrr3bi.js 200 OK (2ms)
+GET /_next/static/chunks/D1LBcbs1.js 200 OK (2ms)
+GET /_next/static/chunks/tTUAJOLu.js 200 OK (1ms)
+GET /_next/static/chunks/C-c6id2K.js 200 OK (1ms)
+GET /_next/static/chunks/DexSrIn5.js 200 OK (1ms)
+GET /_next/static/chunks/DBm4mx6X.js 200 OK (1ms)
+GET /_next/static/chunks/Bw2pGOc8.js 200 OK (1ms)
+GET /_next/static/chunks/CF2svLzy.js 200 OK (1ms)
+GET /_next/static/chunks/DuFmI9z8.js 200 OK (1ms)
+GET /_next/static/chunks/DZsxYl9l.js 200 OK (1ms)
+GET /_next/static/chunks/CJoss52Z.js 200 OK (7ms)
+GET /_next/static/chunks/CAdKs0d9.js 200 OK (7ms)
+GET /_next/static/chunks/iCK4iqk_.js 200 OK (7ms)
+GET /_next/static/chunks/CXFPzYkO.js 200 OK (6ms)
+GET /_next/static/chunks/WZUDbkHR.js 200 OK (6ms)
+GET /_next/static/chunks/C8rtjphq.js 200 OK (6ms)
+GET /_next/static/chunks/amQZepeg.js 200 OK (3ms)
+GET /_next/static/chunks/CJNmM3sy.js 200 OK (3ms)
+GET /_next/static/chunks/BJhOSaBI.js 200 OK (2ms)
+GET /_next/static/chunks/CGGE6aQl.js 200 OK (1ms)
+GET /api/catalog 200 OK (4ms)
+GET /northeastern/data-science-ms-ptl-0da0db71be/explore 200 OK (8ms)
+GET /northeastern/data-science-ms-ptl-0da0db71be/pathways 200 OK (9ms)
+GET /northeastern/data-science-ms-ptl-0da0db71be/courses 200 OK (8ms)
+GET /_next/static/chunks/BlWeolRz.js 200 OK (2ms)
+GET /_next/static/chunks/ga5O0qn7.js 200 OK (1ms)
+GET /_next/static/chunks/8fqVQzPo.js 200 OK (1ms)
+GET /robots.txt 200 OK (3ms)
+GET /northeastern/data-science-ms-ptl-0da0db71be/planner 200 OK (4ms)
+GET /_next/static/css/Cc04bcgE.css 200 OK (1ms)
+GET /_next/static/chunks/UHBrr3bi.js 200 OK (2ms)
+GET /_next/static/chunks/D1LBcbs1.js 200 OK (6ms)
+GET /_next/static/chunks/CF2svLzy.js 200 OK (4ms)
+GET /_next/static/chunks/tTUAJOLu.js 200 OK (6ms)
+GET /_next/static/chunks/C-c6id2K.js 200 OK (6ms)
+GET /_next/static/chunks/DexSrIn5.js 200 OK (6ms)
+GET /_next/static/chunks/DBm4mx6X.js 200 OK (5ms)
+GET /_next/static/chunks/DuFmI9z8.js 200 OK (2ms)
+GET /_next/static/chunks/Bw2pGOc8.js 200 OK (2ms)
+GET /_next/static/chunks/iCK4iqk_.js 200 OK (3ms)
+GET /_next/static/chunks/DZsxYl9l.js 200 OK (4ms)
+GET /_next/static/chunks/CAdKs0d9.js 200 OK (4ms)
+GET /_next/static/chunks/C8rtjphq.js 200 OK (5ms)
+GET /_next/static/chunks/CJoss52Z.js 200 OK (6ms)
+GET /_next/static/chunks/WZUDbkHR.js 200 OK (6ms)
+GET /_next/static/chunks/CXFPzYkO.js 200 OK (3ms)
+GET /_next/static/chunks/CGGE6aQl.js 200 OK (4ms)
+GET /_next/static/chunks/CJNmM3sy.js 200 OK (6ms)
+GET /_next/static/chunks/amQZepeg.js 200 OK (6ms)
+GET /_next/static/chunks/BJhOSaBI.js 200 OK (4ms)
+GET /api/catalog 200 OK (4ms)
+GET /northeastern/data-science-ms-ptl-0da0db71be/pathways 200 OK (5ms)
+GET /northeastern/data-science-ms-ptl-0da0db71be/explore 200 OK (8ms)
+GET /northeastern/data-science-ms-ptl-0da0db71be/courses 200 OK (10ms)
+GET /_next/static/chunks/ga5O0qn7.js 200 OK (3ms)
+GET /_next/static/chunks/8fqVQzPo.js 200 OK (2ms)
+GET /_next/static/chunks/BlWeolRz.js 200 OK (2ms)
+GET /robots.txt 200 OK (2ms)
+GET /northeastern/data-science-ms-ptl-0da0db71be/planner 200 OK (13ms)
+GET /_next/static/css/Cc04bcgE.css 200 OK (2ms)
+GET /_next/static/chunks/UHBrr3bi.js 200 OK (1ms)
+GET /_next/static/chunks/D1LBcbs1.js 200 OK (1ms)
+GET /_next/static/chunks/tTUAJOLu.js 200 OK (3ms)
+GET /_next/static/chunks/C-c6id2K.js 200 OK (1ms)
+GET /_next/static/chunks/DuFmI9z8.js 200 OK (5ms)
+GET /_next/static/chunks/DexSrIn5.js 200 OK (6ms)
+GET /_next/static/chunks/DBm4mx6X.js 200 OK (6ms)
+GET /_next/static/chunks/CF2svLzy.js 200 OK (6ms)
+GET /_next/static/chunks/Bw2pGOc8.js 200 OK (1ms)
+GET /_next/static/chunks/DZsxYl9l.js 200 OK (1ms)
+GET /_next/static/chunks/WZUDbkHR.js 200 OK (2ms)
+GET /_next/static/chunks/CAdKs0d9.js 200 OK (4ms)
+GET /_next/static/chunks/iCK4iqk_.js 200 OK (4ms)
+GET /_next/static/chunks/CJoss52Z.js 200 OK (4ms)
+GET /_next/static/chunks/C8rtjphq.js 200 OK (2ms)
+GET /_next/static/chunks/CXFPzYkO.js 200 OK (1ms)
+GET /_next/static/chunks/CGGE6aQl.js 200 OK (3ms)
+GET /_next/static/chunks/CJNmM3sy.js 200 OK (4ms)
+GET /_next/static/chunks/amQZepeg.js 200 OK (3ms)
+GET /_next/static/chunks/BJhOSaBI.js 200 OK (3ms)
+GET /api/catalog 200 OK (5ms)
+GET /northeastern/data-science-ms-ptl-0da0db71be/pathways 200 OK (3ms)
+GET /northeastern/data-science-ms-ptl-0da0db71be/explore 200 OK (8ms)
+GET /northeastern/data-science-ms-ptl-0da0db71be/courses 200 OK (8ms)
+GET /_next/static/chunks/ga5O0qn7.js 200 OK (4ms)
+GET /_next/static/chunks/BlWeolRz.js 200 OK (2ms)
+GET /_next/static/chunks/8fqVQzPo.js 200 OK (2ms)
+GET /robots.txt 200 OK (2ms)
+GET /northeastern/data-science-ms-ptl-0da0db71be/planner 200 OK (4ms)
+GET /_next/static/css/Cc04bcgE.css 200 OK (1ms)
+GET /_next/static/chunks/UHBrr3bi.js 200 OK (2ms)
+GET /_next/static/chunks/D1LBcbs1.js 200 OK (1ms)
+GET /_next/static/chunks/C-c6id2K.js 200 OK (2ms)
+GET /_next/static/chunks/tTUAJOLu.js 200 OK (2ms)
+GET /_next/static/chunks/DexSrIn5.js 200 OK (1ms)
+GET /_next/static/chunks/DBm4mx6X.js 200 OK (1ms)
+GET /_next/static/chunks/CF2svLzy.js 200 OK (3ms)
+GET /_next/static/chunks/DuFmI9z8.js 200 OK (2ms)
+GET /_next/static/chunks/DZsxYl9l.js 200 OK (2ms)
+GET /_next/static/chunks/Bw2pGOc8.js 200 OK (3ms)
+GET /_next/static/chunks/CAdKs0d9.js 200 OK (4ms)
+GET /_next/static/chunks/iCK4iqk_.js 200 OK (1ms)
+GET /_next/static/chunks/WZUDbkHR.js 200 OK (2ms)
+GET /_next/static/chunks/CJoss52Z.js 200 OK (2ms)
+GET /_next/static/chunks/CJNmM3sy.js 200 OK (3ms)
+GET /_next/static/chunks/C8rtjphq.js 200 OK (3ms)
+GET /_next/static/chunks/CXFPzYkO.js 200 OK (3ms)
+GET /_next/static/chunks/CGGE6aQl.js 200 OK (4ms)
+GET /_next/static/chunks/amQZepeg.js 200 OK (4ms)
+GET /_next/static/chunks/BJhOSaBI.js 200 OK (4ms)
+GET /api/catalog 200 OK (4ms)
+GET /northeastern/data-science-ms-ptl-0da0db71be/pathways 200 OK (3ms)
+GET /northeastern/data-science-ms-ptl-0da0db71be/courses 200 OK (3ms)
+GET /northeastern/data-science-ms-ptl-0da0db71be/explore 200 OK (3ms)
+GET /_next/static/chunks/ga5O0qn7.js 200 OK (1ms)
+GET /_next/static/chunks/8fqVQzPo.js 200 OK (1ms)
+GET /_next/static/chunks/BlWeolRz.js 200 OK (2ms)
+GET /robots.txt 200 OK (3ms)
+GET /northeastern/data-science-ms-ptl-0da0db71be/planner 200 OK (4ms)
+GET /_next/static/css/Cc04bcgE.css 200 OK (2ms)
+GET /_next/static/chunks/UHBrr3bi.js 200 OK (1ms)
+GET /_next/static/chunks/D1LBcbs1.js 200 OK (1ms)
+GET /_next/static/chunks/tTUAJOLu.js 200 OK (3ms)
+GET /_next/static/chunks/DexSrIn5.js 200 OK (2ms)
+GET /_next/static/chunks/C-c6id2K.js 200 OK (3ms)
+GET /_next/static/chunks/CF2svLzy.js 200 OK (4ms)
+GET /_next/static/chunks/DuFmI9z8.js 200 OK (5ms)
+GET /_next/static/chunks/DBm4mx6X.js 200 OK (5ms)
+GET /_next/static/chunks/DZsxYl9l.js 200 OK (4ms)
+GET /_next/static/chunks/Bw2pGOc8.js 200 OK (6ms)
+GET /_next/static/chunks/CJoss52Z.js 200 OK (6ms)
+GET /_next/static/chunks/CAdKs0d9.js 200 OK (6ms)
+GET /_next/static/chunks/iCK4iqk_.js 200 OK (6ms)
+GET /_next/static/chunks/C8rtjphq.js 200 OK (2ms)
+GET /_next/static/chunks/WZUDbkHR.js 200 OK (2ms)
+GET /_next/static/chunks/CXFPzYkO.js 200 OK (1ms)
+GET /_next/static/chunks/BJhOSaBI.js 200 OK (4ms)
+GET /_next/static/chunks/CJNmM3sy.js 200 OK (4ms)
+GET /_next/static/chunks/amQZepeg.js 200 OK (4ms)
+GET /_next/static/chunks/CGGE6aQl.js 200 OK (2ms)
+GET /api/catalog 200 OK (5ms)
+GET /northeastern/data-science-ms-ptl-0da0db71be/pathways 200 OK (7ms)
+GET / 200 OK (6ms)
+GET /northeastern/data-science-ms-ptl-0da0db71be 200 OK (6ms)
+GET /northeastern/data-science-ms-ptl-0da0db71be/courses 200 OK (6ms)
+GET /northeastern/data-science-ms-ptl-0da0db71be/explore 200 OK (4ms)
+GET /_next/static/chunks/8fqVQzPo.js 200 OK (4ms)
+GET /_next/static/chunks/ga5O0qn7.js 200 OK (5ms)
+GET /_next/static/chunks/D8QyoXFD.js 200 OK (5ms)
+GET /_next/static/chunks/D3oLJbLa.js 200 OK (5ms)
+GET /_next/static/chunks/BlWeolRz.js 200 OK (2ms)

@@ -1,0 +1,9 @@
+# The first TLPM330-4 fixture (commit 65e8d40) against the mutant 'drop the highest value of a variable course'.
+# Expected: the mutant survives (pass), so commit eb12445 changes the fixture.
+ok 1 - the Credits options leave out a placeholder: its 0 credits are not known (\#330 TLPM330-4)
+# pass 1
+# fail 0
+# Same mutant against the fixture at eb12445:
+not ok 1 - the Credits options leave out a placeholder: its 0 credits are not known (\#330 TLPM330-4)
+# pass 0
+# fail 1

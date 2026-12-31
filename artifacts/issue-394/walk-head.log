@@ -1,0 +1,78 @@
+PASS 390x844 "CS 5001" results show (3 or all) (2 of 2 rows, list 121/121 px)
+PASS 390x844 "CS 5001" callout shows in full (112/112 px)
+PASS 390x844 "CS 5001" selection block shows in full (259/259 px)
+PASS 390x844 "CS 500" results show (3 or all) (3 of 5 rows, list 196/196 px)
+PASS 390x844 "CS 500" callout shows in full (112/112 px)
+PASS 390x844 "CS 500" selection block shows in full (259/259 px)
+PASS 390x844 no sideways scroll in the dialog
+PASS 390x844 term select is reachable
+PASS 390x844 search field is reachable
+PASS 390x844 credit line is reachable
+PASS 390x844 companion checkbox is reachable
+PASS 390x844 last warning is reachable
+PASS 390x844 Add button is reachable
+PASS 390x844 Close button is reachable
+PASS 390x844 "CS 5004" result list does not collapse or scroll away (list 121/121 px, 2 rows)
+PASS 390x844 "CS 5004" prerequisite warning shows in full (52/52 px)
+PASS 390x844 "CS 5004" prerequisite warning is reachable
+PASS 390x844 "CS 5004" prerequisite warning is in the status region
+PASS 390x844 "CY 5065" result list does not collapse or scroll away (list 61/61 px, 1 rows)
+PASS 390x844 "CY 5065" prerequisite warning shows in full (52/52 px)
+PASS 390x844 "CY 5065" prerequisite warning is reachable
+PASS 390x844 "CY 5065" prerequisite warning is in the status region
+PASS 390x844 preselected: the dialog opens at the top (scrollTop 0)
+PASS 390x844 preselected: term select and search field show (term 44/44 px, search 44/44 px)
+INFO 390x844 preselected: list 121/121 px, callout 112/112 px
+PASS 390x844 no page errors
+PASS 390x667 "CS 5001" results show (3 or all) (2 of 2 rows, list 120/121 px)
+PASS 390x667 "CS 5001" callout shows in full (112/112 px)
+INFO 390x667 "CS 5001" selection block 216/259 px
+PASS 390x667 "CS 500" results show (3 or all) (3 of 5 rows, list 196/196 px)
+PASS 390x667 "CS 500" callout shows in full (112/112 px)
+INFO 390x667 "CS 500" selection block 141/259 px
+PASS 390x667 no sideways scroll in the dialog
+PASS 390x667 term select is reachable
+PASS 390x667 search field is reachable
+PASS 390x667 credit line is reachable
+PASS 390x667 companion checkbox is reachable
+PASS 390x667 last warning is reachable
+PASS 390x667 Add button is reachable
+PASS 390x667 Close button is reachable
+PASS 390x667 "CS 5004" result list does not collapse or scroll away (list 120/121 px, 2 rows)
+INFO 390x667 "CS 5004" prerequisite warning 0/52 px
+PASS 390x667 "CS 5004" prerequisite warning is reachable
+PASS 390x667 "CS 5004" prerequisite warning is in the status region
+PASS 390x667 "CY 5065" result list does not collapse or scroll away (list 61/61 px, 1 rows)
+PASS 390x667 "CY 5065" prerequisite warning shows in full (52/52 px)
+PASS 390x667 "CY 5065" prerequisite warning is reachable
+PASS 390x667 "CY 5065" prerequisite warning is in the status region
+PASS 390x667 preselected: the dialog opens at the top (scrollTop 0)
+PASS 390x667 preselected: term select and search field show (term 44/44 px, search 44/44 px)
+INFO 390x667 preselected: list 121/121 px, callout 0/112 px
+PASS 390x667 no page errors
+PASS 1280x800 "CS 5001" results show (3 or all) (2 of 2 rows, list 121/121 px)
+PASS 1280x800 "CS 5001" callout shows in full (48/48 px)
+PASS 1280x800 "CS 5001" selection block shows in full (143/143 px)
+PASS 1280x800 "CS 500" results show (3 or all) (3 of 5 rows, list 196/196 px)
+PASS 1280x800 "CS 500" callout shows in full (48/48 px)
+PASS 1280x800 "CS 500" selection block shows in full (143/143 px)
+PASS 1280x800 no sideways scroll in the dialog
+PASS 1280x800 term select is reachable
+PASS 1280x800 search field is reachable
+PASS 1280x800 credit line is reachable
+PASS 1280x800 companion checkbox is reachable
+PASS 1280x800 last warning is reachable
+PASS 1280x800 Add button is reachable
+PASS 1280x800 Close button is reachable
+PASS 1280x800 "CS 5004" result list does not collapse or scroll away (list 121/121 px, 2 rows)
+PASS 1280x800 "CS 5004" prerequisite warning shows in full (35/35 px)
+PASS 1280x800 "CS 5004" prerequisite warning is reachable
+PASS 1280x800 "CS 5004" prerequisite warning is in the status region
+PASS 1280x800 "CY 5065" result list does not collapse or scroll away (list 61/61 px, 1 rows)
+PASS 1280x800 "CY 5065" prerequisite warning shows in full (17/17 px)
+PASS 1280x800 "CY 5065" prerequisite warning is reachable
+PASS 1280x800 "CY 5065" prerequisite warning is in the status region
+PASS 1280x800 preselected: the dialog opens at the top (scrollTop 0)
+PASS 1280x800 preselected: term select and search field show (term 37/37 px, search 37/37 px)
+INFO 1280x800 preselected: list 121/121 px, callout 48/48 px
+PASS 1280x800 no page errors

@@ -18,7 +18,7 @@ import { DEFAULT_CATALOG_KEY } from "../lib/catalog-key";
 import { readProgramCatalog } from "../lib/program-catalog";
 import { programParams } from "../lib/program-page";
 import { validatePlan } from "../lib/requirements-v2";
-import type { Catalog, StudentPlan } from "../lib/types";
+import type { Catalog, Course, StudentPlan } from "../lib/types";
 import { classClips, clippedSelectors, styleClips } from "./css-clips";
 import { MAP_KEY, pageText, withJs, withoutJs } from "./page-text";
 
@@ -37,9 +37,10 @@ const PLAN_WITH_ISSUES: StudentPlan = {
 /**
  * The planner page of `key` after its catalog has loaded, as plain text, and the page description.
  * The page shows once with an empty plan and once with PLAN_WITH_ISSUES.
- * Each render shows the corequisite note of a course on three surfaces:
- * the Add course dialog on CS 5004 (prerequisites not met), the course detail dialog on CS 2000,
- * and the target path card on CS 2500 (prerequisites not verified).
+ * Each render shows the corequisite of a course on three surfaces: the Add course dialog on CS 5004
+ * (prerequisites not met, the corequisite in its own callout), the course detail dialog on CS 2000,
+ * and the target path card on CS 2500 (prerequisites not verified). The placeholder CS 2500 repeats its
+ * prerequisite text as its corequisite, so its path card gives the cause one time, with no note (#330).
  */
 async function plannerText(key: string): Promise<string> {
   const [universityId = "", programId = ""] = key.split("/");
@@ -67,7 +68,8 @@ test("the Audit-tier planner (MSCS Seattle) keeps its degree audit text (#126)",
     "Review audit",
     "What this audit cannot verify",
     "It also counts your credits against the degree rules below.",
-    "You can still add this course and resolve the audit warnings.",
+    // "issues", not "warnings": the line fits an unmet and an unverified rule (#330 UA332-2).
+    "You can still add this course and resolve the audit issues.",
     // Before #214: "The planner checks prerequisites and degree rules.", a shorter list than the plan checks, which run on every tier.
     // The whole description is 160 characters, so a search result or link preview does not cut it.
     "The planner saves the plan only in your browser. It runs plan checks and a degree audit.",
@@ -83,13 +85,15 @@ test("the Map-tier planner shows plan checks and never says it gives a degree au
   for (const shown of [
     "Review plan checks",
     "What the plan checks cannot verify",
-    "You can still add this course and resolve the plan check warnings.",
-    // One corequisite note per surface, so the "audit" check above sees them (#126 review H1).
-    "Corequisite checked separately: CS 5005.",
+    "You can still add this course and resolve the plan check issues.",
+    // One corequisite text per surface, so the "audit" check above sees them (#126 review H1).
+    // The Add course dialog gives the corequisite in its own callout, not under the prerequisite line (#330 TP332-1).
+    "CS 5004 must be taken with CS 5005.",
     "Corequisite checked separately: CS 2001.",
-    "Corequisite checked separately: unverified requirement: Course details for CS 2500",
+    "Prerequisite could not be verified: Course details for CS 2500 are unavailable in the cached department sources.",
     // The issue rail shows one issue of every kind, so the "audit" check above also reads the issue text.
-    "Plan checks that need attention.",
+    // The plan has unmet and unverified issues, so the rail heading names both (#330 UA330-2).
+    "Plan checks to resolve or review.",
     "CS 2100: prerequisite",
     "CS 2100: corequisite",
     "CS 2100: duplicate course",
@@ -137,6 +141,14 @@ test("every planner description keeps the browser-only sentence in its first 160
   assert.deepEqual(cut, [], "the cut at 160 characters drops the browser-only sentence");
 });
 
+test("every Audit-tier planner description keeps its degree audit in its first 160 characters (#330 TP335-2)", async () => {
+  // The Audit text names the degree audit last. A longer program name pushes it past the cut of a search result.
+  const descriptions = await Promise.all(programParams().map(async (params) => String((await generateMetadata({ params: Promise.resolve(params) })).description)));
+  const audit = descriptions.filter((description) => description.includes("a degree audit."));
+  assert.ok(audit.length >= 1, "no Audit-tier program has a planner description");
+  assert.deepEqual(audit.filter((description) => !description.slice(0, 160).includes("a degree audit.")), [], "the cut at 160 characters drops the degree audit");
+});
+
 test("the prerequisite chain toast points to the live audit only on an Audit-tier program (#126)", async () => {
   const [audit, map] = await Promise.all([readProgramCatalog(DEFAULT_CATALOG_KEY), readProgramCatalog(MAP_KEY)]);
   assert.equal(
@@ -146,6 +158,19 @@ test("the prerequisite chain toast points to the live audit only on an Audit-tie
   assert.equal(
     chainAddedNotice(map, ["CS 5001", "CS 5002"], "CS 5004", ["Fall 2026"]),
     "CS 5001, CS 5002 added along the path to CS 5004. Created Fall 2026. Review the plan checks for prerequisites and corequisites.",
+  );
+});
+
+test("the prerequisite chain toast of a path with only the target names the add, not a path (#330 UA326-2)", async () => {
+  const map = await readProgramCatalog(CYBER_KEY);
+  // A review card adds only CY 5200. Before: "CY 5200 added along the path to CY 5200."
+  assert.equal(
+    chainAddedNotice(map, ["CY 5200"], "CY 5200", []),
+    "CY 5200 added to your plan. Review the plan checks for prerequisites and corequisites.",
+  );
+  assert.equal(
+    chainAddedNotice(map, ["CY 5200"], "CY 5200", ["Fall 2026"]),
+    "CY 5200 added to your plan. Created Fall 2026. Review the plan checks for prerequisites and corequisites.",
   );
 });
 
@@ -366,13 +391,45 @@ test("each issue rail label names its plan check in the singular, never the kind
   }
 });
 
-/** The plan card pill and warning line of `code`, and its prerequisite message in the issue rail. */
+test("the issue rail heading also gives the issue count to a screen reader (#330 UA337-3)", async () => {
+  // The count shows on the line above the heading. The press puts focus on the heading, so a screen reader heard no count.
+  const heading = (html: string) => html.match(/<h2 id="plan-issue-heading"[^>]*>(.*?)<\/h2>/)?.[1] ?? "";
+  assert.deepEqual(
+    {
+      many: heading(await loadedBoard(MAP_KEY, PLAN_WITH_ISSUES)),
+      one: heading(await loadedBoard(CYBER_KEY, firstTermPlan(["CY 5200"]))),
+      none: heading(await loadedBoard(MAP_KEY, firstTermPlan([]))),
+    },
+    {
+      // PLAN_WITH_ISSUES has unmet and unverified issues (#330 UA330-2).
+      many: 'Plan checks to resolve or review.<span class="sr-only"> 5 issues.</span>',
+      one: 'Plan checks that need attention.<span class="sr-only"> 1 issue.</span>',
+      none: "No plan check issues found.",
+    },
+  );
+});
+
+test("a course not in the catalog gets no advisor step in the issue rail, on both tiers (#330 TL326-1)", async () => {
+  // A code not in the catalog is a warning, as an unverified rule is. Only an unverified rule gets "Suggested: confirm it with your advisor".
+  for (const key of [DEFAULT_CATALOG_KEY, MAP_KEY]) {
+    const html = await loadedBoard(key, PLAN_WITH_ISSUES);
+    const item = html.match(/<div class="audit-issue warning">(.*?<strong>ZZ 9999: .*?)<\/div><\/div>/)?.[1] ?? "";
+    assert.equal(plainText(item), "ZZ 9999: course not in the catalog ZZ 9999 is not in the current catalog and earns no degree credit. View ZZ 9999", `${key}: no Suggested line`);
+  }
+});
+
+/** The icon at the start of `html`: "info" or "triangle-alert" (lucide names). */
+const iconName = (html: string) => html.match(/^<svg[^>]*class="[^"]*\blucide-(info|triangle-alert)\b/)?.[1] ?? "";
+
+/** The plan card pill and warning line of `code`, its prerequisite message in the issue rail, and the icons of the card line and the rail item. */
 function prerequisiteTexts(html: string, code: string) {
   const card = html.match(new RegExp(`<article[^>]*id="plan-course-${code.replace(" ", "-")}"[^>]*>(.*?)</article>`))?.[1] ?? "";
+  const cardLine = card.match(/<div class="plan-course-warning"[^>]*><p>(.*?)<\/p>/)?.[1] ?? "";
   return {
     pill: plainText(card.match(/<span class="status-pill [^"]*">(.*?)<\/span>/)?.[1] ?? ""),
-    card: plainText(card.match(/<div class="plan-course-warning"[^>]*><p>(.*?)<\/p>/)?.[1] ?? ""),
+    card: plainText(cardLine),
     rail: plainText(html.match(new RegExp(`<strong>${code}: prerequisite</strong><p>(.*?)</p>`))?.[1] ?? ""),
+    icons: `${iconName(cardLine)} / ${iconName(html.match(new RegExp(`<div class="audit-issue [a-z]+">(<svg(?:(?!<div).)*</svg>)<div><strong>${code}: prerequisite</strong>`))?.[1] ?? "")}`,
   };
 }
 
@@ -384,10 +441,12 @@ test("the plan card and the issue rail use the same words for an unmet and an un
     {
       unverified: {
         pill: "Needs review",
-        card: "Prerequisite could not be verified. Suggested: confirm it with your advisor.",
+        card: "Prerequisite could not be verified: graduate program admission. Suggested: confirm it with your advisor.",
         rail: "Prerequisite could not be verified: (CS 2550 (minimum grade D-) OR CY 2550 (minimum grade D-) OR IA 5010 (minimum grade C-) OR CY 5010 (minimum grade C-) OR unverified requirement: graduate program admission).",
+        // The card line and the rail item use the same icon: Info for a review, a warning triangle for an unmet rule (#330 UA326-1).
+        icons: "info / info",
       },
-      unmet: { pill: "Prereq unmet", card: "Prerequisite not met.", rail: "Prerequisite not met: CY 5010 (minimum grade C-)." },
+      unmet: { pill: "Prereq unmet", card: "Prerequisite not met.", rail: "Prerequisite not met: CY 5010 (minimum grade C-).", icons: "triangle-alert / triangle-alert" },
     },
   );
 });
@@ -395,7 +454,10 @@ test("the plan card and the issue rail use the same words for an unmet and an un
 test("a course that the catalog lacks shows unknown credits on the plan card and in the picker, not 0 credits (#173)", async () => {
   const key = "northeastern/data-science-ms-ptl-0da0db71be";
   const catalog = await readProgramCatalog(key);
-  const board = await loadedBoard(key, firstTermPlan(["GE 1111", "EECE 2150", "CS 6954"]));
+  const plan = firstTermPlan(["GE 1111", "EECE 2150", "CS 6954", "ZZ 9999"]);
+  // DS 7995 has 1 to 4 credits. Its plan card shows the planned credits, not the range of the picker.
+  plan.semesters[0]?.courses.push({ code: "DS 7995", credits: 3 });
+  const board = await loadedBoard(key, plan);
   /** The credits of `code` on its plan card, in the picker list and in the picker selection. */
   const credits = (code: string) => {
     function Picker() {
@@ -409,43 +471,84 @@ test("a course that the catalog lacks shows unknown credits on the plan card and
     };
   };
   // The scraper gives the placeholder GE 1111 0 credits, but its real credits are unknown.
-  assert.deepEqual(credits("GE 1111"), { card: "Unknown", list: "Unknown cr", selection: "Unknown credits" });
+  // The plan card names the unit, as the picker does: a bare "Unknown" under "Not in this catalog" can read as an unknown course (#330 UA330-1).
+  assert.deepEqual(credits("GE 1111"), { card: "Unknown credits", list: "Unknown cr", selection: "Unknown credits" });
+  // ZZ 9999 is not in the catalog at all, so the picker finds nothing.
+  assert.deepEqual(credits("ZZ 9999"), { card: "Unknown credits", list: "", selection: "" });
   assert.deepEqual(credits("EECE 2150"), { card: "5 credits", list: "5 cr", selection: "5 credits" });
   // CS 6954 is a real course with 0 credits. Only a placeholder has unknown credits.
   assert.deepEqual(credits("CS 6954"), { card: "0 credits", list: "0 cr", selection: "0 credits" });
+  assert.equal(credits("DS 7995").card, "3 credits");
+});
+
+test("on a phone the credit text of a plan card does not make the title column narrower (#330 UA330-1)", () => {
+  const css = readFileSync(path.join(process.cwd(), "app", "globals.css"), "utf8");
+  // The block of phone rules, not the one-line 620 px rule of the overview above it.
+  const phone = css.slice(css.indexOf("@media (max-width: 620px) {\n"));
+  // Up to 620 px the credit text was in grid column 3, with the status pill. "Unknown credits" is wider than the "Planned" pill,
+  // so column 3 got wider: at 390 px the title column lost 36 px and "EECE 2150" broke into two lines.
+  // A grid item that spans the flexible title column does not change the width of column 3 (artifacts/reviews/logs-330-fix2/measure-card.log).
+  assert.match(phone.slice(0, phone.indexOf("\n}\n")), /\.plan-course-credits \{ grid-column: 2 \/ 4; justify-self: end; \}/);
+});
+
+test("a term total with a course of unknown credits says so, not only the known sum (#330 TL326-5)", async () => {
+  // Fall is the live case: the placeholder GE 1111 ("Unknown") and CS 6954 (0 credits). ZZ 9999 is not in the catalog.
+  const plan: StudentPlan = {
+    ...firstTermPlan([]),
+    semesters: [
+      { id: "fall", name: "Fall 2026", type: "academic", courses: [{ code: "GE 1111" }, { code: "CS 6954" }] },
+      { id: "spring", name: "Spring 2027", type: "academic", courses: [{ code: "ZZ 9999" }, { code: "EECE 2150" }] },
+      { id: "summer", name: "Summer 2027", type: "academic", courses: [{ code: "CS 6955" }] },
+    ],
+  };
+  const board = await loadedBoard("northeastern/data-science-ms-ptl-0da0db71be", plan);
+  const total = (term: string) => plainText(board.match(new RegExp(`aria-label="${term}".*?<div class="semester-meta">.*?</label><span>(.*?)</span>`))?.[1] ?? "");
+  assert.deepEqual(
+    { fall: total("Fall 2026"), spring: total("Spring 2027"), summer: total("Summer 2027") },
+    { fall: "0 planned credits + unknown", spring: "5 planned credits + unknown", summer: "0 planned credits" },
+  );
 });
 
 test("an unverified prerequisite names a next step on the plan card and in the issue rail, under a heading for review (#173)", async () => {
-  /** The rail heading, and the Suggested line under the prerequisite message of `code` in the rail. */
+  /** The rail heading, the h2 under it without the count for a screen reader, and the Suggested line under the prerequisite message of `code` in the rail. */
   const rail = (html: string, code: string) => ({
     heading: plainText(html.match(/<div class="audit-heading"><span class="section-kicker">(.*?)<\/span>/)?.[1] ?? ""),
+    subheading: plainText(html.match(/<h2 id="plan-issue-heading"[^>]*>(.*?)<span class="sr-only">/)?.[1] ?? ""),
     suggested: plainText(html.match(new RegExp(`<strong>${code}: prerequisite</strong><p>.*?</p><p class="muted">(.*?)</p>`))?.[1] ?? ""),
   });
   // CY 5200 also accepts "graduate program admission". No plan can show it, so the student confirms it with an advisor.
   const reviewOnly = await loadedBoard(CYBER_KEY, firstTermPlan(["CY 5200"]));
-  // CY 5065 misses CY 5010. That is unmet, so the rail keeps its heading for a blocked plan.
+  // CY 5065 misses CY 5010. That is unmet. With an unmet and an unverified issue, the rail heading fits both (#330 PM326-1).
   const mixed = await loadedBoard(CYBER_KEY, firstTermPlan(["CY 5200", "CY 5065"]));
+  // With only unmet issues, the rail keeps its heading for a blocked plan.
+  const unmetOnly = await loadedBoard(CYBER_KEY, firstTermPlan(["CY 5065"]));
   // In the second term, adding CY 5010 to the first term verifies CY 5200. That fix is the only next step.
   const withFix = await loadedBoard(CYBER_KEY, { ...firstTermPlan([]), semesters: [{ id: "fall", name: "Fall 2026", type: "academic", courses: [] }, { id: "spring", name: "Spring 2027", type: "academic", courses: [{ code: "CY 5200" }] }] });
   assert.deepEqual(
     {
       reviewOnly: { card: prerequisiteTexts(reviewOnly, "CY 5200").card, ...rail(reviewOnly, "CY 5200") },
       mixed: { review: prerequisiteTexts(mixed, "CY 5200").card, unmet: prerequisiteTexts(mixed, "CY 5065").card, ...rail(mixed, "CY 5065") },
+      unmetOnly: rail(unmetOnly, "CY 5065"),
       withFix: { card: prerequisiteTexts(withFix, "CY 5200").card, suggested: rail(withFix, "CY 5200").suggested },
     },
     {
       reviewOnly: {
-        card: "Prerequisite could not be verified. Suggested: confirm it with your advisor.",
+        // The card names the short cause, so the student sees it without the long rule of the rail (#330 PM326-2).
+        card: "Prerequisite could not be verified: graduate program admission. Suggested: confirm it with your advisor.",
         heading: "What needs review?",
+        subheading: "Plan checks that need attention.",
         suggested: "Suggested: confirm it with your advisor.",
       },
       mixed: {
-        review: "Prerequisite could not be verified. Suggested: confirm it with your advisor.",
+        review: "Prerequisite could not be verified: graduate program admission. Suggested: confirm it with your advisor.",
         unmet: "Prerequisite not met.",
-        heading: "Why is this blocked?",
+        heading: "What needs attention?",
+        // The h2 names the two kinds of issue, so the rail does not say "attention" two times (#330 UA330-2).
+        subheading: "Plan checks to resolve or review.",
         suggested: "",
       },
-      withFix: { card: "Prerequisite could not be verified. Suggested: add CY 5010 to Fall 2026.", suggested: "Suggested: add CY 5010 to Fall 2026." },
+      unmetOnly: { heading: "Why is this blocked?", subheading: "Plan checks that need attention.", suggested: "" },
+      withFix: { card: "Prerequisite could not be verified: graduate program admission. Suggested: add CY 5010 to Fall 2026.", suggested: "Suggested: add CY 5010 to Fall 2026." },
     },
   );
 });
@@ -461,7 +564,11 @@ test("the add notice uses the issue rail's words for an unmet and an unverified 
 
 test("the course picker uses the issue rail's words for an unmet and an unverified prerequisite (#172)", async () => {
   const catalog = await readProgramCatalog(CYBER_KEY);
-  /** The prerequisite line of the Add course dialog with `code` selected for Fall 2026. Empty when the rule is met. */
+  /**
+   * The icon and the text of the prerequisite line of the Add course dialog with `code` selected for Fall 2026. Empty when the rule is met.
+   * The line is in a status box. Its status region is in the page, empty, also with no course selected,
+   * so a screen reader hears the line when the student selects a course (#330 UA332-3).
+   */
   const pickerLine = (code: string, completedCourses: string[] = []) => {
     const plan = { ...firstTermPlan([]), completedCourses };
     function Picker() {
@@ -469,14 +576,76 @@ test("the course picker uses the issue rail's words for an unmet and an unverifi
       return createElement(AppContext.Provider, { value }, createElement(CoursePicker));
     }
     const html = renderToStaticMarkup(createElement(Picker));
-    return plainText(html.match(/<p class="inline-warning"><svg.*?<\/svg><span>(.*?)<\/span><\/p>/)?.[1] ?? "");
+    const line = html.match(/<div class="picker-status">(?:<p class="inline-warning">(<svg(?:(?!<p[ >]).)*?<\/svg>)<span>(.*?)<\/span><\/p>)?<div role="status"><\/div><\/div>/);
+    assert.ok(line, `the Add course dialog with "${code}" has the status box, with its empty status region`);
+    return line[1] ? `${iconName(line[1])}: ${plainText(line[2])}` : "";
   };
   assert.deepEqual(
-    { unverified: pickerLine("CY 5200"), unmet: pickerLine("CY 5065"), met: pickerLine("CY 5065", ["CY 5010"]) },
+    { none: pickerLine(""), unverified: pickerLine("CY 5200"), placeholder: pickerLine("CIS 200M"), unmet: pickerLine("CY 5065"), met: pickerLine("CY 5065", ["CY 5010"]) },
     {
-      unverified: "Prerequisite could not be verified. Requires one of the alternatives in (CS 2550 (minimum grade D-) OR CY 2550 (minimum grade D-) OR IA 5010 (minimum grade C-) OR CY 5010 (minimum grade C-) OR unverified requirement: graduate program admission). You can still add this course and resolve the plan check warnings.",
-      unmet: "Prerequisite not met. Missing CY 5010 (minimum grade C-). You can still add this course and resolve the plan check warnings.",
+      none: "",
+      // The rail's message: the headline and the rule one time, with no reason that says them again (#330 TP332-1, UA332-1).
+      // "issues" fits an unmet and an unverified rule, and the icon is the rail's icon (#330 UA332-2).
+      unverified: "info: Prerequisite could not be verified: (CS 2550 (minimum grade D-) OR CY 2550 (minimum grade D-) OR IA 5010 (minimum grade C-) OR CY 5010 (minimum grade C-) OR unverified requirement: graduate program admission). You can still add this course and resolve the plan check issues.",
+      // A placeholder says its text one time, and its copy of the text as a corequisite is not under the prerequisite headline.
+      placeholder: "info: Prerequisite could not be verified: Course details for CIS 200M are unavailable in the cached department sources. You can still add this course and resolve the plan check issues.",
+      unmet: "triangle-alert: Prerequisite not met: CY 5010 (minimum grade C-). You can still add this course and resolve the plan check issues.",
       met: "",
+    },
+  );
+});
+
+test("the course picker gives a corequisite that is not one course in its own Info line (#330 TLPM330-3)", async () => {
+  const real = await readProgramCatalog(CYBER_KEY);
+  /** The icon and the text of each line in the selection box of the Add course dialog with `code` selected. `corequisites` replaces the rule of CY 5065. */
+  const selectionLines = (code: string, corequisites: Course["corequisites"] = { type: "none" }) => {
+    // A fixture: no real course in the committed catalogs has a corequisite of two or more courses, but the parser can give one.
+    const catalog = { ...real, courses: real.courses.map((course) => (course.code === "CY 5065" ? { ...course, corequisites } : course)) };
+    const plan = firstTermPlan([]);
+    function Picker() {
+      const value = { ...useAppContextValue(CYBER_KEY), catalog, plan, progress: validatePlan(plan, catalog), picker: { courseCode: code } };
+      return createElement(AppContext.Provider, { value }, createElement(CoursePicker));
+    }
+    const box = renderToStaticMarkup(createElement(Picker)).match(/<div class="picker-selection">(.*?)<div class="picker-status">/)?.[1] ?? "";
+    return [...box.matchAll(/<p class="inline-warning">(<svg(?:(?!<p[ >]).)*?<\/svg>)(.*?)<\/p>/g)].map((line) => `${iconName(line[1])}: ${plainText(line[2])}`);
+  };
+  assert.deepEqual(
+    {
+      any: selectionLines("CY 5065", { type: "any", items: [{ type: "course", code: "CY 5001" }, { type: "course", code: "CY 6740" }] }),
+      single: selectionLines("CY 5065", { type: "course", code: "CY 5001" }),
+      placeholder: selectionLines("CIS 200M"),
+    },
+    {
+      any: ["info: Corequisite checked separately: (CY 5001 OR CY 6740)."],
+      // One course: the callout names it and offers to add it, so no second line.
+      single: [],
+      // A placeholder repeats its prerequisite text as its corequisite, so it gets no note.
+      placeholder: ["triangle-alert: External prerequisite. Not automatically eligible for degree credit."],
+    },
+  );
+});
+
+test("the course drawer uses the issue rail's headline for an unmet and an unverified prerequisite (#330 TP332-2)", async () => {
+  const catalog = await readProgramCatalog(CYBER_KEY);
+  /** The title and the text of the eligibility callout in the course drawer of `code`. */
+  const callout = (code: string, completedCourses: string[] = []) => {
+    const plan = { ...firstTermPlan([]), completedCourses };
+    function Drawer() {
+      const value = { ...useAppContextValue(CYBER_KEY), catalog, plan, progress: validatePlan(plan, catalog) };
+      return createElement(AppContext.Provider, { value }, createElement(CourseDetail, { code }));
+    }
+    const html = renderToStaticMarkup(createElement(AppRouterContext.Provider, { value: {} as never }, createElement(Drawer)));
+    const match = html.match(/<div class="callout (?:callout-warning)?"><svg(?:(?!<div).)*?<\/svg><div><strong>(.*?)<\/strong><p>(.*?)<\/p>/);
+    return match ? `${plainText(match[1])} | ${plainText(match[2])}` : "";
+  };
+  assert.deepEqual(
+    { unverified: callout("CY 5200"), placeholder: callout("CIS 200M"), unmet: callout("CY 5065"), met: callout("CY 5065", ["CY 5010"]) },
+    {
+      // Before: "Eligibility needs advisor review" and "Prerequisites still to complete".
+      unverified: "Prerequisite could not be verified | Requires one of the alternatives in (CS 2550 (minimum grade D-) OR CY 2550 (minimum grade D-) OR IA 5010 (minimum grade C-) OR CY 5010 (minimum grade C-) OR unverified requirement: graduate program admission).",
+      placeholder: "Prerequisite could not be verified | Unverified requirement: Course details for CIS 200M are unavailable in the cached department sources.",
+      unmet: "Prerequisite not met | Missing CY 5010 (minimum grade C-).",
+      met: "Prerequisite eligible from your completed history | Completion of CY 5010 is treated as attesting the C- minimum grade.",
     },
   );
 });

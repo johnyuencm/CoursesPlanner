@@ -167,7 +167,9 @@ async function requestCatalog(refresh: boolean, key: string): Promise<CatalogLoa
 /** The toast after a prerequisite chain is added. Only an Audit-tier program has a live audit (#126). */
 export function chainAddedNotice(catalog: Catalog, added: string[], code: string, createdTerms: string[]): string {
   const check = requirementTier(catalog.requirements, catalog.courses) === "audit" ? "Check the live audit" : "Review the plan checks";
-  return `${added.join(", ")} added along the path to ${code}${createdTerms.length ? `. Created ${createdTerms.join(", ")}` : ""}. ${check} for ${PLAN_CHECKS.prerequisite} and ${PLAN_CHECKS.corequisite}.`;
+  // A path with only the target is no path: "CY 5200 added to your plan", not "CY 5200 added along the path to CY 5200" (#330 UA326-2).
+  const what = added.length === 1 && added[0] === code ? `${code} added to your plan` : `${added.join(", ")} added along the path to ${code}`;
+  return `${what}${createdTerms.length ? `. Created ${createdTerms.join(", ")}` : ""}. ${check} for ${PLAN_CHECKS.prerequisite} and ${PLAN_CHECKS.corequisite}.`;
 }
 
 /** The toast after `added` go into a term. It names one prerequisite or corequisite issue of the added courses. An unmet rule comes before an unverified one. */

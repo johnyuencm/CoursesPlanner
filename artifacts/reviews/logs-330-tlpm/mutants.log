@@ -1,0 +1,21 @@
+M1 corequisiteNote keeps a note for the same unverified text | lib/validation.ts | tests/validation.test.ts | killed, 1 fail
+M2 requirementIssueMessage always uses expressionLabel | lib/validation.ts | tests/validation.test.ts | killed, 1 fail
+M3 term total drops "+ unknown" | components/planner-board.tsx | tests/planner-page.test.ts | killed, 1 fail
+M4 term total counts a placeholder's 0 as known | components/planner-board.tsx | tests/planner-page.test.ts | killed, 1 fail
+M5 Credits filter lets a placeholder match 0 | lib/catalog-view.ts | tests/catalog-view.test.ts | killed, 1 fail
+M6 toast of a target-only path says "along the path" | components/app-provider.tsx | tests/planner-page.test.ts | killed, 1 fail
+M7 button of a target-only path says chain | components/target-path.tsx | tests/why-blocked.test.ts | killed, 1 fail
+M8 picker line always uses the triangle | components/course-dialogs.tsx | tests/planner-page.test.ts | killed, 1 fail
+M9 picker line outside a status box (old place, no region) | components/course-dialogs.tsx | tests/planner-page.test.ts | killed, 1 fail
+M10 plan card line always uses the triangle | components/planner-board.tsx | tests/planner-page.test.ts | killed, 1 fail
+M11 mixed rail heading falls back to blocked | components/planner-board.tsx | tests/planner-page.test.ts | killed, 1 fail
+M12 drawer title for an unverified rule keeps the old words | components/course-dialogs.tsx | tests/planner-page.test.ts | killed, 1 fail
+M13 external target blocked reason ignores the placeholder | lib/plan.ts | tests/roadmaps-selector.test.ts | killed, 1 fail
+M14 short cause without unique() | lib/validation.ts | tests/validation.test.ts | killed, 1 fail
+M15 path why line drops the corequisite note | lib/plan.ts | tests/target-path.test.ts | killed, 1 fail
+M16 showPlanIssues scrolls the heading, not the count line | components/planner-board.tsx | tests/set-target-focus.test.ts | killed, 4 fail
+M17 Credits options keep the placeholder 0 | components/courses-explorer.tsx | tests/catalog-view.test.ts | SURVIVED
+M18 creditsLabel ignores the placeholder | lib/course-pages.ts | tests/quarter-calendar.test.ts | killed, 1 fail
+M19 placeholder mark loses its last words (scraper and check drift apart) | lib/placeholder-course.ts | tests/scraper.test.ts | killed, 1 fail
+M20 picker evaluates the full eligibility (corequisite note back under the prerequisite line) | lib/validation.ts | tests/planner-page.test.ts | killed, 3 fail
+19 of 20 killed

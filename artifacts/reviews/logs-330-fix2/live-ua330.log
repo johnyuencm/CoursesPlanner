@@ -1,0 +1,261 @@
+# live check run 1 at 561dea9, vite preview (workerd) on http://127.0.0.1:8894, Playwright chromium; the credit text is measured with a DOM range
+PASS 390x844 UA330-1 the GE 1111 card says "Unknown credits"
+PASS 390x844 UA330-1 the GE 1111 credit text stays inside its card and overlaps no other part
+PASS 390x844 UA330-1 the GE 1111 title is as wide as with the old text "Unknown" (66.9 px, with "Unknown" 66.9 px)
+PASS 390x844 UA330-1 a long code ("EECE 2150") in the GE 1111 title takes one line
+INFO 390x844 the GE 1111 credit text is 95.5 px wide in a grid cell of 95.5 px; it ends 9 px left of the card's right edge; the title is 66.9 px wide
+INFO 390x844 the GE 1111 card badge: "Not in this catalog"
+PASS 390x844 UA330-1 the ZZ 9999 card says "Unknown credits"
+PASS 390x844 UA330-1 the ZZ 9999 credit text stays inside its card and overlaps no other part
+PASS 390x844 UA330-1 the ZZ 9999 title is as wide as with the old text "Unknown" (96.3 px, with "Unknown" 96.3 px)
+PASS 390x844 UA330-1 a long code ("EECE 2150") in the ZZ 9999 title takes one line
+INFO 390x844 the ZZ 9999 credit text is 95.5 px wide in a grid cell of 95.5 px; it ends 9 px left of the card's right edge; the title is 96.3 px wide
+PASS 390x844 UA330-1 the EECE 2150 card says "5 credits"
+PASS 390x844 UA330-1 the EECE 2150 credit text stays inside its card and overlaps no other part
+PASS 390x844 UA330-1 the EECE 2150 title is as wide as with the old text "Unknown" (67.5 px, with "Unknown" 67.5 px)
+INFO 390x844 a long code ("EECE 2150") in the EECE 2150 title takes 1 line(s)
+INFO 390x844 the EECE 2150 credit text is 49.3 px wide in a grid cell of 49.3 px; it ends 9 px left of the card's right edge; the title is 67.5 px wide
+INFO 390x844 the EECE 2150 card badge: "External + Networks / Security"
+PASS 390x844 UA330-1 the DS 7995 card says "3 credits"
+PASS 390x844 UA330-1 the DS 7995 credit text stays inside its card and overlaps no other part
+PASS 390x844 UA330-1 the DS 7995 title is as wide as with the old text "Unknown" (96.3 px, with "Unknown" 96.3 px)
+INFO 390x844 a long code ("EECE 2150") in the DS 7995 title takes 1 line(s)
+INFO 390x844 the DS 7995 credit text is 49.4 px wide in a grid cell of 49.4 px; it ends 9 px left of the card's right edge; the title is 96.3 px wide
+INFO 390x844 the DS 7995 card badge: "Program + Data"
+PASS 390x844 UA330-1 the planner page has no side scroll
+PASS 390x844 UA330-2 mixed (CY 5200 unverified, CY 5065 unmet): the kicker
+PASS 390x844 UA330-2 mixed (CY 5200 unverified, CY 5065 unmet): the h2
+PASS 390x844 UA330-2 mixed (CY 5200 unverified, CY 5065 unmet): the h2 gives the count of the count line to a screen reader
+PASS 390x844 UA330-2 mixed (CY 5200 unverified, CY 5065 unmet): the h2 stays inside the rail
+INFO 390x844 mixed (CY 5200 unverified, CY 5065 unmet): the h2 takes 1 line(s); the count line says "2 issues"
+PASS 390x844 UA330-2 mixed: "Review plan checks" puts focus on the h2
+PASS 390x844 UA330-2 mixed: the h2 in the accessibility tree
+PASS 390x844 UA330-2 review-only (CY 5200): the kicker
+PASS 390x844 UA330-2 review-only (CY 5200): the h2
+PASS 390x844 UA330-2 review-only (CY 5200): the h2 gives the count of the count line to a screen reader
+PASS 390x844 UA330-2 review-only (CY 5200): the h2 stays inside the rail
+INFO 390x844 review-only (CY 5200): the h2 takes 1 line(s); the count line says "1 issue"
+PASS 390x844 UA330-2 unmet-only (CY 5065): the kicker
+PASS 390x844 UA330-2 unmet-only (CY 5065): the h2
+PASS 390x844 UA330-2 unmet-only (CY 5065): the h2 gives the count of the count line to a screen reader
+PASS 390x844 UA330-2 unmet-only (CY 5065): the h2 stays inside the rail
+INFO 390x844 unmet-only (CY 5065): the h2 takes 1 line(s); the count line says "1 issue"
+PASS 390x844 the browser shows no page error or console error
+PASS 1280x800 UA330-1 the GE 1111 card says "Unknown credits"
+PASS 1280x800 UA330-1 the GE 1111 credit text stays inside its card and overlaps no other part
+PASS 1280x800 UA330-1 the GE 1111 title is as wide as with the old text "Unknown" (82.9 px, with "Unknown" 82.9 px)
+PASS 1280x800 UA330-1 a long code ("EECE 2150") in the GE 1111 title takes one line
+INFO 1280x800 the GE 1111 credit text is 95.5 px wide in a grid cell of 82.9 px; it ends 91.5 px left of the card's right edge; the title is 82.9 px wide
+INFO 1280x800 the GE 1111 card badge: "Not in this catalog"
+PASS 1280x800 UA330-1 the ZZ 9999 card says "Unknown credits"
+PASS 1280x800 UA330-1 the ZZ 9999 credit text stays inside its card and overlaps no other part
+PASS 1280x800 UA330-1 the ZZ 9999 title is as wide as with the old text "Unknown" (112.3 px, with "Unknown" 112.3 px)
+PASS 1280x800 UA330-1 a long code ("EECE 2150") in the ZZ 9999 title takes one line
+INFO 1280x800 the ZZ 9999 credit text is 95.5 px wide in a grid cell of 112.3 px; it ends 91.5 px left of the card's right edge; the title is 112.3 px wide
+PASS 1280x800 UA330-1 the EECE 2150 card says "5 credits"
+PASS 1280x800 UA330-1 the EECE 2150 credit text stays inside its card and overlaps no other part
+PASS 1280x800 UA330-1 the EECE 2150 title is as wide as with the old text "Unknown" (83.5 px, with "Unknown" 83.5 px)
+INFO 1280x800 a long code ("EECE 2150") in the EECE 2150 title takes 1 line(s)
+INFO 1280x800 the EECE 2150 credit text is 49.3 px wide in a grid cell of 83.5 px; it ends 137.8 px left of the card's right edge; the title is 83.5 px wide
+INFO 1280x800 the EECE 2150 card badge: "External + Networks / Security"
+PASS 1280x800 UA330-1 the DS 7995 card says "3 credits"
+PASS 1280x800 UA330-1 the DS 7995 credit text stays inside its card and overlaps no other part
+PASS 1280x800 UA330-1 the DS 7995 title is as wide as with the old text "Unknown" (55.5 px, with "Unknown" 55.5 px)
+INFO 1280x800 a long code ("EECE 2150") in the DS 7995 title takes 2 line(s)
+INFO 1280x800 the DS 7995 credit text is 49.4 px wide in a grid cell of 55.5 px; it ends 137.6 px left of the card's right edge; the title is 55.5 px wide
+INFO 1280x800 the DS 7995 card badge: "Program + Data"
+PASS 1280x800 UA330-1 the planner page has no side scroll
+PASS 1280x800 UA330-2 mixed (CY 5200 unverified, CY 5065 unmet): the kicker
+PASS 1280x800 UA330-2 mixed (CY 5200 unverified, CY 5065 unmet): the h2
+PASS 1280x800 UA330-2 mixed (CY 5200 unverified, CY 5065 unmet): the h2 gives the count of the count line to a screen reader
+PASS 1280x800 UA330-2 mixed (CY 5200 unverified, CY 5065 unmet): the h2 stays inside the rail
+INFO 1280x800 mixed (CY 5200 unverified, CY 5065 unmet): the h2 takes 1 line(s); the count line says "2 issues"
+PASS 1280x800 UA330-2 mixed: "Review plan checks" puts focus on the h2
+PASS 1280x800 UA330-2 mixed: the h2 in the accessibility tree
+PASS 1280x800 UA330-2 review-only (CY 5200): the kicker
+PASS 1280x800 UA330-2 review-only (CY 5200): the h2
+PASS 1280x800 UA330-2 review-only (CY 5200): the h2 gives the count of the count line to a screen reader
+PASS 1280x800 UA330-2 review-only (CY 5200): the h2 stays inside the rail
+INFO 1280x800 review-only (CY 5200): the h2 takes 1 line(s); the count line says "1 issue"
+PASS 1280x800 UA330-2 unmet-only (CY 5065): the kicker
+PASS 1280x800 UA330-2 unmet-only (CY 5065): the h2
+PASS 1280x800 UA330-2 unmet-only (CY 5065): the h2 gives the count of the count line to a screen reader
+PASS 1280x800 UA330-2 unmet-only (CY 5065): the h2 stays inside the rail
+INFO 1280x800 unmet-only (CY 5065): the h2 takes 1 line(s); the count line says "1 issue"
+PASS 1280x800 the browser shows no page error or console error
+60 PASS 0 FAIL
+exit 0
+# live check run 2 at 561dea9, vite preview (workerd) on http://127.0.0.1:8894, Playwright chromium; the credit text is measured with a DOM range
+PASS 390x844 UA330-1 the GE 1111 card says "Unknown credits"
+PASS 390x844 UA330-1 the GE 1111 credit text stays inside its card and overlaps no other part
+PASS 390x844 UA330-1 the GE 1111 title is as wide as with the old text "Unknown" (66.9 px, with "Unknown" 66.9 px)
+PASS 390x844 UA330-1 a long code ("EECE 2150") in the GE 1111 title takes one line
+INFO 390x844 the GE 1111 credit text is 95.5 px wide in a grid cell of 95.5 px; it ends 9 px left of the card's right edge; the title is 66.9 px wide
+INFO 390x844 the GE 1111 card badge: "Not in this catalog"
+PASS 390x844 UA330-1 the ZZ 9999 card says "Unknown credits"
+PASS 390x844 UA330-1 the ZZ 9999 credit text stays inside its card and overlaps no other part
+PASS 390x844 UA330-1 the ZZ 9999 title is as wide as with the old text "Unknown" (96.3 px, with "Unknown" 96.3 px)
+PASS 390x844 UA330-1 a long code ("EECE 2150") in the ZZ 9999 title takes one line
+INFO 390x844 the ZZ 9999 credit text is 95.5 px wide in a grid cell of 95.5 px; it ends 9 px left of the card's right edge; the title is 96.3 px wide
+PASS 390x844 UA330-1 the EECE 2150 card says "5 credits"
+PASS 390x844 UA330-1 the EECE 2150 credit text stays inside its card and overlaps no other part
+PASS 390x844 UA330-1 the EECE 2150 title is as wide as with the old text "Unknown" (67.5 px, with "Unknown" 67.5 px)
+INFO 390x844 a long code ("EECE 2150") in the EECE 2150 title takes 1 line(s)
+INFO 390x844 the EECE 2150 credit text is 49.3 px wide in a grid cell of 49.3 px; it ends 9 px left of the card's right edge; the title is 67.5 px wide
+INFO 390x844 the EECE 2150 card badge: "External + Networks / Security"
+PASS 390x844 UA330-1 the DS 7995 card says "3 credits"
+PASS 390x844 UA330-1 the DS 7995 credit text stays inside its card and overlaps no other part
+PASS 390x844 UA330-1 the DS 7995 title is as wide as with the old text "Unknown" (96.3 px, with "Unknown" 96.3 px)
+INFO 390x844 a long code ("EECE 2150") in the DS 7995 title takes 1 line(s)
+INFO 390x844 the DS 7995 credit text is 49.4 px wide in a grid cell of 49.4 px; it ends 9 px left of the card's right edge; the title is 96.3 px wide
+INFO 390x844 the DS 7995 card badge: "Program + Data"
+PASS 390x844 UA330-1 the planner page has no side scroll
+PASS 390x844 UA330-2 mixed (CY 5200 unverified, CY 5065 unmet): the kicker
+PASS 390x844 UA330-2 mixed (CY 5200 unverified, CY 5065 unmet): the h2
+PASS 390x844 UA330-2 mixed (CY 5200 unverified, CY 5065 unmet): the h2 gives the count of the count line to a screen reader
+PASS 390x844 UA330-2 mixed (CY 5200 unverified, CY 5065 unmet): the h2 stays inside the rail
+INFO 390x844 mixed (CY 5200 unverified, CY 5065 unmet): the h2 takes 1 line(s); the count line says "2 issues"
+PASS 390x844 UA330-2 mixed: "Review plan checks" puts focus on the h2
+PASS 390x844 UA330-2 mixed: the h2 in the accessibility tree
+PASS 390x844 UA330-2 review-only (CY 5200): the kicker
+PASS 390x844 UA330-2 review-only (CY 5200): the h2
+PASS 390x844 UA330-2 review-only (CY 5200): the h2 gives the count of the count line to a screen reader
+PASS 390x844 UA330-2 review-only (CY 5200): the h2 stays inside the rail
+INFO 390x844 review-only (CY 5200): the h2 takes 1 line(s); the count line says "1 issue"
+PASS 390x844 UA330-2 unmet-only (CY 5065): the kicker
+PASS 390x844 UA330-2 unmet-only (CY 5065): the h2
+PASS 390x844 UA330-2 unmet-only (CY 5065): the h2 gives the count of the count line to a screen reader
+PASS 390x844 UA330-2 unmet-only (CY 5065): the h2 stays inside the rail
+INFO 390x844 unmet-only (CY 5065): the h2 takes 1 line(s); the count line says "1 issue"
+PASS 390x844 the browser shows no page error or console error
+PASS 1280x800 UA330-1 the GE 1111 card says "Unknown credits"
+PASS 1280x800 UA330-1 the GE 1111 credit text stays inside its card and overlaps no other part
+PASS 1280x800 UA330-1 the GE 1111 title is as wide as with the old text "Unknown" (82.9 px, with "Unknown" 82.9 px)
+PASS 1280x800 UA330-1 a long code ("EECE 2150") in the GE 1111 title takes one line
+INFO 1280x800 the GE 1111 credit text is 95.5 px wide in a grid cell of 82.9 px; it ends 91.5 px left of the card's right edge; the title is 82.9 px wide
+INFO 1280x800 the GE 1111 card badge: "Not in this catalog"
+PASS 1280x800 UA330-1 the ZZ 9999 card says "Unknown credits"
+PASS 1280x800 UA330-1 the ZZ 9999 credit text stays inside its card and overlaps no other part
+PASS 1280x800 UA330-1 the ZZ 9999 title is as wide as with the old text "Unknown" (112.3 px, with "Unknown" 112.3 px)
+PASS 1280x800 UA330-1 a long code ("EECE 2150") in the ZZ 9999 title takes one line
+INFO 1280x800 the ZZ 9999 credit text is 95.5 px wide in a grid cell of 112.3 px; it ends 91.5 px left of the card's right edge; the title is 112.3 px wide
+PASS 1280x800 UA330-1 the EECE 2150 card says "5 credits"
+PASS 1280x800 UA330-1 the EECE 2150 credit text stays inside its card and overlaps no other part
+PASS 1280x800 UA330-1 the EECE 2150 title is as wide as with the old text "Unknown" (83.5 px, with "Unknown" 83.5 px)
+INFO 1280x800 a long code ("EECE 2150") in the EECE 2150 title takes 1 line(s)
+INFO 1280x800 the EECE 2150 credit text is 49.3 px wide in a grid cell of 83.5 px; it ends 137.8 px left of the card's right edge; the title is 83.5 px wide
+INFO 1280x800 the EECE 2150 card badge: "External + Networks / Security"
+PASS 1280x800 UA330-1 the DS 7995 card says "3 credits"
+PASS 1280x800 UA330-1 the DS 7995 credit text stays inside its card and overlaps no other part
+PASS 1280x800 UA330-1 the DS 7995 title is as wide as with the old text "Unknown" (55.5 px, with "Unknown" 55.5 px)
+INFO 1280x800 a long code ("EECE 2150") in the DS 7995 title takes 2 line(s)
+INFO 1280x800 the DS 7995 credit text is 49.4 px wide in a grid cell of 55.5 px; it ends 137.6 px left of the card's right edge; the title is 55.5 px wide
+INFO 1280x800 the DS 7995 card badge: "Program + Data"
+PASS 1280x800 UA330-1 the planner page has no side scroll
+PASS 1280x800 UA330-2 mixed (CY 5200 unverified, CY 5065 unmet): the kicker
+PASS 1280x800 UA330-2 mixed (CY 5200 unverified, CY 5065 unmet): the h2
+PASS 1280x800 UA330-2 mixed (CY 5200 unverified, CY 5065 unmet): the h2 gives the count of the count line to a screen reader
+PASS 1280x800 UA330-2 mixed (CY 5200 unverified, CY 5065 unmet): the h2 stays inside the rail
+INFO 1280x800 mixed (CY 5200 unverified, CY 5065 unmet): the h2 takes 1 line(s); the count line says "2 issues"
+PASS 1280x800 UA330-2 mixed: "Review plan checks" puts focus on the h2
+PASS 1280x800 UA330-2 mixed: the h2 in the accessibility tree
+PASS 1280x800 UA330-2 review-only (CY 5200): the kicker
+PASS 1280x800 UA330-2 review-only (CY 5200): the h2
+PASS 1280x800 UA330-2 review-only (CY 5200): the h2 gives the count of the count line to a screen reader
+PASS 1280x800 UA330-2 review-only (CY 5200): the h2 stays inside the rail
+INFO 1280x800 review-only (CY 5200): the h2 takes 1 line(s); the count line says "1 issue"
+PASS 1280x800 UA330-2 unmet-only (CY 5065): the kicker
+PASS 1280x800 UA330-2 unmet-only (CY 5065): the h2
+PASS 1280x800 UA330-2 unmet-only (CY 5065): the h2 gives the count of the count line to a screen reader
+PASS 1280x800 UA330-2 unmet-only (CY 5065): the h2 stays inside the rail
+INFO 1280x800 unmet-only (CY 5065): the h2 takes 1 line(s); the count line says "1 issue"
+PASS 1280x800 the browser shows no page error or console error
+60 PASS 0 FAIL
+exit 0
+# live check run 3 at 561dea9, vite preview (workerd) on http://127.0.0.1:8894, Playwright chromium; the credit text is measured with a DOM range
+PASS 390x844 UA330-1 the GE 1111 card says "Unknown credits"
+PASS 390x844 UA330-1 the GE 1111 credit text stays inside its card and overlaps no other part
+PASS 390x844 UA330-1 the GE 1111 title is as wide as with the old text "Unknown" (66.9 px, with "Unknown" 66.9 px)
+PASS 390x844 UA330-1 a long code ("EECE 2150") in the GE 1111 title takes one line
+INFO 390x844 the GE 1111 credit text is 95.5 px wide in a grid cell of 95.5 px; it ends 9 px left of the card's right edge; the title is 66.9 px wide
+INFO 390x844 the GE 1111 card badge: "Not in this catalog"
+PASS 390x844 UA330-1 the ZZ 9999 card says "Unknown credits"
+PASS 390x844 UA330-1 the ZZ 9999 credit text stays inside its card and overlaps no other part
+PASS 390x844 UA330-1 the ZZ 9999 title is as wide as with the old text "Unknown" (96.3 px, with "Unknown" 96.3 px)
+PASS 390x844 UA330-1 a long code ("EECE 2150") in the ZZ 9999 title takes one line
+INFO 390x844 the ZZ 9999 credit text is 95.5 px wide in a grid cell of 95.5 px; it ends 9 px left of the card's right edge; the title is 96.3 px wide
+PASS 390x844 UA330-1 the EECE 2150 card says "5 credits"
+PASS 390x844 UA330-1 the EECE 2150 credit text stays inside its card and overlaps no other part
+PASS 390x844 UA330-1 the EECE 2150 title is as wide as with the old text "Unknown" (67.5 px, with "Unknown" 67.5 px)
+INFO 390x844 a long code ("EECE 2150") in the EECE 2150 title takes 1 line(s)
+INFO 390x844 the EECE 2150 credit text is 49.3 px wide in a grid cell of 49.3 px; it ends 9 px left of the card's right edge; the title is 67.5 px wide
+INFO 390x844 the EECE 2150 card badge: "External + Networks / Security"
+PASS 390x844 UA330-1 the DS 7995 card says "3 credits"
+PASS 390x844 UA330-1 the DS 7995 credit text stays inside its card and overlaps no other part
+PASS 390x844 UA330-1 the DS 7995 title is as wide as with the old text "Unknown" (96.3 px, with "Unknown" 96.3 px)
+INFO 390x844 a long code ("EECE 2150") in the DS 7995 title takes 1 line(s)
+INFO 390x844 the DS 7995 credit text is 49.4 px wide in a grid cell of 49.4 px; it ends 9 px left of the card's right edge; the title is 96.3 px wide
+INFO 390x844 the DS 7995 card badge: "Program + Data"
+PASS 390x844 UA330-1 the planner page has no side scroll
+PASS 390x844 UA330-2 mixed (CY 5200 unverified, CY 5065 unmet): the kicker
+PASS 390x844 UA330-2 mixed (CY 5200 unverified, CY 5065 unmet): the h2
+PASS 390x844 UA330-2 mixed (CY 5200 unverified, CY 5065 unmet): the h2 gives the count of the count line to a screen reader
+PASS 390x844 UA330-2 mixed (CY 5200 unverified, CY 5065 unmet): the h2 stays inside the rail
+INFO 390x844 mixed (CY 5200 unverified, CY 5065 unmet): the h2 takes 1 line(s); the count line says "2 issues"
+PASS 390x844 UA330-2 mixed: "Review plan checks" puts focus on the h2
+PASS 390x844 UA330-2 mixed: the h2 in the accessibility tree
+PASS 390x844 UA330-2 review-only (CY 5200): the kicker
+PASS 390x844 UA330-2 review-only (CY 5200): the h2
+PASS 390x844 UA330-2 review-only (CY 5200): the h2 gives the count of the count line to a screen reader
+PASS 390x844 UA330-2 review-only (CY 5200): the h2 stays inside the rail
+INFO 390x844 review-only (CY 5200): the h2 takes 1 line(s); the count line says "1 issue"
+PASS 390x844 UA330-2 unmet-only (CY 5065): the kicker
+PASS 390x844 UA330-2 unmet-only (CY 5065): the h2
+PASS 390x844 UA330-2 unmet-only (CY 5065): the h2 gives the count of the count line to a screen reader
+PASS 390x844 UA330-2 unmet-only (CY 5065): the h2 stays inside the rail
+INFO 390x844 unmet-only (CY 5065): the h2 takes 1 line(s); the count line says "1 issue"
+PASS 390x844 the browser shows no page error or console error
+PASS 1280x800 UA330-1 the GE 1111 card says "Unknown credits"
+PASS 1280x800 UA330-1 the GE 1111 credit text stays inside its card and overlaps no other part
+PASS 1280x800 UA330-1 the GE 1111 title is as wide as with the old text "Unknown" (82.9 px, with "Unknown" 82.9 px)
+PASS 1280x800 UA330-1 a long code ("EECE 2150") in the GE 1111 title takes one line
+INFO 1280x800 the GE 1111 credit text is 95.5 px wide in a grid cell of 82.9 px; it ends 91.5 px left of the card's right edge; the title is 82.9 px wide
+INFO 1280x800 the GE 1111 card badge: "Not in this catalog"
+PASS 1280x800 UA330-1 the ZZ 9999 card says "Unknown credits"
+PASS 1280x800 UA330-1 the ZZ 9999 credit text stays inside its card and overlaps no other part
+PASS 1280x800 UA330-1 the ZZ 9999 title is as wide as with the old text "Unknown" (112.3 px, with "Unknown" 112.3 px)
+PASS 1280x800 UA330-1 a long code ("EECE 2150") in the ZZ 9999 title takes one line
+INFO 1280x800 the ZZ 9999 credit text is 95.5 px wide in a grid cell of 112.3 px; it ends 91.5 px left of the card's right edge; the title is 112.3 px wide
+PASS 1280x800 UA330-1 the EECE 2150 card says "5 credits"
+PASS 1280x800 UA330-1 the EECE 2150 credit text stays inside its card and overlaps no other part
+PASS 1280x800 UA330-1 the EECE 2150 title is as wide as with the old text "Unknown" (83.5 px, with "Unknown" 83.5 px)
+INFO 1280x800 a long code ("EECE 2150") in the EECE 2150 title takes 1 line(s)
+INFO 1280x800 the EECE 2150 credit text is 49.3 px wide in a grid cell of 83.5 px; it ends 137.8 px left of the card's right edge; the title is 83.5 px wide
+INFO 1280x800 the EECE 2150 card badge: "External + Networks / Security"
+PASS 1280x800 UA330-1 the DS 7995 card says "3 credits"
+PASS 1280x800 UA330-1 the DS 7995 credit text stays inside its card and overlaps no other part
+PASS 1280x800 UA330-1 the DS 7995 title is as wide as with the old text "Unknown" (55.5 px, with "Unknown" 55.5 px)
+INFO 1280x800 a long code ("EECE 2150") in the DS 7995 title takes 2 line(s)
+INFO 1280x800 the DS 7995 credit text is 49.4 px wide in a grid cell of 55.5 px; it ends 137.6 px left of the card's right edge; the title is 55.5 px wide
+INFO 1280x800 the DS 7995 card badge: "Program + Data"
+PASS 1280x800 UA330-1 the planner page has no side scroll
+PASS 1280x800 UA330-2 mixed (CY 5200 unverified, CY 5065 unmet): the kicker
+PASS 1280x800 UA330-2 mixed (CY 5200 unverified, CY 5065 unmet): the h2
+PASS 1280x800 UA330-2 mixed (CY 5200 unverified, CY 5065 unmet): the h2 gives the count of the count line to a screen reader
+PASS 1280x800 UA330-2 mixed (CY 5200 unverified, CY 5065 unmet): the h2 stays inside the rail
+INFO 1280x800 mixed (CY 5200 unverified, CY 5065 unmet): the h2 takes 1 line(s); the count line says "2 issues"
+PASS 1280x800 UA330-2 mixed: "Review plan checks" puts focus on the h2
+PASS 1280x800 UA330-2 mixed: the h2 in the accessibility tree
+PASS 1280x800 UA330-2 review-only (CY 5200): the kicker
+PASS 1280x800 UA330-2 review-only (CY 5200): the h2
+PASS 1280x800 UA330-2 review-only (CY 5200): the h2 gives the count of the count line to a screen reader
+PASS 1280x800 UA330-2 review-only (CY 5200): the h2 stays inside the rail
+INFO 1280x800 review-only (CY 5200): the h2 takes 1 line(s); the count line says "1 issue"
+PASS 1280x800 UA330-2 unmet-only (CY 5065): the kicker
+PASS 1280x800 UA330-2 unmet-only (CY 5065): the h2
+PASS 1280x800 UA330-2 unmet-only (CY 5065): the h2 gives the count of the count line to a screen reader
+PASS 1280x800 UA330-2 unmet-only (CY 5065): the h2 stays inside the rail
+INFO 1280x800 unmet-only (CY 5065): the h2 takes 1 line(s); the count line says "1 issue"
+PASS 1280x800 the browser shows no page error or console error
+60 PASS 0 FAIL
+exit 0

@@ -6,9 +6,9 @@ import path from "node:path";
 import test from "node:test";
 
 import { validateCatalog } from "../lib/catalog";
-import { isPlaceholderCourse } from "../lib/course-pages";
+import { isPlaceholderCourse, placeholderText } from "../lib/placeholder-course";
 import { programCourseCodes, requirementView } from "../lib/requirements-v2";
-import type { Catalog, RequirementExpression } from "../lib/types";
+import type { Catalog, Course, RequirementExpression } from "../lib/types";
 import {
   PROGRAM_URL,
   buildCourseGraph,
@@ -261,6 +261,18 @@ test("builds downstream prerequisite unlocks without adding corequisite unlocks"
     graph.filter((course) => course.requirementType !== "external").length,
     programCourseCodes(requirements).length,
   );
+});
+
+test("the scraper writes the placeholder text that the placeholder check reads, from one constant (#330)", () => {
+  const requirements = parseProgramRequirements(fixture("mscs-sea-program.html"), PROGRAM_URL, "2026-09-11T00:00:00.000Z");
+  const scraped = buildCourseGraph(parseCourses(fixture("cs.html"), "https://catalog.northeastern.edu/course-descriptions/cs/"), requirements);
+  assert.equal(placeholderText("MATH 2331"), "Course details for MATH 2331 are unavailable in the cached department sources.");
+  for (const [source, courses] of [["scraper", scraped], ...CATALOG_FILES.map((file) => [file, readJson(file).courses])] as const) {
+    const placeholders = courses.filter((course: Course) => course.title === `External course (${course.code})`);
+    assert.ok(placeholders.length > 0, `${source} has placeholders`);
+    assert.deepEqual(courses.filter(isPlaceholderCourse).map((course: Course) => course.code), placeholders.map((course: Course) => course.code), `${source}: the check finds each placeholder and nothing else`);
+    assert.deepEqual(placeholders.filter((course: Course) => course.description !== placeholderText(course.code)).map((course: Course) => course.code), [], `${source}: each placeholder has the shared text`);
+  }
 });
 
 test("catalog validation rejects unsafe official links and mismatched relationship indexes", () => {

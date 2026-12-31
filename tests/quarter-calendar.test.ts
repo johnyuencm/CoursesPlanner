@@ -261,11 +261,12 @@ test("a course's credit label names the catalog's unit", () => {
   const catalog = mscs();
   const course = (code: string) => catalog.courses.find((item) => item.code === code)!;
   const one = { ...course("CS 5010"), credits: 1 };
-  const labels = (unit: Catalog) => [creditsLabel(course("CS 5010"), unit), creditsLabel(course("CS 5963"), unit), creditsLabel(one, unit)];
-  assert.deepEqual(labels(mscs()), ["4 credits", "1–4 credits", "1 credit"]);
-  assert.deepEqual(labels({ ...mscs(), creditUnit: "semester-hours" }), ["4 credits", "1–4 credits", "1 credit"]);
-  assert.deepEqual(labels(quarterCatalog()), ["4 units", "1–4 units", "1 unit"]);
-  assert.deepEqual(labels(mitCatalog()), ["4 units", "1–4 units", "1 unit"]);
+  // CIS 200M is the scraper's placeholder: its 0 credits are not known, so the label says so, as on its card (#330 TL326-4).
+  const labels = (unit: Catalog) => [creditsLabel(course("CS 5010"), unit), creditsLabel(course("CS 5963"), unit), creditsLabel(one, unit), creditsLabel(course("CIS 200M"), unit)];
+  assert.deepEqual(labels(mscs()), ["4 credits", "1–4 credits", "1 credit", "Unknown credits"]);
+  assert.deepEqual(labels({ ...mscs(), creditUnit: "semester-hours" }), ["4 credits", "1–4 credits", "1 credit", "Unknown credits"]);
+  assert.deepEqual(labels(quarterCatalog()), ["4 units", "1–4 units", "1 unit", "Unknown units"]);
+  assert.deepEqual(labels(mitCatalog()), ["4 units", "1–4 units", "1 unit", "Unknown units"]);
 });
 
 /** Catalog text that says "semester" or "credit" in its own words gets other words, so in a page only the planner's words say them. */

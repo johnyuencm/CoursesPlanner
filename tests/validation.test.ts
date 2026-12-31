@@ -9,6 +9,8 @@ import {
   getEligibility,
   PLAN_CHECKS,
   PLAN_CHECK_LIST,
+  PLAN_ISSUE_LABELS,
+  requirementIssueSummary,
   withoutFinalPeriod,
 } from "../lib/validation";
 import { requirementView, validatePlan } from "../lib/requirements-v2";
@@ -157,14 +159,16 @@ test("an unverified requirement ends in one period, and its plan issue says it o
     plan({ semesters: [{ id: "fall-2026", name: "Fall 2026", type: "academic", courses: [{ code: "CS 2500" }] }] }),
     catalog([external]),
   );
-  const unverified = "unverified requirement: Course details for CS 2500 are unavailable in the cached department sources.";
+  const unverified = "Course details for CS 2500 are unavailable in the cached department sources.";
   assert.deepEqual(
     {
       reasons: getEligibility(external, new Set()).reasons,
       messages: planned.issues.filter((issue) => issue.courseCode === "CS 2500").map((issue) => issue.message),
     },
     {
-      reasons: [`Could not verify ${unverified}`, `Corequisite checked separately: ${unverified}`],
+      // The reason does not echo "could not be verified", and the corequisite repeats the same text, so it gets no note (#330).
+      reasons: ["Unverified requirement: Course details for CS 2500 are unavailable in the cached department sources."],
+      // A rule that is only the text gives the text, not "could not be verified: unverified requirement: ..." (#330).
       messages: [`Prerequisite could not be verified: ${unverified}`, `Corequisite could not be verified: ${unverified}`],
     },
   );
@@ -300,10 +304,32 @@ test("an empty OR rule stays locked after the rules are flattened (#160)", () =>
   );
 });
 
+test("the short form of a requirement issue names only the unverified part of its own rule (#330 PM326-2)", () => {
+  const target = course("CS 6300", {
+    prerequisites: { type: "any", items: [req("CS 5010", { minimumGrade: "C" }), { type: "unknown", text: "graduate program admission." }] },
+    corequisites: { type: "all", items: [req("CS 6301"), { type: "unknown", text: "instructor permission" }, { type: "unknown", text: "" }, { type: "unknown", text: "instructor permission." }] },
+  });
+  assert.deepEqual(
+    [
+      requirementIssueSummary({ kind: "prerequisite", severity: "warning" }, target),
+      requirementIssueSummary({ kind: "corequisite", severity: "warning" }, target),
+      requirementIssueSummary({ kind: "prerequisite", severity: "error" }, target),
+      requirementIssueSummary({ kind: "corequisite", severity: "warning" }, course("CS 6302")),
+    ],
+    [
+      "Prerequisite could not be verified: graduate program admission",
+      "Corequisite could not be verified: instructor permission; unspecified text",
+      // An unmet rule has no unverified cause to name: the issue rail gives its full rule.
+      "Prerequisite not met",
+      "Corequisite could not be verified",
+    ],
+  );
+});
+
 test("an unverified requirement reason drops the final period and spaces of its catalog text (#139)", () => {
   const approval: RequirementExpression = { type: "unknown", text: "department approval. " };
   assert.deepEqual(evaluateRequirement(approval, new Set()).reasons, [
-    "Could not verify unverified requirement: department approval.",
+    "Unverified requirement: department approval.",
   ]);
 });
 
@@ -413,6 +439,15 @@ test("the plan checks name one check for each kind of issue that the planner rai
   assert.deepEqual(raised, ["corequisite", "credits", "duplicate", "prerequisite", "unknown"]);
   assert.deepEqual(Object.keys(PLAN_CHECKS).sort(), raised);
   assert.equal(PLAN_CHECK_LIST, "prerequisites, corequisites, duplicate courses, courses not in the catalog, and credit values");
+});
+
+test("each issue rail label is the name of its plan check in the singular (#330 TP335-1)", () => {
+  // Two maps hold the words. A rename of one plan check name must also rename its label.
+  for (const [kind, name] of Object.entries(PLAN_CHECKS) as [keyof typeof PLAN_CHECKS, string][]) {
+    // The singular drops one final "s" of a word: "courses not in the catalog" -> "course not in the catalog".
+    const singulars = [...name.matchAll(/s\b/g)].map((match) => name.slice(0, match.index) + name.slice(match.index + 1));
+    assert.ok(singulars.includes(PLAN_ISSUE_LABELS[kind]), `${kind}: the label "${PLAN_ISSUE_LABELS[kind]}" is not "${name}" in the singular`);
+  }
 });
 
 test("breadth allocation uses three unique courses across category ids and leaves extra breadth for electives", () => {

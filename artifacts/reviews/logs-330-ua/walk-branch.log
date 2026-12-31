@@ -1,0 +1,61 @@
+OBS branch 1280x800 picker CS 5001: list 121px (content 119px), selection 143px, status 0px, modal body 513px (content 513px), dialog 657px
+OBS branch 1280x800 picker CS 5001: selection "CS 5001 selected 4 credits External prerequisite. Not automatically eligible for degree credit. CS 5001 must be taken with CS 5003. Also add CS 5003 (Recitation for CS 5001, 0 credits)" | spoken status ""
+OBS branch 1280x800 picker CY 5200: list 61px (content 59px), selection 54px, status 52px, modal body 416px (content 416px), dialog 560px
+OBS branch 1280x800 picker CY 5200: selection "CY 5200 selected 4 credits" | spoken status "Prerequisite could not be verified: (CS 2550 (minimum grade D-) OR CY 2550 (minimum grade D-) OR IA 5010 (minimum grade C-) OR CY 5010 (minimum grade C-) OR unverified requirement: graduate program admission). You can still add this course and resolve the plan check issues."
+OBS branch 1280x800 picker CY 5065: list 61px (content 59px), selection 54px, status 17px, modal body 382px (content 382px), dialog 526px
+OBS branch 1280x800 picker CY 5065: selection "CY 5065 selected 4 credits" | spoken status "Prerequisite not met: CY 5010 (minimum grade C-). You can still add this course and resolve the plan check issues."
+OBS branch 1280x800 picker CIS 200M: list 61px (content 59px), selection 72px, status 35px, modal body 416px (content 416px), dialog 560px
+OBS branch 1280x800 picker CIS 200M: selection "CIS 200M selected Unknown credits External prerequisite. Not automatically eligible for degree credit." | spoken status "Prerequisite could not be verified: Course details for CIS 200M are unavailable in the cached department sources. You can still add this course and resolve the plan check issues."
+OBS 1280x800 rail mixed (CY 5200, CY 5065): kicker "What needs attention?" | heading a11y - heading "Plan checks that need attention. 2 issues." [level=2]
+OBS 1280x800 rail mixed: plan card lines ["info: Prerequisite could not be verified: graduate program admission. Suggested: confirm it with your advisor.","triangle-alert: Prerequisite not met."]
+OBS 1280x800 rail mixed: rail items ["CY 5200: prerequisite Prerequisite could not be verified: (CS 2550 (minimum grade D-) OR CY 2550 (minimum grade D-) OR IA 5010 (minimum grade C-) OR CY 5010 (minimum grade C-) OR unverified requirement: graduate program ","CY 5065: prerequisite Prerequisite not met: CY 5010 (minimum grade C-). View CY 5010"]
+OBS 1280x800 rail mixed: press "Review plan checks": scrollY 516, focus #plan-issue-heading, top bar bottom 65, count 97..116, heading 128..149, first issue 182..394
+OBS 1280x800 rail review-only (CY 5200): kicker "What needs review?" | heading a11y - heading "Plan checks that need attention. 1 issue." [level=2]
+OBS 1280x800 rail review-only: plan card lines ["info: Prerequisite could not be verified: graduate program admission. Suggested: confirm it with your advisor."]
+OBS 1280x800 rail review-only: rail items ["CY 5200: prerequisite Prerequisite could not be verified: (CS 2550 (minimum grade D-) OR CY 2550 (minimum grade D-) OR IA 5010 (minimum grade C-) OR CY 5010 (minimum grade C-) OR unverified requirement: graduate program "]
+OBS 1280x800 rail review-only: press "Review plan checks": scrollY 516, focus #plan-issue-heading, top bar bottom 65, count 73..92, heading 104..125, first issue 158..370
+OBS 1280x800 rail blocked (CY 5065): kicker "Why is this blocked?" | heading a11y - heading "Plan checks that need attention. 1 issue." [level=2]
+OBS 1280x800 rail blocked: plan card lines ["triangle-alert: Prerequisite not met."]
+OBS 1280x800 rail blocked: rail items ["CY 5065: prerequisite Prerequisite not met: CY 5010 (minimum grade C-). View CY 5010"]
+OBS 1280x800 rail blocked: press "Review plan checks": scrollY 516, focus #plan-issue-heading, top bar bottom 65, count 73..92, heading 104..125, first issue 158..268
+OBS 1280x800 path card GE 1111: cause count 1 | text "Path to GE 1111 Clear target Why does this need review? Prerequisite could not be verified: Course details for GE 1111 are unavailable in the cached department sources. Suggested: confirm it with your advisor. GE 1111 Target GE 1111 is not in this catalog, so the path adds no course. Catalog term offerings are unknown. Earliest term packs remaining courses into your academic plan terms."
+OBS 1280x800 path card CY 5200: cause count 2 | text "Path to CY 5200 Clear target Why does this need review? Prerequisite could not be verified: graduate program admission. Suggested: confirm it with your advisor. CY 5200 Target Fall 2026 CY 5200 4 cr Prerequisite could not be verified: (CS 2550 (minimum grade D-) OR CY 2550 (minimum grade D-) OR IA 5010 (minimum grade C-) OR CY 5010 (minimum grade C-) OR unverified requirement: graduate program admission). Add CY 5200 to plan Open in Plan Catalog term offerings are unknown. Earliest term packs remaining courses into your academic plan terms."
+OBS 1280x800 add CY 5200: toast "CY 5200 added to your plan. Review the plan checks for prerequisites and corequisites." | live regions status,status,status,status,status | focus after BODY Skip to content
+Course Map
+Northeastern
+ | card in plan true
+OBS 1280x800 add CY 5200: undo buttons visible 0
+OBS 1280x800 explorer Credits options ["Any credits","0 credits","1 credits","3 credits","4 credits","5 credits","Variable credits"] | label Credits Any credits 0 credits 1 credits 3 credits 4 credits 
+OBS 1280x800 explorer search GE 1111: ["ARTG 5150 Information Visualization Principles and Practices I can take now Program Data Prereqs 0 Unlocks 1 View dependency graph Prerequisites None Unlocks ARTG 5151 3 credits Details Add to Plan Se","ARTG 5151 Information Design Critique Seminar Blocked Program Prereqs 1 Unlocks 0 View dependency graph Prerequisites ARTG 5150 Unlocks None listed 1 credits Details Add to Plan Set as target","ARTG 5310 Visual Cognition I can take now Program AI / ML Prereqs 0 Unlocks 0 View dependency graph Prerequisites None Unlocks None listed 4 credits Details Add to Plan Set as target"]
+OBS 1280x800 term total "0 planned credits + unknown" | card credits ["Unknown","0 credits"]
+OBS branch 390x844 picker CS 5001: list 2px (content 119px), selection 259px, status 0px, modal body 546px (content 562px), dialog 743px
+OBS branch 390x844 picker CS 5001: selection "CS 5001 selected 4 credits External prerequisite. Not automatically eligible for degree credit. CS 5001 must be taken with CS 5003. Also add CS 5003 (Recitation for CS 5001, 0 credits)" | spoken status ""
+OBS branch 390x844 picker CY 5200: list 46px (content 59px), selection 88px, status 104px, modal body 546px (content 546px), dialog 743px
+OBS branch 390x844 picker CY 5200: selection "CY 5200 selected 4 credits" | spoken status "Prerequisite could not be verified: (CS 2550 (minimum grade D-) OR CY 2550 (minimum grade D-) OR IA 5010 (minimum grade C-) OR CY 5010 (minimum grade C-) OR unverified requirement: graduate program admission). You can still add this course and resolve the plan check issues."
+OBS branch 390x844 picker CY 5065: list 61px (content 59px), selection 88px, status 52px, modal body 508px (content 508px), dialog 705px
+OBS branch 390x844 picker CY 5065: selection "CY 5065 selected 4 credits" | spoken status "Prerequisite not met: CY 5010 (minimum grade C-). You can still add this course and resolve the plan check issues."
+OBS branch 390x844 picker CIS 200M: list 46px (content 59px), selection 123px, status 70px, modal body 546px (content 546px), dialog 743px
+OBS branch 390x844 picker CIS 200M: selection "CIS 200M selected Unknown credits External prerequisite. Not automatically eligible for degree credit." | spoken status "Prerequisite could not be verified: Course details for CIS 200M are unavailable in the cached department sources. You can still add this course and resolve the plan check issues."
+OBS 390x844 rail mixed (CY 5200, CY 5065): kicker "What needs attention?" | heading a11y - heading "Plan checks that need attention. 2 issues." [level=2]
+OBS 390x844 rail mixed: plan card lines ["info: Prerequisite could not be verified: graduate program admission. Suggested: confirm it with your advisor.","triangle-alert: Prerequisite not met."]
+OBS 390x844 rail mixed: rail items ["CY 5200: prerequisite Prerequisite could not be verified: (CS 2550 (minimum grade D-) OR CY 2550 (minimum grade D-) OR IA 5010 (minimum grade C-) OR CY 5010 (minimum grade C-) OR unverified requirement: graduate program ","CY 5065: prerequisite Prerequisite not met: CY 5010 (minimum grade C-). View CY 5010"]
+OBS 390x844 rail mixed: press "Review plan checks": scrollY 2179, focus #plan-issue-heading, top bar bottom 179, count 186..205, heading 217..238, first issue 271..507
+OBS 390x844 rail review-only (CY 5200): kicker "What needs review?" | heading a11y - heading "Plan checks that need attention. 1 issue." [level=2]
+OBS 390x844 rail review-only: plan card lines ["info: Prerequisite could not be verified: graduate program admission. Suggested: confirm it with your advisor."]
+OBS 390x844 rail review-only: rail items ["CY 5200: prerequisite Prerequisite could not be verified: (CS 2550 (minimum grade D-) OR CY 2550 (minimum grade D-) OR IA 5010 (minimum grade C-) OR CY 5010 (minimum grade C-) OR unverified requirement: graduate program "]
+OBS 390x844 rail review-only: press "Review plan checks": scrollY 1913, focus #plan-issue-heading, top bar bottom 179, count 186..205, heading 217..239, first issue 272..507
+OBS 390x844 rail blocked (CY 5065): kicker "Why is this blocked?" | heading a11y - heading "Plan checks that need attention. 1 issue." [level=2]
+OBS 390x844 rail blocked: plan card lines ["triangle-alert: Prerequisite not met."]
+OBS 390x844 rail blocked: rail items ["CY 5065: prerequisite Prerequisite not met: CY 5010 (minimum grade C-). View CY 5010"]
+OBS 390x844 rail blocked: press "Review plan checks": scrollY 1783, focus #plan-issue-heading, top bar bottom 179, count 186..205, heading 217..238, first issue 271..385
+OBS 390x844 path card GE 1111: cause count 1 | text "Path to GE 1111 Clear target Why does this need review? Prerequisite could not be verified: Course details for GE 1111 are unavailable in the cached department sources. Suggested: confirm it with your advisor. GE 1111 Target GE 1111 is not in this catalog, so the path adds no course. Catalog term offerings are unknown. Earliest term packs remaining courses into your academic plan terms."
+OBS 390x844 path card CY 5200: cause count 2 | text "Path to CY 5200 Clear target Why does this need review? Prerequisite could not be verified: graduate program admission. Suggested: confirm it with your advisor. CY 5200 Target Fall 2026 CY 5200 4 cr Prerequisite could not be verified: (CS 2550 (minimum grade D-) OR CY 2550 (minimum grade D-) OR IA 5010 (minimum grade C-) OR CY 5010 (minimum grade C-) OR unverified requirement: graduate program admission). Add CY 5200 to plan Open in Plan Catalog term offerings are unknown. Earliest term packs remaining courses into your academic plan terms."
+OBS 390x844 add CY 5200: toast "CY 5200 added to your plan. Review the plan checks for prerequisites and corequisites." | live regions status,status,status,status,status | focus after BODY Skip to content
+Explore
+Plan
+Courses
+Pat | card in plan true
+OBS 390x844 add CY 5200: undo buttons visible 0
+OBS 390x844 explorer Credits options ["Any credits","0 credits","1 credits","3 credits","4 credits","5 credits","Variable credits"] | label Credits Any credits 0 credits 1 credits 3 credits 4 credits 
+OBS 390x844 explorer search GE 1111: ["ARTG 5150 Information Visualization Principles and Practices I can take now Program Data Prereqs 0 Unlocks 1 View dependency graph Prerequisites None Unlocks ARTG 5151 3 credits Details Add to Plan Se","ARTG 5151 Information Design Critique Seminar Blocked Program Prereqs 1 Unlocks 0 View dependency graph Prerequisites ARTG 5150 Unlocks None listed 1 credits Details Add to Plan Set as target","ARTG 5310 Visual Cognition I can take now Program AI / ML Prereqs 0 Unlocks 0 View dependency graph Prerequisites None Unlocks None listed 4 credits Details Add to Plan Set as target"]
+OBS 390x844 term total "0 planned credits + unknown" | card credits ["Unknown","0 credits"]

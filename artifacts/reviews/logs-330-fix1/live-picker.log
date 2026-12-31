@@ -1,0 +1,48 @@
+PASS 1280x800 the browser changed the CY 5065 corequisite in the catalog response (2 change(s))
+PASS 1280x800 picker CY 5065: the search finds the course first
+PASS 1280x800 picker CY 5065: lines in the selection box
+PASS 1280x800 picker CY 5065: corequisite callout
+PASS 1280x800 picker CY 5065: status region line
+PASS 1280x800 picker CY 5065: no sideways overflow in the selection box and the dialog body (0, 0)
+INFO 1280x800 picker CY 5065: the list of matching courses is 61 px high
+PASS 1280x800 picker CY 5200: the search finds the course first
+PASS 1280x800 picker CY 5200: lines in the selection box
+PASS 1280x800 picker CY 5200: corequisite callout
+PASS 1280x800 picker CY 5200: status region line
+INFO 1280x800 picker CY 5200: the list of matching courses is 61 px high
+PASS 1280x800 picker CIS 200M: the search finds the course first
+PASS 1280x800 picker CIS 200M: lines in the selection box
+PASS 1280x800 picker CIS 200M: corequisite callout
+PASS 1280x800 picker CIS 200M: status region line
+INFO 1280x800 picker CIS 200M: the list of matching courses is 61 px high
+PASS 1280x800 picker CS 5001: the search finds the course first
+PASS 1280x800 picker CS 5001: lines in the selection box
+PASS 1280x800 picker CS 5001: corequisite callout
+PASS 1280x800 picker CS 5001: status region line
+INFO 1280x800 picker CS 5001: the list of matching courses is 121 px high
+PASS 1280x800 picker: no page errors
+PASS 390x844 the browser changed the CY 5065 corequisite in the catalog response (2 change(s))
+PASS 390x844 picker CY 5065: the search finds the course first
+PASS 390x844 picker CY 5065: lines in the selection box
+PASS 390x844 picker CY 5065: corequisite callout
+PASS 390x844 picker CY 5065: status region line
+PASS 390x844 picker CY 5065: no sideways overflow in the selection box and the dialog body (0, 0)
+INFO 390x844 picker CY 5065: the list of matching courses is 61 px high
+PASS 390x844 picker CY 5200: the search finds the course first
+PASS 390x844 picker CY 5200: lines in the selection box
+PASS 390x844 picker CY 5200: corequisite callout
+PASS 390x844 picker CY 5200: status region line
+INFO 390x844 picker CY 5200: the list of matching courses is 46 px high
+PASS 390x844 picker CIS 200M: the search finds the course first
+PASS 390x844 picker CIS 200M: lines in the selection box
+PASS 390x844 picker CIS 200M: corequisite callout
+PASS 390x844 picker CIS 200M: status region line
+INFO 390x844 picker CIS 200M: the list of matching courses is 46 px high
+PASS 390x844 picker CS 5001: the search finds the course first
+PASS 390x844 picker CS 5001: lines in the selection box
+PASS 390x844 picker CS 5001: corequisite callout
+PASS 390x844 picker CS 5001: status region line
+INFO 390x844 picker CS 5001: the list of matching courses is 2 px high
+PASS 390x844 picker: no page errors
+46 PASS, 0 FAIL
+exit 0, 4 s
