@@ -1,0 +1,5 @@
+320 move select 74x44 focus-visible outline solid
+390 move select 74x44 focus-visible outline solid
+621 move select 74x44 focus-visible outline solid
+860 move select 74x44 focus-visible outline solid
+1280 move select 98x30 focus-visible outline solid
