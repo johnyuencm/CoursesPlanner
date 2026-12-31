@@ -139,9 +139,12 @@ function PlanCourseCard({
 
   return <article ref={setNodeRef} style={style} id={planCourseDomId(item.code)} className={`plan-course ${isDragging ? "dragging" : ""} ${issue ? "has-issue" : ""} ${selected ? "selected" : ""}`}>
     <button className="drag-handle" aria-label={`Drag ${item.code} to another ${words.term}`} {...attributes} {...listeners}><GripVertical size={17} /></button>
-    <button className="plan-course-title" onClick={() => { setWorkspaceSelection({ selectedCode: item.code, focusCode: item.code }); openCourse(item.code); }}><strong>{item.code}</strong><span>{course?.title ?? "Course not found in current catalog"}</span></button>
-    {/* An unverified rule is not unmet. It gets the "Needs review" status that the rest of the app uses (#166). */}
-    <span className={`status-pill ${!issue ? "planned" : issue.severity === "warning" ? "review" : "locked"}`}>{!issue ? "Planned" : issue.severity === "warning" ? "Needs review" : issue.kind === "prerequisite" ? "Prereq unmet" : "Needs fix"}</span>
+    {/* The pill goes below the title when the code and the pill do not fit on one line, so the code does not break (#388). */}
+    <div className="plan-course-head">
+      <button className="plan-course-title" onClick={() => { setWorkspaceSelection({ selectedCode: item.code, focusCode: item.code }); openCourse(item.code); }}><strong>{item.code}</strong><span>{course?.title ?? "Course not found in current catalog"}</span></button>
+      {/* An unverified rule is not unmet. It gets the "Needs review" status that the rest of the app uses (#166). */}
+      <span className={`status-pill ${!issue ? "planned" : issue.severity === "warning" ? "review" : "locked"}`}>{!issue ? "Planned" : issue.severity === "warning" ? "Needs review" : issue.kind === "prerequisite" ? "Prereq unmet" : "Needs fix"}</span>
+    </div>
     <div className="plan-course-chips">{badge && <span className={badge.className}>{badge.label}</span>}{topic && <span className="topic-chip">{topic}</span>}</div>
     {/* The planned credits of a variable course, so not creditLabel (a range). The words match it: "Unknown credits" (#330 UA330-1). */}
     <span className="plan-course-credits">{`${course && !isPlaceholderCourse(course) ? item.credits ?? course.credits : "Unknown"} ${words.credits}`}</span>

@@ -488,7 +488,26 @@ test("on a phone the credit text of a plan card does not make the title column n
   // Up to 620 px the credit text was in grid column 3, with the status pill. "Unknown credits" is wider than the "Planned" pill,
   // so column 3 got wider: at 390 px the title column lost 36 px and "EECE 2150" broke into two lines.
   // A grid item that spans the flexible title column does not change the width of column 3 (artifacts/reviews/logs-330-fix2/measure-card.log).
-  assert.match(phone.slice(0, phone.indexOf("\n}\n")), /\.plan-course-credits \{ grid-column: 2 \/ 4; justify-self: end; \}/);
+  // Since #388 the span is in the base rule, so it holds at all widths. The phone rule only puts the text at the right.
+  assert.match(css, /\n\.plan-course-credits \{ grid-column: 2 \/ 4;/);
+  assert.match(phone.slice(0, phone.indexOf("\n}\n")), /\.plan-course-credits \{ justify-self: end; \}/);
+});
+
+test("a plan card keeps the credit text, the credit select, the code and the Move select inside the card at all widths (#388)", () => {
+  const css = readFileSync(path.join(process.cwd(), "app", "globals.css"), "utf8");
+  const rule = (selector: string) => css.match(new RegExp(`\\n${selector.replace(/[.>]/g, (c) => `\\${c}`)} \\{([^}]*)\\}`))?.[1] ?? "";
+  // Above 620 px "Unknown credits" was 12.6 px (1280) and 28.6 px (621) past grid column 2 (artifacts/reviews/logs-388/live-388-before.txt).
+  assert.match(rule(".plan-course-credits"), /grid-column: 2 \/ 4;/);
+  // In column 3 the credit select made the pill column wider: the DS 7995 title was 40 px at 621 px.
+  assert.match(rule(".plan-course > .credit-select"), /grid-column: 2 \/ 4;/);
+  // The pill wraps below the title before the code breaks: the title's smallest width is the code, not the course name.
+  assert.match(rule(".plan-course-head"), /grid-column: 2 \/ 4;.*flex-wrap: wrap;/);
+  assert.match(rule(".plan-course-title strong"), /white-space: nowrap;/);
+  assert.match(rule(".plan-course-title span"), /contain: inline-size;/);
+  assert.doesNotMatch(rule(".plan-course-title"), /min-width: 0/);
+  // With 44 px touch buttons the select shrinks; before, it started 24 px left of the card content edge.
+  assert.match(rule(".compact-select"), /min-width: 0;/);
+  assert.match(rule(".compact-select select"), /width: 100%; max-width: 98px;/);
 });
 
 test("a term total with a course of unknown credits says so, not only the known sum (#330 TL326-5)", async () => {
