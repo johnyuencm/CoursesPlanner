@@ -194,19 +194,20 @@ export function QuietStatus({ text, className }: { text: ReactNode; className?: 
 export function useQuietStatus(text: ReactNode, failed = false): [plain: ReactNode, spoken: ReactNode] {
   const words = wordsOf(text);
   const [first, setFirst] = useState(words);
-  const [userActed, setUserActed] = useState(false);
+  // A ref, not state: a render from this listener runs before React's onChange and puts the old value back in a controlled field,
+  // so the first text that arrives with no key or pointer event was lost (#394).
+  const userActed = useRef(false);
   const [changed, setChanged] = useState(false);
   // Capture on the document runs before React's own listeners, so the change that the event causes already speaks.
   // shortcut: a window capture keydown listener runs before this one, so its change as the first user event is silent; listen on window when a window shortcut changes a region (review 233 L1).
   useEffect(() => {
-    if (userActed) return;
-    const acted = () => setUserActed(true);
+    const acted = () => { userActed.current = true; };
     const types = ["pointerdown", "keydown", "click", "input", "change"];
     for (const type of types) document.addEventListener(type, acted, true);
     return () => { for (const type of types) document.removeEventListener(type, acted, true); };
-  }, [userActed]);
-  if (!userActed && words !== first) setFirst(words);
-  if ((userActed || failed) && !changed && words !== first) setChanged(true);
+  }, []);
+  if (!userActed.current && words !== first) setFirst(words);
+  if ((userActed.current || failed) && !changed && words !== first) setChanged(true);
   // shortcut: the move into the region mounts new nodes, so focus on the old Retry button would go to body. No path does that now (a retry focuses the region first); keep the nodes in place when a change keeps the button (review 255 L2).
   return changed ? [null, text] : [text, null];
 }

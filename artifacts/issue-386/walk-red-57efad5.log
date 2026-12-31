@@ -1,0 +1,9 @@
+walk 1
+FAIL 390x844 "CS 5001" callout shows in full (11/112 px)
+FAIL 390x844 "CS 5001" selection block shows in full (146/259 px)
+FAIL 390x844 "CS 500" callout shows in full (0/112 px)
+FAIL 390x844 "CS 500" selection block shows in full (12/259 px)
+FAIL 390x667 "CS 5001" callout shows in full (0/112 px)
+FAIL 390x667 "CS 500" callout shows in full (0/112 px)
+FAIL 1280x800 "CS 500" callout shows in full (0/48 px)
+FAIL 1280x800 "CS 500" selection block shows in full (79/143 px)

@@ -37,32 +37,39 @@ export const courseDragData = (semester: Semester, code: string) => ({ kind: "co
 export const termDropData = (semester: Semester) => ({ kind: "semester", semesterId: semester.id, semesterName: semester.name });
 
 const code = ({ data }: Active) => data.current?.code;
-const term = ({ data }: Active | Over) => data.current?.semesterName;
-const stays = (active: Active) => `${code(active)} stays in ${term(active)}.`;
 const ownTerm = (active: Active, over: Over) => over.data.current?.semesterId === active.data.current?.semesterId;
 
 /**
  * The live region messages of a drag on this plan, in plain words (#360). The defaults name the internal ids.
  * The drop message asks moveCourseToSemester, as the board does, because the app refuses some drops.
  */
-export const dragAnnouncements = (plan: StudentPlan): Announcements => ({
-  onDragStart: ({ active }) => `Picked up ${code(active)} in ${term(active)}.`,
-  // At pickup, dnd-kit writes this message in the same task as the start message, so a user hears only this message.
-  onDragOver: ({ active, over }) => {
-    if (!over) return `${code(active)} is not over a term.`;
-    return ownTerm(active, over) ? `${code(active)} is over ${term(over)}, its current term.` : `${code(active)} is over ${term(over)}.`;
-  },
-  onDragEnd: ({ active, over }) => {
-    if (!over) return `Dropped outside the terms. ${stays(active)}`;
-    const result = moveCourseToSemester(plan, code(active), active.data.current?.semesterId, over.data.current?.semesterId);
-    if (result.ok) return `Dropped ${code(active)} in ${term(over)}.`;
-    if (result.reason === "same-term") return `Dropped. ${stays(active)}`;
-    if (result.reason === "duplicate") return `Not moved. ${code(active)} is already in ${term(over)}.`;
-    // The app alert gives the reason, for example a full term, so this message does not repeat it.
-    return `Not moved. ${stays(active)}`;
-  },
-  onDragCancel: ({ active }) => `Cancelled. ${stays(active)}`,
-});
+export const dragAnnouncements = (plan: StudentPlan): Announcements => {
+  // Two terms can have the same name, and a live region does not say the same text again, so such a term also gets its place.
+  const term = ({ data }: Active | Over) => {
+    const { semesterId, semesterName: name } = data.current ?? {};
+    const shared = plan.semesters.some((other) => other.id !== semesterId && other.name === name);
+    return shared ? `${name} (term ${plan.semesters.findIndex(({ id }) => id === semesterId) + 1} of ${plan.semesters.length})` : name;
+  };
+  const stays = (active: Active) => `${code(active)} stays in ${term(active)}.`;
+  return {
+    onDragStart: ({ active }) => `Picked up ${code(active)} in ${term(active)}.`,
+    // At pickup, dnd-kit writes this message in the same task as the start message, so a user hears only this message.
+    onDragOver: ({ active, over }) => {
+      if (!over) return `${code(active)} is not over a term.`;
+      return ownTerm(active, over) ? `${code(active)} is over ${term(over)}, its current term.` : `${code(active)} is over ${term(over)}.`;
+    },
+    onDragEnd: ({ active, over }) => {
+      if (!over) return `Dropped outside the terms. ${stays(active)}`;
+      const result = moveCourseToSemester(plan, code(active), active.data.current?.semesterId, over.data.current?.semesterId);
+      if (result.ok) return `Dropped ${code(active)} in ${term(over)}.`;
+      if (result.reason === "same-term") return `Dropped. ${stays(active)}`;
+      if (result.reason === "duplicate") return `Not moved. ${code(active)} is already in ${term(over)}.`;
+      // The app alert gives the reason, for example a full term, so this message does not repeat it.
+      return `Not moved. ${stays(active)}`;
+    },
+    onDragCancel: ({ active }) => `Cancelled. ${stays(active)}`,
+  };
+};
 
 /** The hidden help text of each drag handle. It names the keys that termKeyboardCoordinates reads. */
 export const dragInstructions: ScreenReaderInstructions = {

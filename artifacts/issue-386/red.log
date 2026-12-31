@@ -1,0 +1,5 @@
+not ok 1 - the Add course dialog scrolls as one, so the selection lines cannot collapse the result list (\#386)
+  name: 'AssertionError'
+# tests 1
+# pass 0
+# fail 1
