@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Architecture review for CoursesPlanner</title>
+<style>
+body{font:16px/1.5 system-ui,sans-serif;max-width:52rem;margin:2rem auto;padding:0 1rem;color:#0f172a}
+.cols{display:flex;gap:1rem;flex-wrap:wrap}
+.cols>div{flex:1 1 18rem}
+.m{border:1px solid #334155;border-radius:4px;padding:.4rem .6rem;margin:.4rem 0}
+.deep{background:#1e293b;color:#fff}
+.leak{color:#dc2626;text-align:center}
+.badge{background:#fde68a;border-radius:4px;padding:0 .4rem}
+</style>
+</head>
+<body>
+<h1>Architecture review for CoursesPlanner, 2027-01-01</h1>
+<p>Range <code>462f6160..d4ba29f7</code>. Scope: the plan card (CSS, component, test). No <code>CONTEXT.md</code> or <code>docs/adr/</code> exists.</p>
+<article>
+<h2>Give the CSS guard tests one stylesheet reader</h2>
+<p><span class="badge">Worth exploring</span> in-process</p>
+<p><code>tests/planner-page.test.ts</code>, <code>tests/css-clips.ts</code> and other tests that read <code>app/globals.css</code></p>
+<div class="cols">
+<div><h3>Before</h3>
+<div class="m">each test: <code>readFileSync</code> + own regex</div>
+<div class="leak">&darr; source spacing and line order leak into tests &darr;</div>
+<div class="m"><code>app/globals.css</code></div></div>
+<div><h3>After</h3>
+<div class="m">each test: asks for a selector's declarations</div>
+<div class="m deep">one stylesheet reader module (real parser)</div>
+<div class="m"><code>app/globals.css</code></div></div>
+</div>
+<p><b>Problem:</b> the #388 test builds one more regex reader (<code>rule()</code>), which sees only one-line top-level rules.</p>
+<p><b>Solution:</b> one module parses the stylesheet, and the tests use its interface.</p>
+<ul><li>One place for parser faults</li><li>Tests survive CSS reformatting</li></ul>
+</article>
+<section>
+<h2>Top recommendation</h2>
+<p>The reader above. It is <b>Worth exploring</b>, not Strong, and #196 already covers it. No new issue and no arch fix PR.</p>
+</section>
+</body>
+</html>
