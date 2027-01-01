@@ -209,6 +209,14 @@ test("restore refuses a backup of another program, names that program and gives 
   assert.throws(() => parsePlanBackup(otherPlan, BACKUP), refusal);
 });
 
+test("restore refuses a backup of a program that this app does not have, and gives no planner page (#352)", () => {
+  // The known programs are in CATALOGS, so the check needs no catalog load.
+  assert.throws(() => parsePlanBackup(JSON.stringify({ ...emptyPlan(), catalogKey: "nowhere/none" }), BACKUP), {
+    message: "This backup is for a program that this app does not have (nowhere/none).",
+    planner: null,
+  });
+});
+
 test("a backup of an older catalog edition restores with a warning that rules may have changed (#77)", () => {
   const plan: StudentPlan = { ...emptyPlan(), completedCourses: ["CS 5010"], completedCredits: { "CS 5010": 4 } };
   const older = serializePlanBackup(plan, { key: KEY, edition: "2025-2026" });
@@ -250,8 +258,8 @@ test("restore checks the catalog key and the edition of a backup file like each 
       message: `Invalid saved plan at plan.catalogKey: expected a catalog key such as "${KEY}"`,
     }, JSON.stringify(catalogKey));
   }
-  // The longest catalog key is valid, so it gets the refusal for another program.
-  assert.throws(() => parsePlanBackup(file({ catalogKey: `${longId}/${longId}` }), BACKUP), /This backup is for another program/);
+  // The longest catalog key is valid, so it gets the refusal for a program that this app does not have.
+  assert.throws(() => parsePlanBackup(file({ catalogKey: `${longId}/${longId}` }), BACKUP), /This backup is for a program that this app does not have/);
   for (const edition of [2026, null, true, {}, ["2026-2027"], "", " 2026-2027", "2026-2027 ", "x".repeat(101)]) {
     assert.throws(() => parsePlanBackup(file({ edition }), BACKUP), {
       message: "Invalid saved plan at plan.edition: expected trimmed text from 1 to 100 characters",

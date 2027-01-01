@@ -123,3 +123,13 @@ test("restore refuses a backup of another program and links to the planner of th
   assert.equal(page.toast("alert"), null);
   assert.equal(page.toast("status"), null);
 });
+
+test("restore refuses a backup of a program that this app does not have, and does not tell the student to open it (#352)", async (t) => {
+  const page = await backupPage(t);
+  const before = page.app().plan;
+  await page.restore(JSON.stringify({ ...PLAN, catalogKey: "nowhere/none", edition: "2026-2027" }));
+  assert.equal(page.status(), "Backup could not be restored: This backup is for a program that this app does not have (nowhere/none). Your current plan is unchanged.");
+  assert.doesNotMatch(page.status()!, /open/i, "the student cannot open that program");
+  assert.deepEqual(page.links(), [], "no link");
+  assert.equal(page.app().plan, before, "the plan is the same object");
+});

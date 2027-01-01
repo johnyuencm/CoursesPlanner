@@ -4,7 +4,7 @@ import { targetPathSnapshot, termSlug } from "./target-path";
 import { validatePlan } from "./requirements-v2";
 import { corequisiteNote, getEligibility, requirementIssueSummary } from "./validation";
 import { type CourseCodeGrammar, catalogCodeGrammar } from "./course-code";
-import { catalogStorageKey, DEFAULT_CATALOG_KEY, readCatalogValue, writeCatalogValue } from "./catalog-key";
+import { canonicalCatalogKey, catalogStorageKey, DEFAULT_CATALOG_KEY, readCatalogValue, writeCatalogValue } from "./catalog-key";
 import { catalogWords } from "./catalog-words";
 import { isPlaceholderCourse } from "./placeholder-course";
 import { programRoutes } from "./routes";
@@ -808,12 +808,17 @@ export function canRestorePlanBackup(input: {
   return input.acknowledgedOutageRestore;
 }
 
-/** The refusal of a backup of another program (#77). `planner`: the planner page of that program, for a link (#352). */
+/**
+ * The refusal of a backup of another program (#77). `planner`: the planner page of that program, for a link (#352).
+ * It is null when this app does not have that program, because the student cannot open it.
+ */
 export class OtherProgramBackupError extends Error {
-  readonly planner: string;
+  readonly planner: string | null;
   constructor(key: string) {
-    super(`This backup is for another program (${key}).`);
-    this.planner = programRoutes(key).plan;
+    // CATALOGS has every program of this app, so the check needs no catalog load.
+    const known = canonicalCatalogKey(key);
+    super(known ? `This backup is for another program (${key}).` : `This backup is for a program that this app does not have (${key}).`);
+    this.planner = known ? programRoutes(known).plan : null;
   }
 }
 
