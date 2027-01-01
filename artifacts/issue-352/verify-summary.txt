@@ -1,12 +1,14 @@
-head 615878e456393175d93d1199009687031b3034f3, node v22.23.5, npm 10.9.9, 2027-01-01T19:13:56Z
+Fix round 1 (review findings UA352-1, UA352-2, UA352-3, UA352-5, TLPM352-1).
+head 0689d10a743333cd799a3d07178c76b10040919d (last product commit), node v22.23.5, npm 10.9.9, 2027-01-01T19:30:12Z
 npm run typecheck: exit 0
 npm test: exit 0
-# tests 657
+# tests 660
 # suites 0
-# pass 657
+# pass 660
 # fail 0
 # cancelled 0
 # skipped 0
 # todo 0
 npm run build: exit 0 (Build complete.)
-live walk (artifacts/issue-352/live-walk.cjs on npm start = vite preview of this build in workerd; Chromium headless): exit 0, 13 PASS, 0 FAIL. Output: artifacts/issue-352/live-walk.txt
+live walk (artifacts/issue-352/live-walk.cjs on npm start = vite preview of this build in workerd; Chromium headless): exit 0, 16 PASS, 0 FAIL. Output: artifacts/issue-352/live-walk.txt
+The evidence commit after this head changes only files in artifacts/issue-352/.

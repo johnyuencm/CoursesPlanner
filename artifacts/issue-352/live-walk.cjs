@@ -11,6 +11,15 @@ const check = (ok, name, detail = "") => {
   if (!ok) failed++;
   console.log(`${ok ? "PASS" : "FAIL"} ${name}${detail ? ` | ${detail}` : ""}`);
 };
+/** The contrast ratio of two computed colors such as "rgb(165, 13, 37)" (WCAG 2). */
+const contrast = (one, two) => {
+  const luminance = (color) => {
+    const [r, g, b] = color.match(/[\d.]+/g).slice(0, 3).map((value) => Number(value) / 255).map((value) => value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4);
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+  };
+  const [light, dark] = [luminance(one), luminance(two)].sort((a, b) => b - a);
+  return (light + 0.05) / (dark + 0.05);
+};
 
 (async () => {
   const browser = await chromium.launch();
@@ -46,23 +55,45 @@ const check = (ok, name, detail = "") => {
   const saved = await storage();
   check(saved.includes("CS 5010"), "a plan of this program is saved on this device");
 
-  // 1. A backup of a known program: the refusal links to the planner of that program.
+  // 1. A backup of a known program: the refusal links to the planner of that program, and the link text names it.
   await restore(JSON.stringify({ ...PLAN, catalogKey: OTHER, edition: "2026-2027" }));
   await status.filter({ hasText: "another program" }).waitFor();
   const known = await status.innerText();
-  check(known === `Backup could not be restored: This backup is for another program (${OTHER}). Open that program, then restore the backup there. Your current plan is unchanged.`, "known program: refusal text", known);
+  check(known === `Backup could not be restored: This backup is for another program. Open the planner of ${OTHER}, then restore the backup there. Your current plan is unchanged.`, "known program: refusal text", known);
   const links = await status.locator("a").evaluateAll((anchors) => anchors.map((a) => [a.textContent, a.getAttribute("href")]));
-  check(JSON.stringify(links) === JSON.stringify([["Open that program", `/${OTHER}/planner`]]), "known program: one link to its planner", JSON.stringify(links));
+  check(JSON.stringify(links) === JSON.stringify([[`Open the planner of ${OTHER}`, `/${OTHER}/planner`]]), "known program: one link, named for that program, to its planner", JSON.stringify(links));
+  // The link looks like a link: an underline, and a color that is not the text color, with 4.5:1 or more on the background.
+  const look = await status.locator("a").evaluate((a) => {
+    const style = getComputedStyle(a);
+    let background = "rgba(0, 0, 0, 0)";
+    for (let node = a; node && /^(rgba\(0, 0, 0, 0\)|transparent)$/.test(background); node = node.parentElement) background = getComputedStyle(node).backgroundColor;
+    return { line: style.textDecorationLine, display: style.display, color: style.color, text: getComputedStyle(a.parentElement).color, background };
+  });
+  const ratio = contrast(look.color, look.background);
+  check(look.line === "underline" && look.display === "inline" && look.color !== look.text && ratio >= 4.5, "known program: the link has an underline and the link color", `${look.line}, ${look.color} on ${look.background} = ${ratio.toFixed(2)}:1, text color ${look.text}`);
+  // Keyboard: Tab from Restore backup goes to the link, and the link shows the focus ring.
+  await panel.getByRole("button", { name: "Restore backup" }).focus();
+  await page.keyboard.press("Tab");
+  const ring = await page.evaluate(() => {
+    const style = getComputedStyle(document.activeElement);
+    return { tag: document.activeElement.tagName, outline: `${style.outlineStyle} ${style.outlineWidth} ${style.outlineColor}` };
+  });
+  check(ring.tag === "A" && ring.outline.startsWith("solid 2px"), "known program: Tab goes to the link, and it shows the focus ring", ring.outline);
+  // Phone width: the long link wraps in the text, so the page does not scroll to the side.
+  await page.setViewportSize({ width: 390, height: 844 });
+  const width = await page.evaluate(() => document.documentElement.scrollWidth);
+  check(width <= 390, "known program: no side scroll at 390 px", `scrollWidth ${width}`);
+  await page.setViewportSize({ width: 1280, height: 720 });
 
-  // 2. A backup of a program that this app does not have: no link, and no step to open it.
+  // 2. A backup of a program that this app does not have: one step, no link, and no step to open it.
   await restore(JSON.stringify({ ...PLAN, catalogKey: "nowhere/none", edition: "2026-2027" }));
   await status.filter({ hasText: "does not have" }).waitFor();
   const unknown = await status.innerText();
-  check(unknown === "Backup could not be restored: This backup is for a program that this app does not have (nowhere/none). Your current plan is unchanged.", "unknown program: refusal text", unknown);
+  check(unknown === "Backup could not be restored: This backup is for a program that this app does not have (nowhere/none). Choose another backup file. Your current plan is unchanged.", "unknown program: refusal text with one step", unknown);
   check(!/open/i.test(unknown) && (await status.locator("a").count()) === 0, "unknown program: no step to open it and no link");
 
   // 3. Backup files with a format error: plain words, one recovery step, no field path, a period at the end of each sentence.
-  const unreadable = "Backup could not be restored: This file is not a plan backup that this app can read. Download a new backup from the program it belongs to. Your current plan is unchanged.";
+  const unreadable = "Backup could not be restored: This file is not a plan backup that this app can read. Choose another backup file, or download a new backup from the program it belongs to. Your current plan is unchanged.";
   const files = {
     "bad catalog key": JSON.stringify({ ...PLAN, catalogKey: "nowhere" }),
     "bad edition": JSON.stringify({ ...PLAN, catalogKey: HOME, edition: " 2026-2027" }),
