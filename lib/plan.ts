@@ -817,7 +817,8 @@ export class OtherProgramBackupError extends Error {
     // CATALOGS has every program of this app, so the check needs no catalog load.
     const known = canonicalCatalogKey(key);
     // The link of the panel names a known program, so this reason does not name it again.
-    super(known ? "This backup is for another program." : `This backup is for a program that this app does not have (${key}).`);
+    // The student cannot open an unknown program, so its step is to choose another file.
+    super(known ? "This backup is for another program." : `This backup is for a program that this app does not have (${key}). Choose another backup file.`);
     this.catalogKey = known;
   }
 }

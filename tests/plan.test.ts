@@ -209,10 +209,10 @@ test("restore refuses a backup of another program and gives the catalog key of t
   assert.throws(() => parsePlanBackup(otherPlan, BACKUP), refusal);
 });
 
-test("restore refuses a backup of a program that this app does not have, and gives no catalog key for a link (#352)", () => {
+test("restore refuses a backup of a program that this app does not have, gives one step, and no catalog key for a link (#352)", () => {
   // The known programs are in CATALOGS, so the check needs no catalog load.
   assert.throws(() => parsePlanBackup(JSON.stringify({ ...emptyPlan(), catalogKey: "nowhere/none" }), BACKUP), {
-    message: "This backup is for a program that this app does not have (nowhere/none).",
+    message: "This backup is for a program that this app does not have (nowhere/none). Choose another backup file.",
     catalogKey: null,
   });
 });
