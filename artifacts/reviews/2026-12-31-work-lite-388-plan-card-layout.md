@@ -30,7 +30,7 @@ Page horizontal overflow stays 0 px at all 7 widths.
 ## Reasons for anything closed
 
 - All four items are fixed. No item is closed without a fix.
-- Item 2 limit: at 320-860 px the Move select is 74 px wide. Its visible value shows "Move to" and cuts the term name.
+- Item 2 limit: at 320-860 px the Move select is 74 px wide. Its visible value shows "Move tc": the text is cut inside "to", and the term name does not show.
   The select was already too narrow for "Move to Fall 2026" at 98 px. The full name stays in the option list.
   The accessible name ("Move GE 1111") does not change. The focus outline stays (`outline solid`).
 - Item 4 limit: a code that is wider than the title box alone would still pass the box.
