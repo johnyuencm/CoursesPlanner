@@ -1,0 +1,22 @@
+A export: panel message | Backup downloaded. This is separate from the saved-on-this-device status.
+B wrong program: text | Backup could not be restored: This backup is for another program. Open the planner of northeastern/computer-science-mscs-sea-8b0d00dbda, then restore the backup there. Your current plan is unchanged.
+B a11y: aria snapshot | - status: - text: "Backup could not be restored: This backup is for another program." - link "Open the planner of northeastern/computer-science-mscs-sea-8b0d00dbda": - /url: /northeastern/computer-science-mscs-sea-8b0d00dbda/planner - text: ", then restore the backup there. Your current plan is unchanged."
+B link look | {"class":"text-link","display":"inline","underline":"underline","color":"rgb(165, 13, 37)","textColor":"rgb(100, 109, 123)","fontSize":"12px","parentFontSize":"12px","fontWeight":"600","background":"rgb(244, 245, 247)","cursor":"pointer"}
+B link contrast on background | 7.17
+B link vs text contrast | 1.50
+B keyboard: Tab lands on, focus ring | {"tag":"A","text":"Open the planner of northeastern/computer-science-mscs-sea-8b0d00dbda","outline":"solid 2px rgb(29, 78, 216)","focusVisible":true}
+B hover: underline | underline
+B mouse click on link: URL | /northeastern/computer-science-mscs-sea-8b0d00dbda/planner
+B restore in the right program: toast | Backup restored and saved on this device. Undo
+B Back button: URL | /northeastern/cybersecurity-ms-429a5fa183/planner
+B Enter on link: URL | /northeastern/computer-science-mscs-sea-8b0d00dbda/planner
+D unknown program | Backup could not be restored: This backup is for a program that this app does not have (nowhere/none). Choose another backup file. Your current plan is unchanged. || field path: false | every sentence ends with a period: true | links: 0
+D newer app (version 2) | Backup could not be restored: This file is not a plan backup that this app can read. Choose another backup file, or download a new backup from the program it belongs to. Your current plan is unchanged. || field path: false | every sentence ends with a period: true | links: 0
+D empty file | Backup could not be restored: This file is not a plan backup that this app can read. Choose another backup file, or download a new backup from the program it belongs to. Your current plan is unchanged. || field path: false | every sentence ends with a period: true | links: 0
+D JSON null | Backup could not be restored: This file is not a plan backup that this app can read. Choose another backup file, or download a new backup from the program it belongs to. Your current plan is unchanged. || field path: false | every sentence ends with a period: true | links: 0
+D picture bytes | Backup could not be restored: This file is not a plan backup that this app can read. Choose another backup file, or download a new backup from the program it belongs to. Your current plan is unchanged. || field path: false | every sentence ends with a period: true | links: 0
+D bad course code | Backup could not be restored: This file is not a plan backup that this app can read. Choose another backup file, or download a new backup from the program it belongs to. Your current plan is unchanged. || field path: false | every sentence ends with a period: true | links: 0
+D bad catalog key | Backup could not be restored: This file is not a plan backup that this app can read. Choose another backup file, or download a new backup from the program it belongs to. Your current plan is unchanged. || field path: false | every sentence ends with a period: true | links: 0
+D too large | Backup could not be restored: the file is larger than 1 MB. Your current plan is unchanged. || field path: false | every sentence ends with a period: true | links: 0
+E 390px + 200% text: geometry | {"docScrollWidth":390,"viewport":390,"statusLeft":24,"statusRight":366,"linkLineBoxes":[[134,364,29],[24,356,29],[24,208,29]],"linkUnderline":"underline","fontSize":"24px"}
+E tap on link at 390px: URL | /northeastern/cybersecurity-ms-429a5fa183/planner
