@@ -89,6 +89,18 @@ test("Download backup names the program and its catalog edition, and a restore o
   assert.equal(page.status(), "");
 });
 
+test("a failed Download shows plain words with no field path, and the raw error goes to the console (#352)", async (t) => {
+  const logged: unknown[][] = [];
+  t.mock.method(console, "error", (...args: unknown[]) => { logged.push(args); });
+  const page = await backupPage(t);
+  // No control of the app makes a plan that fails its check. The context can, so the test reaches the failure of Download.
+  await act(async () => page.app().setCourseStatus("not a code", "completed", 4));
+  await act(async () => page.button("Download backup")!.click());
+  assert.equal(page.status(), "Backup could not be created: This plan has data that this app cannot put in a backup file.");
+  assert.doesNotMatch(page.status()!, /\bplan\.\w/, "no field path");
+  assert.ok(logged.some(([text, error]) => text === "The backup was not created." && error instanceof Error && error.cause instanceof Error && error.cause.message.startsWith("Invalid saved plan at plan.completedCourses")), "the raw error goes to the console");
+});
+
 test("a backup of an older catalog edition restores with a warning toast that keeps Undo (#77)", async (t) => {
   const page = await backupPage(t);
   const before = page.app().plan;

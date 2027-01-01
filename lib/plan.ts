@@ -732,7 +732,14 @@ export function backupCatalog(key: string, catalog: Pick<Catalog, "requirements"
 }
 
 export function serializePlanBackup(plan: StudentPlan, catalog: BackupCatalog): string {
-  const { version, ...fields } = parsePlan(plan, catalogCodeGrammar(null, catalog.key));
+  let checked: StudentPlan;
+  try {
+    checked = parsePlan(plan, catalogCodeGrammar(null, catalog.key));
+  } catch (error) {
+    // A student does not know a field path such as plan.completedCourses[0]. `cause` keeps it for developers (#352).
+    throw new Error("This plan has data that this app cannot put in a backup file.", { cause: error });
+  }
+  const { version, ...fields } = checked;
   const backup = JSON.stringify({ version, catalogKey: catalog.key, ...(catalog.edition ? { edition: catalog.edition } : {}), ...fields });
   if (backupSize(backup) > MAX_PLAN_BACKUP_BYTES) {
     throw new Error("Plan backup is too large.");

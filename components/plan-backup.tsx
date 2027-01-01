@@ -104,6 +104,8 @@ export function PlanBackup({ keepFocus = false, held = false }: { keepFocus?: bo
       window.setTimeout(() => URL.revokeObjectURL(url), 0);
       setMessage(download.message);
     } catch (error) {
+      // The raw error is for developers. The panel shows plain words (#352).
+      console.error("The backup was not created.", error);
       setMessage(`Backup could not be created: ${errorMessage(error)}`);
     }
   };

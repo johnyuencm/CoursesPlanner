@@ -280,6 +280,13 @@ test("restore checks the catalog key and the edition of a backup file like each 
   assert.throws(() => parsePlanBackup("[]", BACKUP), unreadable("Invalid saved plan at plan: expected an object"));
 });
 
+test("a backup of a plan that fails its check gives plain words, and keeps the raw error as the cause (#352)", () => {
+  // A student does not know a field path. The panel shows this message after "Backup could not be created:".
+  assert.throws(() => serializePlanBackup({ ...emptyPlan(), completedCourses: ["not a code"] }, BACKUP), (error: unknown) => error instanceof Error
+    && error.message === "This plan has data that this app cannot put in a backup file."
+    && error.cause instanceof Error && error.cause.message === 'Invalid saved plan at plan.completedCourses[0]: expected a course code such as "CS 5010"');
+});
+
 test("blocked storage export downloads raw recovery data instead of an empty plan backup", () => {
   const emptyBackup = serializePlanBackup(emptyPlan(), BACKUP);
   const corruptStored = "{not-json";
