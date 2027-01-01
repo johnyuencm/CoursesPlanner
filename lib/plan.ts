@@ -7,7 +7,6 @@ import { type CourseCodeGrammar, catalogCodeGrammar } from "./course-code";
 import { canonicalCatalogKey, catalogStorageKey, DEFAULT_CATALOG_KEY, readCatalogValue, writeCatalogValue } from "./catalog-key";
 import { catalogWords } from "./catalog-words";
 import { isPlaceholderCourse } from "./placeholder-course";
-import { programRoutes } from "./routes";
 
 /** LocalStorage key of the plan for one catalog key (plan storage v2, #69). */
 export const planStorageKey = (catalogKey: string) => catalogStorageKey("plan", catalogKey);
@@ -809,16 +808,17 @@ export function canRestorePlanBackup(input: {
 }
 
 /**
- * The refusal of a backup of another program (#77). `planner`: the planner page of that program, for a link (#352).
+ * The refusal of a backup of another program (#77). `catalogKey`: the key of that program, for a link to its planner (#352).
  * It is null when this app does not have that program, because the student cannot open it.
  */
 export class OtherProgramBackupError extends Error {
-  readonly planner: string | null;
+  readonly catalogKey: string | null;
   constructor(key: string) {
     // CATALOGS has every program of this app, so the check needs no catalog load.
     const known = canonicalCatalogKey(key);
-    super(known ? `This backup is for another program (${key}).` : `This backup is for a program that this app does not have (${key}).`);
-    this.planner = known ? programRoutes(known).plan : null;
+    // The link of the panel names a known program, so this reason does not name it again.
+    super(known ? "This backup is for another program." : `This backup is for a program that this app does not have (${key}).`);
+    this.catalogKey = known;
   }
 }
 

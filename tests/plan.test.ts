@@ -199,21 +199,21 @@ test("a plan backup names its catalog key and catalog edition, and restores in t
   assert.deepEqual(parsePlanBackup(text, BACKUP), { plan, warning: null });
 });
 
-test("restore refuses a backup of another program, names that program and gives its planner page, before it checks the plan (#77, #352)", () => {
+test("restore refuses a backup of another program and gives the catalog key of that program, before it checks the plan (#77, #352)", () => {
   const other = "northeastern/cybersecurity-ms-429a5fa183";
-  // The panel links to the planner page of that program (#352).
-  const refusal = { message: `This backup is for another program (${other}).`, planner: "/northeastern/cybersecurity-ms-429a5fa183/planner" };
+  // The panel names that program in a link to its planner (#352), so the reason does not name it again.
+  const refusal = { message: "This backup is for another program.", catalogKey: other };
   assert.throws(() => parsePlanBackup(serializePlanBackup(emptyPlan(), { key: other, edition: "2026-2027" }), BACKUP), refusal);
   // The plan of another program can have codes that this program does not accept. The program is the useful reason.
   const otherPlan = JSON.stringify({ ...emptyPlan(), catalogKey: other, completedCourses: ["not a code"] });
   assert.throws(() => parsePlanBackup(otherPlan, BACKUP), refusal);
 });
 
-test("restore refuses a backup of a program that this app does not have, and gives no planner page (#352)", () => {
+test("restore refuses a backup of a program that this app does not have, and gives no catalog key for a link (#352)", () => {
   // The known programs are in CATALOGS, so the check needs no catalog load.
   assert.throws(() => parsePlanBackup(JSON.stringify({ ...emptyPlan(), catalogKey: "nowhere/none" }), BACKUP), {
     message: "This backup is for a program that this app does not have (nowhere/none).",
-    planner: null,
+    catalogKey: null,
   });
 });
 

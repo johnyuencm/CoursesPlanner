@@ -118,11 +118,12 @@ test("restore refuses a backup of another program and links to the planner of th
   await page.restore(JSON.stringify({ ...PLAN, catalogKey: "northeastern/cybersecurity-ms-429a5fa183", edition: "2026-2027" }));
   assert.equal(
     page.status(),
-    "Backup could not be restored: This backup is for another program (northeastern/cybersecurity-ms-429a5fa183). Open that program, then restore the backup there. Your current plan is unchanged.",
+    "Backup could not be restored: This backup is for another program. Open the planner of northeastern/cybersecurity-ms-429a5fa183, then restore the backup there. Your current plan is unchanged.",
   );
   // The catalog key is the route, so the link needs no catalog load (#352).
   // `text-link`: the link style of the app. A link with no class looks like the text around it (app/globals.css).
-  assert.deepEqual(page.links().map((link) => [link.textContent, link.getAttribute("href"), link.getAttribute("class")]), [["Open that program", "/northeastern/cybersecurity-ms-429a5fa183/planner", "text-link"]]);
+  // The link text names the program, so the link is clear also in a list of links (#352 review).
+  assert.deepEqual(page.links().map((link) => [link.textContent, link.getAttribute("href"), link.getAttribute("class")]), [["Open the planner of northeastern/cybersecurity-ms-429a5fa183", "/northeastern/cybersecurity-ms-429a5fa183/planner", "text-link"]]);
   assert.equal(page.app().plan, before, "the plan is the same object");
   assert.equal(page.toast("alert"), null);
   assert.equal(page.toast("status"), null);
@@ -169,7 +170,7 @@ test("no message of a failed restore shows a field path, each sentence ends with
     [backup({ completedCourses: ["not a code"] }), unreadable],
     // A file from before #77 has no catalog key.
     [JSON.stringify({ ...PLAN, semesters: [{ id: "fall", name: " Fall", type: "academic", courses: [] }] }), unreadable],
-    [backup({ catalogKey: "northeastern/cybersecurity-ms-429a5fa183" }), "This backup is for another program (northeastern/cybersecurity-ms-429a5fa183). Open that program, then restore the backup there."],
+    [backup({ catalogKey: "northeastern/cybersecurity-ms-429a5fa183" }), "This backup is for another program. Open the planner of northeastern/cybersecurity-ms-429a5fa183, then restore the backup there."],
     [backup({ catalogKey: "nowhere/none" }), "This backup is for a program that this app does not have (nowhere/none)."],
     [" ".repeat(1_000_001), "the file is larger than 1 MB."],
   ];

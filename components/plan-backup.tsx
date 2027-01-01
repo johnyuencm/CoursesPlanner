@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useId, useLayoutEffect, useRef, useState, type ChangeEvent, type ReactNode } from "react";
 import { Download, Upload } from "lucide-react";
 import { backupCatalog, canRestorePlanBackup, isCatalogOutage, MAX_PLAN_BACKUP_BYTES, OtherProgramBackupError, parsePlanBackup, summarizePlan } from "@/lib/plan";
+import { programRoutes } from "@/lib/routes";
 import type { StudentPlan } from "@/lib/types";
 import { useApp } from "./app-provider";
 import { ScriptText } from "./ui";
@@ -128,9 +129,10 @@ export function PlanBackup({ keepFocus = false, held = false }: { keepFocus?: bo
       // The raw error is for developers. The panel shows plain words (#145, #352).
       console.error("The backup was not restored.", error);
       // The route of the other program needs no catalog load, so the refusal links to it (#352).
-      const planner = error instanceof OtherProgramBackupError ? error.planner : null;
-      if (mounted.current) setMessage(planner
-        ? <>Backup could not be restored: {errorMessage(error)} <Link className="text-link" href={planner}>Open that program</Link>, then restore the backup there. Your current plan is unchanged.</>
+      // The link text names the program, so the link is clear also in a list of links.
+      const program = error instanceof OtherProgramBackupError ? error.catalogKey : null;
+      if (mounted.current) setMessage(program
+        ? <>Backup could not be restored: {errorMessage(error)} <Link className="text-link" href={programRoutes(program).plan}>Open the planner of {program}</Link>, then restore the backup there. Your current plan is unchanged.</>
         : `Backup could not be restored: ${errorMessage(error)} Your current plan is unchanged.`);
     } finally {
       reading.current = false;
