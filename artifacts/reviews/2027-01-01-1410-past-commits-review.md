@@ -56,7 +56,7 @@ Intent sources: issue #388, PR #400, issue #401, the three `2026-12-31-388-*.md`
 - `artifacts/reviews/2026-12-31-work-lite-388-plan-card-layout.md:33`.
 - The record says the select shows "Move to". `logs-388/after-column-390.png` shows "Move tc". I opened the image.
 - The tech lead review asked for this correction. The merge did not include it.
-- Fix: correct the words. A fix PR follows this report.
+- Fix: correct the words. **Fixed in PR #403.**
 
 ## Questions answered
 
