@@ -1,8 +1,10 @@
 "use client";
 
-import { useEffect, useId, useLayoutEffect, useRef, useState, type ChangeEvent } from "react";
+import Link from "next/link";
+import { useEffect, useId, useLayoutEffect, useRef, useState, type ChangeEvent, type ReactNode } from "react";
 import { Download, Upload } from "lucide-react";
-import { backupCatalog, canRestorePlanBackup, isCatalogOutage, MAX_PLAN_BACKUP_BYTES, parsePlanBackup, summarizePlan } from "@/lib/plan";
+import { backupCatalog, canRestorePlanBackup, isCatalogOutage, MAX_PLAN_BACKUP_BYTES, OtherProgramBackupError, parsePlanBackup, summarizePlan } from "@/lib/plan";
+import { programRoutes } from "@/lib/routes";
 import type { StudentPlan } from "@/lib/types";
 import { useApp } from "./app-provider";
 import { ScriptText } from "./ui";
@@ -52,7 +54,7 @@ export function PlanBackup({ keepFocus = false, held = false }: { keepFocus?: bo
   const reading = useRef(false);
   const mounted = useRef(true);
   const [isReading, setIsReading] = useState(false);
-  const [message, setMessage] = useState("");
+  const [message, setMessage] = useState<ReactNode>("");
   const [acknowledgedOutageRestore, setAcknowledgedOutageRestore] = useState(false);
   const catalogAvailable = !held && catalog !== null;
   const catalogBusy = held || loadBusy;
@@ -102,6 +104,8 @@ export function PlanBackup({ keepFocus = false, held = false }: { keepFocus?: bo
       window.setTimeout(() => URL.revokeObjectURL(url), 0);
       setMessage(download.message);
     } catch (error) {
+      // The raw error is for developers. The panel shows plain words (#352).
+      console.error("The backup was not created.", error);
       setMessage(`Backup could not be created: ${errorMessage(error)}`);
     }
   };
@@ -124,7 +128,14 @@ export function PlanBackup({ keepFocus = false, held = false }: { keepFocus?: bo
       if (restorePlanBackup(candidate, warning)) setMessage("");
       else setMessage("Backup could not be restored because this browser could not save it. Your current plan is unchanged.");
     } catch (error) {
-      if (mounted.current) setMessage(`Backup could not be restored: ${errorMessage(error)} Your current plan is unchanged.`);
+      // The raw error is for developers. The panel shows plain words (#145, #352).
+      console.error("The backup was not restored.", error);
+      // The route of the other program needs no catalog load, so the refusal links to it (#352).
+      // The link text names the program, so the link is clear also in a list of links.
+      const program = error instanceof OtherProgramBackupError ? error.catalogKey : null;
+      if (mounted.current) setMessage(program
+        ? <>Backup could not be restored: {errorMessage(error)} <Link className="text-link" href={programRoutes(program).plan}>Open the planner of {program}</Link>, then restore the backup there. Your current plan is unchanged.</>
+        : `Backup could not be restored: ${errorMessage(error)} Your current plan is unchanged.`);
     } finally {
       reading.current = false;
       if (mounted.current) setIsReading(false);

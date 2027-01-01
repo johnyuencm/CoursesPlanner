@@ -4,7 +4,7 @@ import { targetPathSnapshot, termSlug } from "./target-path";
 import { validatePlan } from "./requirements-v2";
 import { corequisiteNote, getEligibility, requirementIssueSummary } from "./validation";
 import { type CourseCodeGrammar, catalogCodeGrammar } from "./course-code";
-import { catalogStorageKey, DEFAULT_CATALOG_KEY, readCatalogValue, writeCatalogValue } from "./catalog-key";
+import { canonicalCatalogKey, catalogStorageKey, DEFAULT_CATALOG_KEY, readCatalogValue, writeCatalogValue } from "./catalog-key";
 import { catalogWords } from "./catalog-words";
 import { isPlaceholderCourse } from "./placeholder-course";
 
@@ -732,7 +732,14 @@ export function backupCatalog(key: string, catalog: Pick<Catalog, "requirements"
 }
 
 export function serializePlanBackup(plan: StudentPlan, catalog: BackupCatalog): string {
-  const { version, ...fields } = parsePlan(plan, catalogCodeGrammar(null, catalog.key));
+  let checked: StudentPlan;
+  try {
+    checked = parsePlan(plan, catalogCodeGrammar(null, catalog.key));
+  } catch (error) {
+    // A student does not know a field path such as plan.completedCourses[0]. `cause` keeps it for developers (#352).
+    throw new Error("This plan has data that this app cannot put in a backup file.", { cause: error });
+  }
+  const { version, ...fields } = checked;
   const backup = JSON.stringify({ version, catalogKey: catalog.key, ...(catalog.edition ? { edition: catalog.edition } : {}), ...fields });
   if (backupSize(backup) > MAX_PLAN_BACKUP_BYTES) {
     throw new Error("Plan backup is too large.");
@@ -807,6 +814,28 @@ export function canRestorePlanBackup(input: {
   return input.acknowledgedOutageRestore;
 }
 
+/**
+ * The refusal of a backup of another program (#77). `catalogKey`: the key of that program, for a link to its planner (#352).
+ * It is null when this app does not have that program, because the student cannot open it.
+ */
+export class OtherProgramBackupError extends Error {
+  readonly catalogKey: string | null;
+  constructor(key: string) {
+    // CATALOGS has every program of this app, so the check needs no catalog load.
+    const known = canonicalCatalogKey(key);
+    // The link of the panel names a known program, so this reason does not name it again.
+    // The student cannot open an unknown program, so its step is to choose another file.
+    super(known ? "This backup is for another program." : `This backup is for a program that this app does not have (${key}). Choose another backup file.`);
+    this.catalogKey = known;
+  }
+}
+
+/**
+ * The reason of each format error of a backup file: plain words and one recovery step (#352).
+ * The step fits a damaged file of this program and a file of another program.
+ */
+const UNREADABLE_BACKUP = "This file is not a plan backup that this app can read. Choose another backup file, or download a new backup from the program it belongs to.";
+
 /** `catalog`: the program that restores the backup. `warning`: a note for the student to read after the restore, or null. */
 export function parsePlanBackup(text: string, catalog: BackupCatalog): { plan: StudentPlan; warning: string | null } {
   if (backupSize(text) > MAX_PLAN_BACKUP_BYTES) {
@@ -816,19 +845,27 @@ export function parsePlanBackup(text: string, catalog: BackupCatalog): { plan: S
   try {
     data = JSON.parse(text);
   } catch (error) {
-    if (error instanceof SyntaxError) throw new Error("Plan backup must be valid JSON.");
+    if (error instanceof SyntaxError) throw new Error(UNREADABLE_BACKUP, { cause: error });
     throw error;
   }
   const { catalogKey: backupKey, edition }: Record<string, unknown> = isRecord(data) ? data : {};
-  // The program comes first: the plan of another program can have codes that this program does not accept.
-  if (backupKey !== undefined) {
-    if (typeof backupKey !== "string" || !CATALOG_KEY.test(backupKey)) fail("plan.catalogKey", `expected a catalog key such as "${DEFAULT_CATALOG_KEY}"`);
-    if (backupKey !== catalog.key) throw new Error(`This backup is for another program (${backupKey}). Open that program, then restore the backup there.`);
+  const grammar = catalogCodeGrammar(null, catalog.key);
+  let plan: StudentPlan;
+  try {
+    // The program comes first: the plan of another program can have codes that this program does not accept.
+    if (backupKey !== undefined) {
+      if (typeof backupKey !== "string" || !CATALOG_KEY.test(backupKey)) fail("plan.catalogKey", `expected a catalog key such as "${DEFAULT_CATALOG_KEY}"`);
+      if (backupKey !== catalog.key) throw new OtherProgramBackupError(backupKey);
+    }
+    if (edition !== undefined && (typeof edition !== "string" || edition.length === 0 || edition.length > MAX_TEXT_LENGTH || edition.trim() !== edition)) {
+      fail("plan.edition", `expected trimmed text from 1 to ${MAX_TEXT_LENGTH} characters`);
+    }
+    plan = parsePlan(migratePlan(data), grammar);
+  } catch (error) {
+    if (error instanceof OtherProgramBackupError) throw error;
+    // A student does not know a field path such as plan.catalogKey. `cause` keeps it for developers (#352).
+    throw new Error(UNREADABLE_BACKUP, { cause: error });
   }
-  if (edition !== undefined && (typeof edition !== "string" || edition.length === 0 || edition.length > MAX_TEXT_LENGTH || edition.trim() !== edition)) {
-    fail("plan.edition", `expected trimmed text from 1 to ${MAX_TEXT_LENGTH} characters`);
-  }
-  const plan = parsePlan(migratePlan(data), catalogCodeGrammar(null, catalog.key));
   // A file from before #77 has only the plan. Since #69 it can be the plan of any program.
   if (backupKey === undefined) return { plan, warning: "This backup does not name its program or catalog edition. Check that the plan is for this program." };
   const warning = !catalog.edition || edition === catalog.edition ? null

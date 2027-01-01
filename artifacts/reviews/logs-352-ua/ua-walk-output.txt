@@ -1,0 +1,26 @@
+A export: file name | course-plan-backup.json
+A export: panel message | Backup downloaded. This is separate from the saved-on-this-device status.
+A export: file names its program | northeastern/computer-science-mscs-sea-8b0d00dbda
+A export: file has edition | 2026-2027
+B wrong program: text | Backup could not be restored: This backup is for another program (northeastern/computer-science-mscs-sea-8b0d00dbda). Open that program, then restore the backup there. Your current plan is unchanged.
+B wrong program: focus after refusal | <body><div class="app-shell"><a href="#main-content" class="skip-link">Skip to c
+B keyboard: Tab from Restore backup lands on | A Open that program
+B a11y: aria snapshot of the status | - status: - text: "Backup could not be restored: This backup is for another program (northeastern/computer-science-mscs-sea-8b0d00dbda)." - link "Open that program": - /url: /northeastern/computer-science-mscs-sea-8b0d00dbda/planner - text: ", then restore the backup there. Your current plan is unchanged."
+B link style (not color alone) | {"underline":"none","color":"rgb(100, 109, 123)","textColor":"rgb(100, 109, 123)","background":"rgb(244, 245, 247)"}
+B Enter on link: URL | /northeastern/computer-science-mscs-sea-8b0d00dbda/planner
+B after link: focus | BODY ((self[Symbol.for("vinext.navigationRunt
+B after link: h1 | Build your plan
+B after link: panel message (carried over?) | 
+B restore in the right program: toast | Backup restored and saved on this device. Undo
+B Back button: URL | /northeastern/cybersecurity-ms-429a5fa183/planner
+C OTHER own plan restore toast | Backup restored and saved on this device. This backup does not name its catalog edition. This program uses the 2026-2027 catalog, so some rules may have changed. Undo
+D unknown program | Backup could not be restored: This backup is for a program that this app does not have (nowhere/none). Your current plan is unchanged.
+D newer app (version 2) | Backup could not be restored: This file is not a plan backup that this app can read. Download a new backup from the program it belongs to. Your current plan is unchanged.
+D empty file | Backup could not be restored: This file is not a plan backup that this app can read. Download a new backup from the program it belongs to. Your current plan is unchanged.
+D JSON array | Backup could not be restored: This file is not a plan backup that this app can read. Download a new backup from the program it belongs to. Your current plan is unchanged.
+D JSON null | Backup could not be restored: This file is not a plan backup that this app can read. Download a new backup from the program it belongs to. Your current plan is unchanged.
+D picture bytes | Backup could not be restored: This file is not a plan backup that this app can read. Download a new backup from the program it belongs to. Your current plan is unchanged.
+D course code of another school | Backup could not be restored: This file is not a plan backup that this app can read. Download a new backup from the program it belongs to. Your current plan is unchanged.
+D too large | Backup could not be restored: the file is larger than 1 MB. Your current plan is unchanged.
+D note | same text twice: live region text does not change, see review
+E 390px + 200% text: geometry | {"docScrollWidth":390,"viewport":390,"statusLeft":24,"statusRight":366,"statusScrollWidth":342,"statusClientWidth":342,"linkHeight":64,"linkWidth":312,"fontSize":"24px"}
