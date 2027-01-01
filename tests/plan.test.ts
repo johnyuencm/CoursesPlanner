@@ -255,7 +255,7 @@ test("a backup made while the catalog was not loaded names no edition, so its re
  */
 function unreadable(detail: string | RegExp) {
   return (error: unknown) => error instanceof Error
-    && error.message === "This file is not a plan backup that this app can read. Download a new backup from the program it belongs to."
+    && error.message === "This file is not a plan backup that this app can read. Choose another backup file, or download a new backup from the program it belongs to."
     && error.cause instanceof Error && (typeof detail === "string" ? error.cause.message === detail : detail.test(error.cause.message));
 }
 

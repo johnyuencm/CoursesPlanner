@@ -822,8 +822,11 @@ export class OtherProgramBackupError extends Error {
   }
 }
 
-/** The reason of each format error of a backup file: plain words and one recovery step (#352). */
-const UNREADABLE_BACKUP = "This file is not a plan backup that this app can read. Download a new backup from the program it belongs to.";
+/**
+ * The reason of each format error of a backup file: plain words and one recovery step (#352).
+ * The step fits a damaged file of this program and a file of another program.
+ */
+const UNREADABLE_BACKUP = "This file is not a plan backup that this app can read. Choose another backup file, or download a new backup from the program it belongs to.";
 
 /** `catalog`: the program that restores the backup. `warning`: a note for the student to read after the restore, or null. */
 export function parsePlanBackup(text: string, catalog: BackupCatalog): { plan: StudentPlan; warning: string | null } {

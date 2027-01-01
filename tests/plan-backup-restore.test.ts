@@ -159,8 +159,8 @@ test("no message of a failed restore shows a field path, each sentence ends with
   const page = await backupPage(t);
   const before = page.app().plan;
   const backup = (fields: Record<string, unknown>) => JSON.stringify({ ...PLAN, catalogKey: KEY, edition: "2026-2027", ...fields });
-  // A format error gets plain words and one recovery step.
-  const unreadable = "This file is not a plan backup that this app can read. Download a new backup from the program it belongs to.";
+  // A format error gets plain words and one recovery step. The step fits a damaged file of this program too (#352 review).
+  const unreadable = "This file is not a plan backup that this app can read. Choose another backup file, or download a new backup from the program it belongs to.";
   const reasons: [file: string, reason: string][] = [
     ["not json", unreadable],
     ["[]", unreadable],
