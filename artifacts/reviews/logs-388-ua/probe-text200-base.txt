@@ -1,0 +1,8 @@
+== 390 text 200%
+plan-course-GE-1111 codeOverlapsPill=true codeW=41 titleW=0 creditsTextPastRight=0 moveLeftPast=55 moveW=98 overflow-x=visible scroll=0 past=[]
+plan-course-ZZ-9999 codeOverlapsPill=true codeW=62 titleW=0 creditsTextPastRight=0 moveLeftPast=55 moveW=98 overflow-x=visible scroll=0 past=[]
+plan-course-DS-5220 codeOverlapsPill=true codeW=62 titleW=0 creditsTextPastRight=0 moveLeftPast=55 moveW=98 overflow-x=visible scroll=0 past=[]
+== 1280 text 200%
+plan-course-GE-1111 codeOverlapsPill=true codeW=41 titleW=0 creditsTextPastRight=51 moveLeftPast=26 moveW=98 overflow-x=visible scroll=35 past=[]
+plan-course-ZZ-9999 codeOverlapsPill=true codeW=62 titleW=9 creditsTextPastRight=51 moveLeftPast=26 moveW=98 overflow-x=visible scroll=35 past=[]
+plan-course-DS-5220 codeOverlapsPill=true codeW=62 titleW=9 creditsTextPastRight=0 moveLeftPast=26 moveW=98 overflow-x=visible scroll=0 past=[]

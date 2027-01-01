@@ -1,0 +1,69 @@
+# #388 TLPM mutants. Each mutant reverts one CSS fix in app/globals.css, then: npm run build, vite preview --port 4388 (workerd),
+# node logs-388/live-388.cjs (impl-live), node logs-388-tlpm/live-388-tlpm.cjs --layout-only (tlpm-live), npx tsx --test tests/planner-page.test.ts (unit). Source restored after each.
+
+== M1
+impl-live RESULT M1: 210 pass, 0 fail
+tlpm-live RESULT M1: 470 pass, 0 fail
+# tests 35 # pass 33 # fail 2 
+not ok 24 - on a phone the credit text of a plan card does not make the title column narrower (\#330 UA330-1)
+not ok 25 - a plan card keeps the credit text, the credit select, the code and the Move select inside the card at all widths (\#388)
+
+== M2
+impl-live RESULT M2: 168 pass, 42 fail
+tlpm-live RESULT M2: 416 pass, 54 fail
+# tests 35 # pass 34 # fail 1 
+not ok 25 - a plan card keeps the credit text, the credit select, the code and the Move select inside the card at all widths (\#388)
+impl-live FAIL 320 GE 1111 item 2 move select left 24, right 0, controls past column 6, card overflow 0
+impl-live FAIL 320 ZZ 9999 item 2 move select left 24, right 0, controls past column 6, card overflow 0
+impl-live FAIL 320 ENGR 155M item 2 move select left 24, right 0, controls past column 6, card overflow 0
+impl-live FAIL 320 EECE 2150 item 2 move select left 24, right 0, controls past column 6, card overflow 0
+impl-live FAIL 320 ARTG 5100 item 2 move select left 24, right 0, controls past column 6, card overflow 0
+impl-live FAIL 320 DS 7995 item 2 move select left 24, right 0, controls past column 6, card overflow 0
+
+== M3
+impl-live RESULT M3: 203 pass, 7 fail
+tlpm-live RESULT M3: 460 pass, 10 fail
+# tests 35 # pass 34 # fail 1 
+not ok 25 - a plan card keeps the credit text, the credit select, the code and the Move select inside the card at all widths (\#388)
+impl-live FAIL 320 item 3 title DS 7995 90 px < DS 5220 96 px
+impl-live FAIL 375 item 3 title DS 7995 90 px < DS 5220 96 px
+impl-live FAIL 390 item 3 title DS 7995 90 px < DS 5220 96 px
+impl-live FAIL 620 item 3 title DS 7995 90 px < DS 5220 96 px
+impl-live FAIL 621 item 3 title DS 7995 90 px < DS 5220 96 px
+impl-live FAIL 860 item 3 title DS 7995 90 px < DS 5220 96 px
+
+== M4a
+impl-live RESULT M4a: 175 pass, 35 fail
+tlpm-live RESULT M4a: 410 pass, 60 fail
+# tests 35 # pass 34 # fail 1 
+not ok 25 - a plan card keeps the credit text, the credit select, the code and the Move select inside the card at all widths (\#388)
+impl-live FAIL 320 ZZ 9999 item 2 move select left 0, right 0, controls past column 21.7, card overflow 32
+impl-live FAIL 320 EECE 2150 item 2 move select left 0, right 0, controls past column 74.4, card overflow 84
+impl-live FAIL 320 ARTG 5100 item 2 move select left 0, right 0, controls past column 37.7, card overflow 48
+impl-live FAIL 320 DS 5220 item 2 move select left 0, right 0, controls past column 110.8, card overflow 121
+impl-live FAIL 320 item 3 title DS 7995 96 px < DS 5220 291 px
+impl-live FAIL 375 ZZ 9999 item 2 move select left 0, right 0, controls past column 21.7, card overflow 32
+
+== M4b
+impl-live RESULT M4b: 204 pass, 6 fail
+tlpm-live RESULT M4b: 458 pass, 12 fail
+# tests 35 # pass 34 # fail 1 
+not ok 25 - a plan card keeps the credit text, the credit select, the code and the Move select inside the card at all widths (\#388)
+impl-live FAIL 320 ENGR 155M item 4 code lines 2, code past title 0, pill lines 1, pill past card 0, code overlaps pill false
+impl-live FAIL 375 ENGR 155M item 4 code lines 2, code past title 0, pill lines 1, pill past card 0, code overlaps pill false
+impl-live FAIL 390 ENGR 155M item 4 code lines 2, code past title 0, pill lines 1, pill past card 0, code overlaps pill false
+impl-live FAIL 620 ENGR 155M item 4 code lines 2, code past title 0, pill lines 1, pill past card 0, code overlaps pill false
+impl-live FAIL 621 ENGR 155M item 4 code lines 2, code past title 0, pill lines 1, pill past card 0, code overlaps pill false
+impl-live FAIL 860 ENGR 155M item 4 code lines 2, code past title 0, pill lines 1, pill past card 0, code overlaps pill false
+
+== M4c
+impl-live RESULT M4c: 204 pass, 6 fail
+tlpm-live RESULT M4c: 458 pass, 12 fail
+# tests 35 # pass 34 # fail 1 
+not ok 25 - a plan card keeps the credit text, the credit select, the code and the Move select inside the card at all widths (\#388)
+impl-live FAIL 320 ENGR 155M item 4 code lines 1, code past title 0, pill lines 2, pill past card 0, code overlaps pill false
+impl-live FAIL 375 ENGR 155M item 4 code lines 1, code past title 0, pill lines 2, pill past card 0, code overlaps pill false
+impl-live FAIL 390 ENGR 155M item 4 code lines 1, code past title 0, pill lines 2, pill past card 0, code overlaps pill false
+impl-live FAIL 620 ENGR 155M item 4 code lines 1, code past title 0, pill lines 2, pill past card 0, code overlaps pill false
+impl-live FAIL 621 ENGR 155M item 4 code lines 1, code past title 0, pill lines 2, pill past card 0, code overlaps pill false
+impl-live FAIL 860 ENGR 155M item 4 code lines 1, code past title 0, pill lines 2, pill past card 0, code overlaps pill false
