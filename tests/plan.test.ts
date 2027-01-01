@@ -199,13 +199,14 @@ test("a plan backup names its catalog key and catalog edition, and restores in t
   assert.deepEqual(parsePlanBackup(text, BACKUP), { plan, warning: null });
 });
 
-test("restore refuses a backup of another program and names that program, before it checks the plan (#77)", () => {
+test("restore refuses a backup of another program, names that program and gives its planner page, before it checks the plan (#77, #352)", () => {
   const other = "northeastern/cybersecurity-ms-429a5fa183";
-  const refusal = `This backup is for another program (${other}). Open that program, then restore the backup there.`;
-  assert.throws(() => parsePlanBackup(serializePlanBackup(emptyPlan(), { key: other, edition: "2026-2027" }), BACKUP), { message: refusal });
+  // The panel links to the planner page of that program (#352).
+  const refusal = { message: `This backup is for another program (${other}).`, planner: "/northeastern/cybersecurity-ms-429a5fa183/planner" };
+  assert.throws(() => parsePlanBackup(serializePlanBackup(emptyPlan(), { key: other, edition: "2026-2027" }), BACKUP), refusal);
   // The plan of another program can have codes that this program does not accept. The program is the useful reason.
   const otherPlan = JSON.stringify({ ...emptyPlan(), catalogKey: other, completedCourses: ["not a code"] });
-  assert.throws(() => parsePlanBackup(otherPlan, BACKUP), { message: refusal });
+  assert.throws(() => parsePlanBackup(otherPlan, BACKUP), refusal);
 });
 
 test("a backup of an older catalog edition restores with a warning that rules may have changed (#77)", () => {

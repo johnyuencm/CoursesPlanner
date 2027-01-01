@@ -47,11 +47,14 @@ async function backupPage(t: TestContext) {
   await settle(() => Boolean(app?.hydrated && app.catalog));
   const elements = () => [...document.elements()];
   const button = (label: string) => elements().find((element) => element.nodeName === "BUTTON" && element.textContent.trim() === label);
+  const statusLine = () => elements().find((element) => element.nodeName === "P" && element.getAttribute("role") === "status" && element.closest(".planner-backup"));
   return {
     app: () => app!,
     button,
     /** The status line of the backup panel. */
-    status: () => elements().find((element) => element.nodeName === "P" && element.getAttribute("role") === "status" && element.closest(".planner-backup"))?.textContent,
+    status: () => statusLine()?.textContent,
+    /** The links in the status line of the backup panel. */
+    links: () => [...(statusLine()?.elements() ?? [])].filter((element) => element.nodeName === "A"),
     /** The toast in one live region of the shell: "alert" holds a warning, "status" any other toast. */
     toast: (region: "alert" | "status") => elements().find((element) => element.getAttribute("role") === region && element.closest(".announcement"))?.querySelector(".toast") ?? null,
     /** The student chooses a file with `text` in the file dialog of Restore backup. The restore reads it, then the button is Restore backup again. */
@@ -106,7 +109,7 @@ test("a backup file from before #77 restores with a warning to check that the pl
   assert.equal(page.toast("alert")?.querySelector("span")?.textContent, `${RESTORED} This backup does not name its program or catalog edition. Check that the plan is for this program.`);
 });
 
-test("restore refuses a backup of another program, and the plan stays as it was (#77)", async (t) => {
+test("restore refuses a backup of another program and links to the planner of that program; the plan stays as it was (#77, #352)", async (t) => {
   const page = await backupPage(t);
   const before = page.app().plan;
   await page.restore(JSON.stringify({ ...PLAN, catalogKey: "northeastern/cybersecurity-ms-429a5fa183", edition: "2026-2027" }));
@@ -114,6 +117,8 @@ test("restore refuses a backup of another program, and the plan stays as it was 
     page.status(),
     "Backup could not be restored: This backup is for another program (northeastern/cybersecurity-ms-429a5fa183). Open that program, then restore the backup there. Your current plan is unchanged.",
   );
+  // The catalog key is the route, so the link needs no catalog load (#352).
+  assert.deepEqual(page.links().map((link) => [link.textContent, link.getAttribute("href")]), [["Open that program", "/northeastern/cybersecurity-ms-429a5fa183/planner"]]);
   assert.equal(page.app().plan, before, "the plan is the same object");
   assert.equal(page.toast("alert"), null);
   assert.equal(page.toast("status"), null);

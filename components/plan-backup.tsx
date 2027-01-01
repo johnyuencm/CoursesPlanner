@@ -1,8 +1,9 @@
 "use client";
 
-import { useEffect, useId, useLayoutEffect, useRef, useState, type ChangeEvent } from "react";
+import Link from "next/link";
+import { useEffect, useId, useLayoutEffect, useRef, useState, type ChangeEvent, type ReactNode } from "react";
 import { Download, Upload } from "lucide-react";
-import { backupCatalog, canRestorePlanBackup, isCatalogOutage, MAX_PLAN_BACKUP_BYTES, parsePlanBackup, summarizePlan } from "@/lib/plan";
+import { backupCatalog, canRestorePlanBackup, isCatalogOutage, MAX_PLAN_BACKUP_BYTES, OtherProgramBackupError, parsePlanBackup, summarizePlan } from "@/lib/plan";
 import type { StudentPlan } from "@/lib/types";
 import { useApp } from "./app-provider";
 import { ScriptText } from "./ui";
@@ -52,7 +53,7 @@ export function PlanBackup({ keepFocus = false, held = false }: { keepFocus?: bo
   const reading = useRef(false);
   const mounted = useRef(true);
   const [isReading, setIsReading] = useState(false);
-  const [message, setMessage] = useState("");
+  const [message, setMessage] = useState<ReactNode>("");
   const [acknowledgedOutageRestore, setAcknowledgedOutageRestore] = useState(false);
   const catalogAvailable = !held && catalog !== null;
   const catalogBusy = held || loadBusy;
@@ -124,7 +125,11 @@ export function PlanBackup({ keepFocus = false, held = false }: { keepFocus?: bo
       if (restorePlanBackup(candidate, warning)) setMessage("");
       else setMessage("Backup could not be restored because this browser could not save it. Your current plan is unchanged.");
     } catch (error) {
-      if (mounted.current) setMessage(`Backup could not be restored: ${errorMessage(error)} Your current plan is unchanged.`);
+      // The route of the other program needs no catalog load, so the refusal links to it (#352).
+      const planner = error instanceof OtherProgramBackupError ? error.planner : null;
+      if (mounted.current) setMessage(planner
+        ? <>Backup could not be restored: {errorMessage(error)} <Link href={planner}>Open that program</Link>, then restore the backup there. Your current plan is unchanged.</>
+        : `Backup could not be restored: ${errorMessage(error)} Your current plan is unchanged.`);
     } finally {
       reading.current = false;
       if (mounted.current) setIsReading(false);

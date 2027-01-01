@@ -7,6 +7,7 @@ import { type CourseCodeGrammar, catalogCodeGrammar } from "./course-code";
 import { catalogStorageKey, DEFAULT_CATALOG_KEY, readCatalogValue, writeCatalogValue } from "./catalog-key";
 import { catalogWords } from "./catalog-words";
 import { isPlaceholderCourse } from "./placeholder-course";
+import { programRoutes } from "./routes";
 
 /** LocalStorage key of the plan for one catalog key (plan storage v2, #69). */
 export const planStorageKey = (catalogKey: string) => catalogStorageKey("plan", catalogKey);
@@ -807,6 +808,15 @@ export function canRestorePlanBackup(input: {
   return input.acknowledgedOutageRestore;
 }
 
+/** The refusal of a backup of another program (#77). `planner`: the planner page of that program, for a link (#352). */
+export class OtherProgramBackupError extends Error {
+  readonly planner: string;
+  constructor(key: string) {
+    super(`This backup is for another program (${key}).`);
+    this.planner = programRoutes(key).plan;
+  }
+}
+
 /** `catalog`: the program that restores the backup. `warning`: a note for the student to read after the restore, or null. */
 export function parsePlanBackup(text: string, catalog: BackupCatalog): { plan: StudentPlan; warning: string | null } {
   if (backupSize(text) > MAX_PLAN_BACKUP_BYTES) {
@@ -823,7 +833,7 @@ export function parsePlanBackup(text: string, catalog: BackupCatalog): { plan: S
   // The program comes first: the plan of another program can have codes that this program does not accept.
   if (backupKey !== undefined) {
     if (typeof backupKey !== "string" || !CATALOG_KEY.test(backupKey)) fail("plan.catalogKey", `expected a catalog key such as "${DEFAULT_CATALOG_KEY}"`);
-    if (backupKey !== catalog.key) throw new Error(`This backup is for another program (${backupKey}). Open that program, then restore the backup there.`);
+    if (backupKey !== catalog.key) throw new OtherProgramBackupError(backupKey);
   }
   if (edition !== undefined && (typeof edition !== "string" || edition.length === 0 || edition.length > MAX_TEXT_LENGTH || edition.trim() !== edition)) {
     fail("plan.edition", `expected trimmed text from 1 to ${MAX_TEXT_LENGTH} characters`);
