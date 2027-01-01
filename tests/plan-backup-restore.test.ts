@@ -110,6 +110,7 @@ test("a backup file from before #77 restores with a warning to check that the pl
 });
 
 test("restore refuses a backup of another program and links to the planner of that program; the plan stays as it was (#77, #352)", async (t) => {
+  t.mock.method(console, "error", () => {});
   const page = await backupPage(t);
   const before = page.app().plan;
   await page.restore(JSON.stringify({ ...PLAN, catalogKey: "northeastern/cybersecurity-ms-429a5fa183", edition: "2026-2027" }));
@@ -124,7 +125,39 @@ test("restore refuses a backup of another program and links to the planner of th
   assert.equal(page.toast("status"), null);
 });
 
+test("no message of a failed restore shows a field path, each sentence ends with a period, and the raw error goes to the console (#352)", async (t) => {
+  // The console is for developers: the raw error goes there, and the panel shows plain words (#145).
+  const logged: unknown[][] = [];
+  t.mock.method(console, "error", (...args: unknown[]) => { logged.push(args); });
+  const page = await backupPage(t);
+  const before = page.app().plan;
+  const backup = (fields: Record<string, unknown>) => JSON.stringify({ ...PLAN, catalogKey: KEY, edition: "2026-2027", ...fields });
+  // A format error gets plain words and one recovery step.
+  const unreadable = "This file is not a plan backup that this app can read. Download a new backup from the program it belongs to.";
+  const reasons: [file: string, reason: string][] = [
+    ["not json", unreadable],
+    ["[]", unreadable],
+    [backup({ catalogKey: "nowhere" }), unreadable],
+    [backup({ edition: " 2026-2027" }), unreadable],
+    [backup({ version: 2 }), unreadable],
+    [backup({ completedCourses: ["not a code"] }), unreadable],
+    // A file from before #77 has no catalog key.
+    [JSON.stringify({ ...PLAN, semesters: [{ id: "fall", name: " Fall", type: "academic", courses: [] }] }), unreadable],
+    [backup({ catalogKey: "northeastern/cybersecurity-ms-429a5fa183" }), "This backup is for another program (northeastern/cybersecurity-ms-429a5fa183). Open that program, then restore the backup there."],
+    [backup({ catalogKey: "nowhere/none" }), "This backup is for a program that this app does not have (nowhere/none)."],
+    [" ".repeat(1_000_001), "the file is larger than 1 MB."],
+  ];
+  for (const [file, reason] of reasons) {
+    await page.restore(file);
+    assert.equal(page.status(), `Backup could not be restored: ${reason} Your current plan is unchanged.`, file.slice(0, 60));
+    assert.doesNotMatch(page.status()!, /\bplan\.\w/, "no field path");
+  }
+  assert.equal(page.app().plan, before, "the plan is the same object");
+  assert.ok(logged.some((args) => args.some((arg) => arg instanceof Error && arg.cause instanceof Error && arg.cause.message === "Invalid saved plan at plan.edition: expected trimmed text from 1 to 100 characters")), "the raw error goes to the console");
+});
+
 test("restore refuses a backup of a program that this app does not have, and does not tell the student to open it (#352)", async (t) => {
+  t.mock.method(console, "error", () => {});
   const page = await backupPage(t);
   const before = page.app().plan;
   await page.restore(JSON.stringify({ ...PLAN, catalogKey: "nowhere/none", edition: "2026-2027" }));

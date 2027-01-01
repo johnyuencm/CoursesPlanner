@@ -822,6 +822,9 @@ export class OtherProgramBackupError extends Error {
   }
 }
 
+/** The reason of each format error of a backup file: plain words and one recovery step (#352). */
+const UNREADABLE_BACKUP = "This file is not a plan backup that this app can read. Download a new backup from the program it belongs to.";
+
 /** `catalog`: the program that restores the backup. `warning`: a note for the student to read after the restore, or null. */
 export function parsePlanBackup(text: string, catalog: BackupCatalog): { plan: StudentPlan; warning: string | null } {
   if (backupSize(text) > MAX_PLAN_BACKUP_BYTES) {
@@ -831,19 +834,27 @@ export function parsePlanBackup(text: string, catalog: BackupCatalog): { plan: S
   try {
     data = JSON.parse(text);
   } catch (error) {
-    if (error instanceof SyntaxError) throw new Error("Plan backup must be valid JSON.");
+    if (error instanceof SyntaxError) throw new Error(UNREADABLE_BACKUP, { cause: error });
     throw error;
   }
   const { catalogKey: backupKey, edition }: Record<string, unknown> = isRecord(data) ? data : {};
-  // The program comes first: the plan of another program can have codes that this program does not accept.
-  if (backupKey !== undefined) {
-    if (typeof backupKey !== "string" || !CATALOG_KEY.test(backupKey)) fail("plan.catalogKey", `expected a catalog key such as "${DEFAULT_CATALOG_KEY}"`);
-    if (backupKey !== catalog.key) throw new OtherProgramBackupError(backupKey);
+  const grammar = catalogCodeGrammar(null, catalog.key);
+  let plan: StudentPlan;
+  try {
+    // The program comes first: the plan of another program can have codes that this program does not accept.
+    if (backupKey !== undefined) {
+      if (typeof backupKey !== "string" || !CATALOG_KEY.test(backupKey)) fail("plan.catalogKey", `expected a catalog key such as "${DEFAULT_CATALOG_KEY}"`);
+      if (backupKey !== catalog.key) throw new OtherProgramBackupError(backupKey);
+    }
+    if (edition !== undefined && (typeof edition !== "string" || edition.length === 0 || edition.length > MAX_TEXT_LENGTH || edition.trim() !== edition)) {
+      fail("plan.edition", `expected trimmed text from 1 to ${MAX_TEXT_LENGTH} characters`);
+    }
+    plan = parsePlan(migratePlan(data), grammar);
+  } catch (error) {
+    if (error instanceof OtherProgramBackupError) throw error;
+    // A student does not know a field path such as plan.catalogKey. `cause` keeps it for developers (#352).
+    throw new Error(UNREADABLE_BACKUP, { cause: error });
   }
-  if (edition !== undefined && (typeof edition !== "string" || edition.length === 0 || edition.length > MAX_TEXT_LENGTH || edition.trim() !== edition)) {
-    fail("plan.edition", `expected trimmed text from 1 to ${MAX_TEXT_LENGTH} characters`);
-  }
-  const plan = parsePlan(migratePlan(data), catalogCodeGrammar(null, catalog.key));
   // A file from before #77 has only the plan. Since #69 it can be the plan of any program.
   if (backupKey === undefined) return { plan, warning: "This backup does not name its program or catalog edition. Check that the plan is for this program." };
   const warning = !catalog.edition || edition === catalog.edition ? null

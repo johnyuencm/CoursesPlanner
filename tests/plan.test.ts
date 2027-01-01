@@ -249,24 +249,35 @@ test("a backup made while the catalog was not loaded names no edition, so its re
   assert.deepEqual(parsePlanBackup(text, { key: KEY, edition: null }), { plan, warning: null });
 });
 
-test("restore checks the catalog key and the edition of a backup file like each plan field (#77)", () => {
+/**
+ * A backup file with a format error (#352): the message has plain words and one recovery step, with no field path.
+ * `cause` keeps the detail for developers.
+ */
+function unreadable(detail: string | RegExp) {
+  return (error: unknown) => error instanceof Error
+    && error.message === "This file is not a plan backup that this app can read. Download a new backup from the program it belongs to."
+    && error.cause instanceof Error && (typeof detail === "string" ? error.cause.message === detail : detail.test(error.cause.message));
+}
+
+test("restore checks the catalog key and the edition of a backup file like each plan field (#77, #352)", () => {
   const file = (fields: Record<string, unknown>) => JSON.stringify({ ...emptyPlan(), catalogKey: KEY, edition: "2026-2027", ...fields });
   // A catalog key is two catalog ids (SAFE_ID in lib/catalog.ts, 1 to 81 characters each) with a slash between them.
   const longId = `a${"-".repeat(80)}`;
   for (const catalogKey of [42, null, true, {}, [KEY], "", ` ${KEY}`, KEY.toUpperCase(), "northeastern", "northeastern/", "/program", "a/b/c", `${longId}b/x`, `x/${longId}b`]) {
-    assert.throws(() => parsePlanBackup(file({ catalogKey }), BACKUP), {
-      message: `Invalid saved plan at plan.catalogKey: expected a catalog key such as "${KEY}"`,
-    }, JSON.stringify(catalogKey));
+    assert.throws(() => parsePlanBackup(file({ catalogKey }), BACKUP), unreadable(`Invalid saved plan at plan.catalogKey: expected a catalog key such as "${KEY}"`), JSON.stringify(catalogKey));
   }
   // The longest catalog key is valid, so it gets the refusal for a program that this app does not have.
   assert.throws(() => parsePlanBackup(file({ catalogKey: `${longId}/${longId}` }), BACKUP), /This backup is for a program that this app does not have/);
   for (const edition of [2026, null, true, {}, ["2026-2027"], "", " 2026-2027", "2026-2027 ", "x".repeat(101)]) {
-    assert.throws(() => parsePlanBackup(file({ edition }), BACKUP), {
-      message: "Invalid saved plan at plan.edition: expected trimmed text from 1 to 100 characters",
-    }, JSON.stringify(edition));
+    assert.throws(() => parsePlanBackup(file({ edition }), BACKUP), unreadable("Invalid saved plan at plan.edition: expected trimmed text from 1 to 100 characters"), JSON.stringify(edition));
   }
   const longest = "x".repeat(100);
   assert.equal(parsePlanBackup(file({ edition: longest }), BACKUP).warning, `This backup was made for the ${longest} catalog. This program uses the 2026-2027 catalog, so some rules may have changed.`);
+  // A plan field gets the same plain words, with or without a catalog key.
+  assert.throws(() => parsePlanBackup(file({ version: 2 }), BACKUP), unreadable("Invalid saved plan at plan.version: expected version 1"));
+  assert.throws(() => parsePlanBackup(file({ completedCourses: ["not a code"] }), BACKUP), unreadable('Invalid saved plan at plan.completedCourses[0]: expected a course code such as "CS 5010"'));
+  assert.throws(() => parsePlanBackup(JSON.stringify({ ...emptyPlan(), version: 2 }), BACKUP), unreadable("Invalid saved plan at plan.version: expected version 1"));
+  assert.throws(() => parsePlanBackup("[]", BACKUP), unreadable("Invalid saved plan at plan: expected an object"));
 });
 
 test("blocked storage export downloads raw recovery data instead of an empty plan backup", () => {
@@ -400,7 +411,7 @@ test("plan summary lists terms and recorded courses for outage restore visibilit
 });
 
 test("backup parsing rejects invalid JSON and oversized text before a restore can begin", () => {
-  assert.throws(() => parsePlanBackup("not json", BACKUP), /valid JSON/i);
+  assert.throws(() => parsePlanBackup("not json", BACKUP), unreadable(/is not valid JSON/));
   assert.throws(() => parsePlanBackup(" ".repeat(1_000_001), BACKUP), /too large/i);
   assert.throws(() => parsePlanBackup("é".repeat(500_001), BACKUP), /too large/i);
 });
