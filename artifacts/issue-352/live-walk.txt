@@ -1,0 +1,14 @@
+PASS a plan of this program is saved on this device
+PASS known program: refusal text | Backup could not be restored: This backup is for another program (northeastern/cybersecurity-ms-429a5fa183). Open that program, then restore the backup there. Your current plan is unchanged.
+PASS known program: one link to its planner | [["Open that program","/northeastern/cybersecurity-ms-429a5fa183/planner"]]
+PASS unknown program: refusal text | Backup could not be restored: This backup is for a program that this app does not have (nowhere/none). Your current plan is unchanged.
+PASS unknown program: no step to open it and no link
+PASS format error (bad catalog key): plain words, no field path | Backup could not be restored: This file is not a plan backup that this app can read. Download a new backup from the program it belongs to. Your current plan is unchanged.
+PASS format error (bad edition): plain words, no field path | Backup could not be restored: This file is not a plan backup that this app can read. Download a new backup from the program it belongs to. Your current plan is unchanged.
+PASS format error (bad version): plain words, no field path | Backup could not be restored: This file is not a plan backup that this app can read. Download a new backup from the program it belongs to. Your current plan is unchanged.
+PASS format error (not JSON): plain words, no field path | Backup could not be restored: This file is not a plan backup that this app can read. Download a new backup from the program it belongs to. Your current plan is unchanged.
+PASS each failed restore writes its raw error to the console | 6 of 6
+PASS the saved data of this device is unchanged after the 6 refusals
+PASS the link opens the planner of that program | http://localhost:3000/northeastern/cybersecurity-ms-429a5fa183/planner
+PASS the backup restores in that program and is saved under its key | Backup restored and saved on this device. This backup does not name its catalog edition. This program uses the 2026-2027 catalog, so some rules may have changed. Undo
+all checks PASS

@@ -1,0 +1,12 @@
+head 615878e456393175d93d1199009687031b3034f3, node v22.23.5, npm 10.9.9, 2027-01-01T19:13:56Z
+npm run typecheck: exit 0
+npm test: exit 0
+# tests 657
+# suites 0
+# pass 657
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+npm run build: exit 0 (Build complete.)
+live walk (artifacts/issue-352/live-walk.cjs on npm start = vite preview of this build in workerd; Chromium headless): exit 0, 13 PASS, 0 FAIL. Output: artifacts/issue-352/live-walk.txt
