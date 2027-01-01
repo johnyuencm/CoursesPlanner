@@ -1,0 +1,10 @@
+{
+  "baseUrl": "http://localhost:3000",
+  "home": { "path": "/", "ready": "a[href='/northeastern/cybersecurity-ms-429a5fa183']" },
+  "screens": [
+    { "name": "Planner of the other program (the link target)", "steps": [{ "click": "a[href='/northeastern/cybersecurity-ms-429a5fa183']" }, { "click": "a[href='/northeastern/cybersecurity-ms-429a5fa183/planner']" }], "ready": ".planner-backup" }
+  ],
+  "lists": [],
+  "sends": [],
+  "throttleMs": 2500
+}
