@@ -130,7 +130,7 @@ export function PlanBackup({ keepFocus = false, held = false }: { keepFocus?: bo
       // The route of the other program needs no catalog load, so the refusal links to it (#352).
       const planner = error instanceof OtherProgramBackupError ? error.planner : null;
       if (mounted.current) setMessage(planner
-        ? <>Backup could not be restored: {errorMessage(error)} <Link href={planner}>Open that program</Link>, then restore the backup there. Your current plan is unchanged.</>
+        ? <>Backup could not be restored: {errorMessage(error)} <Link className="text-link" href={planner}>Open that program</Link>, then restore the backup there. Your current plan is unchanged.</>
         : `Backup could not be restored: ${errorMessage(error)} Your current plan is unchanged.`);
     } finally {
       reading.current = false;

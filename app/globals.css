@@ -626,6 +626,8 @@ textarea { resize: vertical; }
 .planner-backup { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 0.5rem; }
 .planner-backup-actions { display: flex; flex-wrap: wrap; gap: 0.5rem; }
 .planner-backup > .muted { flex: 1 1 100%; margin: 0; font-size: var(--fs-xs); }
+/* A link in a sentence of the panel: it flows with the text and keeps its underline, so it is a link also without color (#352). */
+.planner-backup .text-link { display: inline; font-size: inherit; text-decoration: underline; text-underline-offset: 3px; }
 .planner-backup-outage { display: grid; justify-content: stretch; gap: 0.75rem; margin-bottom: 1.25rem; padding: 1rem 1rem; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); box-shadow: var(--shadow); }
 .plan-backup-banner { margin: 0; padding: 0.5rem 0.75rem; border: 1px solid var(--amber-line); border-radius: var(--radius-sm); background: var(--amber-soft); color: var(--amber-ink); font-size: var(--fs-sm); }
 .plan-backup-summary { display: grid; gap: 0.375rem; color: var(--ink-soft); font-size: var(--fs-sm); }

@@ -1,4 +1,6 @@
 import { strict as assert } from "node:assert";
+import { readFileSync } from "node:fs";
+import path from "node:path";
 import { act, createElement } from "react";
 import { createRoot } from "react-dom/client";
 import test, { type TestContext } from "node:test";
@@ -119,10 +121,34 @@ test("restore refuses a backup of another program and links to the planner of th
     "Backup could not be restored: This backup is for another program (northeastern/cybersecurity-ms-429a5fa183). Open that program, then restore the backup there. Your current plan is unchanged.",
   );
   // The catalog key is the route, so the link needs no catalog load (#352).
-  assert.deepEqual(page.links().map((link) => [link.textContent, link.getAttribute("href")]), [["Open that program", "/northeastern/cybersecurity-ms-429a5fa183/planner"]]);
+  // `text-link`: the link style of the app. A link with no class looks like the text around it (app/globals.css).
+  assert.deepEqual(page.links().map((link) => [link.textContent, link.getAttribute("href"), link.getAttribute("class")]), [["Open that program", "/northeastern/cybersecurity-ms-429a5fa183/planner", "text-link"]]);
   assert.equal(page.app().plan, before, "the plan is the same object");
   assert.equal(page.toast("alert"), null);
   assert.equal(page.toast("status"), null);
+});
+
+/** The contrast ratio of two #rrggbb colors (WCAG 2). */
+function contrast(one: string, two: string): number {
+  const luminance = (hex: string) => {
+    const [r, g, b] = [1, 3, 5].map((start) => Number.parseInt(hex.slice(start, start + 2), 16) / 255).map((value) => value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4);
+    return 0.2126 * r! + 0.7152 * g! + 0.0722 * b!;
+  };
+  const [light, dark] = [luminance(one), luminance(two)].sort((a, b) => b - a);
+  return (light! + 0.05) / (dark! + 0.05);
+}
+
+test("a link in the backup panel looks like a link: the link color, an underline at all times, and the focus ring (#352)", () => {
+  // `a` has the color of its text and no underline (app/globals.css). The first refusal link looked like plain grey text (#352 review).
+  const css = readFileSync(path.join(process.cwd(), "app", "globals.css"), "utf8");
+  assert.match(css, /\.text-button, \.text-link \{[^}]*color: var\(--red-dark\);/, "a text link has the link color");
+  // In a sentence, the link flows with the text, has its size, and has an underline also with no hover, so it does not need color alone.
+  assert.match(css, /\.planner-backup \.text-link \{ display: inline; font-size: inherit; text-decoration: underline; text-underline-offset: 3px; \}/, "the link in the panel is inline and underlined");
+  assert.match(css, /:focus-visible \{ outline: 2px solid var\(--focus\); outline-offset: 2px; \}/, "the link has the focus ring of the app");
+  const token = (name: string) => css.match(new RegExp(`--${name}: (#[0-9a-f]{6});`))?.[1] ?? "";
+  for (const background of ["surface", "paper"]) {
+    assert.ok(contrast(token("red-dark"), token(background)) >= 4.5, `the link color has 4.5:1 or more on --${background}`);
+  }
 });
 
 test("no message of a failed restore shows a field path, each sentence ends with a period, and the raw error goes to the console (#352)", async (t) => {
